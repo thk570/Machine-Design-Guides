@@ -211,7 +211,7 @@
       <div class="tbl-wrap" id="cmpTable"></div>
       <p class="note">Add to Compare on a row fills A first, then B. Arrows show B against A: <span class="cmp-key"><svg class="arr" viewBox="0 0 14 16" aria-hidden="true" style="fill:var(--cmp-better)"><path d="M7 1 L13 8 H9.2 V15 H4.8 V8 H1 Z"/></svg>green = better</span>, <span class="cmp-key"><svg class="arr" viewBox="0 0 14 16" aria-hidden="true" style="fill:var(--cmp-worse)"><path d="M7 1 L13 8 H9.2 V15 H4.8 V8 H1 Z"/></svg>red = worse</span>, grey = depends on the application (ν, CTE, conductivity, specific heat, permittivity). Better means higher strength, stiffness, temperature and insulation limits, lower density and cost.</p>
     </div>
-    <div class="key"><span>Italic value = typical, not from the grade's own data</span><span>N/A = no value published</span><span>&gt; = source prints a minimum</span><span>– = not entered</span><span>Click a column header to sort (ascending, descending, off); click more headers to add tie-break sorts</span><span>Cost band = approximate £/kg of a small-lot stock piece, ex VAT: £ under 6, ££ 6 to 12, £££ 12 to 30, ££££ 30 to 70, £££££ over 70. ~ italic = estimate. Not live</span></div>
+    <div class="key"><span>Italic value = typical, not from the grade's own data</span><span>≈ hardness = converted from UTS (estimate)</span><span>N/A = no value published</span><span>&gt; = source prints a minimum</span><span>– = not entered</span><span>Click a column header to sort (ascending, descending, off); click more headers to add tie-break sorts</span><span>Cost band = approximate £/kg of a small-lot stock piece, ex VAT: £ under 6, ££ 6 to 12, £££ 12 to 30, ££££ 30 to 70, £££££ over 70. ~ italic = estimate. Not live</span></div>
   </div>
 
   <div id="library"></div>
@@ -219,14 +219,16 @@
   <div class="mdg-card mdg-footer">
     <p><strong>Not a substitute for MMPDS.</strong> Values were re-keyed by hand from MMPDS-14 design tables<sup><a href="#ref1">1</a></sup> and manufacturer datasheets, converted to metric. MMPDS values are shown for the L (longitudinal) direction with the basis stated (S, A or B); the handbook's full allowables, directions and conditions are not reproduced. For certified or safety-critical structure use MMPDS or the material specification itself.</p>
     <p>Where a grade's own data gives no value (most often G, ν, density, CTE or melting range), a typical value for the material family is used, shown in <span class="typical">italics</span> with its source. CTI values for insulating materials are typical figures per IEC 60112<sup><a href="#ref2">2</a></sup>; verify against the grade's datasheet before relying on a material group. Insulating-material properties are typical datasheet values for the unfilled or named grade at about 23 °C (sources per row); filled and flame-retardant grades differ, and dielectric strength and permittivity depend on thickness and frequency, shown where stated.</p>
+    <p>Hardness is for the stated condition, at the surface on case-hardened and nitrided rows (core and case depth in the detail view). Values marked ≈ are converted from the UTS with ASTM E140<sup><a href="#ref3">3</a></sup> and are estimates; the column sorts by an approximate HB equivalent.</p>
     <p>Cost bands are approximate, small-lot UK stock prices from shop listings where one was found, otherwise estimates (shown with ~). They are a relative guide to material and form, not quotes, and are not live.</p>
     <p style="margin-top:0.75rem;"><strong>Applicable design standards</strong></p>
     <ul class="ref-list">
+      <li id="ref3"><a href="https://webstore.ansi.org/standards/astm/astme14012b">ASTM E140</a> — Standard Hardness Conversion Tables for Metals: Relationship Among Brinell, Vickers, Rockwell, Superficial, Knoop, Scleroscope and Leeb Hardness.</li>
       <li id="ref2"><a href="https://webstore.iec.ch/publication/1191">IEC 60112</a> — Method for the determination of the proof and the comparative tracking indices of solid insulating materials.</li>
       <li id="ref1"><a href="https://www.mmpds.org/">MMPDS-14</a> — Metallic Materials Properties Development and Standardization.</li>
     </ul>
     <p>Per-grade sources are listed in each row's detail view.</p>
-    <p>Last updated: 2026-10-30 &middot; Rev 10</p>
+    <p>Last updated: 2026-11-30 &middot; Rev 11</p>
   </div>
 
 </main>
@@ -258,6 +260,45 @@
     return (Math.abs(m - 1) < 1e-9 ? '10' : (Math.round(m * 100) / 100) + ' × 10') + '<sup>' + e + '</sup>';
   }
   function cond(s) { return s ? ' <span class="na">(' + esc(s) + ')</span>' : ''; }
+  // Hardness: [min, max] per scale, null = open bound. Shown for the stated condition (surface on case-hardened rows).
+  var HSCALES = [['hardness_HB', 'HB'], ['hardness_HRC', 'HRC'], ['hardness_HV', 'HV']];
+  function rng(r, unit) {
+    if (!r) return '';
+    var a = r[0], b = r[1];
+    return (a !== null && b !== null ? (a === b ? a : a + '–' + b) : a !== null ? '≥ ' + a : '≤ ' + b) + ' ' + unit;
+  }
+  function hasHard(g) { return HSCALES.some(function (s) { return g[s[0]]; }); }
+  function hardTxt(g, keys, prefix) {
+    var t = keys.map(function (s) { return rng(g[s[0]], s[1]); }).join(' · ');
+    var typ = keys.some(function (s) { return g.typical && g.typical.indexOf(s[0]) >= 0; });
+    return (g.hardness_est || typ) ? '<span class="typical">' + (g.hardness_est ? '≈ ' : '') + t + '</span>' : t;
+  }
+  function hardPrimary(g) {
+    var hb = g.hardness_HB, top = hb ? (hb[1] !== null ? hb[1] : hb[0]) : null;
+    var s = (hb && (top <= 450 || !g.hardness_HRC)) ? HSCALES[0] : g.hardness_HRC ? HSCALES[1] : g.hardness_HV ? HSCALES[2] : null;
+    return s ? hardTxt(g, [s]) : '<span class="na">–</span>';
+  }
+  function hardAll(g) {
+    if (!hasHard(g)) return '–';
+    return hardTxt(g, HSCALES.filter(function (s) { return g[s[0]]; })) + cond(g.hardness_note ? g.hardness_note.replace(/\.$/, '') : '');
+  }
+  // Approximate HB equivalent for sorting only (ASTM E140 steel table, HRC 20 to 68; HV via HRC).
+  var E140_HB = [226,231,237,243,247,253,258,264,271,279,286,294,301,311,319,327,336,344,353,362,371,381,390,400,409,421,432,443,455,469,481,496,512,525,543,560,577,595,615,634,654,670,688,705,722,739];
+  var E140_HV = [238,243,248,254,260,266,272,279,286,294,302,310,318,327,336,345,354,363,372,382,392,402,412,423,434,446,458,471,484,498,513,528,544,560,577,595,613,633,653,674,697,720,745,772,800,832,865,900,940];
+  function lerp(x, xs, ys) {
+    if (x <= xs[0]) return ys[0];
+    for (var i = 1; i < xs.length; i++) if (x <= xs[i]) return ys[i - 1] + (ys[i] - ys[i - 1]) * (x - xs[i - 1]) / (xs[i] - xs[i - 1]);
+    return ys[ys.length - 1] + (x - xs[xs.length - 1]) * (ys[ys.length - 1] - ys[ys.length - 2]) / (xs[xs.length - 1] - xs[xs.length - 2]);
+  }
+  var HRC_X = E140_HB.map(function (v, i) { return 20 + i; }), HRCV_X = E140_HV.map(function (v, i) { return 20 + i; });
+  function low(r) { return r ? (r[0] !== null ? r[0] : r[1]) : null; }
+  function hbEq(g) {
+    if (g.hardness_HB) return low(g.hardness_HB);
+    if (g.hardness_HRC) return lerp(low(g.hardness_HRC), HRC_X, E140_HB);
+    if (g.hardness_HV) return lerp(lerp(low(g.hardness_HV), E140_HV, HRCV_X), HRC_X, E140_HB);
+    return null;
+  }
+
   function melt(g) {
     if (!g.melting_C) return '–';
     var a = g.melting_C[0], b = g.melting_C[1];
@@ -345,10 +386,13 @@
         ["Poisson's ratio, ν", nc(g, 'poisson', 3)],
         ['Yield strength', g.yield_MPa === null ? '<span class="na">N/A</span>' : ital(g, 'yield_MPa', num(g.yield_MPa, 0)) + ' MPa'],
         ['Ultimate tensile strength', ital(g, 'ultimate_MPa', num(g.ultimate_MPa, 0)) + ' MPa'],
+        ['Hardness', hardAll(g)],
         ['CTE', nc(g, 'cte_um_per_mK', 1) + ' µm/m·K'],
         ['Thermal conductivity', nc(g, 'k_W_per_mK', 1) + ' W/m·K'],
         ['Melting range', g.melting_C ? ital(g, 'melting_C', g.melting_C[0] + '–' + g.melting_C[1] + ' °C') : '–']
       ];
+      if (g.core_hardness_HB) rows.splice(8, 0, ['Core hardness', rng(g.core_hardness_HB, 'HB')]);
+      if (g.case_depth_mm) rows.splice(g.core_hardness_HB ? 9 : 8, 0, ['Case depth', ital(g, 'case_depth_mm', rng(g.case_depth_mm, 'mm')) + cond('process-dependent')]);
       if (typeof g.specific_heat_J_per_kgK === 'number') rows.push(['Specific heat', g.specific_heat_J_per_kgK + ' J/kg·K']);
       if (typeof g.conductivity_pct_IACS === 'number') rows.push(['Electrical conductivity', g.conductivity_pct_IACS + '% IACS']);
       rows.push(['Cost band', typeof g.cost_band === 'number' ? g.cost_band + ' of 5, ' + BANDS[g.cost_band - 1] + (g.cost_est ? ' (estimate)' : '') : '–']);
@@ -398,6 +442,7 @@
         '<td><span class="basis">' + esc(basisOf(g)) + '</span></td>' +
         '<td class="num">' + (g.yield_MPa === null ? '<span class="na">N/A</span>' : ital(g, 'yield_MPa', num(g.yield_MPa, 0))) + '</td>' +
         '<td class="num">' + ital(g, 'ultimate_MPa', num(g.ultimate_MPa, 0)) + '</td>' +
+        '<td class="num" style="white-space:nowrap">' + hardPrimary(g) + '</td>' +
         '<td class="num">' + nc(g, 'E_GPa', 1) + '</td>' +
         '<td class="num">' + nc(g, 'cte_um_per_mK', 1) + '</td>' +
         '<td class="num">' + nc(g, 'density_kg_m3', 0) + '</td>' +
@@ -407,9 +452,9 @@
     return html;
   }
 
-  var MECH_COLS = '<colgroup><col style="width:24%"><col style="width:11%"><col style="width:8%"><col style="width:8%"><col style="width:8%"><col style="width:10%"><col style="width:10%"><col style="width:21%"></colgroup>';
+  var MECH_COLS = '<colgroup><col style="width:20%"><col style="width:10%"><col style="width:7%"><col style="width:7%"><col style="width:10%"><col style="width:7%"><col style="width:10%"><col style="width:10%"><col style="width:19%"></colgroup>';
   var CTI_COLS = '<colgroup><col style="width:19%"><col style="width:8%"><col style="width:7%"><col style="width:7%"><col style="width:7%"><col style="width:7%"><col style="width:7%"><col style="width:9%"><col style="width:9%"><col style="width:20%"></colgroup>';
-  var MECH_FIELDS = [['name', 'Grade and condition', 0], ['basis', 'Basis', 0], ['yield_MPa', 'Yield (MPa)', 1], ['ultimate_MPa', 'UTS (MPa)', 1], ['E_GPa', 'E (GPa)', 1],
+  var MECH_FIELDS = [['name', 'Grade and condition', 0], ['basis', 'Basis', 0], ['yield_MPa', 'Yield (MPa)', 1], ['ultimate_MPa', 'UTS (MPa)', 1], ['hardness', 'Hardness', 1], ['E_GPa', 'E (GPa)', 1],
     ['cte_um_per_mK', 'CTE (µm/m·K)', 1], ['density_kg_m3', 'Density (kg/m³)', 1], ['cost_band', 'Cost band', 1]];
   var CTI_FIELDS = [['name', 'Material and condition', 0], ['basis', 'Basis', 0], ['cti_V', 'CTI (V)', 1], ['cti_group', 'IEC group', 0],
     ['yield_MPa', 'Yield (MPa)', 1], ['ultimate_MPa', 'UTS (MPa)', 1], ['E_GPa', 'E (GPa)', 1], ['cte_um_per_mK', 'CTE (µm/m·K)', 1], ['density_kg_m3', 'Density (kg/m³)', 1], ['cost_band', 'Cost band', 1]];
@@ -422,6 +467,7 @@
     if (k === 'name') return g.grade + ' — ' + (g.condition || '');
     if (k === 'basis') { var i = BASIS_ORDER.indexOf(basisOf(g)); return i < 0 ? BASIS_ORDER.length : i; }
     if (k === 'cti_range' || k === 'cti_group') { var j = CTI_ORDER.indexOf(g.cti_group); return j < 0 ? null : j; }
+    if (k === 'hardness') return hbEq(g);
     return typeof g[k] === 'number' ? g[k] : null;
   }
   function sortList(list, slug) {
@@ -583,7 +629,7 @@
       var html = '<div class="type-group"><h3>' + esc(t.title) + '<span>' + list.length + ' shown</span>' +
         (sorted ? '<button type="button" class="sort-clear mdg-no-print" data-type="' + esc(t.slug) + '">Clear sort</button>' : '') +
         '</h3><div class="tbl-wrap"><table class="mdg-table' + (cti ? ' cti' : '') + '">' +
-        (cti ? CTI_COLS + head(CTI_FIELDS, t.slug) : MECH_COLS + head(MECH_FIELDS, t.slug)) + '<tbody>' + list.map(function (g) { return rowHtml(g, q, cti ? 10 : 8); }).join('') + '</tbody></table></div></div>';
+        (cti ? CTI_COLS + head(CTI_FIELDS, t.slug) : MECH_COLS + head(MECH_FIELDS, t.slug)) + '<tbody>' + list.map(function (g) { return rowHtml(g, q, cti ? 10 : 9); }).join('') + '</tbody></table></div></div>';
       lib.insertAdjacentHTML('beforeend', html);
     });
     if (!shown) lib.innerHTML = '<div class="mdg-card empty">No grade matches. Try a UNS number, EN or DIN designation, or a trade name.</div>';

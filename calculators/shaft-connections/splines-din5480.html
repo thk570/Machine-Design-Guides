@@ -296,8 +296,9 @@
       <li id="ref1">Spline Data — DIN 5480 (internal spreadsheet; 60&times;1.5&times;38, 85&times;1.5&times;55, 60&times;2.5&times;22 and 70&times;1.25&times;54 versions) — geometry, tolerances, measuring dimensions and drawing-data layout.</li>
       <li id="ref2">Spline Stress Calculations — DIN 5480 (internal spreadsheet) — stress equations, factor and allowable tables. The sheet cites Machinery's Handbook 27th ed., Gears, Splines and Cams (pp. 2169–2174) and D. W. Dudley, <em>When Splines Need Stress Control</em>; neither opened for this page. The sheet applies Le even where the spline is shorter; this page uses the smaller of L and Le.</li>
       <li id="ref3">DIN 5480-1:2006-03 (PDF supplied) — Tables 4, 7, 9; DIN 5480-2:2006-05 (English translation read via <a href="https://www.scribd.com/document/379274426/DIN-5480-2">scribd.com</a>) — Tables 2–33 preferred sizes, pin diameters DM, teeth measured k and Wk reliability flags. Wk calculated, matching table values to 0.002 mm.</li>
+      <li id="ref4"><a href="https://help.autodesk.com/cloudhelp/2025/ENU/Inventor-Help/files/GUID-FE85E395-1D84-4501-9D74-319CAD51A8B0.htm">Allowable Shear Stresses for Involute Splines</a>, <a href="https://help.autodesk.com/cloudhelp/2026/ENU/Inventor-Help/files/GUID-8CF3131F-5FF5-4CE1-AC20-1059DCF4C6AB.htm">Compressive</a>, <a href="https://help.autodesk.com/cloudhelp/2025/ENU/Inventor-Help/files/GUID-7375A323-AC66-42D7-AB66-77A93035E459.htm">Tensile</a> — help.autodesk.com (Table 11 allowables, used to check the internal sheet's values; held in <code>data/materials.js</code>).</li>
     </ol>
-    <p>Last updated: 2026-11-27 &middot; Rev 6</p>
+    <p>Last updated: 2026-11-30 &middot; Rev 7</p>
   </div>
 </main>
 
@@ -371,20 +372,6 @@ function splineData(p) {
 }
 
 // ---------- stress check (port of "Spline Stress Calculations" sheet; Machinery's Handbook method) ----------
-// ===== TEMPORARY HARD-CODED MATERIALS: remove once data/materials.js carries these properties =====
-// The six recommended materials (Machinery's Handbook Table 11, allowable stresses in ksi) are held here because the shared library has no
-// spline allowables or hardness field yet. Library steels are mapped onto these rows by the page (see splineBand) and take their values from here.
-// Properties needed from the library to retire this block: hardness (HB / HRC) and, per grade or band, allowable shear, compressive
-// (straight and crowned) and tensile stress.
-const MATERIALS = [   // Table 11 – ksi: shear, compressive straight, crowned, tensile (null = no value)
-  { id: 'case',    label: 'Case-hardened steel, 58–63 HRC',                   sh: 50, cs: 5,   cc: 20,   t: 55 },
-  { id: 'st160',   label: 'Steel, 160–200 HB',                                sh: 20, cs: 1.5, cc: 6,    t: 22 },
-  { id: 'st230',   label: 'Steel, 230–260 HB',                                sh: 30, cs: 2,   cc: 8,    t: 32 },
-  { id: 'st302',   label: 'Steel, 302–351 HB (33–38 HRC)',                    sh: 40, cs: 3,   cc: 12,   t: 45 },
-  { id: 'surf',    label: 'Surface-hardened steel, 48–53 HRC',                sh: 40, cs: 4,   cc: 16,   t: 45 },
-  { id: 'thru',    label: 'Through-hardened steel (aircraft quality), 42–46 HRC', sh: 45, cs: null, cc: null, t: 50 },
-];
-// ===== end of temporary hard-coded materials =====
 const KSI = 145.038;
 function stressCheck(q) {
   const T = q.T, Ka = q.Ka, Km = q.Km, Kf = q.Kf, Kw = q.Kw;
@@ -414,11 +401,9 @@ function stressCheck(q) {
   const tens0 = Ka * Km * (S1 + S3) + S2;
   const m = q.mat;
   const rows = [];
-  const add = (key, name, sub, val, allowKsi) => {
-    const allow = allowKsi == null ? null : allowKsi * 1000 / KSI;
-    const ksi = val * KSI / 1000;
+  const add = (key, name, sub, val, allow) => {   // allow in MPa (library, Table 11); null = no value
     rows.push({ key, name, sub, stress: val, allow, sf: allow == null ? null : allow / val,
-      pass: allowKsi == null ? null : ksi < allowKsi });
+      pass: allow == null ? null : val < allow });
   };
   add('rs', 'Shear at roots of external teeth', 'Short term', root0 * Ka / KfS, m.sh);
   add('rf', 'Shear at roots of external teeth', 'Fatigue', root0 * Ka / Kf, m.sh);
@@ -433,7 +418,7 @@ function stressCheck(q) {
     minCrown: 0.5 * q.L * Math.tan(q.misalign * RAD),
     allPass: rows.every(r => r.pass !== false), nFail: rows.filter(r => r.pass === false).length };
 }
-if (false && typeof module !== 'undefined') module.exports = { splineData, stressCheck, MATERIALS };
+if (false && typeof module !== 'undefined') module.exports = { splineData, stressCheck };
 
 const mdgCmp = (a, b) => String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
 const $ = id => document.getElementById(id);
@@ -446,21 +431,15 @@ const FIELDS = {
   find:  [['fT','Torque, T','N·m',10],['fN','Max. speed, n','rpm',100],['fL','Full spline length, L','mm',1],['fRatio','Length ratio, L/dB','',0.1],['fOD','Hub OD ratio, Doi/dB','',0.05],['fBore','Bore ratio, Dh/dB (0 = solid)','',0.05],['fMin','Min. dB (blank = none)','mm',1],['fMax','Max. dB (blank = none)','mm',1]],
   geo:   [['t','Tooth thickness, t','mm',0.001],['Dti','Hub tip dia., Dti','mm',0.01],['Dri','Hub root dia., Dri','mm',0.01],['Dte','Shaft tip dia., Dte','mm',0.01],['Dre','Shaft root dia., Dre','mm',0.01],['Dh','Hollow shaft ID, Dh','mm',0.5],['Doi','Hub outer dia., Doi','mm',0.5]],
 };
-// Shared-library steels mapped onto Table 11: hardness estimated from UTS (HB ≈ UTS/3.45), then the highest band whose lower bound it reaches.
-const HB_FROM_UTS = 3.45;
-function splineBand(uts) {
-  const hb = uts / HB_FROM_UTS;
-  if (hb < 160) return null;                        // below Table 11
-  if (uts >= 1370) return 'thru';                   // about 42 HRC and up; Table 11 has no harder through-hardened row
-  return hb >= 302 ? 'st302' : hb >= 230 ? 'st230' : 'st160';
-}
-const BAND_LABEL = { st160:'Steel, 160–200 HB', st230:'Steel, 230–260 HB', st302:'Steel, 302–351 HB', thru:'Through-hardened steel, 42–46 HRC' };
-const LIBMAT = { types: window.MDG_MATERIALS.types, list: [] };
-window.MDG_MATERIALS.grades.forEach(g => {
-  const band = splineBand(g.ultimate_MPa), b = MATERIALS.find(m => m.id === band);
-  if (b) LIBMAT.list.push({ ...b, id: 'lib:' + g.id, type: g.type, band, uts: g.ultimate_MPa, hb: g.ultimate_MPa / HB_FROM_UTS, label: `${g.grade}, ${g.condition}` });
-});
-const matById = id => MATERIALS.find(m => m.id === id) || LIBMAT.list.find(m => m.id === id) || MATERIALS[0];
+// Materials: shared-library steels carrying a `spline` tag (Machinery's Handbook Table 11 class and allowables in MPa).
+const HSC = [['hardness_HB','HB'],['hardness_HRC','HRC'],['hardness_HV','HV']];
+const hRng = r => r[0] != null && r[1] != null ? (r[0] === r[1] ? r[0] : r[0] + '–' + r[1]) : r[0] != null ? '≥ ' + r[0] : '≤ ' + r[1];
+const hardText = g => HSC.filter(([k]) => g[k]).map(([k, u]) => hRng(g[k]) + ' ' + u).join(' / ') || 'no hardness entered';
+const MATS = window.MDG_MATERIALS.grades.filter(g => g.spline).map(g => ({ id: g.id, cls: g.spline.class, label: `${g.grade}, ${g.condition}`,
+  sh: g.spline.shear_MPa, cs: g.spline.comp_straight_MPa, cc: g.spline.comp_crowned_MPa, t: g.spline.tensile_MPa,
+  hard: hardText(g), est: !!g.hardness_est }));
+const CLASSES = [...new Set(MATS.map(m => m.cls))].sort(mdgCmp);
+const matById = id => MATS.find(m => m.id === id) || MATS.find(m => m.id === BASE.mat) || MATS[0];
 function renderFields() {
   for (const [grp, list] of Object.entries(FIELDS)) {
     $('f-' + grp).innerHTML = list.map(([id, lab, unit, step]) =>
@@ -483,10 +462,9 @@ function renderFields() {
   $('type').innerHTML = ['Fixed','Flexible'].map(k => `<option>${k}</option>`).join('');
   $('crowned').innerHTML = ['No','Yes'].map(k => `<option>${k}</option>`).join('');
   const grp = (t, items) => items.length ? `<optgroup label="${t}">${items.map(m => `<option value="${m.id}">${m.label}</option>`).join('')}</optgroup>` : '';
-  $('mat').innerHTML = grp('Table 11 materials (recommended)', MATERIALS.slice().sort((a, b) => mdgCmp(a.label, b.label))) +
-    LIBMAT.types.map(t => grp(t.title + ' — shared library', LIBMAT.list.filter(m => m.type === t.slug))).join('');
+  $('mat').innerHTML = CLASSES.map(c => grp(c, MATS.filter(m => m.cls === c).sort((a, b) => mdgCmp(a.label, b.label)))).join('');
 }
-const BASE = { fLen:'L', fT:2200, fN:7500, fL:45, fRatio:1, fOD:1.5, fBore:0, fMin:'', fMax:'', fit:'fine-free', tolH:'8H', tolS:'8f', method:'Not specified', T:2200, n:7500, L:45, Ka:1.5, Km:1, Kf:0.2, Kw:0.5, type:'Flexible', crowned:'No', misalign:1, crownH:0.03, Dh:55, Doi:100, mat:'case', link:false };
+const BASE = { fLen:'L', fT:2200, fN:7500, fL:45, fRatio:1, fOD:1.5, fBore:0, fMin:'', fMax:'', fit:'fine-free', tolH:'8H', tolS:'8f', method:'Not specified', T:2200, n:7500, L:45, Ka:1.5, Km:1, Kf:0.2, Kw:0.5, type:'Flexible', crowned:'No', misalign:1, crownH:0.03, Dh:55, Doi:100, mat:'steel-16mncr5-case', link:false };
 const DEFAULTS = { ...BASE, dref:85, m:1.5, z:55, t:2.775, Dti:82, Dri:85.2, Dte:84.6, Dre:81.5, Dh:55, Doi:100 };
 const IDS = Object.values(FIELDS).flat().map(f => f[0]).concat(['method','type','crowned','mat','fLen']);
 let showAll = false;
@@ -578,9 +556,7 @@ function updateMain() {
 
   // ---- stress check ----
   const mat = matById($('mat').value);
-  $('mat-note').textContent = mat.band
-    ? `Shared library steel: UTS ${mat.uts} MPa ≈ ${f(mat.hb, 0)} HB, so Table 11 row "${BAND_LABEL[mat.band]}" applies${mat.cs == null ? ' (no compressive allowable, compression checks N/A)' : ''}${mat.uts > 1510 ? '; above 46 HRC, so the band is extrapolated' : ''}. Confirm hardness on the drawing.`
-    : 'Table 11 values, hard-coded in this page for now. Library steels are listed below, mapped by strength; non-steels have no Table 11 values.';
+  $('mat-note').innerHTML = `Materials from the shared library, grouped by Table 11 row<sup><a href="#ref4">4</a></sup>. ${mat.est ? '≈ ' : ''}${mat.hard} maps to "${mat.cls}"${mat.cs == null ? ' (no compressive allowable, compression checks N/A)' : ''}; confirm hardness on the drawing.`;
   const q = { T:num('T'), n:num('n'), L:num('L'), Dref:p.dref, m:p.m, N:p.z, phi:p.alpha, t:num('t'), Dti:num('Dti'), Dri:num('Dri'), Dte:num('Dte'), Dre:num('Dre'), Dh:num('Dh'), Doi:num('Doi'),
     Ka:num('Ka'), Km:flex ? num('Km') : 1, Kf:num('Kf'), Kw:num('Kw'), type:$('type').value, crowned, misalign:num('misalign'), crownH:num('crownH'), mat };
   if (!(q.T > 0 && q.L > 0 && q.t > 0 && q.Kf > 0 && q.Kw > 0 && q.Dte > q.Dti && q.Doi > q.Dri && q.Dre > q.Dh)) { $('banner').innerHTML = '<div class="warn">Check the load and geometry inputs.</div>'; $('t-res').innerHTML = ''; return; }
@@ -695,8 +671,8 @@ function renderRef() {
     '<h3>Km — flexible splines, by misalignment and face width</h3>' + t(['Misalignment (in/in)','½ in','1 in','2 in','4 in'],[['0.001',1,1,1,1.5],['0.002',1,1,1.5,2],['0.004',1,1.5,2,2.5],['0.008',1.5,2,2.5,3]]) +
     '<h3>Kf — fatigue life factor</h3>' + t(['Torque cycles','Unidirectional','Fully reversed'],[['1,000',1.8,1.8],['10,000',1.0,1.0],['100,000',0.5,0.4],['1,000,000',0.4,0.3],['10,000,000',0.3,0.2]]) +
     '<h3>Kw — wear life factor (flexible splines)</h3>' + t(['Revolutions','Kw'],[['10,000',4.0],['100,000',2.8],['1,000,000',2.0],['10,000,000',1.4],['100,000,000',1.0],['1,000,000,000',0.7],['10,000,000,000',0.5]]) +
-    '<h3>Allowable stress (ksi), Table 11 — hard-coded</h3>' + t(['Material','Shear','Compression, straight','Compression, crowned','Tensile'],
-      MATERIALS.slice().sort((a,b)=>mdgCmp(a.label,b.label)).map(m => [m.label, m.sh, m.cs ?? '—', m.cc ?? '—', m.t]));
+    '<h3>Allowable stress (MPa), Table 11 — from the shared library</h3>' + t(['Material','Shear','Compression, straight','Compression, crowned','Tensile'],
+      CLASSES.map(c => MATS.find(m => m.cls === c)).map(m => [m.cls, ...[m.sh, m.cs, m.cc, m.t].map(v => v == null ? '—' : v.toFixed(1))]));
 }
 renderFields(); renderRef();
 document.body.addEventListener('input', e => { if (e.target.id !== 'mdg-theme-toggle' && e.target.tagName !== 'SELECT') update(); });

@@ -25,7 +25,20 @@
 // 3 12-30, 4 30-70, 5 over 70); `cost_est` true marks an estimate with no source price; `cost_note` says how
 // it was set; `cost_ref` is the price source. Cost bands are not live and need re-checking from time to time.
 // Pages must tolerate any optional field being absent. A grade with no published yield strength (hardened
-// M2) has `"yield_MPa": null`; consumers must treat null as "N/A", never as zero.
+// M2) has `"yield_MPa": null`; consumers must treat null as "N/A", never as zero. A few as-supplied steels
+// (annealed carburising grades) have `"ultimate_MPa": null` because no strength is published.
+//
+// Hardness (optional, metals): `hardness_HB`, `hardness_HRC`, `hardness_HV` as [min, max] for the stated condition
+// (null = open bound, min = max for a single value). On case-hardened and nitrided rows they are the surface values,
+// with `core_hardness_HB` and `case_depth_mm` ([min, max]). `hardness_est: true` = converted from the UTS with the
+// ASTM E140 approximate tensile column (an estimate); `hardness_note` gives context (minimum, surface, test load).
+// Hardness keys may appear in `typical`.
+//
+// `spline` (optional, not shown on the Material Library page) marks the carbon and alloy steels the Involute Splines
+// page lists: `class` is the Machinery's Handbook Table 11 row (Dudley) the grade maps to by its minimum hardness,
+// with that row's allowable `shear_MPa`, `comp_straight_MPa`, `comp_crowned_MPa` and `tensile_MPa`, converted from ksi
+// (null = no value in Table 11). Values from the internal Spline Stress Calculations sheet (which cites Machinery's
+// Handbook 27th ed.), checked against the Autodesk Inventor involute-spline help tables.
 //
 // Order: grades are kept sorted alphanumerically within each type (grade, then condition) — pages
 // render in file order, so insert new grades in sequence. Insulating materials stay ordered by CTI
@@ -80,6 +93,10 @@ window.MDG_MATERIALS = {
       "poisson": 0.36,
       "yield_MPa": 1379,
       "ultimate_MPa": 1655,
+      "hardness_HB": [460, 460],
+      "hardness_HRC": [48, 48],
+      "hardness_est": true,
+      "hardness_note": "Estimate, converted from the UTS (ASTM E140).",
       "cte_um_per_mK": 12.6,
       "k_W_per_mK": 25,
       "melting_C": [1420, 1460],
@@ -89,7 +106,8 @@ window.MDG_MATERIALS = {
       "cost_note": "Estimate. Aerospace bar, about £15 to 30/kg.",
       "notes": "Bar and forging; transverse (T) values, no L printed. CTE and k are typical H13 values (Uddeholm); melting range is typical for steel.",
       "refs": [
-        {"label": "MMPDS-14 Table 2.4.1.0(c)", "url": "https://www.mmpds.org/"}
+        {"label": "MMPDS-14 Table 2.4.1.0(c)", "url": "https://www.mmpds.org/"},
+        {"label": "ASTM E140 conversion via threadcheck.com, UTS to hardness (estimate)", "url": "https://www.threadcheck.com/astm-hardness-conversion-chart/technicalinfo/"}
       ]
     },
     {
@@ -106,6 +124,10 @@ window.MDG_MATERIALS = {
       "poisson": 0.36,
       "yield_MPa": 1482,
       "ultimate_MPa": 1793,
+      "hardness_HB": [489, 489],
+      "hardness_HRC": [51, 51],
+      "hardness_est": true,
+      "hardness_note": "Estimate, converted from the UTS (ASTM E140).",
       "cte_um_per_mK": 12.6,
       "k_W_per_mK": 25,
       "melting_C": [1420, 1460],
@@ -115,7 +137,8 @@ window.MDG_MATERIALS = {
       "cost_note": "Estimate. Aerospace bar, about £15 to 30/kg.",
       "notes": "Bar and forging; L and T equal (L for area up to 161 cm²). CTE and k are typical H13 values (Uddeholm); melting range is typical for steel.",
       "refs": [
-        {"label": "MMPDS-14 Table 2.4.1.0(c)", "url": "https://www.mmpds.org/"}
+        {"label": "MMPDS-14 Table 2.4.1.0(c)", "url": "https://www.mmpds.org/"},
+        {"label": "ASTM E140 conversion via threadcheck.com, UTS to hardness (estimate)", "url": "https://www.threadcheck.com/astm-hardness-conversion-chart/technicalinfo/"}
       ]
     },
     {
@@ -132,6 +155,10 @@ window.MDG_MATERIALS = {
       "poisson": 0.36,
       "yield_MPa": 1655,
       "ultimate_MPa": 1931,
+      "hardness_HB": [521, 521],
+      "hardness_HRC": [53, 53],
+      "hardness_est": true,
+      "hardness_note": "Estimate, converted from the UTS (ASTM E140).",
       "cte_um_per_mK": 12.6,
       "k_W_per_mK": 25,
       "melting_C": [1420, 1460],
@@ -141,7 +168,266 @@ window.MDG_MATERIALS = {
       "cost_note": "Estimate. Aerospace bar, about £15 to 30/kg.",
       "notes": "Bar and forging; transverse (T) values. CTE and k are typical H13 values (Uddeholm); melting range is typical for steel.",
       "refs": [
-        {"label": "MMPDS-14 Table 2.4.1.0(c)", "url": "https://www.mmpds.org/"}
+        {"label": "MMPDS-14 Table 2.4.1.0(c)", "url": "https://www.mmpds.org/"},
+        {"label": "ASTM E140 conversion via threadcheck.com, UTS to hardness (estimate)", "url": "https://www.threadcheck.com/astm-hardness-conversion-chart/technicalinfo/"}
+      ]
+    },
+    {
+      "id": "steel-16mncr5-case",
+      "type": "steel-carbon-alloy",
+      "grade": "16MnCr5",
+      "condition": "Case hardened (carburised, tempered 150 to 200 °C), core 30 mm",
+      "designation": "EN ISO 683-3",
+      "basis": "Datasheet",
+      "aka": "1.7131; 16MC5 (AFNOR)",
+      "similar": "AISI 5115",
+      "density_kg_m3": 7850,
+      "E_GPa": 210,
+      "G_GPa": 80,
+      "poisson": 0.31,
+      "yield_MPa": 490,
+      "ultimate_MPa": 740,
+      "hardness_HRC": [60.5, 62],
+      "hardness_note": "Surface (carburised case).",
+      "core_hardness_HB": [224, 311],
+      "case_depth_mm": [0.5, 5],
+      "spline": {"class": "Case-hardened steel, 58–63 HRC", "shear_MPa": 344.7372, "comp_straight_MPa": 34.4737, "comp_crowned_MPa": 137.8949, "tensile_MPa": 379.2110},
+      "cte_um_per_mK": 11.1,
+      "k_W_per_mK": 41,
+      "melting_C": [1420, 1460],
+      "specific_heat_J_per_kgK": 460,
+      "typical": ["poisson", "melting_C", "case_depth_mm"],
+      "cost_band": 1,
+      "cost_est": true,
+      "cost_note": "Estimate by comparison with similar library grades; no price checked.",
+      "notes": "Core Rm 740 to 1030 MPa at 30 mm (UNI 7846 reference values, blank hardened). Surface HRC from the tempering table at 150 to 200 °C.",
+      "refs": [
+        {"label": "Lucefin, 16MnCr5 technical card", "url": "https://lucefin.com/eeloavys/2025/01/ENG-16MnCr5.pdf"},
+        {"label": "Open University, carburising (typical case depths)", "url": "https://www.open.edu/openlearn/science-maths-technology/engineering-technology/manupedia/carbonitriding/carburising", "typical": true}
+      ]
+    },
+    {
+      "id": "steel-16mncr5-a",
+      "type": "steel-carbon-alloy",
+      "grade": "16MnCr5",
+      "condition": "Soft annealed (+A) or as rolled, 10 to 100 mm",
+      "designation": "EN ISO 683-3",
+      "basis": "Datasheet",
+      "aka": "1.7131; 16MC5 (AFNOR)",
+      "similar": "AISI 5115",
+      "density_kg_m3": 7850,
+      "E_GPa": 210,
+      "G_GPa": 80,
+      "poisson": 0.31,
+      "yield_MPa": 350,
+      "ultimate_MPa": 560,
+      "hardness_HB": [null, 207],
+      "hardness_note": "+A maximum.",
+      "cte_um_per_mK": 11.1,
+      "k_W_per_mK": 41,
+      "melting_C": [1420, 1460],
+      "specific_heat_J_per_kgK": 460,
+      "typical": ["poisson", "melting_C"],
+      "cost_band": 1,
+      "cost_est": true,
+      "cost_note": "Estimate by comparison with similar library grades; no price checked.",
+      "notes": "Strength is the Lucefin as-rolled range (Rm 560 to 720); +A hardness is the EN ISO 683-3 maximum.",
+      "refs": [
+        {"label": "Lucefin, 16MnCr5 technical card", "url": "https://lucefin.com/eeloavys/2025/01/ENG-16MnCr5.pdf"}
+      ]
+    },
+    {
+      "id": "steel-18crnimo7-6-case",
+      "type": "steel-carbon-alloy",
+      "grade": "18CrNiMo7-6",
+      "condition": "Case hardened (carburised, tempered), core 12 to 30 mm",
+      "designation": "EN ISO 683-3",
+      "basis": "Datasheet",
+      "aka": "1.6587; 17CrNiMo6 (DIN 17210)",
+      "similar": "820A16 (BS); AISI/SAE 4820",
+      "density_kg_m3": 7850,
+      "E_GPa": 210,
+      "G_GPa": 80,
+      "poisson": 0.31,
+      "yield_MPa": 785,
+      "ultimate_MPa": 1080,
+      "hardness_HRC": [60, 63],
+      "hardness_note": "Surface (carburised case).",
+      "core_hardness_HB": [327, 384],
+      "case_depth_mm": [0.5, 5],
+      "spline": {"class": "Case-hardened steel, 58–63 HRC", "shear_MPa": 344.7372, "comp_straight_MPa": 34.4737, "comp_crowned_MPa": 137.8949, "tensile_MPa": 379.2110},
+      "cte_um_per_mK": 11.1,
+      "k_W_per_mK": 38,
+      "melting_C": [1420, 1460],
+      "specific_heat_J_per_kgK": 460,
+      "typical": ["poisson", "melting_C", "case_depth_mm"],
+      "cost_band": 2,
+      "cost_est": true,
+      "cost_note": "Estimate by comparison with similar library grades; no price checked.",
+      "notes": "Core Rm 1080 to 1320 MPa at 12 to 30 mm (Stahlschlüssel). Surface 60 to 63 HRC after carburising.",
+      "refs": [
+        {"label": "Lucefin, 18CrNiMo7-6 technical card", "url": "https://lucefin.com/eeloavys/2025/01/ENG-18CrNiMo7-6.pdf"},
+        {"label": "Open University, carburising (typical case depths)", "url": "https://www.open.edu/openlearn/science-maths-technology/engineering-technology/manupedia/carbonitriding/carburising", "typical": true}
+      ]
+    },
+    {
+      "id": "steel-18crnimo7-6-a",
+      "type": "steel-carbon-alloy",
+      "grade": "18CrNiMo7-6",
+      "condition": "Soft annealed (+A)",
+      "designation": "EN ISO 683-3",
+      "basis": "Datasheet",
+      "aka": "1.6587; 17CrNiMo6 (DIN 17210)",
+      "similar": "820A16 (BS); AISI/SAE 4820",
+      "density_kg_m3": 7850,
+      "E_GPa": 210,
+      "G_GPa": 80,
+      "poisson": 0.31,
+      "yield_MPa": null,
+      "ultimate_MPa": 770,
+      "hardness_HB": [null, 229],
+      "hardness_note": "+A maximum; typical 170 to 200.",
+      "cte_um_per_mK": 11.1,
+      "k_W_per_mK": 38,
+      "melting_C": [1420, 1460],
+      "specific_heat_J_per_kgK": 460,
+      "typical": ["poisson", "melting_C"],
+      "cost_band": 2,
+      "cost_est": true,
+      "cost_note": "Estimate by comparison with similar library grades; no price checked.",
+      "notes": "UTS is the Abrams approximate as-received value.",
+      "refs": [
+        {"label": "Lucefin, 18CrNiMo7-6 technical card", "url": "https://lucefin.com/eeloavys/2025/01/ENG-18CrNiMo7-6.pdf"},
+        {"label": "Abrams Industries, 1.6587 (as received)", "url": "https://files.abrams-industries.com/steel/en_eu/1.6587.pdf"}
+      ]
+    },
+    {
+      "id": "steel-20mncr5-case",
+      "type": "steel-carbon-alloy",
+      "grade": "20MnCr5",
+      "condition": "Case hardened (carburised, tempered 150 to 200 °C), core 30 mm",
+      "designation": "EN ISO 683-3",
+      "basis": "Datasheet",
+      "aka": "1.7147; 20MC5 (AFNOR); EC100",
+      "similar": "AISI/SAE 5120",
+      "density_kg_m3": 7850,
+      "E_GPa": 210,
+      "G_GPa": 80,
+      "poisson": 0.31,
+      "yield_MPa": 690,
+      "ultimate_MPa": 930,
+      "hardness_HRC": [60.5, 63],
+      "hardness_note": "Surface (carburised case).",
+      "core_hardness_HB": [278, 363],
+      "case_depth_mm": [0.5, 5],
+      "spline": {"class": "Case-hardened steel, 58–63 HRC", "shear_MPa": 344.7372, "comp_straight_MPa": 34.4737, "comp_crowned_MPa": 137.8949, "tensile_MPa": 379.2110},
+      "cte_um_per_mK": 11.1,
+      "k_W_per_mK": 41,
+      "melting_C": [1420, 1460],
+      "specific_heat_J_per_kgK": 460,
+      "typical": ["poisson", "melting_C", "case_depth_mm"],
+      "cost_band": 1,
+      "cost_est": true,
+      "cost_note": "Estimate by comparison with similar library grades; no price checked.",
+      "notes": "Core Rm 930 to 1230 MPa at 30 mm (UNI 7846 reference values, blank hardened). Surface HRC from the tempering table at 150 to 200 °C.",
+      "refs": [
+        {"label": "Lucefin, 20MnCr5 technical card", "url": "https://lucefin.com/eeloavys/2025/01/ENG-20MnCr5.pdf"},
+        {"label": "Open University, carburising (typical case depths)", "url": "https://www.open.edu/openlearn/science-maths-technology/engineering-technology/manupedia/carbonitriding/carburising", "typical": true}
+      ]
+    },
+    {
+      "id": "steel-20mncr5-a",
+      "type": "steel-carbon-alloy",
+      "grade": "20MnCr5",
+      "condition": "Soft annealed (+A)",
+      "designation": "EN ISO 683-3",
+      "basis": "Datasheet",
+      "aka": "1.7147; 20MC5 (AFNOR); EC100",
+      "similar": "AISI/SAE 5120",
+      "density_kg_m3": 7850,
+      "E_GPa": 210,
+      "G_GPa": 80,
+      "poisson": 0.31,
+      "yield_MPa": null,
+      "ultimate_MPa": null,
+      "hardness_HB": [null, 217],
+      "hardness_note": "+A maximum.",
+      "cte_um_per_mK": 11.1,
+      "k_W_per_mK": 41,
+      "melting_C": [1420, 1460],
+      "specific_heat_J_per_kgK": 460,
+      "typical": ["poisson", "melting_C"],
+      "cost_band": 1,
+      "cost_est": true,
+      "cost_note": "Estimate by comparison with similar library grades; no price checked.",
+      "notes": "No strength published for +A; hardness is the ISO 683-3 maximum.",
+      "refs": [
+        {"label": "Lucefin, 20MnCr5 technical card", "url": "https://lucefin.com/eeloavys/2025/01/ENG-20MnCr5.pdf"}
+      ]
+    },
+    {
+      "id": "steel-31crmov9-qt-nit",
+      "type": "steel-carbon-alloy",
+      "grade": "31CrMoV9",
+      "condition": "+QT 40 to 100 mm, gas nitrided",
+      "designation": "EN 10085",
+      "basis": "Spec min",
+      "aka": "1.8519",
+      "density_kg_m3": 7850,
+      "E_GPa": 200,
+      "G_GPa": 78,
+      "poisson": 0.29,
+      "yield_MPa": 800,
+      "ultimate_MPa": 1000,
+      "hardness_HV": [650, 800],
+      "hardness_note": "Surface, HV 0.5, depends on nitriding temperature.",
+      "core_hardness_HB": [300, 300],
+      "case_depth_mm": [0.05, 0.5],
+      "spline": {"class": "Surface-hardened steel, 48–53 HRC", "shear_MPa": 275.7898, "comp_straight_MPa": 27.5790, "comp_crowned_MPa": 110.3159, "tensile_MPa": 310.2635},
+      "cte_um_per_mK": 12.3,
+      "k_W_per_mK": 25.7,
+      "melting_C": [1420, 1460],
+      "typical": ["density_kg_m3", "E_GPa", "G_GPa", "poisson", "cte_um_per_mK", "melting_C", "case_depth_mm"],
+      "cost_band": 2,
+      "cost_est": true,
+      "cost_note": "Estimate by comparison with similar library grades; no price checked.",
+      "notes": "Core strength is the +QT minimum. Physical values except k are the library 4340 values.",
+      "refs": [
+        {"label": "Swiss Steel Group, 31CrMoV9 data sheet", "url": "https://swisssteel-group.com/content-media/documents/Data-Sheets/Engineering-Steel/31CrMoV9_en.pdf"},
+        {"label": "Dörrenberg, 1.8519 data sheet", "url": "https://doerrenberg.de/fileadmin/special_steel/files/pdf_en_products_neues_Design/1.8519_en.pdf"},
+        {"label": "West Yorkshire Steel, nitriding steel (case depth)", "url": "https://www.westyorkssteel.com/files/nitriding-steel.pdf", "typical": true}
+      ]
+    },
+    {
+      "id": "steel-31crmov9-qt",
+      "type": "steel-carbon-alloy",
+      "grade": "31CrMoV9",
+      "condition": "+QT, 40 to 100 mm",
+      "designation": "EN 10085",
+      "basis": "Spec min",
+      "aka": "1.8519",
+      "density_kg_m3": 7850,
+      "E_GPa": 200,
+      "G_GPa": 78,
+      "poisson": 0.29,
+      "yield_MPa": 800,
+      "ultimate_MPa": 1000,
+      "hardness_HB": [300, 300],
+      "hardness_HRC": [32, 32],
+      "hardness_est": true,
+      "hardness_note": "Estimate, converted from the UTS (ASTM E140); +A is 248 HB max.",
+      "spline": {"class": "Steel, 230–260 HB", "shear_MPa": 206.8423, "comp_straight_MPa": 13.7895, "comp_crowned_MPa": 55.1580, "tensile_MPa": 220.6318},
+      "cte_um_per_mK": 12.3,
+      "k_W_per_mK": 25.7,
+      "melting_C": [1420, 1460],
+      "typical": ["density_kg_m3", "E_GPa", "G_GPa", "poisson", "cte_um_per_mK", "melting_C"],
+      "cost_band": 2,
+      "cost_est": true,
+      "cost_note": "Estimate by comparison with similar library grades; no price checked.",
+      "notes": "Rm 1000 to 1200 MPa. Physical values except k are the library 4340 values.",
+      "refs": [
+        {"label": "Dörrenberg, 1.8519 data sheet", "url": "https://doerrenberg.de/fileadmin/special_steel/files/pdf_en_products_neues_Design/1.8519_en.pdf"},
+        {"label": "ASTM E140 conversion via threadcheck.com, UTS to hardness (estimate)", "url": "https://www.threadcheck.com/astm-hardness-conversion-chart/technicalinfo/"}
       ]
     },
     {
@@ -159,6 +445,10 @@ window.MDG_MATERIALS = {
       "poisson": 0.32,
       "yield_MPa": 1517,
       "ultimate_MPa": 1862,
+      "hardness_HB": [507, 507],
+      "hardness_HRC": [52, 52],
+      "hardness_est": true,
+      "hardness_note": "Estimate, converted from the UTS (ASTM E140).",
       "cte_um_per_mK": 12.3,
       "k_W_per_mK": 44.5,
       "melting_C": [1420, 1460],
@@ -168,7 +458,8 @@ window.MDG_MATERIALS = {
       "cost_note": "Estimate. Vacuum-melted aerospace bar, about £30 to 60/kg.",
       "notes": "Vacuum-melted only; section to 127 mm oil quench. CTE, k and melting range are typical values from the library's AISI 4340 normalized entry.",
       "refs": [
-        {"label": "MMPDS-14 Table 2.3.1.0(f1)", "url": "https://www.mmpds.org/"}
+        {"label": "MMPDS-14 Table 2.3.1.0(f1)", "url": "https://www.mmpds.org/"},
+        {"label": "ASTM E140 conversion via threadcheck.com, UTS to hardness (estimate)", "url": "https://www.threadcheck.com/astm-hardness-conversion-chart/technicalinfo/"}
       ]
     },
     {
@@ -186,6 +477,10 @@ window.MDG_MATERIALS = {
       "poisson": 0.32,
       "yield_MPa": 1586,
       "ultimate_MPa": 1931,
+      "hardness_HB": [521, 521],
+      "hardness_HRC": [53, 53],
+      "hardness_est": true,
+      "hardness_note": "Estimate, converted from the UTS (ASTM E140).",
       "cte_um_per_mK": 12.3,
       "k_W_per_mK": 44.5,
       "melting_C": [1420, 1460],
@@ -195,7 +490,71 @@ window.MDG_MATERIALS = {
       "cost_note": "Estimate. Vacuum-melted aerospace bar, about £30 to 60/kg.",
       "notes": "Vacuum-melted only; section to 127 mm oil quench. CTE, k and melting range are typical values from the library's AISI 4340 normalized entry.",
       "refs": [
-        {"label": "MMPDS-14 Table 2.3.1.0(f1)", "url": "https://www.mmpds.org/"}
+        {"label": "MMPDS-14 Table 2.3.1.0(f1)", "url": "https://www.mmpds.org/"},
+        {"label": "ASTM E140 conversion via threadcheck.com, UTS to hardness (estimate)", "url": "https://www.threadcheck.com/astm-hardness-conversion-chart/technicalinfo/"}
+      ]
+    },
+    {
+      "id": "steel-655m13-a",
+      "type": "steel-carbon-alloy",
+      "grade": "655M13 / EN36",
+      "condition": "Annealed",
+      "designation": "BS 970 655M13",
+      "basis": "Typical",
+      "aka": "EN36A (BS 970:1955); 14NiCr14 / 1.5752; X3312 (AS 1444)",
+      "similar": "SAE 3310 / 9310; SNC815 (JIS)",
+      "density_kg_m3": 7850,
+      "E_GPa": 200,
+      "G_GPa": 78,
+      "poisson": 0.29,
+      "yield_MPa": null,
+      "ultimate_MPa": 700,
+      "hardness_HB": [null, 255],
+      "hardness_note": "AS 1444 maximum; typical supplied 212.",
+      "cte_um_per_mK": 12.3,
+      "k_W_per_mK": 44.5,
+      "melting_C": [1420, 1460],
+      "typical": ["density_kg_m3", "E_GPa", "G_GPa", "poisson", "cte_um_per_mK", "k_W_per_mK", "melting_C"],
+      "cost_band": 2,
+      "cost_est": true,
+      "cost_note": "Estimate by comparison with similar library grades; no price checked.",
+      "notes": "UTS is the low end of the Edcon typical 700 to 770 MPa. Physical values are the library 4340 values.",
+      "refs": [
+        {"label": "Interlloy, EN36A data sheet", "url": "https://tte-lisa.ac.uk/wp-content/uploads/vle_content/Phase2/mechanical/CME32/Resource/Materials/EN36A-case-hardening-steel.pdf"},
+        {"label": "Edcon Steel, EN36A", "url": "https://www.edconsteel.com.au/store/storage/pdf/EN36A.pdf"}
+      ]
+    },
+    {
+      "id": "steel-655m13-case",
+      "type": "steel-carbon-alloy",
+      "grade": "655M13 / EN36",
+      "condition": "Case hardened (carburised, oil quenched 830 °C), core 30 mm",
+      "designation": "BS 970 655M13",
+      "basis": "Typical",
+      "aka": "EN36A (BS 970:1955); 14NiCr14 / 1.5752; X3312 (AS 1444)",
+      "similar": "SAE 3310 / 9310; SNC815 (JIS)",
+      "density_kg_m3": 7850,
+      "E_GPa": 200,
+      "G_GPa": 78,
+      "poisson": 0.29,
+      "yield_MPa": 785,
+      "ultimate_MPa": 930,
+      "hardness_HRC": [null, 62],
+      "hardness_note": "Surface, up to 62 HRC.",
+      "core_hardness_HB": [275, 360],
+      "case_depth_mm": [0.5, 5],
+      "spline": {"class": "Case-hardened steel, 58–63 HRC", "shear_MPa": 344.7372, "comp_straight_MPa": 34.4737, "comp_crowned_MPa": 137.8949, "tensile_MPa": 379.2110},
+      "cte_um_per_mK": 12.3,
+      "k_W_per_mK": 44.5,
+      "melting_C": [1420, 1460],
+      "typical": ["density_kg_m3", "E_GPa", "G_GPa", "poisson", "cte_um_per_mK", "k_W_per_mK", "melting_C", "case_depth_mm"],
+      "cost_band": 2,
+      "cost_est": true,
+      "cost_note": "Estimate by comparison with similar library grades; no price checked.",
+      "notes": "Core Rm 930 to 1230 MPa at 30 mm (typical). BS 970 blank-carburised minimum is 1000 MPa on a 19 mm bar. Physical values are the library 4340 values.",
+      "refs": [
+        {"label": "Interlloy, EN36A data sheet", "url": "https://tte-lisa.ac.uk/wp-content/uploads/vle_content/Phase2/mechanical/CME32/Resource/Materials/EN36A-case-hardening-steel.pdf"},
+        {"label": "Open University, carburising (typical case depths)", "url": "https://www.open.edu/openlearn/science-maths-technology/engineering-technology/manupedia/carbonitriding/carburising", "typical": true}
       ]
     },
     {
@@ -213,15 +572,18 @@ window.MDG_MATERIALS = {
       "poisson": 0.32,
       "yield_MPa": 248,
       "ultimate_MPa": 379,
+      "hardness_HB": [130, 140],
+      "hardness_note": "Range across common 1025 conditions, not the normalized tube alone.",
       "k_W_per_mK": 51.9,
       "melting_C": [1420, 1460],
-      "typical": ["melting_C"],
+      "typical": ["melting_C", "hardness_HB"],
       "cost_band": 1,
       "cost_est": true,
       "cost_note": "Estimate, about £4 to 6/kg tube.",
       "notes": "Tube only; the tube spec is inactive for new design. k at 0 °C from the MMPDS table. Melting range is a typical steel value.",
       "refs": [
-        {"label": "MMPDS-14 Table 2.2.1.0(b)", "url": "https://www.mmpds.org/"}
+        {"label": "MMPDS-14 Table 2.2.1.0(b)", "url": "https://www.mmpds.org/"},
+        {"label": "MakeItFrom, SAE-AISI 1025 (hardness)", "url": "https://www.makeitfrom.com/material-properties/SAE-AISI-1025-G10250-Carbon-Steel"}
       ]
     },
     {
@@ -239,6 +601,9 @@ window.MDG_MATERIALS = {
       "poisson": 0.29,
       "yield_MPa": 530,
       "ultimate_MPa": 625,
+      "hardness_HB": [179, 179],
+      "hardness_note": "Cold drawn, 19 to 32 mm.",
+      "spline": {"class": "Steel, 160–200 HB", "shear_MPa": 137.8949, "comp_straight_MPa": 10.3421, "comp_crowned_MPa": 41.3685, "tensile_MPa": 151.6844},
       "cte_um_per_mK": 13.4,
       "k_W_per_mK": 50.8,
       "melting_C": [1420, 1460],
@@ -249,6 +614,36 @@ window.MDG_MATERIALS = {
       "refs": [
         {"label": "theworldmaterial.com — AISI 1045 mechanical/thermal properties", "url": "https://www.theworldmaterial.com/astm-sae-aisi-1045-carbon-steel-material/"},
         {"label": "Engineering ToolBox — typical elastic modulus/Poisson's ratio for carbon steel", "url": "https://www.engineeringtoolbox.com/young-modulus-d_417.html", "typical": true}
+      ]
+    },
+    {
+      "id": "steel-1045-qt",
+      "type": "steel-carbon-alloy",
+      "grade": "AISI 1045",
+      "condition": "Quenched and tempered (+QT), 25 to 40 mm",
+      "designation": "UNS G10450",
+      "basis": "Spec min",
+      "aka": "UNS G10450; C45 / 1.0503 (EN 10083-2); Ck45 / C45E / 1.1191; S45C (JIS); 080M46 (old BS)",
+      "similar": "EN8 / 080M40 (nearer C40)",
+      "density_kg_m3": 7850,
+      "E_GPa": 205,
+      "G_GPa": 80,
+      "poisson": 0.29,
+      "yield_MPa": 430,
+      "ultimate_MPa": 650,
+      "hardness_HB": [190, 240],
+      "hardness_note": "For information.",
+      "spline": {"class": "Steel, 160–200 HB", "shear_MPa": 137.8949, "comp_straight_MPa": 10.3421, "comp_crowned_MPa": 41.3685, "tensile_MPa": 151.6844},
+      "cte_um_per_mK": 13.4,
+      "k_W_per_mK": 50.8,
+      "melting_C": [1420, 1460],
+      "typical": ["density_kg_m3", "E_GPa", "G_GPa", "poisson", "cte_um_per_mK", "k_W_per_mK", "melting_C"],
+      "cost_band": 1,
+      "cost_est": true,
+      "cost_note": "Estimate by comparison with similar library grades; no price checked.",
+      "notes": "Rm 650 to 800 MPa (EN 10083-2 values). Physical values are the library 1045 cold-drawn values.",
+      "refs": [
+        {"label": "Lucefin, SAE 1045 technical card", "url": "https://lucefin.com/oaleekso/files_mf/1528727530SAE1045.pdf"}
       ]
     },
     {
@@ -265,6 +660,10 @@ window.MDG_MATERIALS = {
       "poisson": 0.32,
       "yield_MPa": 517,
       "ultimate_MPa": 655,
+      "hardness_HB": [201, 201],
+      "hardness_est": true,
+      "hardness_note": "Estimate, converted from the UTS (ASTM E140).",
+      "spline": {"class": "Steel, 160–200 HB", "shear_MPa": 137.8949, "comp_straight_MPa": 10.3421, "comp_crowned_MPa": 41.3685, "tensile_MPa": 151.6844},
       "cte_um_per_mK": 12.2,
       "k_W_per_mK": 42.7,
       "melting_C": [1420, 1460],
@@ -274,7 +673,8 @@ window.MDG_MATERIALS = {
       "cost_note": "Estimate, aerospace tube about £6 to 12/kg.",
       "notes": "L, tube and sheet to 4.8 mm. CTE, k and melting range are typical values from the library's AISI 4130 normalized entry.",
       "refs": [
-        {"label": "MMPDS-14 Table 2.3.1.0(c1)", "url": "https://www.mmpds.org/"}
+        {"label": "MMPDS-14 Table 2.3.1.0(c1)", "url": "https://www.mmpds.org/"},
+        {"label": "ASTM E140 conversion via threadcheck.com, UTS to hardness (estimate)", "url": "https://www.threadcheck.com/astm-hardness-conversion-chart/technicalinfo/"}
       ]
     },
     {
@@ -291,6 +691,8 @@ window.MDG_MATERIALS = {
       "poisson": 0.29,
       "yield_MPa": 435,
       "ultimate_MPa": 670,
+      "hardness_HB": [197, 197],
+      "spline": {"class": "Steel, 160–200 HB", "shear_MPa": 137.8949, "comp_straight_MPa": 10.3421, "comp_crowned_MPa": 41.3685, "tensile_MPa": 151.6844},
       "cte_um_per_mK": 12.2,
       "k_W_per_mK": 42.7,
       "melting_C": [1420, 1460],
@@ -316,6 +718,11 @@ window.MDG_MATERIALS = {
       "poisson": 0.32,
       "yield_MPa": 689,
       "ultimate_MPa": 862,
+      "hardness_HB": [258, 258],
+      "hardness_HRC": [26, 26],
+      "hardness_est": true,
+      "hardness_note": "Estimate, converted from the UTS (ASTM E140).",
+      "spline": {"class": "Steel, 230–260 HB", "shear_MPa": 206.8423, "comp_straight_MPa": 13.7895, "comp_crowned_MPa": 55.1580, "tensile_MPa": 220.6318},
       "cte_um_per_mK": 12.2,
       "k_W_per_mK": 42.7,
       "melting_C": [1420, 1460],
@@ -325,7 +732,8 @@ window.MDG_MATERIALS = {
       "cost_note": "Estimate, aerospace tube about £6 to 12/kg.",
       "notes": "Tube wall to 4.8 mm. CTE, k and melting range are typical values from the library's AISI 4130 normalized entry.",
       "refs": [
-        {"label": "MMPDS-14 Table 2.3.1.0(c2)", "url": "https://www.mmpds.org/"}
+        {"label": "MMPDS-14 Table 2.3.1.0(c2)", "url": "https://www.mmpds.org/"},
+        {"label": "ASTM E140 conversion via threadcheck.com, UTS to hardness (estimate)", "url": "https://www.threadcheck.com/astm-hardness-conversion-chart/technicalinfo/"}
       ]
     },
     {
@@ -342,6 +750,11 @@ window.MDG_MATERIALS = {
       "poisson": 0.32,
       "yield_MPa": 931,
       "ultimate_MPa": 1034,
+      "hardness_HB": [314, 314],
+      "hardness_HRC": [33, 33],
+      "hardness_est": true,
+      "hardness_note": "Estimate, converted from the UTS (ASTM E140).",
+      "spline": {"class": "Steel, 302–351 HB (33–38 HRC)", "shear_MPa": 275.7898, "comp_straight_MPa": 20.6842, "comp_crowned_MPa": 82.7369, "tensile_MPa": 310.2635},
       "cte_um_per_mK": 12.2,
       "k_W_per_mK": 42.7,
       "melting_C": [1420, 1460],
@@ -351,7 +764,8 @@ window.MDG_MATERIALS = {
       "cost_note": "Estimate, aerospace tube about £6 to 12/kg.",
       "notes": "Tube wall to 4.8 mm. CTE, k and melting range are typical values from the library's AISI 4130 normalized entry.",
       "refs": [
-        {"label": "MMPDS-14 Table 2.3.1.0(c2)", "url": "https://www.mmpds.org/"}
+        {"label": "MMPDS-14 Table 2.3.1.0(c2)", "url": "https://www.mmpds.org/"},
+        {"label": "ASTM E140 conversion via threadcheck.com, UTS to hardness (estimate)", "url": "https://www.threadcheck.com/astm-hardness-conversion-chart/technicalinfo/"}
       ]
     },
     {
@@ -368,6 +782,11 @@ window.MDG_MATERIALS = {
       "poisson": 0.32,
       "yield_MPa": 910,
       "ultimate_MPa": 1034,
+      "hardness_HB": [314, 314],
+      "hardness_HRC": [33, 33],
+      "hardness_est": true,
+      "hardness_note": "Estimate, converted from the UTS (ASTM E140).",
+      "spline": {"class": "Steel, 302–351 HB (33–38 HRC)", "shear_MPa": 275.7898, "comp_straight_MPa": 20.6842, "comp_crowned_MPa": 82.7369, "tensile_MPa": 310.2635},
       "cte_um_per_mK": 12.3,
       "k_W_per_mK": 44.5,
       "melting_C": [1420, 1460],
@@ -377,7 +796,8 @@ window.MDG_MATERIALS = {
       "cost_note": "Estimate, about £4 to 6/kg bar.",
       "notes": "Generic strength-level column: printed S-basis, but MMPDS gives no statistical basis (valid only for tensile-verified parts heat treated per AMS 2759). Section to 25 mm. CTE, k and melting range are typical values from the library's AISI 4340 normalized entry.",
       "refs": [
-        {"label": "MMPDS-14 Table 2.3.1.0(g2)", "url": "https://www.mmpds.org/"}
+        {"label": "MMPDS-14 Table 2.3.1.0(g2)", "url": "https://www.mmpds.org/"},
+        {"label": "ASTM E140 conversion via threadcheck.com, UTS to hardness (estimate)", "url": "https://www.threadcheck.com/astm-hardness-conversion-chart/technicalinfo/"}
       ]
     },
     {
@@ -394,6 +814,11 @@ window.MDG_MATERIALS = {
       "poisson": 0.32,
       "yield_MPa": 1124,
       "ultimate_MPa": 1241,
+      "hardness_HB": [367, 367],
+      "hardness_HRC": [40, 40],
+      "hardness_est": true,
+      "hardness_note": "Estimate, converted from the UTS (ASTM E140).",
+      "spline": {"class": "Steel, 302–351 HB (33–38 HRC)", "shear_MPa": 275.7898, "comp_straight_MPa": 20.6842, "comp_crowned_MPa": 82.7369, "tensile_MPa": 310.2635},
       "cte_um_per_mK": 12.3,
       "k_W_per_mK": 44.5,
       "melting_C": [1420, 1460],
@@ -403,7 +828,8 @@ window.MDG_MATERIALS = {
       "cost_note": "Estimate, about £4 to 6/kg bar.",
       "notes": "Generic strength-level column: printed S-basis, but MMPDS gives no statistical basis (valid only for tensile-verified parts heat treated per AMS 2759). Section to 25 mm. CTE, k and melting range are typical values from the library's AISI 4340 normalized entry.",
       "refs": [
-        {"label": "MMPDS-14 Table 2.3.1.0(g2)", "url": "https://www.mmpds.org/"}
+        {"label": "MMPDS-14 Table 2.3.1.0(g2)", "url": "https://www.mmpds.org/"},
+        {"label": "ASTM E140 conversion via threadcheck.com, UTS to hardness (estimate)", "url": "https://www.threadcheck.com/astm-hardness-conversion-chart/technicalinfo/"}
       ]
     },
     {
@@ -420,6 +846,8 @@ window.MDG_MATERIALS = {
       "poisson": 0.29,
       "yield_MPa": 862,
       "ultimate_MPa": 1282,
+      "hardness_HB": [363, 363],
+      "spline": {"class": "Steel, 302–351 HB (33–38 HRC)", "shear_MPa": 275.7898, "comp_straight_MPa": 20.6842, "comp_crowned_MPa": 82.7369, "tensile_MPa": 310.2635},
       "cte_um_per_mK": 12.3,
       "k_W_per_mK": 44.5,
       "melting_C": [1420, 1460],
@@ -445,6 +873,11 @@ window.MDG_MATERIALS = {
       "poisson": 0.32,
       "yield_MPa": 1124,
       "ultimate_MPa": 1241,
+      "hardness_HB": [367, 367],
+      "hardness_HRC": [40, 40],
+      "hardness_est": true,
+      "hardness_note": "Estimate, converted from the UTS (ASTM E140).",
+      "spline": {"class": "Steel, 302–351 HB (33–38 HRC)", "shear_MPa": 275.7898, "comp_straight_MPa": 20.6842, "comp_crowned_MPa": 82.7369, "tensile_MPa": 310.2635},
       "cte_um_per_mK": 12.3,
       "k_W_per_mK": 44.5,
       "melting_C": [1420, 1460],
@@ -454,7 +887,8 @@ window.MDG_MATERIALS = {
       "cost_note": "Estimate, about £4 to 6/kg bar.",
       "notes": "Generic strength-level column: printed S-basis, but MMPDS gives no statistical basis (valid only for tensile-verified parts heat treated per AMS 2759). Section to 43 mm martempered, 64 mm oil, 89 mm water quench. CTE, k and melting range are typical values from the library's AISI 4340 normalized entry.",
       "refs": [
-        {"label": "MMPDS-14 Table 2.3.1.0(g2)", "url": "https://www.mmpds.org/"}
+        {"label": "MMPDS-14 Table 2.3.1.0(g2)", "url": "https://www.mmpds.org/"},
+        {"label": "ASTM E140 conversion via threadcheck.com, UTS to hardness (estimate)", "url": "https://www.threadcheck.com/astm-hardness-conversion-chart/technicalinfo/"}
       ]
     },
     {
@@ -471,6 +905,11 @@ window.MDG_MATERIALS = {
       "poisson": 0.32,
       "yield_MPa": 1213,
       "ultimate_MPa": 1379,
+      "hardness_HB": [398, 398],
+      "hardness_HRC": [43, 43],
+      "hardness_est": true,
+      "hardness_note": "Estimate, converted from the UTS (ASTM E140).",
+      "spline": {"class": "Through-hardened steel (aircraft quality), 42–46 HRC", "shear_MPa": 310.2635, "comp_straight_MPa": null, "comp_crowned_MPa": null, "tensile_MPa": 344.7372},
       "cte_um_per_mK": 12.3,
       "k_W_per_mK": 44.5,
       "melting_C": [1420, 1460],
@@ -480,7 +919,8 @@ window.MDG_MATERIALS = {
       "cost_note": "Estimate, about £4 to 6/kg bar.",
       "notes": "Generic strength-level column: printed S-basis, but MMPDS gives no statistical basis (valid only for tensile-verified parts heat treated per AMS 2759). Same section limits as HT-180. CTE, k and melting range are typical values from the library's AISI 4340 normalized entry.",
       "refs": [
-        {"label": "MMPDS-14 Table 2.3.1.0(g2)", "url": "https://www.mmpds.org/"}
+        {"label": "MMPDS-14 Table 2.3.1.0(g2)", "url": "https://www.mmpds.org/"},
+        {"label": "ASTM E140 conversion via threadcheck.com, UTS to hardness (estimate)", "url": "https://www.threadcheck.com/astm-hardness-conversion-chart/technicalinfo/"}
       ]
     },
     {
@@ -497,6 +937,10 @@ window.MDG_MATERIALS = {
       "poisson": 0.32,
       "yield_MPa": 1496,
       "ultimate_MPa": 1793,
+      "hardness_HB": [489, 489],
+      "hardness_HRC": [51, 51],
+      "hardness_est": true,
+      "hardness_note": "Estimate, converted from the UTS (ASTM E140).",
       "cte_um_per_mK": 12.3,
       "k_W_per_mK": 44.5,
       "melting_C": [1420, 1460],
@@ -506,7 +950,188 @@ window.MDG_MATERIALS = {
       "cost_note": "Estimate. Vacuum-melted aerospace bar, about £30 to 60/kg.",
       "notes": "Vacuum-melted only; section to 89 mm water quench. CTE, k and melting range are typical values from the library's AISI 4340 normalized entry.",
       "refs": [
-        {"label": "MMPDS-14 Table 2.3.1.0(f1)", "url": "https://www.mmpds.org/"}
+        {"label": "MMPDS-14 Table 2.3.1.0(f1)", "url": "https://www.mmpds.org/"},
+        {"label": "ASTM E140 conversion via threadcheck.com, UTS to hardness (estimate)", "url": "https://www.threadcheck.com/astm-hardness-conversion-chart/technicalinfo/"}
+      ]
+    },
+    {
+      "id": "steel-8620-a",
+      "type": "steel-carbon-alloy",
+      "grade": "AISI 8620 / 20NiCrMo2-2",
+      "condition": "Annealed",
+      "designation": "ASTM A29 8620; EN ISO 683-3",
+      "basis": "Datasheet",
+      "aka": "20NiCrMo2-2 / 1.6523; 8620H (AS 1444); 805M20 (BS); SNCM220 (JIS)",
+      "density_kg_m3": 7850,
+      "E_GPa": 200,
+      "G_GPa": 78,
+      "poisson": 0.29,
+      "yield_MPa": null,
+      "ultimate_MPa": null,
+      "hardness_HB": [null, 212],
+      "hardness_note": "Maximum; typical 170 to 200.",
+      "cte_um_per_mK": 12.3,
+      "k_W_per_mK": 44.5,
+      "melting_C": [1420, 1460],
+      "typical": ["density_kg_m3", "E_GPa", "G_GPa", "poisson", "cte_um_per_mK", "k_W_per_mK", "melting_C"],
+      "cost_band": 1,
+      "cost_est": true,
+      "cost_note": "Estimate by comparison with similar library grades; no price checked.",
+      "notes": "No strength published for the annealed bar. Physical values are the library 4340 values.",
+      "refs": [
+        {"label": "Atlas Steels, 8620H data sheet", "url": "https://atlassteels.com.au/wp-content/uploads/2021/09/Case-Hardening-Steel-Bar-8620H-Grade-Data-Sheet-10-09-21-2.pdf"}
+      ]
+    },
+    {
+      "id": "steel-8620-case",
+      "type": "steel-carbon-alloy",
+      "grade": "AISI 8620 / 20NiCrMo2-2",
+      "condition": "Case hardened (carburised, hardened, tempered), core 30 mm",
+      "designation": "ASTM A29 8620; EN ISO 683-3",
+      "basis": "Datasheet",
+      "aka": "20NiCrMo2-2 / 1.6523; 8620H (AS 1444); 805M20 (BS); SNCM220 (JIS)",
+      "density_kg_m3": 7850,
+      "E_GPa": 200,
+      "G_GPa": 78,
+      "poisson": 0.29,
+      "yield_MPa": 590,
+      "ultimate_MPa": 780,
+      "hardness_HRC": [61, 61],
+      "hardness_note": "Surface, typical.",
+      "case_depth_mm": [0.5, 5],
+      "spline": {"class": "Case-hardened steel, 58–63 HRC", "shear_MPa": 344.7372, "comp_straight_MPa": 34.4737, "comp_crowned_MPa": 137.8949, "tensile_MPa": 379.2110},
+      "cte_um_per_mK": 12.3,
+      "k_W_per_mK": 44.5,
+      "melting_C": [1420, 1460],
+      "typical": ["density_kg_m3", "E_GPa", "G_GPa", "poisson", "cte_um_per_mK", "k_W_per_mK", "melting_C", "case_depth_mm"],
+      "cost_band": 1,
+      "cost_est": true,
+      "cost_note": "Estimate by comparison with similar library grades; no price checked.",
+      "notes": "Core Rm 780 to 1080 MPa at 30 mm; no core hardness published. Physical values are the library 4340 values.",
+      "refs": [
+        {"label": "Atlas Steels, 8620H data sheet", "url": "https://atlassteels.com.au/wp-content/uploads/2021/09/Case-Hardening-Steel-Bar-8620H-Grade-Data-Sheet-10-09-21-2.pdf"},
+        {"label": "Open University, carburising (typical case depths)", "url": "https://www.open.edu/openlearn/science-maths-technology/engineering-technology/manupedia/carbonitriding/carburising", "typical": true}
+      ]
+    },
+    {
+      "id": "steel-9310-a",
+      "type": "steel-carbon-alloy",
+      "grade": "AISI 9310",
+      "condition": "Annealed",
+      "designation": "UNS G93106",
+      "basis": "Datasheet",
+      "aka": "UNS G93106; AMS 6260 / 6265 / 6267; E9310",
+      "similar": "655M13 / EN36A; 14NiCr14 / 1.5752; 10NiCrMo13-5",
+      "density_kg_m3": 7850,
+      "E_GPa": 200,
+      "G_GPa": 78,
+      "poisson": 0.29,
+      "yield_MPa": null,
+      "ultimate_MPa": null,
+      "hardness_HB": [null, 229],
+      "hardness_note": "Maximum.",
+      "cte_um_per_mK": 12.3,
+      "k_W_per_mK": 44.5,
+      "melting_C": [1420, 1460],
+      "typical": ["density_kg_m3", "E_GPa", "G_GPa", "poisson", "cte_um_per_mK", "k_W_per_mK", "melting_C"],
+      "cost_band": 3,
+      "cost_est": true,
+      "cost_note": "Estimate by comparison with similar library grades; no price checked.",
+      "notes": "No strength published for the annealed bar. The voestalpine sheet covers 9310, 1.5752 and EN36A together. Physical values are the library 4340 values.",
+      "refs": [
+        {"label": "voestalpine HPM, AISI 9310 / 1.5752 / EN36A data sheet", "url": "https://www.voestalpine.com/highperformancemetals/australia/app/uploads/sites/265/2024/08/Datasheet-E36A-2026-v2-1.pdf"}
+      ]
+    },
+    {
+      "id": "steel-9310-case",
+      "type": "steel-carbon-alloy",
+      "grade": "AISI 9310",
+      "condition": "Case hardened (pseudo-carburised, reheated 774 °C, tempered 149 °C)",
+      "designation": "UNS G93106",
+      "basis": "Typical",
+      "aka": "UNS G93106; AMS 6260 / 6265 / 6267; E9310",
+      "similar": "655M13 / EN36A; 14NiCr14 / 1.5752; 10NiCrMo13-5",
+      "density_kg_m3": 7850,
+      "E_GPa": 200,
+      "G_GPa": 78,
+      "poisson": 0.29,
+      "yield_MPa": 896,
+      "ultimate_MPa": 1069,
+      "hardness_HRC": [60, 62],
+      "hardness_note": "Surface, approximate.",
+      "core_hardness_HB": [331, 331],
+      "case_depth_mm": [0.5, 5],
+      "spline": {"class": "Case-hardened steel, 58–63 HRC", "shear_MPa": 344.7372, "comp_straight_MPa": 34.4737, "comp_crowned_MPa": 137.8949, "tensile_MPa": 379.2110},
+      "cte_um_per_mK": 12.3,
+      "k_W_per_mK": 44.5,
+      "melting_C": [1420, 1460],
+      "typical": ["density_kg_m3", "E_GPa", "G_GPa", "poisson", "cte_um_per_mK", "k_W_per_mK", "melting_C", "case_depth_mm"],
+      "cost_band": 3,
+      "cost_est": true,
+      "cost_note": "Estimate by comparison with similar library grades; no price checked.",
+      "notes": "Typical core properties, test section not stated. Physical values are the library 4340 values.",
+      "refs": [
+        {"label": "Service Steel Aerospace, 9310 AMS 6265", "url": "https://ssa-corp.com/ko/9310-AMS-6265-UNS93106.php"},
+        {"label": "Aircraft Materials, AISI 9310", "url": "https://aircraftmaterials.com/data/alstst/9310.html"},
+        {"label": "Open University, carburising (typical case depths)", "url": "https://www.open.edu/openlearn/science-maths-technology/engineering-technology/manupedia/carbonitriding/carburising", "typical": true}
+      ]
+    },
+    {
+      "id": "steel-en8-n",
+      "type": "steel-carbon-alloy",
+      "grade": "EN8 / 080M40",
+      "condition": "Normalised",
+      "designation": "BS 970 080M40",
+      "basis": "Spec min",
+      "aka": "080M40 (BS 970 / PD 970)",
+      "similar": "C40 / C45 (EN); AISI 1040 / 1045",
+      "density_kg_m3": 7850,
+      "E_GPa": 205,
+      "G_GPa": 80,
+      "poisson": 0.29,
+      "yield_MPa": 280,
+      "ultimate_MPa": 550,
+      "hardness_HB": [152, 207],
+      "cte_um_per_mK": 13.4,
+      "k_W_per_mK": 50.8,
+      "melting_C": [1420, 1460],
+      "typical": ["density_kg_m3", "E_GPa", "G_GPa", "poisson", "cte_um_per_mK", "k_W_per_mK", "melting_C"],
+      "cost_band": 1,
+      "cost_est": true,
+      "cost_note": "Estimate by comparison with similar library grades; no price checked.",
+      "notes": "Physical values are the library 1045 cold-drawn values.",
+      "refs": [
+        {"label": "Tachart, 080M40", "url": "https://www.tachart.com/?p=1104"},
+        {"label": "Smiths Metal Centres, EN8", "url": "https://www.smithmetal.com/pdf/engineering/en8.pdf"}
+      ]
+    },
+    {
+      "id": "steel-en8-r",
+      "type": "steel-carbon-alloy",
+      "grade": "EN8 / 080M40",
+      "condition": "R, hardened and tempered, to 19 mm",
+      "designation": "BS 970 080M40",
+      "basis": "Spec min",
+      "aka": "080M40 (BS 970 / PD 970)",
+      "similar": "C40 / C45 (EN); AISI 1040 / 1045",
+      "density_kg_m3": 7850,
+      "E_GPa": 205,
+      "G_GPa": 80,
+      "poisson": 0.29,
+      "yield_MPa": 465,
+      "ultimate_MPa": 700,
+      "hardness_HB": [201, 255],
+      "spline": {"class": "Steel, 160–200 HB", "shear_MPa": 137.8949, "comp_straight_MPa": 10.3421, "comp_crowned_MPa": 41.3685, "tensile_MPa": 151.6844},
+      "cte_um_per_mK": 13.4,
+      "k_W_per_mK": 50.8,
+      "melting_C": [1420, 1460],
+      "typical": ["density_kg_m3", "E_GPa", "G_GPa", "poisson", "cte_um_per_mK", "k_W_per_mK", "melting_C"],
+      "cost_band": 1,
+      "cost_est": true,
+      "cost_note": "Estimate by comparison with similar library grades; no price checked.",
+      "notes": "Rm 700 to 850 MPa; yield is for up to 19 mm ruling section. Physical values are the library 1045 cold-drawn values.",
+      "refs": [
+        {"label": "Smiths Metal Centres, EN8", "url": "https://www.smithmetal.com/pdf/engineering/en8.pdf"}
       ]
     },
     {
@@ -524,6 +1149,8 @@ window.MDG_MATERIALS = {
       "poisson": 0.29,
       "yield_MPa": 650,
       "ultimate_MPa": 850,
+      "hardness_HB": [248, 302],
+      "spline": {"class": "Steel, 230–260 HB", "shear_MPa": 206.8423, "comp_straight_MPa": 13.7895, "comp_crowned_MPa": 55.1580, "tensile_MPa": 220.6318},
       "cte_um_per_mK": 12.3,
       "k_W_per_mK": 44.5,
       "melting_C": [1420, 1460],
@@ -535,6 +1162,97 @@ window.MDG_MATERIALS = {
       "refs": [
         {"label": "Smiths Metal Centres, EN24", "url": "https://www.smithmetal.com/pdf/engineering/en24.pdf"},
         {"label": "West Yorkshire Steel, 817M40", "url": "https://www.westyorkssteel.com/steel-specifications/bs-steel/bs970/817m40/"}
+      ]
+    },
+    {
+      "id": "steel-en41b-r",
+      "type": "steel-carbon-alloy",
+      "grade": "EN41B / 905M39",
+      "condition": "R, hardened and tempered",
+      "designation": "BS 970 905M39",
+      "basis": "Datasheet",
+      "aka": "905M39 (BS 970:1991); 41CrAlMo7-10 / 1.8509; AMS 6470 (Nitralloy 135 Mod)",
+      "density_kg_m3": 7850,
+      "E_GPa": 200,
+      "G_GPa": 78,
+      "poisson": 0.29,
+      "yield_MPa": 480,
+      "ultimate_MPa": 700,
+      "hardness_HB": [201, 255],
+      "spline": {"class": "Steel, 160–200 HB", "shear_MPa": 137.8949, "comp_straight_MPa": 10.3421, "comp_crowned_MPa": 41.3685, "tensile_MPa": 151.6844},
+      "cte_um_per_mK": 12.3,
+      "k_W_per_mK": 44.5,
+      "melting_C": [1420, 1460],
+      "typical": ["density_kg_m3", "E_GPa", "G_GPa", "poisson", "cte_um_per_mK", "k_W_per_mK", "melting_C"],
+      "cost_band": 2,
+      "cost_est": true,
+      "cost_note": "Estimate by comparison with similar library grades; no price checked.",
+      "notes": "Rm 700 to 850 MPa, subject to ruling section. Physical values are the library 4340 values.",
+      "refs": [
+        {"label": "Smiths Metal Centres, EN41", "url": "https://www.smithmetal.com/pdf/engineering/en41.pdf"},
+        {"label": "Swiss Steel Group, 1.8509", "url": "https://swisssteel-group.com/content-media/documents/Data-Sheets/Engineering-Steel/1.8509_de.pdf"}
+      ]
+    },
+    {
+      "id": "steel-en41b-r-nit",
+      "type": "steel-carbon-alloy",
+      "grade": "EN41B / 905M39",
+      "condition": "R, nitrided",
+      "designation": "BS 970 905M39",
+      "basis": "Datasheet",
+      "aka": "905M39 (BS 970:1991); 41CrAlMo7-10 / 1.8509; AMS 6470 (Nitralloy 135 Mod)",
+      "density_kg_m3": 7850,
+      "E_GPa": 200,
+      "G_GPa": 78,
+      "poisson": 0.29,
+      "yield_MPa": 480,
+      "ultimate_MPa": 700,
+      "hardness_HRC": [null, 68],
+      "hardness_note": "Surface, up to 68 HRC.",
+      "core_hardness_HB": [201, 255],
+      "case_depth_mm": [0.05, 0.5],
+      "spline": {"class": "Surface-hardened steel, 48–53 HRC", "shear_MPa": 275.7898, "comp_straight_MPa": 27.5790, "comp_crowned_MPa": 110.3159, "tensile_MPa": 310.2635},
+      "cte_um_per_mK": 12.3,
+      "k_W_per_mK": 44.5,
+      "melting_C": [1420, 1460],
+      "typical": ["density_kg_m3", "E_GPa", "G_GPa", "poisson", "cte_um_per_mK", "k_W_per_mK", "melting_C", "case_depth_mm"],
+      "cost_band": 2,
+      "cost_est": true,
+      "cost_note": "Estimate by comparison with similar library grades; no price checked.",
+      "notes": "Core strength is condition R. Physical values are the library 4340 values.",
+      "refs": [
+        {"label": "West Yorkshire Steel, 905M39", "url": "https://www.westyorkssteel.com/steel-specifications/bs-steel/bs970/905m39"},
+        {"label": "Smiths Metal Centres, EN41", "url": "https://www.smithmetal.com/pdf/engineering/en41.pdf"},
+        {"label": "West Yorkshire Steel, nitriding steel (case depth)", "url": "https://www.westyorkssteel.com/files/nitriding-steel.pdf", "typical": true}
+      ]
+    },
+    {
+      "id": "steel-s355j2",
+      "type": "steel-carbon-alloy",
+      "grade": "S355J2",
+      "condition": "As rolled (+AR), to 16 mm",
+      "designation": "EN 10025-2",
+      "basis": "Spec min",
+      "aka": "1.0577; S355J2G3 / S355J2G4 (EN 10025:1990)",
+      "density_kg_m3": 7800,
+      "E_GPa": 210,
+      "G_GPa": 80,
+      "poisson": 0.3,
+      "yield_MPa": 355,
+      "ultimate_MPa": 470,
+      "hardness_HB": [140, 190],
+      "hardness_note": "Typical.",
+      "cte_um_per_mK": 13.4,
+      "k_W_per_mK": 45,
+      "melting_C": [1420, 1460],
+      "typical": ["cte_um_per_mK", "melting_C"],
+      "cost_band": 1,
+      "cost_est": true,
+      "cost_note": "Estimate by comparison with similar library grades; no price checked.",
+      "notes": "Rm 470 to 630 MPa. CTE and melting range are the library 1045 values.",
+      "refs": [
+        {"label": "Ovako, S355J2 material data sheet", "url": "https://steelnavigator.ovako.com/steel-grades/s355j2/pdf"},
+        {"label": "Weerg, S355J2 data sheet (k)", "url": "https://weerg.com/hubfs/Datasheets/Datasheets%202024/ENG/EN_AcciaioS355J2.pdf"}
       ]
     },
     {
@@ -552,6 +1270,9 @@ window.MDG_MATERIALS = {
       "poisson": 0.27,
       "yield_MPa": 1000,
       "ultimate_MPa": 1069,
+      "hardness_HB": [331, null],
+      "hardness_HRC": [34, null],
+      "hardness_note": "Minimum.",
       "cte_um_per_mK": 11.3,
       "k_W_per_mK": 18.3,
       "melting_C": [1404, 1440],
@@ -561,7 +1282,8 @@ window.MDG_MATERIALS = {
       "cost_note": "Estimate, about £12 to 20/kg bar.",
       "notes": "A-basis for sections to 254 mm (S-basis is identical to 305 mm). L and T equal. CTE, k and melting range are typical values from the library's 17-4PH entry.",
       "refs": [
-        {"label": "MMPDS-14 Table 2.6.7.0(b)", "url": "https://www.mmpds.org/"}
+        {"label": "MMPDS-14 Table 2.6.7.0(b)", "url": "https://www.mmpds.org/"},
+        {"label": "Rolled Alloys, 15-5 data sheet (hardness)", "url": "https://www.rolledalloys.com/wp-content/uploads/15-5_Data-Sheet-rolled-alloys.pdf"}
       ]
     },
     {
@@ -578,6 +1300,9 @@ window.MDG_MATERIALS = {
       "poisson": 0.27,
       "yield_MPa": 1170,
       "ultimate_MPa": 1310,
+      "hardness_HB": [388, 444],
+      "hardness_HRC": [40, 47],
+      "hardness_note": "AMS 5643 range.",
       "cte_um_per_mK": 11.3,
       "k_W_per_mK": 18.3,
       "melting_C": [1404, 1440],
@@ -587,7 +1312,8 @@ window.MDG_MATERIALS = {
       "notes": "Strength falls off above ~315°C service — don't use H900 room-temperature allowables for a hot application. Shear modulus and Poisson's ratio are typical precipitation-hardening-stainless values, not measured for this grade.",
       "refs": [
         {"label": "Sandmeyer Steel — 17-4PH (UNS S17400) spec sheet", "url": "https://www.sandmeyersteel.com/wp-content/uploads/17-4PH-Spec-Sheet.pdf"},
-        {"label": "Nifty Alloys — 17-4PH properties overview (H900 yield/UTS cross-check)", "url": "https://niftyalloys.com/blogs/17-4ph"}
+        {"label": "Nifty Alloys — 17-4PH properties overview (H900 yield/UTS cross-check)", "url": "https://niftyalloys.com/blogs/17-4ph"},
+        {"label": "Service Steel Aerospace, 17-4 AMS 5643 data sheet (hardness)", "url": "https://www.ssa-corp.com/documents/Data Sheet 17-4-Stainless-Steel-AMS-5643-UNSS17400.pdf"}
       ]
     },
     {
@@ -604,6 +1330,9 @@ window.MDG_MATERIALS = {
       "poisson": 0.27,
       "yield_MPa": 1000,
       "ultimate_MPa": 1069,
+      "hardness_HB": [331, 401],
+      "hardness_HRC": [34, 42],
+      "hardness_note": "AMS 5643 range.",
       "cte_um_per_mK": 11.3,
       "k_W_per_mK": 18.3,
       "melting_C": [1404, 1440],
@@ -613,7 +1342,8 @@ window.MDG_MATERIALS = {
       "cost_note": "Estimate, about £12 to 20/kg bar.",
       "notes": "Bar to 203 mm, L only. Density interpolated (MMPDS lists H900, H1075, H1150 only). CTE, k and melting range are from the library's H900 entry.",
       "refs": [
-        {"label": "MMPDS-14 Table 2.6.9.0(e)", "url": "https://www.mmpds.org/"}
+        {"label": "MMPDS-14 Table 2.6.9.0(e)", "url": "https://www.mmpds.org/"},
+        {"label": "Service Steel Aerospace, 17-4 AMS 5643 data sheet (hardness)", "url": "https://www.ssa-corp.com/documents/Data Sheet 17-4-Stainless-Steel-AMS-5643-UNSS17400.pdf"}
       ]
     },
     {
@@ -630,6 +1360,9 @@ window.MDG_MATERIALS = {
       "poisson": 0.27,
       "yield_MPa": 793,
       "ultimate_MPa": 924,
+      "hardness_HB": [277, 352],
+      "hardness_HRC": [28, 37],
+      "hardness_note": "AMS 5643 range.",
       "cte_um_per_mK": 11.3,
       "k_W_per_mK": 18.3,
       "melting_C": [1404, 1440],
@@ -639,7 +1372,8 @@ window.MDG_MATERIALS = {
       "cost_note": "Estimate, about £12 to 20/kg bar.",
       "notes": "No S-basis in MMPDS; B-basis shown (A-basis is yield 689, UTS 862). Bar to 203 mm, L only; valid only if heat treated per AMS-H-6875. CTE, k and melting range are from the library's H900 entry.",
       "refs": [
-        {"label": "MMPDS-14 Table 2.6.9.0(e)", "url": "https://www.mmpds.org/"}
+        {"label": "MMPDS-14 Table 2.6.9.0(e)", "url": "https://www.mmpds.org/"},
+        {"label": "Service Steel Aerospace, 17-4 AMS 5643 data sheet (hardness)", "url": "https://www.ssa-corp.com/documents/Data Sheet 17-4-Stainless-Steel-AMS-5643-UNSS17400.pdf"}
       ]
     },
     {
@@ -656,12 +1390,15 @@ window.MDG_MATERIALS = {
       "poisson": 0.28,
       "yield_MPa": 1034,
       "ultimate_MPa": 1241,
+      "hardness_HRC": [38, 46],
+      "hardness_note": "Typical, AMS 5528 sheet and strip.",
       "cost_band": 4,
       "cost_est": true,
       "cost_note": "Estimate, about £30 to 50/kg sheet.",
       "notes": "S-basis for plate 4.8 to 25 mm, LT direction. Thin sheet A-basis is yield 1034, UTS 1220 (LT).",
       "refs": [
-        {"label": "MMPDS-14 Table 2.6.10.0(b)", "url": "https://www.mmpds.org/"}
+        {"label": "MMPDS-14 Table 2.6.10.0(b)", "url": "https://www.mmpds.org/"},
+        {"label": "Aircraft Materials, 17-7PH AMS 5528 (hardness)", "url": "https://aircraftmaterials.com/data/alstst/ams5528.html"}
       ]
     },
     {
@@ -780,6 +1517,7 @@ window.MDG_MATERIALS = {
       "poisson": 0.25,
       "yield_MPa": 240,
       "ultimate_MPa": 620,
+      "hardness_HB": [170, 170],
       "cte_um_per_mK": 17.2,
       "k_W_per_mK": 16.2,
       "melting_C": [1400, 1420],
@@ -788,7 +1526,8 @@ window.MDG_MATERIALS = {
       "cost_note": "Estimate, about £6 to 9/kg bar.",
       "notes": "Free-machining (sulphur-bearing) grade — lower corrosion resistance and weldability than 304. CTE is the 0–100 °C mean; thermal conductivity is at 100 °C.",
       "refs": [
-        {"label": "ASM Material Data Sheet (via quickparts.com) — AISI Type 303 Stainless Steel, annealed", "url": "https://quickparts.com/wp-content/uploads/2024/05/303-Stainless-Steel.pdf"}
+        {"label": "ASM Material Data Sheet (via quickparts.com) — AISI Type 303 Stainless Steel, annealed", "url": "https://quickparts.com/wp-content/uploads/2024/05/303-Stainless-Steel.pdf"},
+        {"label": "MakeItFrom, annealed 303 vs 316 (hardness)", "url": "https://www.makeitfrom.com/compare/Annealed-303-Stainless-Steel/Annealed-316-Stainless-Steel"}
       ]
     },
     {
@@ -806,6 +1545,8 @@ window.MDG_MATERIALS = {
       "poisson": 0.29,
       "yield_MPa": 215,
       "ultimate_MPa": 505,
+      "hardness_HB": [123, 123],
+      "hardness_note": "Source converts it from 70 HRB.",
       "cte_um_per_mK": 17.3,
       "k_W_per_mK": 16.2,
       "melting_C": [1400, 1455],
@@ -832,6 +1573,7 @@ window.MDG_MATERIALS = {
       "poisson": 0.28,
       "yield_MPa": 170,
       "ultimate_MPa": 485,
+      "hardness_HB": [170, 170],
       "cte_um_per_mK": 17,
       "k_W_per_mK": 16.2,
       "melting_C": [1400, 1450],
@@ -858,6 +1600,7 @@ window.MDG_MATERIALS = {
       "poisson": 0.28,
       "yield_MPa": 179,
       "ultimate_MPa": 503,
+      "hardness_HB": [190, 190],
       "typical": ["G_GPa", "poisson"],
       "cost_band": 2,
       "cost_est": true,
@@ -865,7 +1608,8 @@ window.MDG_MATERIALS = {
       "notes": "L direction (LT: yield 207, UTS 517). MMPDS prints no G or ν; both are typical values from the library's 304L entry.",
       "refs": [
         {"label": "MMPDS-14 Table 2.7.1.0(b4)", "url": "https://www.mmpds.org/"},
-        {"label": "MakeItFrom, annealed 304L (typical G, ν, via the library 304L entry)", "url": "https://makeitfrom.com/material-properties/Annealed-304L-Stainless-Steel", "typical": true}
+        {"label": "MakeItFrom, annealed 304L (typical G, ν, via the library 304L entry)", "url": "https://makeitfrom.com/material-properties/Annealed-304L-Stainless-Steel", "typical": true},
+        {"label": "MakeItFrom, annealed 316 (hardness)", "url": "https://www.makeitfrom.com/material-properties/Annealed-316-Stainless-Steel"}
       ]
     },
     {
@@ -883,6 +1627,7 @@ window.MDG_MATERIALS = {
       "poisson": 0.28,
       "yield_MPa": 470,
       "ultimate_MPa": 760,
+      "hardness_HB": [230, 230],
       "cte_um_per_mK": 11,
       "k_W_per_mK": 31,
       "melting_C": [1390, 1440],
@@ -912,6 +1657,7 @@ window.MDG_MATERIALS = {
       "poisson": 0.28,
       "yield_MPa": 1510,
       "ultimate_MPa": 2000,
+      "hardness_HRC": [62, 62],
       "cte_um_per_mK": 11,
       "k_W_per_mK": 31,
       "melting_C": [1390, 1440],
@@ -940,6 +1686,7 @@ window.MDG_MATERIALS = {
       "poisson": 0.29,
       "yield_MPa": 330,
       "ultimate_MPa": 690,
+      "hardness_HB": [210, 210],
       "cte_um_per_mK": 10,
       "k_W_per_mK": 29,
       "melting_C": [1420, 1460],
@@ -967,6 +1714,7 @@ window.MDG_MATERIALS = {
       "poisson": 0.29,
       "yield_MPa": 1280,
       "ultimate_MPa": 1420,
+      "hardness_HRC": [45, 45],
       "cte_um_per_mK": 12.6,
       "k_W_per_mK": 25,
       "melting_C": [1420, 1460],
@@ -994,6 +1742,7 @@ window.MDG_MATERIALS = {
       "poisson": 0.29,
       "yield_MPa": 1520,
       "ultimate_MPa": 1820,
+      "hardness_HRC": [52, 52],
       "cte_um_per_mK": 12.6,
       "k_W_per_mK": 25,
       "melting_C": [1420, 1460],
@@ -1021,6 +1770,7 @@ window.MDG_MATERIALS = {
       "poisson": 0.29,
       "yield_MPa": null,
       "ultimate_MPa": 760,
+      "hardness_HB": [230, 230],
       "cte_um_per_mK": 10,
       "k_W_per_mK": 22,
       "melting_C": [1570, 1610],
@@ -1049,6 +1799,7 @@ window.MDG_MATERIALS = {
       "poisson": 0.29,
       "yield_MPa": null,
       "ultimate_MPa": 2150,
+      "hardness_HRC": [66, 66],
       "cte_um_per_mK": 10,
       "k_W_per_mK": 22,
       "melting_C": [1570, 1610],
@@ -1075,6 +1826,7 @@ window.MDG_MATERIALS = {
       "poisson": 0.29,
       "yield_MPa": 1150,
       "ultimate_MPa": 1300,
+      "hardness_HB": [410, 475],
       "cte_um_per_mK": 11.04,
       "k_W_per_mK": 28,
       "melting_C": [1420, 1460],
@@ -1103,6 +1855,7 @@ window.MDG_MATERIALS = {
       "poisson": 0.33,
       "yield_MPa": 165,
       "ultimate_MPa": 186,
+      "hardness_HB": [45, 45],
       "cte_um_per_mK": 23.5,
       "k_W_per_mK": 230,
       "melting_C": [646, 657],
@@ -1116,7 +1869,8 @@ window.MDG_MATERIALS = {
         {"label": "1350 Aluminium Alloy datasheet (wire/conductor grade) — density, elastic modulus, conductivity, melting range, tensile strength by temper", "url": "https://static1.squarespace.com/static/63741929ecb4563d4b2ef274/t/6418df7bb4c39c620a623dfc/1679351686032/TDS-+Aluminium+Wire+-1350-alloy"},
         {"label": "HSH Aluminium — 1350 vs 6101 Aluminum for Electrical Conductors (H19 yield/UTS/conductivity cross-check)", "url": "https://www.hshaluc.com/1350-vs-6101-aluminum-for-electrical-conductors.html"},
         {"label": "Wikipedia — 1350 aluminium alloy (typical thermal conductivity)", "url": "https://en.wikipedia.org/wiki/1350_aluminium_alloy", "typical": true},
-        {"label": "Aluminum-Busbar.com — 6101 Aluminum Properties (typical aluminium specific heat, cross-referenced from the sibling 6101 grade below)", "url": "https://www.aluminum-busbar.com/blog/6101-aluminum-properties/", "typical": true}
+        {"label": "Aluminum-Busbar.com — 6101 Aluminum Properties (typical aluminium specific heat, cross-referenced from the sibling 6101 grade below)", "url": "https://www.aluminum-busbar.com/blog/6101-aluminum-properties/", "typical": true},
+        {"label": "MakeItFrom, 1350-H19 (hardness)", "url": "https://www.makeitfrom.com/material-properties/1350-H19-Aluminum"}
       ]
     },
     {
@@ -1133,6 +1887,8 @@ window.MDG_MATERIALS = {
       "poisson": 0.33,
       "yield_MPa": 345,
       "ultimate_MPa": 483,
+      "hardness_HB": [120, 120],
+      "hardness_note": "500 kg, 10 mm ball.",
       "cte_um_per_mK": 23.2,
       "k_W_per_mK": 121,
       "melting_C": [502, 638],
@@ -1158,12 +1914,15 @@ window.MDG_MATERIALS = {
       "poisson": 0.33,
       "yield_MPa": 345,
       "ultimate_MPa": 434,
+      "hardness_HB": [130, 130],
+      "hardness_note": "500 kg, 10 mm ball.",
       "cost_band": 3,
       "cost_est": true,
       "cost_note": "Estimate, about £12 to 20/kg plate.",
       "notes": "A-basis (no S-basis), plate 6.4 to 25 mm, L; unchanged to 76 mm. Good weldability and elevated-temperature strength.",
       "refs": [
-        {"label": "MMPDS-14 Table 3.2.19.0(b3)", "url": "https://www.mmpds.org/"}
+        {"label": "MMPDS-14 Table 3.2.19.0(b3)", "url": "https://www.mmpds.org/"},
+        {"label": "Aerospace Metals (ASM data), 2219-T87 (hardness)", "url": "https://www.aerospacemetals.com/wp-content/uploads/2023/06/Aluminum-2219-T87.pdf"}
       ]
     },
     {
@@ -1180,6 +1939,7 @@ window.MDG_MATERIALS = {
       "poisson": 0.33,
       "yield_MPa": 150,
       "ultimate_MPa": 300,
+      "hardness_HB": [75, 75],
       "cte_um_per_mK": 24,
       "k_W_per_mK": 120,
       "melting_C": [580, 640],
@@ -1207,6 +1967,7 @@ window.MDG_MATERIALS = {
       "poisson": 0.33,
       "yield_MPa": 193,
       "ultimate_MPa": 276,
+      "hardness_HB": [80, 80],
       "cte_um_per_mK": 23.8,
       "k_W_per_mK": 124.6,
       "cost_band": 1,
@@ -1214,7 +1975,8 @@ window.MDG_MATERIALS = {
       "cost_note": "Estimate, about £4 to 6/kg plate.",
       "notes": "A-basis (no S-basis; B-basis yield 207, UTS 283), 0.5 to 51 mm. CTE 20 to 100 °C, k at 25 °C, both from the MMPDS table.",
       "refs": [
-        {"label": "MMPDS-14 Table 3.5.3.0(b)", "url": "https://www.mmpds.org/"}
+        {"label": "MMPDS-14 Table 3.5.3.0(b)", "url": "https://www.mmpds.org/"},
+        {"label": "MakeItFrom, 5086-H32 (hardness)", "url": "https://www.makeitfrom.com/material-properties/5086-H32-Aluminum"}
       ]
     },
     {
@@ -1231,6 +1993,7 @@ window.MDG_MATERIALS = {
       "poisson": 0.33,
       "yield_MPa": 110,
       "ultimate_MPa": 207,
+      "hardness_HB": [63, 63],
       "cte_um_per_mK": 23.6,
       "k_W_per_mK": 167,
       "melting_C": [582, 652],
@@ -1240,7 +2003,8 @@ window.MDG_MATERIALS = {
       "cost_note": "Estimate, about £6 to 9/kg sheet.",
       "notes": "A-basis, LT direction (no L printed), sheet 0.25 to 6.3 mm. CTE, k and melting range are from the library's 6061-T6 entry.",
       "refs": [
-        {"label": "MMPDS-14 Table 3.6.2.0(b1)", "url": "https://www.mmpds.org/"}
+        {"label": "MMPDS-14 Table 3.6.2.0(b1)", "url": "https://www.mmpds.org/"},
+        {"label": "MakeItFrom, 6061-T4 (hardness)", "url": "https://www.makeitfrom.com/material-properties/6061-T4-Aluminum"}
       ]
     },
     {
@@ -1257,6 +2021,8 @@ window.MDG_MATERIALS = {
       "poisson": 0.33,
       "yield_MPa": 276,
       "ultimate_MPa": 310,
+      "hardness_HB": [95, 95],
+      "hardness_note": "500 kg, 10 mm ball.",
       "cte_um_per_mK": 23.6,
       "k_W_per_mK": 167,
       "melting_C": [582, 652],
@@ -1282,6 +2048,8 @@ window.MDG_MATERIALS = {
       "poisson": 0.33,
       "yield_MPa": 248,
       "ultimate_MPa": 290,
+      "hardness_HB": [95, 95],
+      "hardness_note": "500 kg, 10 mm ball; T6/T651 typical.",
       "cte_um_per_mK": 23.6,
       "k_W_per_mK": 167,
       "melting_C": [582, 652],
@@ -1291,7 +2059,8 @@ window.MDG_MATERIALS = {
       "cost_note": "Estimate, about £6 to 9/kg cut plate.",
       "notes": "A-basis, plate 6.4 to 51 mm, L (B-basis yield 262, UTS 296). Strength falls in thicker plate. CTE, k and melting range are from the library's 6061-T6 entry.",
       "refs": [
-        {"label": "MMPDS-14 Table 3.6.2.0(b2)", "url": "https://www.mmpds.org/"}
+        {"label": "MMPDS-14 Table 3.6.2.0(b2)", "url": "https://www.mmpds.org/"},
+        {"label": "MatWeb, 6061-T6; 6061-T651 (hardness)", "url": "https://www.matweb.com/search/DataSheet.aspx?MatGUID=b8d536e0b9b54bd7b69e4124d8f1d20a"}
       ]
     },
     {
@@ -1309,6 +2078,7 @@ window.MDG_MATERIALS = {
       "poisson": 0.33,
       "yield_MPa": 270,
       "ultimate_MPa": 330,
+      "hardness_HB": [93, 93],
       "cte_um_per_mK": 23,
       "k_W_per_mK": 160,
       "melting_C": [580, 650],
@@ -1335,6 +2105,7 @@ window.MDG_MATERIALS = {
       "poisson": 0.33,
       "yield_MPa": 170,
       "ultimate_MPa": 200,
+      "hardness_HB": [71, 71],
       "cte_um_per_mK": 23.4,
       "k_W_per_mK": 218,
       "melting_C": [620, 655],
@@ -1346,7 +2117,8 @@ window.MDG_MATERIALS = {
       "notes": "6101 is the standard heat-treatable busbar/bus-pipe aluminium alloy — T6 trades some conductivity for higher strength than 1350; T61 reaches 57% IACS at lower strength (~100 MPa yield). Reported T6 yield/UTS varies by source and section size (up to ~193 MPa yield elsewhere) — treat as typical and verify against the specific extrusion's mill cert. Shear modulus and Poisson's ratio are typical aluminium values, not measured for this grade.",
       "refs": [
         {"label": "Aluminum-Busbar.com — 6101 Aluminum Properties (T6/T61)", "url": "https://www.aluminum-busbar.com/blog/6101-aluminum-properties/"},
-        {"label": "HSH Aluminium — 1350 vs 6101 Aluminum for Electrical Conductors (T6 yield/UTS cross-check)", "url": "https://www.hshaluc.com/1350-vs-6101-aluminum-for-electrical-conductors.html"}
+        {"label": "HSH Aluminium — 1350 vs 6101 Aluminum for Electrical Conductors (T6 yield/UTS cross-check)", "url": "https://www.hshaluc.com/1350-vs-6101-aluminum-for-electrical-conductors.html"},
+        {"label": "MakeItFrom, 6101-T6 (hardness)", "url": "https://www.makeitfrom.com/material-properties/6101-T6-Aluminum"}
       ]
     },
     {
@@ -1363,6 +2135,8 @@ window.MDG_MATERIALS = {
       "poisson": 0.33,
       "yield_MPa": 503,
       "ultimate_MPa": 572,
+      "hardness_HB": [150, 150],
+      "hardness_note": "500 kg, 10 mm ball.",
       "cte_um_per_mK": 23.6,
       "k_W_per_mK": 130,
       "melting_C": [477, 635],
@@ -1388,6 +2162,8 @@ window.MDG_MATERIALS = {
       "poisson": 0.33,
       "yield_MPa": 386,
       "ultimate_MPa": 469,
+      "hardness_HB": [140, 140],
+      "hardness_note": "T73 and T7351.",
       "cte_um_per_mK": 23.6,
       "k_W_per_mK": 130,
       "melting_C": [477, 635],
@@ -1397,7 +2173,8 @@ window.MDG_MATERIALS = {
       "cost_note": "Estimate, about £8 to 14/kg cut bar. No UK shop price found.",
       "notes": "L, 9.5 to 51 mm. Short-transverse values are lower. CTE, k and melting range are from the library's 7075-T6 entry.",
       "refs": [
-        {"label": "MMPDS-14 Table 3.7.10.0(d)", "url": "https://www.mmpds.org/"}
+        {"label": "MMPDS-14 Table 3.7.10.0(d)", "url": "https://www.mmpds.org/"},
+        {"label": "MakeItFrom, 7075-T73 (hardness)", "url": "https://www.makeitfrom.com/material-properties/7075-T73-Aluminum"}
       ]
     },
     {
@@ -1415,13 +2192,15 @@ window.MDG_MATERIALS = {
       "poisson": 0.33,
       "yield_MPa": 152,
       "ultimate_MPa": 221,
+      "hardness_HB": [80, 80],
       "k_W_per_mK": 152,
       "cost_band": 2,
       "cost_est": true,
       "cost_note": "Estimate. Ingot is cheap; a finished casting costs more per kg once pattern, melt, heat treatment and radiography are included.",
       "notes": "Any location in the casting; holds only with AMS 4218 radiographic quality control. k at 25 °C; CTE is a figure only.",
       "refs": [
-        {"label": "MMPDS-14 Table 3.9.4.0(b)", "url": "https://www.mmpds.org/"}
+        {"label": "MMPDS-14 Table 3.9.4.0(b)", "url": "https://www.mmpds.org/"},
+        {"label": "MakeItFrom, A356.0-T6 (hardness)", "url": "https://www.makeitfrom.com/material-properties/A356.0-T6-Cast-Aluminum"}
       ]
     },
     {
@@ -1439,6 +2218,8 @@ window.MDG_MATERIALS = {
       "poisson": 0.33,
       "yield_MPa": 207,
       "ultimate_MPa": 262,
+      "hardness_HB": [100, 100],
+      "hardness_note": "Source value is for A357.0-T61.",
       "cte_um_per_mK": 21.6,
       "k_W_per_mK": 152,
       "cost_band": 2,
@@ -1446,7 +2227,8 @@ window.MDG_MATERIALS = {
       "cost_note": "Estimate. As A356; a finished casting costs more per kg than ingot.",
       "notes": "Needs the AMS 4289 quality provisions. CTE 20 to 100 °C and k at 25 °C from the MMPDS table.",
       "refs": [
-        {"label": "MMPDS-14 Table 3.9.5.0(b)", "url": "https://www.mmpds.org/"}
+        {"label": "MMPDS-14 Table 3.9.5.0(b)", "url": "https://www.mmpds.org/"},
+        {"label": "MakeItFrom, A356.0-T6 vs A357.0 (hardness)", "url": "https://www.makeitfrom.com/compare/A356.0-T6-Cast-Aluminum/A357.0-A357.0-T61-A13570-Cast-Aluminum"}
       ]
     },
     {
@@ -1464,6 +2246,8 @@ window.MDG_MATERIALS = {
       "poisson": 0.33,
       "yield_MPa": 200,
       "ultimate_MPa": 230,
+      "hardness_HB": [90, 110],
+      "hardness_note": "Sand and gravity die, typical.",
       "cte_um_per_mK": 22,
       "k_W_per_mK": 151,
       "melting_C": [550, 615],
@@ -1516,6 +2300,9 @@ window.MDG_MATERIALS = {
       "poisson": 0.342,
       "yield_MPa": 880,
       "ultimate_MPa": 950,
+      "hardness_HB": [334, 334],
+      "hardness_HRC": [36, 36],
+      "hardness_note": "Source estimates HB from 36 HRC.",
       "cte_um_per_mK": 8.6,
       "k_W_per_mK": 6.7,
       "melting_C": [1604, 1660],
@@ -1625,12 +2412,15 @@ window.MDG_MATERIALS = {
       "poisson": 0.27,
       "yield_MPa": 965,
       "ultimate_MPa": 1138,
+      "hardness_HRC": [36, 41],
+      "hardness_note": "Alloy 25 AT (TF00).",
       "cost_band": 5,
       "cost_est": true,
       "cost_note": "Estimate, about £90 to 150/kg rod.",
       "notes": "Precipitation heat treated. CTE and k are figures only in MMPDS.",
       "refs": [
-        {"label": "MMPDS-14 Table 7.3.2.0(d)", "url": "https://www.mmpds.org/"}
+        {"label": "MMPDS-14 Table 7.3.2.0(d)", "url": "https://www.mmpds.org/"},
+        {"label": "Smiths Metal Centres, Alloy 25 (hardness)", "url": "https://www.smithmetal.com/pdf/beryllium-copper/alloy-25.pdf"}
       ]
     },
     {
@@ -1671,12 +2461,15 @@ window.MDG_MATERIALS = {
       "poisson": 0.27,
       "yield_MPa": 1062,
       "ultimate_MPa": 1241,
+      "hardness_HRC": [37, 45],
+      "hardness_note": "Alloy 25 HT (TH04).",
       "cost_band": 5,
       "cost_est": true,
       "cost_note": "Estimate, about £90 to 150/kg rod.",
       "notes": "A-basis (no S-basis; B-basis yield 1117, UTS 1282). TH04 strip to 4.8 mm reaches yield 1138, UTS 1310 (S).",
       "refs": [
-        {"label": "MMPDS-14 Table 7.3.2.0(f)", "url": "https://www.mmpds.org/"}
+        {"label": "MMPDS-14 Table 7.3.2.0(f)", "url": "https://www.mmpds.org/"},
+        {"label": "Smiths Metal Centres, Alloy 25 (hardness)", "url": "https://www.smithmetal.com/pdf/beryllium-copper/alloy-25.pdf"}
       ]
     },
     {
@@ -1750,6 +2543,8 @@ window.MDG_MATERIALS = {
       "poisson": 0.33,
       "yield_MPa": 469,
       "ultimate_MPa": 758,
+      "hardness_HB": [228, 228],
+      "hardness_note": "Nominal, HBW 10/3000, to 25.4 mm (98 HRB).",
       "cte_um_per_mK": 16.2,
       "k_W_per_mK": 38.1,
       "cost_band": 4,
@@ -1757,7 +2552,8 @@ window.MDG_MATERIALS = {
       "cost_note": "Estimate, about £30 to 50/kg rod.",
       "notes": "Yield is 0.5% extension under load. CTE 20 to 300 °C and k at 20 °C from the MMPDS table.",
       "refs": [
-        {"label": "MMPDS-14 Table 7.3.4.0(b)", "url": "https://www.mmpds.org/"}
+        {"label": "MMPDS-14 Table 7.3.4.0(b)", "url": "https://www.mmpds.org/"},
+        {"label": "Ampco Metal, AMS 4640 data sheet (hardness)", "url": "https://www.ampcometal.com/documents/AMS_4640_EX_E%201403A.pdf"}
       ]
     },
     {
@@ -1774,6 +2570,8 @@ window.MDG_MATERIALS = {
       "poisson": 0.32,
       "yield_MPa": 745,
       "ultimate_MPa": 869,
+      "hardness_HRC": [30, null],
+      "hardness_note": "Minimum, ToughMet 3 AT110 (AMS 4595).",
       "cte_um_per_mK": 16.4,
       "k_W_per_mK": 51.9,
       "typical": ["G_GPa"],
@@ -1782,7 +2580,8 @@ window.MDG_MATERIALS = {
       "cost_note": "Estimate, about £80 to 150/kg plate or bar.",
       "notes": "MMPDS prints G as 76.1, a typo; G here is derived from E and ν (typical). CTE 20 to 150 °C and k at 120 °C from the MMPDS table.",
       "refs": [
-        {"label": "MMPDS-14 Table 7.3.3.0(b)", "url": "https://www.mmpds.org/"}
+        {"label": "MMPDS-14 Table 7.3.3.0(b)", "url": "https://www.mmpds.org/"},
+        {"label": "voestalpine Specialty Metals, ToughMet 3 (hardness)", "url": "https://voestalpine.com/specialtymetals/nam/en/materials/toughmet-3"}
       ]
     },
     {

@@ -7,8 +7,8 @@
 // meant to be a short summary, fully visible, not the page's full feature list. Longer detail belongs
 // on the page itself.
 window.MDG_MANIFEST = {
-  "rev": 26,
-  "updated": "2026-11-27",
+  "rev": 27,
+  "updated": "2026-11-30",
   "categories": [
     {
       "slug": "fits",
@@ -66,7 +66,7 @@ window.MDG_MANIFEST = {
       "description": "Density, modulus, strength, thermal and electrical properties by material and grade, basis stated — shared by other calculators.",
       "tags": ["materials", "MMPDS", "properties", "density", "elastic modulus", "yield strength", "CTE", "thermal conductivity", "cost", "compare", "insulating", "polymer", "dielectric strength", "steel", "tool steel", "aluminum", "titanium", "copper"],
       "status": "done",
-      "rev": 10
+      "rev": 11
     },
     {
       "id": "supplier-library",
@@ -154,7 +154,7 @@ window.MDG_MANIFEST = {
       "description": "DIN 5480 hub and shaft drawing data with a Pass/Fail stress check, plus a finder for library sizes capable of a given torque.",
       "tags": ["spline", "involute spline", "DIN 5480", "module", "pin diameter", "base tangent", "Wk", "M1", "M2", "profile shift", "flank centred", "shaft connection", "torque capacity", "shear stress", "wear", "size finder", "drawing data"],
       "status": "done",
-      "rev": 6
+      "rev": 7
     },
     {
       "id": "cardan-shaft-bearing-loads",
