@@ -7,8 +7,8 @@
 // meant to be a short summary, fully visible, not the page's full feature list. Longer detail belongs
 // on the page itself.
 window.MDG_MANIFEST = {
-  "rev": 27,
-  "updated": "2026-11-30",
+  "rev": 30,
+  "updated": "2026-12-01",
   "categories": [
     {
       "slug": "fits",
@@ -66,7 +66,7 @@ window.MDG_MANIFEST = {
       "description": "Density, modulus, strength, thermal and electrical properties by material and grade, basis stated — shared by other calculators.",
       "tags": ["materials", "MMPDS", "properties", "density", "elastic modulus", "yield strength", "CTE", "thermal conductivity", "cost", "compare", "insulating", "polymer", "dielectric strength", "steel", "tool steel", "aluminum", "titanium", "copper"],
       "status": "done",
-      "rev": 11
+      "rev": 12
     },
     {
       "id": "supplier-library",
@@ -110,7 +110,7 @@ window.MDG_MANIFEST = {
       "description": "Hole-basis fit classes and limit dimensions to ISO 286, plus an interference-fit assembly and press-off force estimate.",
       "tags": ["fit", "tolerance", "ISO 286", "limits", "clearance", "interference", "press fit", "force estimate"],
       "status": "done",
-      "rev": 10
+      "rev": 12
     },
     {
       "id": "iso2768-general-tolerances",

@@ -116,6 +116,47 @@
   .ref-list li { margin-bottom: 0.35rem; }
   .ref-list li:target { color: var(--mdg-text); }
   .toggle-row { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; }
+  /* Fit at temperature (section 3): hub inputs carry the hole colour, shaft inputs the shaft colour (tinted, page-specific exception) */
+  .hub-in { border-color: var(--hole-color) !important; border-width: 2px !important; }
+  .shaft-in { border-color: var(--shaft-color) !important; border-width: 2px !important; background: color-mix(in srgb, var(--shaft-color) 14%, var(--mdg-surface)) !important; }
+  input:disabled { opacity: 0.45; }
+  .tgrid { display: grid; grid-template-columns: 4.2rem minmax(0,1.3fr) minmax(0,1fr) 4.4rem minmax(0,1fr) 7.5rem; gap: 0.5rem 0.6rem; align-items: center; }
+  .tgrid .h { font-size: 0.78rem; font-weight: 600; color: var(--mdg-text-muted); }
+  .tgrid .lbl { font-size: 0.85rem; font-weight: 600; display: flex; align-items: center; gap: 0.3rem; white-space: nowrap; }
+  .tgrid .lbl input { width: auto; margin: 0; }
+  .tgrid .off { color: var(--mdg-text-muted); font-weight: 400; }
+  .cp { display: flex; gap: 0.2rem; justify-content: center; }
+  .tgrid .h.cp-h { text-align: center; }
+  .cp button { font-family: var(--mdg-font); font-size: 0.95rem; line-height: 1; width: 2rem; padding: 0.35rem 0; border: 1px solid var(--mdg-border); border-radius: 6px; background: var(--mdg-surface); color: var(--mdg-text); cursor: pointer; min-height: 32px; }
+  .cp button:hover:not(:disabled) { border-color: var(--mdg-accent); }
+  .cp button:disabled { opacity: 0.4; cursor: default; }
+  .state { font-size: 0.75rem; color: var(--mdg-text-muted); }
+  .state.mis { color: var(--transition); font-weight: 600; }
+  @media (max-width: 640px) {
+    .tgrid { grid-template-columns: minmax(0,1fr) 4.4rem minmax(0,1fr); }
+    .tgrid .h { display: none; }
+    .tgrid .nm { grid-column: 2 / -1; }
+    .tgrid .lbl { margin-top: 0.4rem; }
+    .tgrid .state { grid-column: 1 / -1; margin-top: -0.2rem; }
+  }
+  .caution { background: color-mix(in srgb, var(--transition) 12%, transparent); border: 1px solid var(--transition); border-radius: 6px; padding: 0.6rem 0.8rem; font-size: 0.85rem; margin-top: 0.6rem; }
+  .bars { margin: 0.9rem 0 0.4rem; }
+  .bar-row { display: grid; grid-template-columns: 9rem minmax(0,1fr); gap: 0.6rem; align-items: center; margin-bottom: 0.45rem; }
+  .bar-lbl { font-size: 0.8rem; overflow-wrap: anywhere; }
+  .bar-lbl small { display: block; color: var(--mdg-text-muted); font-size: 0.72rem; }
+  .track { position: relative; height: 26px; background: var(--mdg-bg); border: 1px solid var(--mdg-border); border-radius: 4px; }
+  .track .zero { position: absolute; left: 50%; top: -4px; bottom: -4px; width: 2px; background: var(--mdg-text); }
+  .track .rng { position: absolute; top: 4px; bottom: 4px; border-radius: 3px; }
+  .bar-axis { display: grid; grid-template-columns: 9rem minmax(0,1fr); gap: 0.6rem; font-size: 0.72rem; color: var(--mdg-text-muted); }
+  .bar-axis div:last-child { display: flex; justify-content: space-between; gap: 0.5rem; }
+  table.mdg-table td.n { text-align: right; font-family: var(--mdg-font-mono); white-space: nowrap; }
+  table.mdg-table tr.grp th { background: color-mix(in srgb, var(--mdg-accent) 10%, var(--mdg-bg)); }
+  .changeover { font-size: 0.85rem; margin-top: 0.6rem; }
+  .changeover strong { font-family: var(--mdg-font-mono); }
+  @media (max-width: 640px) {
+    .bar-row, .bar-axis { grid-template-columns: 5.5rem minmax(0,1fr); }
+    .bar-axis .mid { display: none; }
+  }
   .toggle-row input { width: auto; }
   @media print { .mdg-header, .mdg-no-print { display: none !important; } }
   /* Save-as-PDF — see docs/00-structure-and-conventions.md ("Save as PDF"). Forces a light,
@@ -350,9 +391,60 @@
     </div>
   </div>
 
-  <!-- ============ 3. OPTIONAL INTERFERENCE-FIT FORCE ESTIMATE ============ -->
+  <!-- ============ 3. FIT AT TEMPERATURE ============ -->
   <div class="mdg-card">
-    <h2>3. Interference-Fit Force Estimate <span style="font-weight:400; font-size:0.8rem; color:var(--mdg-text-muted);">(optional)</span></h2>
+    <h2>3. Fit at Temperature <span style="font-weight:400; font-size:0.8rem; color:var(--mdg-text-muted);">(optional)</span></h2>
+    <div class="toggle-row">
+      <input type="checkbox" id="tempToggle">
+      <label for="tempToggle" style="margin:0;">Check this fit with the hub and shaft at other temperatures</label>
+    </div>
+    <div id="noTempFitMsg" class="ok-note hidden"></div>
+
+    <div id="materialsBlock" class="hidden">
+      <div id="materialsMissingMsg" class="warn hidden">Shared material library (<code>data/materials.js</code>)
+        didn't load — open this page from within the full Machine Design Guides folder, not standalone.</div>
+      <div class="row">
+        <div class="field" style="min-width:170px;">
+          <label for="hubMaterialType">Hub material <span style="font-weight:400;">(shared library)</span></label>
+          <select id="hubMaterialType" class="hub-in"></select>
+        </div>
+        <div class="field" style="min-width:210px;">
+          <label for="hubMaterialGrade">Hub grade / condition</label>
+          <select id="hubMaterialGrade" class="hub-in"></select>
+        </div>
+      </div>
+      <div class="row">
+        <div class="field" style="min-width:170px;">
+          <label for="shaftMaterialType">Shaft material <span style="font-weight:400;">(shared library)</span></label>
+          <select id="shaftMaterialType" class="shaft-in"></select>
+        </div>
+        <div class="field" style="min-width:210px;">
+          <label for="shaftMaterialGrade">Shaft grade / condition</label>
+          <select id="shaftMaterialGrade" class="shaft-in"></select>
+        </div>
+      </div>
+      <p class="note" id="cteLine" style="margin-top:-0.25rem;"></p>
+    </div>
+
+    <div id="tempPanel" class="hidden">
+      <div class="tgrid" id="tgrid"></div>
+      <p class="note">Tick the next case to add it. → copies hub to shaft, ← copies shaft to hub.</p>
+      <div id="tempWarn"></div>
+      <div class="bars" id="bars"></div>
+      <div class="bar-axis"><div></div><div><span id="axL"></span><span class="mid">← interference · 0 · clearance →</span><span id="axR"></span></div></div>
+      <div class="mdg-scroll" style="margin-top:0.8rem;"><table class="mdg-table">
+        <thead><tr><th>Case</th><th>Hub / shaft</th><th>Min clearance / interference</th><th>Max clearance / interference</th><th>Fit</th></tr></thead>
+        <tbody id="tempBody"></tbody>
+      </table></div>
+      <div class="changeover" id="changeover"></div>
+      <p class="note">Positive = clearance. Each part grows from its 20&nbsp;°C size with its own constant mean CTE<sup><a href="#ref5">5</a></sup>
+        from the shared library. Flags show grades used past their library temperature limits.</p>
+    </div>
+  </div>
+
+  <!-- ============ 4. OPTIONAL INTERFERENCE-FIT FORCE ESTIMATE ============ -->
+  <div class="mdg-card">
+    <h2>4. Interference-Fit Force Estimate <span style="font-weight:400; font-size:0.8rem; color:var(--mdg-text-muted);">(optional)</span></h2>
     <div class="toggle-row">
       <input type="checkbox" id="forceToggle">
       <label for="forceToggle" style="margin:0;">Estimate press-in force, torque capacity and hub stress for this fit</label>
@@ -361,8 +453,8 @@
     <div id="noInterferenceMsg" class="ok-note hidden"></div>
 
     <div id="forcePanel" class="hidden">
-      <p class="note">Lamé thick-cylinder contact pressure<sup><a href="#ref5">5</a></sup> from section 2's interference,
-        converted to force/torque via Coulomb friction<sup><a href="#ref6">6</a></sup>. A first-pass hand-calc, not a
+      <p class="note">Lamé thick-cylinder contact pressure<sup><a href="#ref6">6</a></sup> from the interference in sections 2 and 3,
+        converted to force/torque via Coulomb friction<sup><a href="#ref7">7</a></sup>. Materials come from section 3. A first-pass hand-calc, not a
         substitute for FEA on a safety-critical joint.</p>
 
       <div class="row">
@@ -389,35 +481,13 @@
         </div>
       </div>
 
-      <div id="materialsMissingMsg" class="warn hidden">Shared material library (<code>data/materials.js</code>)
-        didn't load — open this page from within the full Machine Design Guides folder, not standalone.</div>
-
       <div class="row">
-        <div class="field" style="min-width:170px;">
-          <label for="hubMaterialType">Hub material <span style="font-weight:400;">(shared library)</span></label>
-          <select id="hubMaterialType"></select>
-        </div>
-        <div class="field" style="min-width:210px;">
-          <label for="hubMaterialGrade">Hub grade / condition</label>
-          <select id="hubMaterialGrade"></select>
-        </div>
         <div class="field narrow">
           <label for="hubRa">Hub bore roughness, R<sub>a</sub></label>
           <div class="input-unit">
             <input type="number" id="hubRa" value="0" min="0" step="0.1">
             <span class="unit">µm</span>
           </div>
-        </div>
-      </div>
-
-      <div class="row">
-        <div class="field" style="min-width:170px;">
-          <label for="shaftMaterialType">Shaft material <span style="font-weight:400;">(shared library)</span></label>
-          <select id="shaftMaterialType"></select>
-        </div>
-        <div class="field" style="min-width:210px;">
-          <label for="shaftMaterialGrade">Shaft grade / condition</label>
-          <select id="shaftMaterialGrade"></select>
         </div>
         <div class="field narrow">
           <label for="shaftRa">Shaft roughness, R<sub>a</sub></label>
@@ -439,23 +509,21 @@
         </div>
       </div>
       <p class="note">Assembly flattens mating roughness peaks, reducing effective interference by roughly
-        0.8×(R<sub>z,shaft</sub>+R<sub>z,hub</sub>)<sup><a href="#ref7">7</a></sup>, with R<sub>a</sub> converted to
-        R<sub>z</sub> at ≈4× (a rough planning estimate, not an exact conversion<sup><a href="#ref8">8</a></sup>).
+        0.8×(R<sub>z,shaft</sub>+R<sub>z,hub</sub>)<sup><a href="#ref8">8</a></sup>, with R<sub>a</sub> converted to
+        R<sub>z</sub> at ≈4× (a rough planning estimate, not an exact conversion<sup><a href="#ref9">9</a></sup>).
         Leave at 0 for the full toleranced value; ~1–2.5 µm R<sub>a</sub> is typical for a turned/reamed fit.</p>
 
       <div id="forceWarn"></div>
 
-      <div class="mdg-scroll"><table class="mdg-table">
-        <thead><tr><th></th><th>Min interference case</th><th>Max interference case</th></tr></thead>
-        <tbody>
-          <tr><td>Effective diametral interference</td><td id="fEffMin"></td><td id="fEffMax"></td></tr>
-          <tr><td>Contact pressure, p</td><td id="fPMin"></td><td id="fPMax"></td></tr>
-          <tr><td>Axial press-in force, F</td><td id="fFMin"></td><td id="fFMax"></td></tr>
-          <tr><td>Torque capacity, T</td><td id="fTMin"></td><td id="fTMax"></td></tr>
-          <tr><td>Hub hoop stress at bore, σ<sub>θ</sub></td><td id="fSigMin"></td><td id="fSigMax"></td></tr>
-          <tr><td>Hub von Mises stress, safety factor</td><td id="fSFMin"></td><td id="fSFMax"></td></tr>
-        </tbody>
-      </table></div>
+      <div class="row mdg-no-print" style="margin:0.6rem 0 0.6rem;">
+        <div class="field"><label>Table layout</label>
+          <div class="pill-row" id="layPills" style="margin-bottom:0;">
+            <button type="button" class="pill active" data-l="A">Compact</button>
+            <button type="button" class="pill" data-l="B">Stacked</button>
+          </div></div>
+      </div>
+      <div class="mdg-scroll" id="wrapA"><table class="mdg-table" id="tblA"></table></div>
+      <div class="mdg-scroll hidden" id="wrapB"><table class="mdg-table" id="tblB"></table></div>
       <p class="note">Treat F and T as order-of-magnitude — real friction varies with finish and assembly method.
         Safety factor = hub yield strength ÷ von Mises stress at the bore, no added design margin.</p>
     </div>
@@ -464,7 +532,8 @@
   <div class="mdg-card mdg-footer">
     <p><strong>Applicable design standards</strong></p>
     <ul class="ref-list">
-      <li><a href="https://www.beuth.de/en/standard/din-7190-1/236830328">DIN 7190-1:2017</a> — Interference fits — Part 1: Calculation and design rules for cylindrical single joints (governs the press/shrink-fit design in section 3, beyond what ISO 286 itself covers).</li>
+      <li><a href="https://www.beuth.de/en/standard/din-7190-1/236830328">DIN 7190-1:2017</a> — Interference fits — Part 1: Calculation and design rules for cylindrical single joints (governs the press/shrink-fit design in section 4, beyond what ISO 286 itself covers).</li>
+      <li><a href="https://www.iso.org/standard/80702.html">ISO 1:2022</a> — Geometrical product specifications (GPS) — Standard reference temperature for the specification of geometrical and dimensional properties (the 20&nbsp;°C reference used in section 3).</li>
       <li><a href="https://www.iso.org/standard/45845.html">ISO 286-1:2010</a> — Geometrical product specifications (GPS) — ISO code system for tolerances on linear sizes — Part 1: Basis of tolerances, deviations and fits.</li>
       <li><a href="https://www.iso.org/standard/45864.html">ISO 286-2:2010</a> — Geometrical product specifications (GPS) — ISO code system for tolerances on linear sizes — Part 2: Tables of standard tolerance classes and limit deviations for holes and shafts.</li>
     </ul>
@@ -478,15 +547,16 @@
       <li id="ref2">ISO 286-1's Δ (grade-differential) formula for the K/M/N fundamental deviations — Δ&nbsp;=&nbsp;IT<sub>n</sub>&minus;IT<sub>n−1</sub> for grades up to IT8, ES&nbsp;=&nbsp;&minus;ei(shaft k/m/n)&nbsp;+&nbsp;Δ — supplied by a Google AI Overview summary (source, 2026) and independently cross-checked here against 21 already-agreed K6/K7/K8/M6/M7/M8/N6/N7/N8 values (3–40&nbsp;mm) from three separately-hosted reference charts before being trusted; it also correctly predicted that those same charts' numbers past 40&nbsp;mm are wrong (they imply a non-constant IT7 width within the single 30–50&nbsp;mm coarse range, which ISO 286-1 doesn't allow). Not a primary-standard citation — verify against ISO 286-2 itself before using K5/M5/N5 or anything outside grades 6–8.</li>
       <li id="ref3"><a href="https://en.wikipedia.org/wiki/IT_Grade">IT Grade — Wikipedia</a> — wikipedia.org, citing ISO 286-1:2010 Table 1 (standard tolerance IT5–IT11 values by nominal-size range, used for the hole and shaft tolerance widths on this page).</li>
       <li id="ref4"><a href="https://www.roymech.co.uk/Useful_Tables/ISO_Tolerances/ISO_286_2s.html">ISO 286-2 Shaft Tolerance Limits — RoyMech</a> — roymech.co.uk (independent cross-check of the g6, h6, f7, k6, n6 and p6 deviation values used above).</li>
-      <li id="ref5"><a href="https://metricmech.com/calculators/press-fit">Press-Fit Interference Calculator — MetricMech</a> — metricmech.com (Lamé thick-cylinder contact-pressure and hub hoop-stress formulae for a shaft-in-hub interference fit).</li>
-      <li id="ref6"><a href="https://www.engineersedge.com/calculators/force_to_press_together_hub_and_shaft_15887.htm">Force to Press Together Hub and Shaft — Engineers Edge</a> — engineersedge.com (typical Coulomb friction coefficients: ≈0.085–0.125 dry/unlubricated, ≈0.05 with assembly lubricant).</li>
-      <li id="ref7"><a href="https://technische-antriebselemente.de/en/guides/iso-fits-h7-h6/">ISO Fits H7/H6: Tolerance Tables &amp; Selection Guide — TEA</a> — technische-antriebselemente.de (effective vs. toleranced interference, roughness-flattening reduction of ≈0.8×(Rz,shaft + Rz,hub), and DIN 7190 as the governing interference-fit design standard).</li>
-      <li id="ref8"><a href="https://www.kuslaprototype.com/surface-roughness-ra-rz-explained">Surface Roughness Ra vs Rz Explained</a> — kuslaprototype.com (Rz/Ra ratio of roughly 4–7 on ordinary machined surfaces — an empirical planning estimate, not an ISO-sanctioned conversion; this page uses the low end, ≈4×, since drawings specify Ra directly).</li>
+      <li id="ref5"><a href="https://en.wikipedia.org/wiki/Thermal_expansion">Thermal expansion — Wikipedia</a> — wikipedia.org (L&nbsp;=&nbsp;L<sub>0</sub>(1&nbsp;+&nbsp;αΔT), α near-constant over small temperature changes; used for the hub and shaft diameters in section 3).</li>
+      <li id="ref6"><a href="https://metricmech.com/calculators/press-fit">Press-Fit Interference Calculator — MetricMech</a> — metricmech.com (Lamé thick-cylinder contact-pressure and hub hoop-stress formulae for a shaft-in-hub interference fit).</li>
+      <li id="ref7"><a href="https://www.engineersedge.com/calculators/force_to_press_together_hub_and_shaft_15887.htm">Force to Press Together Hub and Shaft — Engineers Edge</a> — engineersedge.com (typical Coulomb friction coefficients: ≈0.085–0.125 dry/unlubricated, ≈0.05 with assembly lubricant).</li>
+      <li id="ref8"><a href="https://technische-antriebselemente.de/en/guides/iso-fits-h7-h6/">ISO Fits H7/H6: Tolerance Tables &amp; Selection Guide — TEA</a> — technische-antriebselemente.de (effective vs. toleranced interference, roughness-flattening reduction of ≈0.8×(Rz,shaft + Rz,hub), and DIN 7190 as the governing interference-fit design standard).</li>
+      <li id="ref9"><a href="https://www.kuslaprototype.com/surface-roughness-ra-rz-explained">Surface Roughness Ra vs Rz Explained</a> — kuslaprototype.com (Rz/Ra ratio of roughly 4–7 on ordinary machined surfaces — an empirical planning estimate, not an ISO-sanctioned conversion; this page uses the low end, ≈4×, since drawings specify Ra directly).</li>
     </ol>
 
-    <p>Materials for the force estimate (E, ν, yield strength) come from the shared library, <code>data/materials.js</code>
+    <p>Materials for sections 3 and 4 (CTE, temperature limits, E, ν, yield strength) come from the shared library, <code>data/materials.js</code>
       — see the <a href="../materials/material-library.html">Material Library</a> page for per-grade citations.</p>
-    <p>Last updated: 2026-11-23 &middot; Rev 10</p>
+    <p>Last updated: 2026-12-01 &middot; Rev 12</p>
   </div>
 
 </main>
@@ -718,7 +788,7 @@ const PRESETS = [
   { key:'s6', hole:7, letter:'s', grade:6, label:'★ H7 / s6 — Heavy drive fit',
     desc:'Permanent or semi-permanent assembly of steel/cast-iron members. Watch for over-straining aluminium or cast-iron parts.' },
   { key:'u6', hole:7, letter:'u', grade:6, label:'★ H7 / u6 — Shrink fit',
-    desc:'Permanent assemblies with the heaviest interference — check hub stress (section 3) before using on thin-walled or non-ferrous hubs.' }
+    desc:'Permanent assemblies with the heaviest interference — check hub stress (section 4) before using on thin-walled or non-ferrous hubs.' }
 ];
 
 // =====================================================================
@@ -841,7 +911,7 @@ function globalScaleMaxAbs(D){
   return _scaleCacheVal;
 }
 
-let currentFit = null; // exposed for section 3
+let currentFit = null; // exposed for sections 3 and 4
 
 function recompute(){
   const D = parseFloat(nominalEl.value);
@@ -971,7 +1041,7 @@ function recompute(){
 }
 
 // =====================================================================
-// Section 3 — interference-fit force estimate (Lamé + Coulomb friction)
+// Sections 3 and 4 — fit at temperature, interference-fit force estimate (Lamé + Coulomb friction)
 // =====================================================================
 const MATERIALS_OK = !!(window.MDG_MATERIALS && window.MDG_MATERIALS.types && window.MDG_MATERIALS.grades);
 document.getElementById('materialsMissingMsg').classList.toggle('hidden', MATERIALS_OK);
@@ -1067,53 +1137,226 @@ muCustomEl.disabled = true;
 ['forceToggle','hubOD','shaftBore','engageLength','muCustom','hubRa','shaftRa']
   .forEach(id => document.getElementById(id).addEventListener('input', updateForceSection));
 
+
+// ---- Section 3: fit at temperature ----
+// Cases: T1 always on; one trailing unticked row adds the next case. Unticking a case with a later
+// ticked case removes it and renumbers the rest.
+const T_REF = 20; // ISO 1 standard reference temperature, °C
+const tempCases = [ { n:1, on:true, name:'', h:-10, s:-10 }, { n:2, on:false, name:'', h:100, s:100 } ];
+const tgridEl = document.getElementById('tgrid');
+const escH = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtT = v => (v < 0 ? '−' : '') + Math.abs(v);
+const gapKind = (mn, mx) => mn >= 0 ? 'clearance' : (mx <= 0 ? 'interference' : 'transition');
+const KIND_LABEL = { clearance:'Clearance', transition:'Transition', interference:'Interference' };
+const caseLabel = c => escH(c.id) + (c.name ? ' · ' + escH(c.name) : '');
+const gradeName = g => g.grade + ' (' + g.condition + ')';
+
+function renderTempGrid(){
+  let html = `<div class="h">Case</div><div class="h nm-h">Name</div><div class="h">Hub</div><div class="h cp-h">Copy</div><div class="h">Shaft</div><div class="h st-h">State</div>
+    <div class="lbl">Ref</div>
+    <div class="nm"><input type="text" value="Reference (ISO 1)" readonly disabled aria-label="Reference case name"></div>
+    <div class="input-unit hubT"><input type="number" value="${T_REF}" readonly disabled aria-label="Hub reference temperature"><span class="unit">°C</span></div>
+    <div class="cp"></div>
+    <div class="input-unit"><input type="number" value="${T_REF}" readonly disabled aria-label="Shaft reference temperature"><span class="unit">°C</span></div>
+    <div class="state"></div>`;
+  tempCases.forEach((c, i) => {
+    const dis = c.on ? '' : 'disabled';
+    const lbl = i === 0 ? `T${c.n}` : `<input type="checkbox" data-tick="${i}" ${c.on ? 'checked' : ''} aria-label="Include case T${c.n}"><span class="${c.on ? '' : 'off'}">T${c.n}</span>`;
+    html += `<div class="lbl">${lbl}</div>
+      <div class="nm"><input type="text" maxlength="50" placeholder="Name" value="${escH(c.name)}" data-f="name" data-i="${i}" ${dis} aria-label="Case T${c.n} name"></div>
+      <div class="input-unit hubT"><input type="number" step="1" class="hub-in" value="${isNaN(c.h) ? '' : c.h}" data-f="h" data-i="${i}" ${dis} aria-label="Hub temperature T${c.n}"><span class="unit">°C</span></div>
+      <div class="cp"><button type="button" data-i="${i}" data-d="hs" title="Copy hub temperature to shaft" aria-label="Copy hub temperature to shaft" ${dis}>→</button><button type="button" data-i="${i}" data-d="sh" title="Copy shaft temperature to hub" aria-label="Copy shaft temperature to hub" ${dis}>←</button></div>
+      <div class="input-unit"><input type="number" step="1" class="shaft-in" value="${isNaN(c.s) ? '' : c.s}" data-f="s" data-i="${i}" ${dis} aria-label="Shaft temperature T${c.n}"><span class="unit">°C</span></div>
+      <div class="state" id="tState${i}"></div>`;
+  });
+  tgridEl.innerHTML = html;
+}
+tgridEl.addEventListener('change', e => {
+  const t = e.target.closest('input[data-tick]'); if (!t) return;
+  const i = +t.dataset.tick; tempCases[i].on = t.checked;
+  if (!t.checked && tempCases.slice(i+1).some(c => c.on)) tempCases.splice(i, 1);
+  while (tempCases.length > 2 && !tempCases[tempCases.length-1].on && !tempCases[tempCases.length-2].on) tempCases.pop();
+  tempCases.forEach((c, k) => c.n = k + 1);
+  const last = tempCases[tempCases.length-1];
+  if (last.on) tempCases.push({ n: last.n + 1, on:false, name:'', h:last.h, s:last.s });
+  renderTempGrid(); updateForceSection();
+});
+tgridEl.addEventListener('input', e => {
+  const f = e.target.dataset.f; if (!f) return;
+  const c = tempCases[+e.target.dataset.i];
+  c[f] = f === 'name' ? e.target.value : (e.target.value === '' ? NaN : parseFloat(e.target.value));
+  updateForceSection();
+});
+tgridEl.addEventListener('click', e => {
+  const b = e.target.closest('button[data-d]'); if (!b) return;
+  const i = +b.dataset.i, c = tempCases[i];
+  if (b.dataset.d === 'hs') c.s = c.h; else c.h = c.s;
+  tgridEl.querySelectorAll(`input[data-i="${i}"]`).forEach(inp => {
+    if (inp.dataset.f === 'h') inp.value = isNaN(c.h) ? '' : c.h;
+    if (inp.dataset.f === 's') inp.value = isNaN(c.s) ? '' : c.s;
+  });
+  updateForceSection();
+});
+renderTempGrid();
+
+// Material temperature limits from the shared library: metals max_temp_C / max_temp_corrosion_C / min_temp_C,
+// polymers max_service_C / tg_C.
+function tempLimitFlags(g, role, temps){
+  const out = [], t = temps.filter(v => !isNaN(v)); if (!t.length) return out;
+  const hi = Math.max(...t), lo = Math.min(...t), who = `${role} (${escH(gradeName(g))})`;
+  if (typeof g.max_service_C === 'number' && hi > g.max_service_C)
+    out.push({ c:'warn', t:`${who}: ${fmtT(hi)} °C is above its max service temperature of ${fmtT(g.max_service_C)} °C.` });
+  else if (typeof g.tg_C === 'number' && hi > g.tg_C)
+    out.push({ c:'caution', t:`${who}: ${fmtT(hi)} °C is above its T<sub>g</sub> of ${fmtT(g.tg_C)} °C. Stiffness and CTE change.` });
+  if (typeof g.max_temp_C === 'number' && hi > g.max_temp_C)
+    out.push({ c:'caution', t:`${who}: ${fmtT(hi)} °C is above ${fmtT(g.max_temp_C)} °C (${escH(g.max_temp_basis || 'library limit')}). Strength or hardness drops.` });
+  if (typeof g.max_temp_corrosion_C === 'number' && hi > g.max_temp_corrosion_C)
+    out.push({ c:'caution', t:`${who}: ${fmtT(hi)} °C is above its ${fmtT(g.max_temp_corrosion_C)} °C corrosion-resistance limit.` });
+  if (typeof g.min_temp_C === 'number' && lo < g.min_temp_C)
+    out.push({ c:'caution', t:`${who}: ${fmtT(lo)} °C is below ${fmtT(g.min_temp_C)} °C (${escH(g.min_temp_basis || 'library limit')}).` });
+  return out;
+}
+
+// Returns the valid cases (Ref first) with min/max gap in µm, for section 4.
+function updateTempSection(){
+  const tempOn = document.getElementById('tempToggle').checked;
+  const forceOn = document.getElementById('forceToggle').checked;
+  const panel = document.getElementById('tempPanel'), msg = document.getElementById('noTempFitMsg');
+  const warnEl = document.getElementById('tempWarn');
+  document.getElementById('materialsBlock').classList.toggle('hidden', !(tempOn || forceOn) || !currentFit);
+  panel.classList.add('hidden'); msg.classList.add('hidden'); warnEl.innerHTML = '';
+  document.getElementById('cteLine').textContent = '';
+  if (!currentFit){
+    if (tempOn){ msg.textContent = "This fit isn't fully computed above (see the note in section 2) — nothing to check."; msg.classList.remove('hidden'); }
+    return [];
+  }
+  const ref = { id:'Ref', name:'', th:T_REF, ts:T_REF, min: currentFit.minGap*1000, max: currentFit.maxGap*1000 };
+  ref.k = gapKind(ref.min, ref.max);
+  if (!MATERIALS_OK) return [ref];
+  const hubMat = materialById(document.getElementById('hubMaterialGrade').value);
+  const shaftMat = materialById(document.getElementById('shaftMaterialGrade').value);
+  if (!hubMat || !shaftMat) return [ref];
+  const aH = hubMat.cte_um_per_mK, aS = shaftMat.cte_um_per_mK;
+  const cteOk = typeof aH === 'number' && typeof aS === 'number';
+  if (cteOk) document.getElementById('cteLine').textContent = `Mean CTE: hub ${aH} µm/m·K · shaft ${aS} µm/m·K · Δα = ${(aH - aS).toFixed(1)} µm/m·K (hub − shaft).`;
+  if (!tempOn) return [ref];
+  panel.classList.remove('hidden');
+  if (!cteOk){
+    warnEl.innerHTML = '<div class="warn">No CTE in the library for ' + escH(gradeName(typeof aH === 'number' ? shaftMat : hubMat)) + ' — temperature cases can\'t be calculated.</div>';
+    ['bars','tempBody','changeover'].forEach(id => document.getElementById(id).innerHTML = '');
+    return [ref];
+  }
+
+  const D = currentFit.D;
+  const conds = [ref];
+  tempCases.forEach(c => { if (c.on) conds.push({ id:'T' + c.n, name:c.name.trim(), th:c.h, ts:c.s }); });
+  conds.slice(1).forEach(c => {
+    c.bad = isNaN(c.th) || isNaN(c.ts);
+    if (c.bad) return;
+    const shift = D*1000*(aH*1e-6*(c.th - T_REF) - aS*1e-6*(c.ts - T_REF)); // µm: hole growth − shaft growth
+    c.min = ref.min + shift; c.max = ref.max + shift; c.k = gapKind(c.min, c.max);
+  });
+  tempCases.forEach((c, i) => {
+    const st = document.getElementById('tState' + i); if (!st) return;
+    if (!c.on){ st.textContent = ''; st.className = 'state'; return; }
+    if (isNaN(c.h) || isNaN(c.s)){ st.textContent = 'Enter both temperatures'; st.className = 'state mis'; return; }
+    const d = c.h - c.s;
+    st.textContent = d === 0 ? 'Steady state' : `Hub ${d > 0 ? '+' : '−'}${Math.abs(d)} °C vs shaft`;
+    st.className = 'state' + (d === 0 ? '' : ' mis');
+  });
+  const ok = conds.filter(c => !c.bad);
+
+  const fl = [...tempLimitFlags(hubMat, 'Hub', ok.map(c => c.th)), ...tempLimitFlags(shaftMat, 'Shaft', ok.map(c => c.ts))];
+  warnEl.innerHTML = fl.map(x => `<div class="${x.c}">${x.t}</div>`).join('');
+
+  const span = Math.max(10, ...ok.map(c => Math.max(Math.abs(c.min), Math.abs(c.max)))) * 1.15;
+  const pos = v => (v + span) / (2*span) * 100;
+  document.getElementById('axL').textContent = '−' + span.toFixed(0) + ' µm';
+  document.getElementById('axR').textContent = '+' + span.toFixed(0) + ' µm';
+  document.getElementById('bars').innerHTML = conds.map(c => {
+    let band = '';
+    if (!c.bad){
+      const l = pos(c.min), w = Math.max(0.8, pos(c.max) - l), col = `var(--${c.k})`;
+      band = `<div class="rng" style="left:${l}%;width:${w}%;background:color-mix(in srgb, ${col} 55%, transparent);border:1px solid ${col};"></div>`;
+    }
+    const sub = c.bad ? 'temperature missing' : `H ${fmtT(c.th)} / S ${fmtT(c.ts)} °C`;
+    return `<div class="bar-row"><div class="bar-lbl">${caseLabel(c)}<small>${sub}</small></div><div class="track"><div class="zero"></div>${band}</div></div>`;
+  }).join('');
+
+  document.getElementById('tempBody').innerHTML = conds.map(c => c.bad
+    ? `<tr><td>${caseLabel(c)}</td><td class="n">–</td><td class="n">–</td><td class="n">–</td><td></td></tr>`
+    : `<tr><td>${caseLabel(c)}</td><td class="n">${fmtT(c.th)} / ${fmtT(c.ts)} °C</td><td class="n">${fmtUm(c.min)}</td><td class="n">${fmtUm(c.max)}</td><td><span class="badge ${c.k}">${KIND_LABEL[c.k]}</span></td></tr>`).join('');
+
+  // Steady state (hub = shaft = T): gap(T) = gap20 + D·Δα·(T − 20)
+  const da = (aH - aS) * 1e-6 * D * 1000; // µm per K
+  let co;
+  if (Math.abs(da) < 1e-9) co = 'Same CTE: the fit does not change at a uniform temperature.';
+  else {
+    const tA = T_REF - ref.min/da, tB = T_REF - ref.max/da, up = da > 0, parts = [];
+    if (ref.k !== 'clearance') parts.push(`all interference lost ${up ? 'above' : 'below'} <strong>${fmtT(Math.round(tA))} °C</strong>`);
+    if (ref.k === 'interference') parts.push(`clearance possible ${up ? 'above' : 'below'} <strong>${fmtT(Math.round(tB))} °C</strong>`);
+    if (ref.k !== 'interference') parts.push(`full interference ${up ? 'below' : 'above'} <strong>${fmtT(Math.round(tB))} °C</strong>`);
+    co = 'Steady state (hub = shaft): ' + parts.join('; ') + '.';
+  }
+  document.getElementById('changeover').innerHTML = co;
+  return ok;
+}
+
+// ---- Section 4: force, torque and hub stress per case ----
+let forceLayout = 'A';
+document.getElementById('layPills').addEventListener('click', e => {
+  const b = e.target.closest('.pill'); if (!b) return;
+  forceLayout = b.dataset.l;
+  document.querySelectorAll('#layPills .pill').forEach(x => x.classList.toggle('active', x === b));
+  document.getElementById('wrapA').classList.toggle('hidden', forceLayout !== 'A');
+  document.getElementById('wrapB').classList.toggle('hidden', forceLayout !== 'B');
+});
+
 function lameCase(deltaUm, D, Do, Di, Eh, nuh, Es, nus){
   const delta = deltaUm / 1000; // mm
-  if (delta < 0) return null;
-  if (delta === 0) return { delta: 0, p: 0, sigmaHoop: 0, sigmaVM: 0, kh: (Do*Do + D*D) / (Do*Do - D*D) };
+  if (delta <= 0) return { delta: 0, p: 0, sigmaHoop: 0, sigmaVM: 0 };
   const kh = (Do*Do + D*D) / (Do*Do - D*D);
   const ks = Di > 0 ? (D*D + Di*Di) / (D*D - Di*Di) : 1;
   const Ch = kh + nuh, Cs = ks - nus;
-  // E in GPa -> convert to N/mm^2 (MPa): 1 GPa = 1000 MPa
+  // E in GPa -> N/mm^2 (MPa): 1 GPa = 1000 MPa
   const p = delta / (D * (Ch/(Eh*1000) + Cs/(Es*1000))); // MPa
   const sigmaHoop = p * kh; // MPa, hub hoop stress at bore
   const sigmaVM = Math.sqrt(sigmaHoop*sigmaHoop + sigmaHoop*p + p*p); // plane-stress, sigma_r=-p at bore
-  return { delta, p, sigmaHoop, sigmaVM, kh };
+  return { delta, p, sigmaHoop, sigmaVM };
 }
 
 function updateForceSection(){
+  const conds = updateTempSection();
   const on = document.getElementById('forceToggle').checked;
+  const panel = document.getElementById('forcePanel');
   const noInterEl = document.getElementById('noInterferenceMsg');
-  document.getElementById('forcePanel').classList.toggle('hidden', !on);
+  panel.classList.toggle('hidden', !on);
   noInterEl.classList.add('hidden');
   if (!on) return;
 
   if (!currentFit){
-    document.getElementById('forcePanel').classList.add('hidden');
+    panel.classList.add('hidden');
     noInterEl.textContent = "This fit isn't fully computed above (see the note in section 2) — nothing to estimate.";
     noInterEl.classList.remove('hidden');
     return;
   }
-
-  const fit = currentFit;
-  const maxInterferenceUm = -fit.minGap * 1000; // worst case, could be <=0 if pure clearance
-  const minInterferenceUm = Math.max(0, -fit.maxGap * 1000); // guaranteed floor (0 if transition allows clearance)
-
-  if (maxInterferenceUm <= 0){
-    document.getElementById('forcePanel').classList.add('hidden');
-    noInterEl.textContent = 'Pure clearance fit — no interference to press, so nothing to estimate. Try a transition or interference fit (k6, n6, p6, s6, u6).';
+  if (!conds.some(c => c.min < 0)){
+    panel.classList.add('hidden');
+    noInterEl.textContent = conds.length > 1
+      ? 'No interference at 20 °C or in any section 3 case — nothing to estimate.'
+      : 'Pure clearance fit — no interference to press, so nothing to estimate. Try a transition or interference fit (k6, n6, p6, s6, u6).';
     noInterEl.classList.remove('hidden');
     return;
   }
 
-  const D = fit.D;
+  const D = currentFit.D;
   const Do = parseFloat(document.getElementById('hubOD').value) || 0;
   const Di = parseFloat(document.getElementById('shaftBore').value) || 0;
   const L = parseFloat(document.getElementById('engageLength').value) || 0;
   const hubRa = parseFloat(document.getElementById('hubRa').value) || 0;
   const shaftRa = parseFloat(document.getElementById('shaftRa').value) || 0;
-  // Drawings specify Ra, but the flattening formula (ref 7) uses Rz (peak-to-valley); Rz ≈ 4×Ra
-  // is a common planning-level approximation for machined surfaces (ref 8) — not an ISO-sanctioned
+  // Drawings specify Ra, but the flattening formula (ref 8) uses Rz (peak-to-valley); Rz ≈ 4×Ra
+  // is a common planning-level approximation for machined surfaces (ref 9) — not an ISO-sanctioned
   // conversion, so treat the result as indicative rather than exact.
   const RA_TO_RZ = 4;
   const rough = 0.8 * RA_TO_RZ * (hubRa + shaftRa); // diametral roughness-flattening reduction
@@ -1121,66 +1364,56 @@ function updateForceSection(){
 
   const warnEl = document.getElementById('forceWarn');
   warnEl.innerHTML = '';
+  const tA = document.getElementById('tblA'), tB = document.getElementById('tblB');
+  tA.innerHTML = ''; tB.innerHTML = '';
 
   if (!MATERIALS_OK){
-    warnEl.innerHTML = '<div class="warn">Material library unavailable — see the note above.</div>';
+    warnEl.innerHTML = '<div class="warn">Material library unavailable — see the note in section 3.</div>';
     return;
   }
-
   const hubMat = materialById(document.getElementById('hubMaterialGrade').value);
   const shaftMat = materialById(document.getElementById('shaftMaterialGrade').value);
   if (!hubMat || !shaftMat){ return; } // grade list still populating (e.g. type just changed)
-
   if (Do <= D){
     warnEl.innerHTML = '<div class="warn">Hub OD must exceed the fit diameter — the Lamé model needs a real wall thickness.</div>';
     return;
   }
 
-  const effMinUm = Math.max(0, minInterferenceUm - rough);
-  const effMaxUm = Math.max(0, maxInterferenceUm - rough);
-
-  const caseMin = lameCase(effMinUm, D, Do, Di, hubMat.E_GPa, hubMat.poisson, shaftMat.E_GPa, shaftMat.poisson);
-  const caseMax = lameCase(effMaxUm, D, Do, Di, hubMat.E_GPa, hubMat.poisson, shaftMat.E_GPa, shaftMat.poisson);
-
-  document.getElementById('fEffMin').textContent = effMinUm.toFixed(1) + ' µm';
-  document.getElementById('fEffMax').textContent = effMaxUm.toFixed(1) + ' µm';
-
-  function fillCase(c, idP, idF, idT, idSig, idSF){
-    if (!c){
-      document.getElementById(idP).textContent = '–';
-      document.getElementById(idF).textContent = '–';
-      document.getElementById(idT).textContent = '–';
-      document.getElementById(idSig).textContent = '–';
-      document.getElementById(idSF).textContent = '–';
-      return;
-    }
-    const F = mu * c.p * Math.PI * D * L; // N
-    const T = mu * c.p * Math.PI * D * D * L / 2; // N·mm
-    document.getElementById(idP).textContent = c.p.toFixed(1) + ' MPa';
-    document.getElementById(idF).textContent = (F/1000).toFixed(2) + ' kN';
-    document.getElementById(idT).textContent = (T/1000).toFixed(1) + ' N·m';
-    document.getElementById(idSig).textContent = c.sigmaHoop.toFixed(1) + ' MPa';
-    if (c.p === 0){
-      // Roughness flattening has erased this case's interference entirely (delta clamped to 0) —
-      // zero contact pressure means no load and no meaningful safety factor, not "not calculated".
-      document.getElementById(idSF).textContent = 'n/a (no interference)';
-    } else if (hubMat.yield_MPa){
-      const sf = hubMat.yield_MPa / c.sigmaVM;
-      document.getElementById(idSF).textContent = 'SF ' + sf.toFixed(2) + (sf < 1.5 ? '  ⚠' : '');
-      if (sf < 1.0 && idSF === 'fSFMax'){
-        warnEl.innerHTML = '<div class="warn">Max-interference hub stress (' + c.sigmaVM.toFixed(0)
-          + ' MPa) exceeds yield (' + hubMat.yield_MPa + ' MPa) — would yield at assembly. Increase hub OD, '
-          + 'reduce interference, or use a stronger hub material.</div>';
-      }
-    } else {
-      document.getElementById(idSF).textContent = 'n/a';
-    }
+  // Per case: [min-interference case, max-interference case]
+  const res = conds.map(c => [Math.max(0, -c.max), Math.max(0, -c.min)].map(iUm => {
+    const eff = Math.max(0, iUm - rough);
+    const r = lameCase(eff, D, Do, Di, hubMat.E_GPa, hubMat.poisson, shaftMat.E_GPa, shaftMat.poisson);
+    const sf = (r.p > 0 && hubMat.yield_MPa) ? hubMat.yield_MPa / r.sigmaVM : null;
+    return { eff, p: r.p, vm: r.sigmaVM, hoop: r.sigmaHoop, F: mu*r.p*Math.PI*D*L, T: mu*r.p*Math.PI*D*D*L/2, sf };
+  }));
+  const yieldHits = conds.filter((c, i) => res[i][1].sf !== null && res[i][1].sf < 1);
+  if (yieldHits.length){
+    warnEl.innerHTML = '<div class="warn">Max-interference hub stress exceeds yield (' + hubMat.yield_MPa + ' MPa at 20 °C) at '
+      + yieldHits.map(caseLabel).join(', ') + ' — would yield. Increase hub OD, reduce interference, or use a stronger hub material.</div>';
   }
-  fillCase(caseMin, 'fPMin','fFMin','fTMin','fSigMin','fSFMin');
-  fillCase(caseMax, 'fPMax','fFMax','fTMax','fSigMax','fSFMax');
+  const Q = [
+    ['Effective diametral interference', x => x.eff.toFixed(1) + ' µm'],
+    ['Contact pressure, p', x => x.p ? x.p.toFixed(1) + ' MPa' : '–'],
+    ['Axial press-in force, F', x => x.p ? (x.F/1000).toFixed(2) + ' kN' : '–'],
+    ['Torque capacity, T', x => x.p ? (x.T/1000).toFixed(1) + ' N·m' : '0 (loose)'],
+    ['Hub hoop stress at bore, σ<sub>θ</sub>', x => x.p ? x.hoop.toFixed(1) + ' MPa' : '–'],
+    ['Hub von Mises stress, safety factor', x => !x.p ? 'n/a (no interference)' : x.sf === null ? 'n/a' : 'SF ' + x.sf.toFixed(2) + (x.sf < 1.5 ? '  ⚠' : '')]
+  ];
+  const head = c => caseLabel(c) + (c.id === 'Ref' ? ' (20 °C)' : ` (H ${fmtT(c.th)} / S ${fmtT(c.ts)} °C)`);
+  let a = `<thead><tr><th rowspan="2"></th>${conds.map(c => `<th colspan="2" style="text-align:center;">${head(c)}</th>`).join('')}</tr>`
+    + `<tr>${conds.map(() => '<th>Min interference</th><th>Max interference</th>').join('')}</tr></thead><tbody>`;
+  Q.forEach(([lab, fn]) => { a += `<tr><td>${lab}</td>${res.map(r => `<td class="n">${fn(r[0])}</td><td class="n">${fn(r[1])}</td>`).join('')}</tr>`; });
+  tA.innerHTML = a + '</tbody>';
+  let b = '<thead><tr><th></th><th>Min interference case</th><th>Max interference case</th></tr></thead><tbody>';
+  conds.forEach((c, i) => {
+    b += `<tr class="grp"><th colspan="3">${head(c)} &nbsp;<span class="badge ${c.k}">${KIND_LABEL[c.k]}</span></th></tr>`;
+    Q.forEach(([lab, fn]) => { b += `<tr><td>${lab}</td><td class="n">${fn(res[i][0])}</td><td class="n">${fn(res[i][1])}</td></tr>`; });
+  });
+  tB.innerHTML = b + '</tbody>';
 }
 
 document.getElementById('forceToggle').addEventListener('change', updateForceSection);
+document.getElementById('tempToggle').addEventListener('change', updateForceSection);
 
 // init
 recompute();

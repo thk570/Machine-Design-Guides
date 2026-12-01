@@ -220,6 +220,7 @@
     <p><strong>Not a substitute for MMPDS.</strong> Values were re-keyed by hand from MMPDS-14 design tables<sup><a href="#ref1">1</a></sup> and manufacturer datasheets, converted to metric. MMPDS values are shown for the L (longitudinal) direction with the basis stated (S, A or B); the handbook's full allowables, directions and conditions are not reproduced. For certified or safety-critical structure use MMPDS or the material specification itself.</p>
     <p>Where a grade's own data gives no value (most often G, ν, density, CTE or melting range), a typical value for the material family is used, shown in <span class="typical">italics</span> with its source. CTI values for insulating materials are typical figures per IEC 60112<sup><a href="#ref2">2</a></sup>; verify against the grade's datasheet before relying on a material group. Insulating-material properties are typical datasheet values for the unfilled or named grade at about 23 °C (sources per row); filled and flame-retardant grades differ, and dielectric strength and permittivity depend on thickness and frequency, shown where stated.</p>
     <p>Hardness is for the stated condition, at the surface on case-hardened and nitrided rows (core and case depth in the detail view). Values marked ≈ are converted from the UTS with ASTM E140<sup><a href="#ref3">3</a></sup> and are estimates; the column sorts by an approximate HB equivalent.</p>
+    <p>Metal temperature limits (detail view, where entered): above the mechanical limit the stated condition loses strength or hardness; the corrosion and minimum limits are as labelled. The basis is given per grade.</p>
     <p>Cost bands are approximate, small-lot UK stock prices from shop listings where one was found, otherwise estimates (shown with ~). They are a relative guide to material and form, not quotes, and are not live.</p>
     <p style="margin-top:0.75rem;"><strong>Applicable design standards</strong></p>
     <ul class="ref-list">
@@ -228,7 +229,7 @@
       <li id="ref1"><a href="https://www.mmpds.org/">MMPDS-14</a> — Metallic Materials Properties Development and Standardization.</li>
     </ul>
     <p>Per-grade sources are listed in each row's detail view.</p>
-    <p>Last updated: 2026-11-30 &middot; Rev 11</p>
+    <p>Last updated: 2026-12-01 &middot; Rev 12</p>
   </div>
 
 </main>
@@ -394,6 +395,9 @@
       if (g.core_hardness_HB) rows.splice(8, 0, ['Core hardness', rng(g.core_hardness_HB, 'HB')]);
       if (g.case_depth_mm) rows.splice(g.core_hardness_HB ? 9 : 8, 0, ['Case depth', ital(g, 'case_depth_mm', rng(g.case_depth_mm, 'mm')) + cond('process-dependent')]);
       if (typeof g.specific_heat_J_per_kgK === 'number') rows.push(['Specific heat', g.specific_heat_J_per_kgK + ' J/kg·K']);
+      if (typeof g.max_temp_C === 'number') rows.push(['Max temperature, mechanical', g.max_temp_C + ' °C' + cond(g.max_temp_basis || '')]);
+      if (typeof g.max_temp_corrosion_C === 'number') rows.push(['Max temperature, corrosion', g.max_temp_corrosion_C + ' °C']);
+      if (typeof g.min_temp_C === 'number') rows.push(['Min temperature', (g.min_temp_C < 0 ? '−' : '') + Math.abs(g.min_temp_C) + ' °C' + cond(g.min_temp_basis || '')]);
       if (typeof g.conductivity_pct_IACS === 'number') rows.push(['Electrical conductivity', g.conductivity_pct_IACS + '% IACS']);
       rows.push(['Cost band', typeof g.cost_band === 'number' ? g.cost_band + ' of 5, ' + BANDS[g.cost_band - 1] + (g.cost_est ? ' (estimate)' : '') : '–']);
     }
@@ -564,7 +568,8 @@
     'Thermal conductivity': 'k_W_per_mK', 'Specific heat': 'specific_heat_J_per_kgK', 'Glass transition, Tg': 'tg_C',
     'Max continuous service temperature': 'max_service_C', 'Dielectric strength': 'dielectric_strength_kV_per_mm',
     'Volume resistivity': 'volume_resistivity_ohm_m', 'Relative permittivity': 'permittivity_rel', 'Electrical conductivity': 'conductivity_pct_IACS',
-    'Cost band': 'cost_band'
+    'Cost band': 'cost_band', 'Max temperature, mechanical': 'max_temp_C', 'Max temperature, corrosion': 'max_temp_corrosion_C',
+    'Min temperature': 'min_temp_C'
   };
   var CMP_ALIAS = { 'Melting point / range': 'Melting range' };
   function cmpNum(g, lbl) {
@@ -580,7 +585,8 @@
   var CMP_BETTER = {
     'Comparative Tracking Index (CTI)': 1, 'Density': -1, 'Elastic modulus, E': 1, 'Shear modulus, G': 1, 'Yield strength': 1,
     'Ultimate tensile strength': 1, 'Melting range': 1, 'Glass transition, Tg': 1, 'Max continuous service temperature': 1,
-    'Dielectric strength': 1, 'Volume resistivity': 1, 'Electrical conductivity': 1, 'Cost band': -1
+    'Dielectric strength': 1, 'Volume resistivity': 1, 'Electrical conductivity': 1, 'Cost band': -1,
+    'Max temperature, mechanical': 1, 'Max temperature, corrosion': 1, 'Min temperature': -1
   };
   function dirCell(a, b, lbl) {
     var x = cmpNum(a, lbl), y = cmpNum(b, lbl);

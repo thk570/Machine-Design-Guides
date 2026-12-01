@@ -195,6 +195,8 @@ window.MDG_MATERIALS = {
       "cte_um_per_mK": 11.1,
       "k_W_per_mK": 41,
       "melting_C": [1420, 1460],
+      "max_temp_C": 150,
+      "max_temp_basis": "Lower end of the 150 to 200 °C case tempering range",
       "specific_heat_J_per_kgK": 460,
       "typical": ["poisson", "melting_C", "case_depth_mm"],
       "cost_band": 1,
@@ -259,6 +261,8 @@ window.MDG_MATERIALS = {
       "cte_um_per_mK": 11.1,
       "k_W_per_mK": 38,
       "melting_C": [1420, 1460],
+      "max_temp_C": 150,
+      "max_temp_basis": "Lower end of the 150 to 200 °C case tempering range (Lucefin)",
       "specific_heat_J_per_kgK": 460,
       "typical": ["poisson", "melting_C", "case_depth_mm"],
       "cost_band": 2,
@@ -324,6 +328,8 @@ window.MDG_MATERIALS = {
       "cte_um_per_mK": 11.1,
       "k_W_per_mK": 41,
       "melting_C": [1420, 1460],
+      "max_temp_C": 150,
+      "max_temp_basis": "Lower end of the 150 to 200 °C case tempering range",
       "specific_heat_J_per_kgK": 460,
       "typical": ["poisson", "melting_C", "case_depth_mm"],
       "cost_band": 1,
@@ -547,6 +553,8 @@ window.MDG_MATERIALS = {
       "cte_um_per_mK": 12.3,
       "k_W_per_mK": 44.5,
       "melting_C": [1420, 1460],
+      "max_temp_C": 150,
+      "max_temp_basis": "Lower end of the 150 to 200 °C case tempering range",
       "typical": ["density_kg_m3", "E_GPa", "G_GPa", "poisson", "cte_um_per_mK", "k_W_per_mK", "melting_C", "case_depth_mm"],
       "cost_band": 2,
       "cost_est": true,
@@ -1003,6 +1011,8 @@ window.MDG_MATERIALS = {
       "cte_um_per_mK": 12.3,
       "k_W_per_mK": 44.5,
       "melting_C": [1420, 1460],
+      "max_temp_C": 150,
+      "max_temp_basis": "Lower end of the 150 to 200 °C case tempering range (Atlas)",
       "typical": ["density_kg_m3", "E_GPa", "G_GPa", "poisson", "cte_um_per_mK", "k_W_per_mK", "melting_C", "case_depth_mm"],
       "cost_band": 1,
       "cost_est": true,
@@ -1065,6 +1075,8 @@ window.MDG_MATERIALS = {
       "cte_um_per_mK": 12.3,
       "k_W_per_mK": 44.5,
       "melting_C": [1420, 1460],
+      "max_temp_C": 149,
+      "max_temp_basis": "Case tempering temperature, 149 °C",
       "typical": ["density_kg_m3", "E_GPa", "G_GPa", "poisson", "cte_um_per_mK", "k_W_per_mK", "melting_C", "case_depth_mm"],
       "cost_band": 3,
       "cost_est": true,
@@ -1245,6 +1257,8 @@ window.MDG_MATERIALS = {
       "cte_um_per_mK": 13.4,
       "k_W_per_mK": 45,
       "melting_C": [1420, 1460],
+      "min_temp_C": -20,
+      "min_temp_basis": "EN 10025-2 J2: 27 J impact energy guaranteed at −20 °C",
       "typical": ["cte_um_per_mK", "melting_C"],
       "cost_band": 1,
       "cost_est": true,
@@ -1577,6 +1591,9 @@ window.MDG_MATERIALS = {
       "cte_um_per_mK": 17,
       "k_W_per_mK": 16.2,
       "melting_C": [1400, 1450],
+      "max_temp_C": 540,
+      "max_temp_basis": "MakeItFrom max mechanical temperature",
+      "max_temp_corrosion_C": 420,
       "cost_band": 2,
       "cost_est": true,
       "cost_note": "Estimate, about £6 to 9/kg bar.",
@@ -1600,6 +1617,9 @@ window.MDG_MATERIALS = {
       "poisson": 0.28,
       "yield_MPa": 179,
       "ultimate_MPa": 503,
+      "max_temp_C": 590,
+      "max_temp_basis": "MakeItFrom max mechanical temperature",
+      "max_temp_corrosion_C": 410,
       "hardness_HB": [190, 190],
       "typical": ["G_GPa", "poisson"],
       "cost_band": 2,
@@ -1859,6 +1879,8 @@ window.MDG_MATERIALS = {
       "cte_um_per_mK": 23.5,
       "k_W_per_mK": 230,
       "melting_C": [646, 657],
+      "max_temp_C": 170,
+      "max_temp_basis": "MakeItFrom max mechanical temperature",
       "conductivity_pct_IACS": 61,
       "specific_heat_J_per_kgK": 900,
       "cost_band": 2,
@@ -1892,12 +1914,15 @@ window.MDG_MATERIALS = {
       "cte_um_per_mK": 23.2,
       "k_W_per_mK": 121,
       "melting_C": [502, 638],
+      "max_temp_C": 200,
+      "max_temp_basis": "MakeItFrom max mechanical temperature",
       "cost_band": 2,
       "cost_est": true,
       "cost_note": "Estimate, about £8 to 12/kg.",
       "notes": "",
       "refs": [
-        {"label": "ASM Material Data Sheet (via aerospacemetals.com) — Aluminum 2024-T3", "url": "https://www.aerospacemetals.com/wp-content/uploads/2023/06/Aluminum-2024-T3.pdf"}
+        {"label": "ASM Material Data Sheet (via aerospacemetals.com) — Aluminum 2024-T3", "url": "https://www.aerospacemetals.com/wp-content/uploads/2023/06/Aluminum-2024-T3.pdf"},
+        {"label": "MakeItFrom.com — 2024-T3 Aluminum", "url": "https://www.makeitfrom.com/material-properties/2024-T3-Aluminum"}
       ]
     },
     {
@@ -1916,13 +1941,16 @@ window.MDG_MATERIALS = {
       "ultimate_MPa": 434,
       "hardness_HB": [130, 130],
       "hardness_note": "500 kg, 10 mm ball.",
+      "max_temp_C": 230,
+      "max_temp_basis": "MakeItFrom max mechanical temperature",
       "cost_band": 3,
       "cost_est": true,
       "cost_note": "Estimate, about £12 to 20/kg plate.",
       "notes": "A-basis (no S-basis), plate 6.4 to 25 mm, L; unchanged to 76 mm. Good weldability and elevated-temperature strength.",
       "refs": [
         {"label": "MMPDS-14 Table 3.2.19.0(b3)", "url": "https://www.mmpds.org/"},
-        {"label": "Aerospace Metals (ASM data), 2219-T87 (hardness)", "url": "https://www.aerospacemetals.com/wp-content/uploads/2023/06/Aluminum-2219-T87.pdf"}
+        {"label": "Aerospace Metals (ASM data), 2219-T87 (hardness)", "url": "https://www.aerospacemetals.com/wp-content/uploads/2023/06/Aluminum-2219-T87.pdf"},
+        {"label": "MakeItFrom.com — 2219-T87 Aluminum", "url": "https://makeitfrom.com/material-properties/2219-T87-Aluminum"}
       ]
     },
     {
@@ -1943,6 +1971,9 @@ window.MDG_MATERIALS = {
       "cte_um_per_mK": 24,
       "k_W_per_mK": 120,
       "melting_C": [580, 640],
+      "max_temp_C": 190,
+      "max_temp_basis": "MakeItFrom max mechanical temperature",
+      "max_temp_corrosion_C": 65,
       "cost_band": 1,
       "cost_est": true,
       "cost_note": "Estimate, about £4 to 6/kg plate.",
@@ -1970,6 +2001,9 @@ window.MDG_MATERIALS = {
       "hardness_HB": [80, 80],
       "cte_um_per_mK": 23.8,
       "k_W_per_mK": 124.6,
+      "max_temp_C": 190,
+      "max_temp_basis": "MakeItFrom max mechanical temperature",
+      "max_temp_corrosion_C": 65,
       "cost_band": 1,
       "cost_est": true,
       "cost_note": "Estimate, about £4 to 6/kg plate.",
@@ -1997,6 +2031,8 @@ window.MDG_MATERIALS = {
       "cte_um_per_mK": 23.6,
       "k_W_per_mK": 167,
       "melting_C": [582, 652],
+      "max_temp_C": 170,
+      "max_temp_basis": "MakeItFrom max mechanical temperature",
       "typical": ["cte_um_per_mK", "k_W_per_mK", "melting_C"],
       "cost_band": 2,
       "cost_est": true,
@@ -2026,12 +2062,15 @@ window.MDG_MATERIALS = {
       "cte_um_per_mK": 23.6,
       "k_W_per_mK": 167,
       "melting_C": [582, 652],
+      "max_temp_C": 170,
+      "max_temp_basis": "MakeItFrom max mechanical temperature",
       "cost_band": 2,
       "cost_est": true,
       "cost_note": "Estimate, about £6 to 9/kg cut bar or plate.",
       "notes": "",
       "refs": [
-        {"label": "ASM Material Data Sheet (via matweb.com) — Aluminum 6061-T6; 6061-T651", "url": "https://www.matweb.com/search/DataSheet.aspx?MatGUID=b8d536e0b9b54bd7b69e4124d8f1d20a"}
+        {"label": "ASM Material Data Sheet (via matweb.com) — Aluminum 6061-T6; 6061-T651", "url": "https://www.matweb.com/search/DataSheet.aspx?MatGUID=b8d536e0b9b54bd7b69e4124d8f1d20a"},
+        {"label": "MakeItFrom.com — 6061-T6 Aluminum", "url": "https://www.makeitfrom.com/material-properties/6061-T6-Aluminum"}
       ]
     },
     {
@@ -2053,6 +2092,8 @@ window.MDG_MATERIALS = {
       "cte_um_per_mK": 23.6,
       "k_W_per_mK": 167,
       "melting_C": [582, 652],
+      "max_temp_C": 170,
+      "max_temp_basis": "MakeItFrom max mechanical temperature (6061-T6)",
       "typical": ["cte_um_per_mK", "k_W_per_mK", "melting_C"],
       "cost_band": 2,
       "cost_est": true,
@@ -2060,7 +2101,8 @@ window.MDG_MATERIALS = {
       "notes": "A-basis, plate 6.4 to 51 mm, L (B-basis yield 262, UTS 296). Strength falls in thicker plate. CTE, k and melting range are from the library's 6061-T6 entry.",
       "refs": [
         {"label": "MMPDS-14 Table 3.6.2.0(b2)", "url": "https://www.mmpds.org/"},
-        {"label": "MatWeb, 6061-T6; 6061-T651 (hardness)", "url": "https://www.matweb.com/search/DataSheet.aspx?MatGUID=b8d536e0b9b54bd7b69e4124d8f1d20a"}
+        {"label": "MatWeb, 6061-T6; 6061-T651 (hardness)", "url": "https://www.matweb.com/search/DataSheet.aspx?MatGUID=b8d536e0b9b54bd7b69e4124d8f1d20a"},
+        {"label": "MakeItFrom.com — 6061-T6 Aluminum", "url": "https://www.makeitfrom.com/material-properties/6061-T6-Aluminum"}
       ]
     },
     {
@@ -2082,6 +2124,8 @@ window.MDG_MATERIALS = {
       "cte_um_per_mK": 23,
       "k_W_per_mK": 160,
       "melting_C": [580, 650],
+      "max_temp_C": 170,
+      "max_temp_basis": "MakeItFrom max mechanical temperature",
       "cost_band": 2,
       "cost_est": true,
       "cost_note": "Estimate, about £6 to 9/kg cut bar or plate.",
@@ -2109,6 +2153,8 @@ window.MDG_MATERIALS = {
       "cte_um_per_mK": 23.4,
       "k_W_per_mK": 218,
       "melting_C": [620, 655],
+      "max_temp_C": 160,
+      "max_temp_basis": "MakeItFrom max mechanical temperature",
       "conductivity_pct_IACS": 55,
       "specific_heat_J_per_kgK": 920,
       "cost_band": 2,
@@ -2140,12 +2186,15 @@ window.MDG_MATERIALS = {
       "cte_um_per_mK": 23.6,
       "k_W_per_mK": 130,
       "melting_C": [477, 635],
+      "max_temp_C": 200,
+      "max_temp_basis": "MakeItFrom max mechanical temperature",
       "cost_band": 2,
       "cost_est": true,
       "cost_note": "Estimate, about £8 to 14/kg cut bar.",
       "notes": "",
       "refs": [
-        {"label": "ASM Material Data Sheet (via matweb.com) — Aluminum 7075-T6", "url": "https://asm.matweb.com/search/specificmaterial.asp?bassnum=ma7075t6"}
+        {"label": "ASM Material Data Sheet (via matweb.com) — Aluminum 7075-T6", "url": "https://asm.matweb.com/search/specificmaterial.asp?bassnum=ma7075t6"},
+        {"label": "MakeItFrom.com — 7075-T6 Aluminum", "url": "https://www.makeitfrom.com/material-properties/7075-T6-Aluminum"}
       ]
     },
     {
@@ -2167,6 +2216,8 @@ window.MDG_MATERIALS = {
       "cte_um_per_mK": 23.6,
       "k_W_per_mK": 130,
       "melting_C": [477, 635],
+      "max_temp_C": 200,
+      "max_temp_basis": "MakeItFrom max mechanical temperature",
       "typical": ["cte_um_per_mK", "k_W_per_mK", "melting_C"],
       "cost_band": 2,
       "cost_est": true,
@@ -2194,6 +2245,8 @@ window.MDG_MATERIALS = {
       "ultimate_MPa": 221,
       "hardness_HB": [80, 80],
       "k_W_per_mK": 152,
+      "max_temp_C": 170,
+      "max_temp_basis": "MakeItFrom max mechanical temperature",
       "cost_band": 2,
       "cost_est": true,
       "cost_note": "Estimate. Ingot is cheap; a finished casting costs more per kg once pattern, melt, heat treatment and radiography are included.",
@@ -2222,13 +2275,16 @@ window.MDG_MATERIALS = {
       "hardness_note": "Source value is for A357.0-T61.",
       "cte_um_per_mK": 21.6,
       "k_W_per_mK": 152,
+      "max_temp_C": 170,
+      "max_temp_basis": "MakeItFrom max mechanical temperature (A357.0-T61)",
       "cost_band": 2,
       "cost_est": true,
       "cost_note": "Estimate. As A356; a finished casting costs more per kg than ingot.",
       "notes": "Needs the AMS 4289 quality provisions. CTE 20 to 100 °C and k at 25 °C from the MMPDS table.",
       "refs": [
         {"label": "MMPDS-14 Table 3.9.5.0(b)", "url": "https://www.mmpds.org/"},
-        {"label": "MakeItFrom, A356.0-T6 vs A357.0 (hardness)", "url": "https://www.makeitfrom.com/compare/A356.0-T6-Cast-Aluminum/A357.0-A357.0-T61-A13570-Cast-Aluminum"}
+        {"label": "MakeItFrom, A356.0-T6 vs A357.0 (hardness)", "url": "https://www.makeitfrom.com/compare/A356.0-T6-Cast-Aluminum/A357.0-A357.0-T61-A13570-Cast-Aluminum"},
+        {"label": "MakeItFrom.com — A357.0-T61 Cast Aluminum", "url": "https://makeitfrom.com/material-properties/A357.0-A357.0-T61-A13570-Cast-Aluminum"}
       ]
     },
     {
@@ -2251,6 +2307,8 @@ window.MDG_MATERIALS = {
       "cte_um_per_mK": 22,
       "k_W_per_mK": 151,
       "melting_C": [550, 615],
+      "max_temp_C": 170,
+      "max_temp_basis": "MakeItFrom max mechanical temperature (A356.0-T6, the nearest equivalent)",
       "typical": ["G_GPa", "poisson"],
       "cost_band": 2,
       "cost_est": true,
@@ -2258,7 +2316,8 @@ window.MDG_MATERIALS = {
       "notes": "Low end of the typical sand-cast range, not a standard minimum; gravity die is higher. Melting shows the freezing range. G and ν are typical aluminium values. Conductivity 39% IACS (not a busbar conductor grade).",
       "refs": [
         {"label": "MRT Castings, LM25", "url": "https://www.mrt-castings.co.uk/aluminium-alloy-lm25.html"},
-        {"label": "Castech, LM25 vs A356", "url": "https://castech.co.uk/aluminium-strength/"}
+        {"label": "Castech, LM25 vs A356", "url": "https://castech.co.uk/aluminium-strength/"},
+        {"label": "MakeItFrom.com — A356.0-T6 Cast Aluminum", "url": "https://www.makeitfrom.com/material-properties/A356.0-T6-Cast-Aluminum"}
       ]
     },
     {
@@ -2278,12 +2337,15 @@ window.MDG_MATERIALS = {
       "ultimate_MPa": 117,
       "cte_um_per_mK": 25.2,
       "k_W_per_mK": 71,
+      "max_temp_C": 130,
+      "max_temp_basis": "MakeItFrom max mechanical temperature",
       "cost_band": 3,
       "cost_est": true,
       "cost_note": "Estimate. Ingot is cheap; a finished casting costs more per kg.",
       "notes": "Table has only T6. Strength must be verified on cast-cut specimens when the drawing specifies it. CTE 20 to 100 °C, k at 100 to 300 °C from the MMPDS table.",
       "refs": [
-        {"label": "MMPDS-14 Table 4.3.2.0(b)", "url": "https://www.mmpds.org/"}
+        {"label": "MMPDS-14 Table 4.3.2.0(b)", "url": "https://www.mmpds.org/"},
+        {"label": "MakeItFrom.com — AZ91C-T6 Magnesium", "url": "https://www.makeitfrom.com/material-properties/AZ91C-T6-Magnesium"}
       ]
     },
     {
@@ -2306,12 +2368,15 @@ window.MDG_MATERIALS = {
       "cte_um_per_mK": 8.6,
       "k_W_per_mK": 6.7,
       "melting_C": [1604, 1660],
+      "max_temp_C": 330,
+      "max_temp_basis": "MakeItFrom max mechanical temperature",
       "cost_band": 5,
       "cost_est": true,
       "cost_note": "Estimate, about £70 to 120/kg bar or plate.",
       "notes": "Beta-transus temperature (~980°C) is a more meaningful practical upper limit than the melting range for anything mechanical.",
       "refs": [
-        {"label": "ASM Material Data Sheet (via matweb.com) — Titanium Ti-6Al-4V, annealed", "url": "https://asm.matweb.com/search/specificmaterial.asp?bassnum=mtp641"}
+        {"label": "ASM Material Data Sheet (via matweb.com) — Titanium Ti-6Al-4V, annealed", "url": "https://asm.matweb.com/search/specificmaterial.asp?bassnum=mtp641"},
+        {"label": "MakeItFrom.com — Annealed Grade 5 Titanium", "url": "https://makeitfrom.com/material-properties/Annealed-Grade-5-Titanium"}
       ]
     },
     {
@@ -2331,13 +2396,16 @@ window.MDG_MATERIALS = {
       "cte_um_per_mK": 8.6,
       "k_W_per_mK": 6.7,
       "melting_C": [1604, 1660],
+      "max_temp_C": 330,
+      "max_temp_basis": "MakeItFrom max mechanical temperature",
       "typical": ["cte_um_per_mK", "k_W_per_mK", "melting_C"],
       "cost_band": 5,
       "cost_est": true,
       "cost_note": "Estimate, about £70 to 120/kg plate.",
       "notes": "L, 25 to 51 mm (thinner sections: yield 1000, UTS 1103). MMPDS marks E and G as historical values. CTE, k and melting range are from the library's annealed entry.",
       "refs": [
-        {"label": "MMPDS-14 Table 5.4.1.0(b1)", "url": "https://www.mmpds.org/"}
+        {"label": "MMPDS-14 Table 5.4.1.0(b1)", "url": "https://www.mmpds.org/"},
+        {"label": "MakeItFrom.com — Solution Treated and Aged Grade 5 Titanium", "url": "https://www.makeitfrom.com/material-properties/Solution-Treated-and-Aged-Grade-5-Titanium"}
       ]
     },
     {
@@ -2358,6 +2426,8 @@ window.MDG_MATERIALS = {
       "cte_um_per_mK": 17.3,
       "k_W_per_mK": 393,
       "melting_C": [1083, 1083],
+      "max_temp_C": 200,
+      "max_temp_basis": "MakeItFrom max mechanical temperature (C11000)",
       "conductivity_pct_IACS": 100,
       "specific_heat_J_per_kgK": 385,
       "cost_band": 3,
@@ -2366,7 +2436,8 @@ window.MDG_MATERIALS = {
       "notes": "C101/CW004A is the UK/BS designation for electrolytic tough pitch (ETP) copper — materially the same alloy as UNS C11000 already in this library (see that entry), added here under its UK designation as the default busbar-calculator grade since UK drawings commonly reference C101. Yield/UTS reused from the C11000 soft/annealed entry since the C101 datasheet used here doesn't break out mechanical properties by temper; shear modulus and Poisson's ratio are typical copper values.",
       "refs": [
         {"label": "Metelec — Data Sheet ETP Copper C101/CW004A (density, elastic modulus, conductivity, resistivity, thermal conductivity, specific heat, CTE, melting point)", "url": "https://www.metelec.com/wp-content/uploads/2023/05/Metelec_Data_Sheet_C101_CW004A_1.pdf"},
-        {"label": "Copper Development Association — Alloy C11000 (soft/annealed yield/UTS cross-reference)", "url": "https://alloys.copper.org/alloy/C11000"}
+        {"label": "Copper Development Association — Alloy C11000 (soft/annealed yield/UTS cross-reference)", "url": "https://alloys.copper.org/alloy/C11000"},
+        {"label": "MakeItFrom.com — C11000 (CW004A) ETP Copper", "url": "https://www.makeitfrom.com/material-properties/UNS-C11000-CW004A-Electrolytic-Tough-Pitch-Copper"}
       ]
     },
     {
@@ -2386,6 +2457,8 @@ window.MDG_MATERIALS = {
       "cte_um_per_mK": 17.6,
       "k_W_per_mK": 391,
       "melting_C": [1065, 1083],
+      "max_temp_C": 200,
+      "max_temp_basis": "MakeItFrom max mechanical temperature",
       "conductivity_pct_IACS": 101,
       "specific_heat_J_per_kgK": 385,
       "cost_band": 3,
@@ -2394,7 +2467,8 @@ window.MDG_MATERIALS = {
       "notes": "Yield/UTS are for the soft (annealed) temper — the condition relevant to flexible cable conductors; C11000 is also supplied hard-drawn at 2-3x this strength. Poisson's ratio is a typical copper value, not measured for this grade. Specific heat is cross-referenced from the C101/CW004A entry above (the same base metal under its UK designation).",
       "refs": [
         {"label": "Copper Development Association — Alloy C11000 (mechanical/physical/electrical properties)", "url": "https://alloys.copper.org/alloy/C11000"},
-        {"label": "Metelec — Data Sheet ETP Copper C101/CW004A (specific heat, same base metal)", "url": "https://www.metelec.com/wp-content/uploads/2023/05/Metelec_Data_Sheet_C101_CW004A_1.pdf", "typical": true}
+        {"label": "Metelec — Data Sheet ETP Copper C101/CW004A (specific heat, same base metal)", "url": "https://www.metelec.com/wp-content/uploads/2023/05/Metelec_Data_Sheet_C101_CW004A_1.pdf", "typical": true},
+        {"label": "MakeItFrom.com — C11000 (CW004A) ETP Copper", "url": "https://www.makeitfrom.com/material-properties/UNS-C11000-CW004A-Electrolytic-Tough-Pitch-Copper"}
       ]
     },
     {
@@ -2414,13 +2488,16 @@ window.MDG_MATERIALS = {
       "ultimate_MPa": 1138,
       "hardness_HRC": [36, 41],
       "hardness_note": "Alloy 25 AT (TF00).",
+      "max_temp_C": 280,
+      "max_temp_basis": "MakeItFrom max mechanical temperature",
       "cost_band": 5,
       "cost_est": true,
       "cost_note": "Estimate, about £90 to 150/kg rod.",
       "notes": "Precipitation heat treated. CTE and k are figures only in MMPDS.",
       "refs": [
         {"label": "MMPDS-14 Table 7.3.2.0(d)", "url": "https://www.mmpds.org/"},
-        {"label": "Smiths Metal Centres, Alloy 25 (hardness)", "url": "https://www.smithmetal.com/pdf/beryllium-copper/alloy-25.pdf"}
+        {"label": "Smiths Metal Centres, Alloy 25 (hardness)", "url": "https://www.smithmetal.com/pdf/beryllium-copper/alloy-25.pdf"},
+        {"label": "MakeItFrom.com — TF00 C17200 Copper", "url": "https://www.makeitfrom.com/material-properties/Annealed-and-Aged-AT-or-TF00-C17200-Copper"}
       ]
     },
     {
@@ -2490,6 +2567,8 @@ window.MDG_MATERIALS = {
       "cte_um_per_mK": 20.5,
       "k_W_per_mK": 120,
       "melting_C": [890, 900],
+      "max_temp_C": 120,
+      "max_temp_basis": "MakeItFrom max mechanical temperature",
       "cost_band": 2,
       "cost_est": true,
       "cost_note": "Estimate, about £7 to 10/kg rod.",
@@ -2517,6 +2596,8 @@ window.MDG_MATERIALS = {
       "cte_um_per_mK": 17.9,
       "k_W_per_mK": 69.2,
       "melting_C": [954, 1049],
+      "max_temp_C": 190,
+      "max_temp_basis": "MakeItFrom max mechanical temperature",
       "typical": ["G_GPa", "poisson"],
       "cost_band": 5,
       "cost_note": "About £82 to 97/kg ex VAT as RS PRO small-lot rod (15.9 and 38.1 mm). A trade stockist is likely lower.",
@@ -2547,13 +2628,16 @@ window.MDG_MATERIALS = {
       "hardness_note": "Nominal, HBW 10/3000, to 25.4 mm (98 HRB).",
       "cte_um_per_mK": 16.2,
       "k_W_per_mK": 38.1,
+      "max_temp_C": 230,
+      "max_temp_basis": "MakeItFrom max mechanical temperature",
       "cost_band": 4,
       "cost_est": true,
       "cost_note": "Estimate, about £30 to 50/kg rod.",
       "notes": "Yield is 0.5% extension under load. CTE 20 to 300 °C and k at 20 °C from the MMPDS table.",
       "refs": [
         {"label": "MMPDS-14 Table 7.3.4.0(b)", "url": "https://www.mmpds.org/"},
-        {"label": "Ampco Metal, AMS 4640 data sheet (hardness)", "url": "https://www.ampcometal.com/documents/AMS_4640_EX_E%201403A.pdf"}
+        {"label": "Ampco Metal, AMS 4640 data sheet (hardness)", "url": "https://www.ampcometal.com/documents/AMS_4640_EX_E%201403A.pdf"},
+        {"label": "MakeItFrom.com — HR50 C63000 Bronze", "url": "https://makeitfrom.com/material-properties/Drawn-and-Stress-Relieved-HR50-C63000-Bronze"}
       ]
     },
     {
@@ -2574,6 +2658,8 @@ window.MDG_MATERIALS = {
       "hardness_note": "Minimum, ToughMet 3 AT110 (AMS 4595).",
       "cte_um_per_mK": 16.4,
       "k_W_per_mK": 51.9,
+      "max_temp_C": 210,
+      "max_temp_basis": "MakeItFrom max mechanical temperature (C72900)",
       "typical": ["G_GPa"],
       "cost_band": 5,
       "cost_est": true,
@@ -2581,7 +2667,8 @@ window.MDG_MATERIALS = {
       "notes": "MMPDS prints G as 76.1, a typo; G here is derived from E and ν (typical). CTE 20 to 150 °C and k at 120 °C from the MMPDS table.",
       "refs": [
         {"label": "MMPDS-14 Table 7.3.3.0(b)", "url": "https://www.mmpds.org/"},
-        {"label": "voestalpine Specialty Metals, ToughMet 3 (hardness)", "url": "https://voestalpine.com/specialtymetals/nam/en/materials/toughmet-3"}
+        {"label": "voestalpine Specialty Metals, ToughMet 3 (hardness)", "url": "https://voestalpine.com/specialtymetals/nam/en/materials/toughmet-3"},
+        {"label": "MakeItFrom.com — C72900 Copper-Nickel", "url": "https://www.makeitfrom.com/material-properties/UNS-C72900-Tin-Bearing-Copper-Nickel"}
       ]
     },
     {
