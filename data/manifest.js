@@ -7,8 +7,8 @@
 // meant to be a short summary, fully visible, not the page's full feature list. Longer detail belongs
 // on the page itself.
 window.MDG_MANIFEST = {
-  "rev": 30,
-  "updated": "2026-12-01",
+  "rev": 33,
+  "updated": "2026-12-02",
   "categories": [
     {
       "slug": "fits",
@@ -66,7 +66,7 @@ window.MDG_MANIFEST = {
       "description": "Density, modulus, strength, thermal and electrical properties by material and grade, basis stated — shared by other calculators.",
       "tags": ["materials", "MMPDS", "properties", "density", "elastic modulus", "yield strength", "CTE", "thermal conductivity", "cost", "compare", "insulating", "polymer", "dielectric strength", "steel", "tool steel", "aluminum", "titanium", "copper"],
       "status": "done",
-      "rev": 12
+      "rev": 14
     },
     {
       "id": "supplier-library",
@@ -99,7 +99,7 @@ window.MDG_MANIFEST = {
       "description": "Material and cross-section selection, Parker-style groove/gland design for four seal types, and thermal-fit sizing.",
       "tags": ["o-ring", "seal", "metric", "groove", "gland", "elastomer", "working fluid", "thermal expansion", "CTE", "cost"],
       "status": "done",
-      "rev": 13
+      "rev": 15
     },
     {
       "id": "hole-basis-fits",
@@ -165,7 +165,7 @@ window.MDG_MANIFEST = {
       "description": "Motor bearing loads from a Z or W cardan shaft: GWB radial and slip forces, shaft checks, and duty-cycle bearing and joint life.",
       "tags": ["cardan shaft", "driveshaft", "universal joint", "Hooke's joint", "propshaft", "GWB", "bearing load", "secondary couple", "slip spline", "axial force", "bearing life", "ISO 281", "duty cycle", "unbalance", "motor bearings"],
       "status": "done",
-      "rev": 2
+      "rev": 3
     },
     {
       "id": "screw-torque",

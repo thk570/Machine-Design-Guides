@@ -86,6 +86,7 @@
     font: inherit; text-align: left; color: var(--mdg-text); display: flex; flex-direction: column; gap: 0.3rem; cursor: pointer; }
   .opt.on { border: 2px solid var(--mdg-accent); }
   .opt span { font-size: 0.8rem; color: var(--mdg-text-muted); }
+  .opt svg { max-height: 76px; }
   .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.6rem; }
   .kpi { border: 1px solid var(--mdg-border); border-radius: var(--mdg-radius); padding: 0.55rem 0.75rem; }
   .kpi .v { font-size: 1.25rem; font-weight: 700; }
@@ -192,14 +193,15 @@
     <h2>1. Arrangement</h2>
     <div class="arr">
       <button type="button" class="opt" id="arr-Z" aria-pressed="true">
-        <svg viewBox="0 0 200 60" width="100%" aria-hidden="true"><path class="ln" stroke-width="4" d="M10 18 H60 L140 42 H190"/><circle class="joint" stroke-width="2" cx="60" cy="18" r="5"/><circle class="joint" stroke-width="2" cx="140" cy="42" r="5"/></svg>
+        <svg viewBox="0 8 200 44" width="100%" preserveAspectRatio="xMinYMid meet" aria-hidden="true"><path class="ln" stroke-width="4" d="M10 18 H60 L140 42 H190"/><circle class="joint" stroke-width="2" cx="60" cy="18" r="5"/><circle class="joint" stroke-width="2" cx="140" cy="42" r="5"/></svg>
         <strong>Z arrangement</strong><span>Parallel offset shafts. β1 = β2 cancels speed ripple.</span>
       </button>
       <button type="button" class="opt" id="arr-W" aria-pressed="false">
-        <svg viewBox="0 0 200 60" width="100%" aria-hidden="true"><path class="ln" stroke-width="4" d="M10 42 L60 30 H140 L190 42"/><circle class="joint" stroke-width="2" cx="60" cy="30" r="5"/><circle class="joint" stroke-width="2" cx="140" cy="30" r="5"/></svg>
+        <svg viewBox="0 8 200 44" width="100%" preserveAspectRatio="xMinYMid meet" aria-hidden="true"><path class="ln" stroke-width="4" d="M10 42 L60 30 H140 L190 42"/><circle class="joint" stroke-width="2" cx="60" cy="30" r="5"/><circle class="joint" stroke-width="2" cx="140" cy="30" r="5"/></svg>
         <strong>W arrangement</strong><span>Intersecting shafts. β1 = β2 cancels speed ripple.</span>
       </button>
     </div>
+    <p class="note">Only Z also cancels the α = 0° torque bearing load at β1 = β2; in W the two joint terms add<sup><a href="#ref1">1</a></sup>.</p>
   </div>
 
   <!-- ============ 2. LAYOUT ============ -->
@@ -402,7 +404,7 @@
       <li id="ref15"><a href="https://help.bdsbearing.com/hubfs/Knowledge%20Base/SKF/SKF%20Deep%20Groove%20Ball%20Bearings.pdf">SKF General Catalogue, Single row deep groove ball bearings, p. 299</a> — bdsbearing.com (e, X, Y factors, Normal clearance; P<sub>0</sub>).</li>
     </ol>
 
-    <p>Last updated: 2026-11-27 &middot; Rev 2</p>
+    <p>Last updated: 2026-12-02 &middot; Rev 3</p>
   </div>
 
 </main>

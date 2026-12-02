@@ -67,6 +67,11 @@
 // caveats for the property set. The Creepage & Clearance calculator's substrate-material lookup filters
 // this library to grades with `cti_group` set, rather than hard-coding its own material list, the same
 // way the Busbar calculator filters on `conductivity_pct_IACS`.
+// Elastomers (O-ring compounds) sit in their own `elastomers` array with `elastomerTypes`, not in `grades`, so
+// pages that list every grade for structural use (Fits, Keyways, Screw Torques, Thermal Expansion) don't offer
+// them. Read by the Material Library and O-ring pages. Each carries a typical `cte_um_per_mK` (Parker, ASTM E831)
+// and `cte_range_um_per_mK` [min, max] across the cited sources, `min_temp_C` / `max_service_C` (`temp_basis`), `hardness_ShA` [min, max] (default 70 Shore A);
+// mechanical keys are null. Values are family typicals; a specific compound's datasheet wins.
 window.MDG_MATERIALS = {
   "types": [
     { "slug": "steel-carbon-alloy", "title": "Steel (Carbon & Alloy)" },
@@ -3379,6 +3384,221 @@ window.MDG_MATERIALS = {
         {"label": "Solvay — Udel P-1700 datasheet", "url": "https://eldonjames.com/wp-content/uploads/2017/02/TDS_UdelP-1700.pdf"},
         {"label": "Ensinger — TECASON S natural datasheet", "url": "https://www.ensingerplastics.com/en/shapes/tecason-s-natural-"}
       ]
+    }
+  ],
+  "elastomerTypes": [
+    {
+      "slug": "elastomer",
+      "title": "Elastomers (O-ring compounds)"
+    }
+  ],
+  "elastomers": [
+    {
+      "id": "elast-epdm",
+      "type": "elastomer",
+      "hardness_ShA": [70, 70],
+      "hardness_note": "Default O-ring compound hardness; 80 and 90 Shore A compounds exist.",
+      "grade": "EPDM",
+      "condition": "Typical O-ring compound",
+      "designation": "Ethylene propylene diene rubber (ASTM D1418)",
+      "aka": "EPM",
+      "basis": "Typical",
+      "density_kg_m3": null,
+      "E_GPa": null,
+      "yield_MPa": null,
+      "ultimate_MPa": null,
+      "cte_um_per_mK": 201,
+      "cte_range_um_per_mK": [
+        170,
+        201
+      ],
+      "min_temp_C": -50,
+      "max_service_C": 150,
+      "notes": "CTE band: GAPI 70 EPDM 601 (170) to Parker (201, 25–125 °C).",
+      "refs": [
+        {
+          "label": "Parker O-Ring Handbook (e-handbook) — Coefficient of Thermal Expansion, ASTM E831 (typical CTE per family)",
+          "url": "https://parker.com/promotionsite/oring-ehandbook/us/en/ehome/Coefficient-of-Thermal-Expansion"
+        },
+        {
+          "label": "All Seals Inc. (GAPI) — O-rings: thermal expansion of elastomers and temperature ranges (low CTE bound, service temperatures)",
+          "url": "http://www.allsealsinc.com/oilseals.html"
+        }
+      ],
+      "temp_basis": "GAPI temperature range"
+    },
+    {
+      "id": "elast-ffkm",
+      "type": "elastomer",
+      "hardness_ShA": [70, 70],
+      "hardness_note": "Default O-ring compound hardness; 80 and 90 Shore A compounds exist.",
+      "grade": "FFKM",
+      "condition": "Typical O-ring compound",
+      "designation": "Perfluoroelastomer (ASTM D1418)",
+      "aka": "Kalrez, Chemraz",
+      "basis": "Typical",
+      "density_kg_m3": null,
+      "E_GPa": null,
+      "yield_MPa": null,
+      "ultimate_MPa": null,
+      "cte_um_per_mK": 391,
+      "cte_range_um_per_mK": [
+        250,
+        391
+      ],
+      "max_service_C": 327,
+      "notes": "CTE band: ESA (250) to Parker (391, 25–320 °C); Kalrez 320 at 25–250 °C. Max service from Kalrez (260–327 °C by compound).",
+      "refs": [
+        {
+          "label": "Parker O-Ring Handbook (e-handbook) — Coefficient of Thermal Expansion, ASTM E831 (typical CTE per family)",
+          "url": "https://parker.com/promotionsite/oring-ehandbook/us/en/ehome/Coefficient-of-Thermal-Expansion"
+        },
+        {
+          "label": "DuPont — Seal design considerations for Kalrez (CTE 320 µm/m·K at 25–250 °C, service up to 260–327 °C)",
+          "url": "http://www.fluidseals.com.au/wp-content/uploads/2017/06/DuPont-Kalrez-Seal-design-considerations.pdf"
+        },
+        {
+          "label": "European Sealing Association — Successful Sealing, Annex 4.1 (FFKM low bound, 250 µm/m·K)",
+          "url": "https://www.europeansealing.com/hubfs/Knowledge%20base/EPSD/ESA-Successful-sealing-Iss-2-060922.pdf?hsLang=en"
+        }
+      ],
+      "temp_basis": "Kalrez data sheet"
+    },
+    {
+      "id": "elast-fkm",
+      "type": "elastomer",
+      "hardness_ShA": [70, 70],
+      "hardness_note": "Default O-ring compound hardness; 80 and 90 Shore A compounds exist.",
+      "grade": "FKM",
+      "condition": "Typical O-ring compound",
+      "designation": "Fluoroelastomer (ASTM D1418)",
+      "aka": "FPM, Viton",
+      "basis": "Typical",
+      "density_kg_m3": null,
+      "E_GPa": null,
+      "yield_MPa": null,
+      "ultimate_MPa": null,
+      "cte_um_per_mK": 198,
+      "cte_range_um_per_mK": [
+        150,
+        198
+      ],
+      "min_temp_C": -30,
+      "max_service_C": 200,
+      "notes": "CTE band: GAPI 73 FPM 401 (150) to Parker (198, 25–200 °C). Parker low-temperature FKM is 267, above this band.",
+      "refs": [
+        {
+          "label": "Parker O-Ring Handbook (e-handbook) — Coefficient of Thermal Expansion, ASTM E831 (typical CTE per family)",
+          "url": "https://parker.com/promotionsite/oring-ehandbook/us/en/ehome/Coefficient-of-Thermal-Expansion"
+        },
+        {
+          "label": "All Seals Inc. (GAPI) — O-rings: thermal expansion of elastomers and temperature ranges (low CTE bound, service temperatures)",
+          "url": "http://www.allsealsinc.com/oilseals.html"
+        }
+      ],
+      "temp_basis": "GAPI temperature range"
+    },
+    {
+      "id": "elast-hnbr",
+      "type": "elastomer",
+      "hardness_ShA": [70, 70],
+      "hardness_note": "Default O-ring compound hardness; 80 and 90 Shore A compounds exist.",
+      "grade": "HNBR",
+      "condition": "Typical O-ring compound",
+      "designation": "Hydrogenated nitrile rubber (ASTM D1418)",
+      "aka": "",
+      "basis": "Typical",
+      "density_kg_m3": null,
+      "E_GPa": null,
+      "yield_MPa": null,
+      "ultimate_MPa": null,
+      "cte_um_per_mK": 195,
+      "cte_range_um_per_mK": [
+        115,
+        195
+      ],
+      "min_temp_C": -40,
+      "max_service_C": 150,
+      "notes": "CTE band: GAPI 75 HNBR 103 (115) to Parker (195, 25–160 °C).",
+      "refs": [
+        {
+          "label": "Parker O-Ring Handbook (e-handbook) — Coefficient of Thermal Expansion, ASTM E831 (typical CTE per family)",
+          "url": "https://parker.com/promotionsite/oring-ehandbook/us/en/ehome/Coefficient-of-Thermal-Expansion"
+        },
+        {
+          "label": "All Seals Inc. (GAPI) — O-rings: thermal expansion of elastomers and temperature ranges (low CTE bound, service temperatures)",
+          "url": "http://www.allsealsinc.com/oilseals.html"
+        }
+      ],
+      "temp_basis": "GAPI temperature range"
+    },
+    {
+      "id": "elast-nbr",
+      "type": "elastomer",
+      "hardness_ShA": [70, 70],
+      "hardness_note": "Default O-ring compound hardness; 80 and 90 Shore A compounds exist.",
+      "grade": "NBR",
+      "condition": "Typical O-ring compound",
+      "designation": "Nitrile butadiene rubber (ASTM D1418)",
+      "aka": "Nitrile, Buna-N",
+      "basis": "Typical",
+      "density_kg_m3": null,
+      "E_GPa": null,
+      "yield_MPa": null,
+      "ultimate_MPa": null,
+      "cte_um_per_mK": 197,
+      "cte_range_um_per_mK": [
+        110,
+        197
+      ],
+      "min_temp_C": -30,
+      "max_service_C": 120,
+      "notes": "CTE band: GAPI 73 NBR 004 (110) to Parker (197, 25–125 °C).",
+      "refs": [
+        {
+          "label": "Parker O-Ring Handbook (e-handbook) — Coefficient of Thermal Expansion, ASTM E831 (typical CTE per family)",
+          "url": "https://parker.com/promotionsite/oring-ehandbook/us/en/ehome/Coefficient-of-Thermal-Expansion"
+        },
+        {
+          "label": "All Seals Inc. (GAPI) — O-rings: thermal expansion of elastomers and temperature ranges (low CTE bound, service temperatures)",
+          "url": "http://www.allsealsinc.com/oilseals.html"
+        }
+      ],
+      "temp_basis": "GAPI temperature range"
+    },
+    {
+      "id": "elast-vmq",
+      "type": "elastomer",
+      "hardness_ShA": [70, 70],
+      "hardness_note": "Default O-ring compound hardness; 80 and 90 Shore A compounds exist.",
+      "grade": "VMQ",
+      "condition": "Typical O-ring compound",
+      "designation": "Silicone rubber (ASTM D1418)",
+      "aka": "Silicone, MVQ",
+      "basis": "Typical",
+      "density_kg_m3": null,
+      "E_GPa": null,
+      "yield_MPa": null,
+      "ultimate_MPa": null,
+      "cte_um_per_mK": 230,
+      "cte_range_um_per_mK": [
+        180,
+        230
+      ],
+      "min_temp_C": -55,
+      "max_service_C": 180,
+      "notes": "CTE band: GAPI 80 MVQ 501 (180) to Parker (230, 25–230 °C). Same polymer as Silicone rubber under Insulating Materials.",
+      "refs": [
+        {
+          "label": "Parker O-Ring Handbook (e-handbook) — Coefficient of Thermal Expansion, ASTM E831 (typical CTE per family)",
+          "url": "https://parker.com/promotionsite/oring-ehandbook/us/en/ehome/Coefficient-of-Thermal-Expansion"
+        },
+        {
+          "label": "All Seals Inc. (GAPI) — O-rings: thermal expansion of elastomers and temperature ranges (low CTE bound, service temperatures)",
+          "url": "http://www.allsealsinc.com/oilseals.html"
+        }
+      ],
+      "temp_basis": "GAPI temperature range"
     }
   ]
 };

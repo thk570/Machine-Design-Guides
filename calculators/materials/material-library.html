@@ -218,7 +218,7 @@
 
   <div class="mdg-card mdg-footer">
     <p><strong>Not a substitute for MMPDS.</strong> Values were re-keyed by hand from MMPDS-14 design tables<sup><a href="#ref1">1</a></sup> and manufacturer datasheets, converted to metric. MMPDS values are shown for the L (longitudinal) direction with the basis stated (S, A or B); the handbook's full allowables, directions and conditions are not reproduced. For certified or safety-critical structure use MMPDS or the material specification itself.</p>
-    <p>Where a grade's own data gives no value (most often G, ν, density, CTE or melting range), a typical value for the material family is used, shown in <span class="typical">italics</span> with its source. CTI values for insulating materials are typical figures per IEC 60112<sup><a href="#ref2">2</a></sup>; verify against the grade's datasheet before relying on a material group. Insulating-material properties are typical datasheet values for the unfilled or named grade at about 23 °C (sources per row); filled and flame-retardant grades differ, and dielectric strength and permittivity depend on thickness and frequency, shown where stated.</p>
+    <p>Where a grade's own data gives no value (most often G, ν, density, CTE or melting range), a typical value for the material family is used, shown in <span class="typical">italics</span> with its source. CTI values for insulating materials are typical figures per IEC 60112<sup><a href="#ref2">2</a></sup>; verify against the grade's datasheet before relying on a material group. Insulating-material properties are typical datasheet values for the unfilled or named grade at about 23 °C (sources per row); filled and flame-retardant grades differ, and dielectric strength and permittivity depend on thickness and frequency, shown where stated. Elastomers are O-ring family typicals (CTE from Parker, ASTM E831), with the CTE range across sources in the detail view.</p>
     <p>Hardness is for the stated condition, at the surface on case-hardened and nitrided rows (core and case depth in the detail view). Values marked ≈ are converted from the UTS with ASTM E140<sup><a href="#ref3">3</a></sup> and are estimates; the column sorts by an approximate HB equivalent.</p>
     <p>Metal temperature limits (detail view, where entered): above the mechanical limit the stated condition loses strength or hardness; the corrosion and minimum limits are as labelled. The basis is given per grade.</p>
     <p>Cost bands are approximate, small-lot UK stock prices from shop listings where one was found, otherwise estimates (shown with ~). They are a relative guide to material and form, not quotes, and are not live.</p>
@@ -229,7 +229,7 @@
       <li id="ref1"><a href="https://www.mmpds.org/">MMPDS-14</a> — Metallic Materials Properties Development and Standardization.</li>
     </ul>
     <p>Per-grade sources are listed in each row's detail view.</p>
-    <p>Last updated: 2026-12-01 &middot; Rev 12</p>
+    <p>Last updated: 2026-12-02 &middot; Rev 14</p>
   </div>
 
 </main>
@@ -237,7 +237,9 @@
 <script src="../../data/materials.js"></script>
 <script>
 (function () {
-  var DATA = window.MDG_MATERIALS;
+  var LIB = window.MDG_MATERIALS;
+  // Elastomers live in their own array (kept out of structural pages); merged here for browsing.
+  var DATA = Object.assign({}, LIB, { types: LIB.types.concat(LIB.elastomerTypes || []), grades: LIB.grades.concat(LIB.elastomers || []) });
   var CTI_GROUP_LABEL = { 'I': 'Group I', 'II': 'Group II', 'IIIa': 'Group IIIa', 'IIIb': 'Group IIIb' };
   var BANDS = ['<£6/kg', '£6 to 12/kg', '£12 to 30/kg', '£30 to 70/kg', '>£70/kg'];
   var BASIS_ORDER = ['MMPDS S-basis', 'MMPDS A-basis', 'MMPDS B-basis', 'Spec min', 'Datasheet', 'Typical'];
@@ -262,7 +264,7 @@
   }
   function cond(s) { return s ? ' <span class="na">(' + esc(s) + ')</span>' : ''; }
   // Hardness: [min, max] per scale, null = open bound. Shown for the stated condition (surface on case-hardened rows).
-  var HSCALES = [['hardness_HB', 'HB'], ['hardness_HRC', 'HRC'], ['hardness_HV', 'HV']];
+  var HSCALES = [['hardness_HB', 'HB'], ['hardness_HRC', 'HRC'], ['hardness_HV', 'HV'], ['hardness_ShA', 'Shore A']];
   function rng(r, unit) {
     if (!r) return '';
     var a = r[0], b = r[1];
@@ -276,7 +278,7 @@
   }
   function hardPrimary(g) {
     var hb = g.hardness_HB, top = hb ? (hb[1] !== null ? hb[1] : hb[0]) : null;
-    var s = (hb && (top <= 450 || !g.hardness_HRC)) ? HSCALES[0] : g.hardness_HRC ? HSCALES[1] : g.hardness_HV ? HSCALES[2] : null;
+    var s = (hb && (top <= 450 || !g.hardness_HRC)) ? HSCALES[0] : g.hardness_HRC ? HSCALES[1] : g.hardness_HV ? HSCALES[2] : g.hardness_ShA ? HSCALES[3] : null;
     return s ? hardTxt(g, [s]) : '<span class="na">–</span>';
   }
   function hardAll(g) {
@@ -388,7 +390,7 @@
         ['Yield strength', g.yield_MPa === null ? '<span class="na">N/A</span>' : ital(g, 'yield_MPa', num(g.yield_MPa, 0)) + ' MPa'],
         ['Ultimate tensile strength', ital(g, 'ultimate_MPa', num(g.ultimate_MPa, 0)) + ' MPa'],
         ['Hardness', hardAll(g)],
-        ['CTE', nc(g, 'cte_um_per_mK', 1) + ' µm/m·K'],
+        ['CTE', nc(g, 'cte_um_per_mK', 1) + ' µm/m·K' + (g.cte_range_um_per_mK ? cond('range across sources ' + g.cte_range_um_per_mK.join('–')) : '')],
         ['Thermal conductivity', nc(g, 'k_W_per_mK', 1) + ' W/m·K'],
         ['Melting range', g.melting_C ? ital(g, 'melting_C', g.melting_C[0] + '–' + g.melting_C[1] + ' °C') : '–']
       ];
@@ -397,7 +399,8 @@
       if (typeof g.specific_heat_J_per_kgK === 'number') rows.push(['Specific heat', g.specific_heat_J_per_kgK + ' J/kg·K']);
       if (typeof g.max_temp_C === 'number') rows.push(['Max temperature, mechanical', g.max_temp_C + ' °C' + cond(g.max_temp_basis || '')]);
       if (typeof g.max_temp_corrosion_C === 'number') rows.push(['Max temperature, corrosion', g.max_temp_corrosion_C + ' °C']);
-      if (typeof g.min_temp_C === 'number') rows.push(['Min temperature', (g.min_temp_C < 0 ? '−' : '') + Math.abs(g.min_temp_C) + ' °C' + cond(g.min_temp_basis || '')]);
+      if (typeof g.min_temp_C === 'number') rows.push(['Min temperature', (g.min_temp_C < 0 ? '−' : '') + Math.abs(g.min_temp_C) + ' °C' + cond(g.min_temp_basis || g.temp_basis || '')]);
+      if (typeof g.max_service_C === 'number') rows.push(['Max continuous service temperature', g.max_service_C + ' °C' + cond(g.temp_basis || '')]);
       if (typeof g.conductivity_pct_IACS === 'number') rows.push(['Electrical conductivity', g.conductivity_pct_IACS + '% IACS']);
       rows.push(['Cost band', typeof g.cost_band === 'number' ? g.cost_band + ' of 5, ' + BANDS[g.cost_band - 1] + (g.cost_est ? ' (estimate)' : '') : '–']);
     }
