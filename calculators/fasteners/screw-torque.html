@@ -74,7 +74,7 @@
   .result.headline { border-color: var(--mdg-accent); }
   .result.flag { border-color: var(--poor); }
   .result.flag .v { color: var(--poor); }
-  .result .k { font-size: 0.72rem; color: var(--mdg-text-muted); text-transform: uppercase; letter-spacing: 0.02em; }
+  .result .k { font-size: 0.72rem; color: var(--mdg-text-muted); }
   .result .v { font-family: var(--mdg-font-mono); font-size: 1.05rem; margin-top: 0.15rem; }
   .result.headline .v { font-size: 1.3rem; color: var(--mdg-accent); }
   .pill-row { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
@@ -118,33 +118,9 @@
   .tbl-wrap { overflow-x: auto; }
   table.mdg-table tbody#clamp-tbody tr { cursor: pointer; }
   table.mdg-table tbody#clamp-tbody tr:hover td { background: rgba(165,98,59,0.10); }
-  @media print {
-    .mdg-header, .mdg-no-print { display: none !important; }
-    .mdg-collapsible:not([open]) { display: block; }
-    .mdg-collapsible > summary::before { display: none; }
-    .mdg-collapsible-body { display: block !important; }
-  }
-  /* Save-as-PDF — see docs/00-structure-and-conventions.md ("Save as PDF"). Forces a light,
-     compact one-page A4 layout via a temporary .mdg-pdf-mode class on <html>, applied just
-     before window.print() and removed on afterprint/focus. */
-  @page { size: A4; margin: 12mm; }
+  /* Save PDF / compact PDF / window.mdg: assets/js/mdg-pdf.js (adds the shared print CSS). Only page-specific
+     PDF-mode rules stay here; the print header is hidden inline so it never flashes before the script loads. */
   .mdg-print-header { display: none; }
-  :root.mdg-pdf-mode {
-    --mdg-bg: #ffffff; --mdg-surface: #ffffff; --mdg-border: #d0d0cc;
-    --mdg-text: #1c1c1a; --mdg-text-muted: #6b6b64;
-  }
-  html.mdg-pdf-mode body { background: #ffffff; }
-  html.mdg-pdf-mode .mdg-header,
-  html.mdg-pdf-mode .mdg-no-print { display: none !important; }
-  html.mdg-pdf-mode .mdg-collapsible:not([open]),
-  html.mdg-pdf-mode #clamp-section:not([open]) { display: none !important; }
-  html.mdg-pdf-mode .mdg-print-header {
-    display: flex; align-items: baseline; justify-content: space-between; gap: 1rem;
-    padding-bottom: 0.5rem; margin-bottom: 0.9rem; border-bottom: 2px solid #1c1c1a;
-  }
-  html.mdg-pdf-mode .mdg-print-header .mdg-print-title { font-size: 1.05rem; font-weight: 700; color: #1c1c1a; }
-  html.mdg-pdf-mode .mdg-print-header .mdg-print-title .mdg-print-tag { font-weight: 600; font-size: 0.7rem; color: #6b6b64; margin-left: 0.5rem; }
-  html.mdg-pdf-mode .mdg-print-header .mdg-print-meta { font-size: 0.72rem; color: #6b6b64; white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -415,7 +391,7 @@
   </div>
 
   <!-- ============ 5. CLAMP LOAD DESIGN ============ -->
-  <details class="mdg-card mdg-clamp" id="clamp-section">
+  <details class="mdg-card mdg-clamp" id="clamp-section" data-mdg-print-open>
     <summary><h2>5. Clamp Load Design</h2></summary>
     <div class="row">
       <div class="field">
@@ -485,16 +461,16 @@
   <div class="mdg-card mdg-footer">
     <p><strong>Applicable design standards</strong></p>
     <ul class="ref-list">
-      <li><a href="https://www.iso.org/standard/4166.html">ISO 261:1998</a> — ISO general purpose metric screw threads — General plan (coarse and fine pitch series).</li>
-      <li><a href="https://www.iso.org/standard/82406.html">ISO 262:2023</a> — ISO general purpose metric screw threads — Selected sizes for bolts, screws, studs and nuts.</li>
-      <li><a href="https://www.iso.org/standard/60610.html">ISO 898-1:2013</a> — Mechanical properties of fasteners made of carbon steel and alloy steel — Part 1: Bolts, screws and studs with specified property classes.</li>
-      <li><a href="https://www.iso.org/standard/76575.html">ISO 898-2:2022</a> — Mechanical properties of fasteners made of carbon steel and alloy steel — Part 2: Nuts with specified property classes (bolt/nut class pairing).</li>
-      <li><a href="https://www.iso.org/standard/70045.html">ISO 3506-1:2020</a> — Fasteners — Mechanical properties of corrosion-resistant stainless steel fasteners — Part 1: Bolts, screws and studs.</li>
-      <li><a href="https://www.iso.org/standard/70046.html">ISO 3506-2:2020</a> — Fasteners — Mechanical properties of corrosion-resistant stainless steel fasteners — Part 2: Nuts.</li>
-      <li><a href="https://www.iso.org/standard/61367.html">ISO 7719</a> — Prevailing torque type all-metal hexagon regular nuts — Property classes 5, 8 and 10 (Stover / DIN 980-type nuts; 2012 edition superseded by ISO 7719:2025).</li>
-      <li><a href="https://www.iso.org/standard/61369.html">ISO 10511:2012</a> — Prevailing torque type hexagon thin nuts (with non-metallic insert) — governs nyloc-type lock nuts; rivnuts/threaded inserts and self-clinching nuts are manufacturer-specific parts without a single governing ISO standard (PEM values here come from PEM's own data).</li>
-      <li><a href="https://www.iso.org/standard/61175.html">ISO 2320:2015</a> — Fasteners — Prevailing torque steel nuts — Functional properties (first-installation maximum prevailing torque; non-metallic insert nuts limited to 50% of the all-metal value).</li>
-      <li><a href="https://www.vdi.de/en/home/vdi-standards/details/vdi-2230-blatt-1-systematic-calculation-of-highly-stressed-bolted-joints-joints-with-one-cylindrical-bolt">VDI 2230 Blatt 1</a> — Systematic calculation of highly stressed bolted joints — Joints with one cylindrical bolt (the rigorous basis for preload/embedding/torque scatter that this page simplifies).</li>
+      <li><a href="https://www.iso.org/standard/4166.html" target="_blank" rel="noopener">ISO 261:1998</a> — ISO general purpose metric screw threads — General plan (coarse and fine pitch series).</li>
+      <li><a href="https://www.iso.org/standard/82406.html" target="_blank" rel="noopener">ISO 262:2023</a> — ISO general purpose metric screw threads — Selected sizes for bolts, screws, studs and nuts.</li>
+      <li><a href="https://www.iso.org/standard/60610.html" target="_blank" rel="noopener">ISO 898-1:2013</a> — Mechanical properties of fasteners made of carbon steel and alloy steel — Part 1: Bolts, screws and studs with specified property classes.</li>
+      <li><a href="https://www.iso.org/standard/76575.html" target="_blank" rel="noopener">ISO 898-2:2022</a> — Mechanical properties of fasteners made of carbon steel and alloy steel — Part 2: Nuts with specified property classes (bolt/nut class pairing).</li>
+      <li><a href="https://www.iso.org/standard/70045.html" target="_blank" rel="noopener">ISO 3506-1:2020</a> — Fasteners — Mechanical properties of corrosion-resistant stainless steel fasteners — Part 1: Bolts, screws and studs.</li>
+      <li><a href="https://www.iso.org/standard/70046.html" target="_blank" rel="noopener">ISO 3506-2:2020</a> — Fasteners — Mechanical properties of corrosion-resistant stainless steel fasteners — Part 2: Nuts.</li>
+      <li><a href="https://www.iso.org/standard/61367.html" target="_blank" rel="noopener">ISO 7719</a> — Prevailing torque type all-metal hexagon regular nuts — Property classes 5, 8 and 10 (Stover / DIN 980-type nuts; 2012 edition superseded by ISO 7719:2025).</li>
+      <li><a href="https://www.iso.org/standard/61369.html" target="_blank" rel="noopener">ISO 10511:2012</a> — Prevailing torque type hexagon thin nuts (with non-metallic insert) — governs nyloc-type lock nuts; rivnuts/threaded inserts and self-clinching nuts are manufacturer-specific parts without a single governing ISO standard (PEM values here come from PEM's own data).</li>
+      <li><a href="https://www.iso.org/standard/61175.html" target="_blank" rel="noopener">ISO 2320:2015</a> — Fasteners — Prevailing torque steel nuts — Functional properties (first-installation maximum prevailing torque; non-metallic insert nuts limited to 50% of the all-metal value).</li>
+      <li><a href="https://www.vdi.de/en/home/vdi-standards/details/vdi-2230-blatt-1-systematic-calculation-of-highly-stressed-bolted-joints-joints-with-one-cylindrical-bolt" target="_blank" rel="noopener">VDI 2230 Blatt 1</a> — Systematic calculation of highly stressed bolted joints — Joints with one cylindrical bolt (the rigorous basis for preload/embedding/torque scatter that this page simplifies).</li>
     </ul>
     <p>This page does not reproduce the full ISO 898-1/-2 / ISO 3506-1/-2 property-class tables, VDI 2230's joint-diagram
       method (elastic interaction, embedding loss, torque scatter), or the NASA report's complete table set. A joint
@@ -506,22 +482,22 @@
     <p><strong>References</strong></p>
     <ol class="ref-list">
       <li id="ref1">Shared fastener library, this suite — data/fasteners.js (ISO 261/262 coarse and fine pitch per size, and the M8×1 lower limit of ISO 898-1/3506-1 fine-thread scope).</li>
-      <li id="ref2"><a href="https://www.toolgrit.com/guides/bolt-torque-explained">Bolt Torque Fundamentals Guide</a> — toolgrit.com (T&nbsp;=&nbsp;K&middot;D&middot;F relationship and default K values by condition).</li>
-      <li id="ref3"><a href="https://engineeringlibrary.org/reference/fastener-torque-nasa-design-manual">Fastener Torque — NASA Design Manual</a> — engineeringlibrary.org (K derivation from thread/collar friction; scatter in tabulated K vs. measured values).</li>
-      <li id="ref4"><a href="https://crafter.fastenal.com/static-assets/pdfs/Mechanical_Properties_of_Metric_Fasteners.pdf">Mechanical Properties of Metric Fasteners</a> — crafter.fastenal.com (ISO 898-1 proof/yield stress by property class, incl. the 8.8 M16 split).</li>
-      <li id="ref5"><a href="https://www.bigboltnut.com/product/iso-3506-1-gr-a270.html">ISO 3506-1 Grade A2-70</a> — bigboltnut.com (A2-70 0.2% proof stress, 450&nbsp;MPa).</li>
-      <li id="ref6"><a href="https://engdatabase.com/data/bolt-specifications/a480">A4-80 Bolt Specifications</a> — engdatabase.com (A4-80 0.2% proof stress 600&nbsp;MPa, tensile 800&nbsp;MPa).</li>
-      <li id="ref7"><a href="https://www.iso.org/standard/76575.html">ISO 898-2:2022</a> — iso.org (nut property classes and their pairing with bolt classes: nut class number = first number of the bolt class, e.g. class 8 nut with 8.8 bolt; stainless nuts per ISO 3506-2 match the bolt grade).</li>
-      <li id="ref8"><a href="https://vibromera.eu/calculators/bolt-strength-class-iso898/">Bolt Strength Class Calculator (ISO 898-1)</a> — vibromera.eu (75–90% of proof load as a typical preload target; torque-wrench accuracy).</li>
-      <li id="ref9"><a href="https://ntrs.nasa.gov/citations/20170003491">Installation Torque Tables for Noncritical Applications (NASA/TM&mdash;2017-219475)</a> — ntrs.nasa.gov (pullout-load and torque formulas, pitch-diameter approximation, shear-strength-to-tensile ratios by material family, safety factors, and the 1.5&times;d minimum-engagement rule; user-supplied document, read in full).</li>
-      <li id="ref10"><a href="https://www.roymech.co.uk/bolt-calculators/thread-stress-area-calculator/">Thread Tensile Stress Area Calculator</a> — roymech.co.uk (simplified ISO metric stress-area formula).</li>
-      <li id="ref11"><a href="https://mechconcepts.tech/bolt-torque-calculation/">Bolt Torque Calculation Formula + Preload Guide</a> — mechconcepts.tech (nut-factor ranges by condition, incl. higher K and galling risk for dry stainless).</li>
+      <li id="ref2"><a href="https://www.toolgrit.com/guides/bolt-torque-explained" target="_blank" rel="noopener">Bolt Torque Fundamentals Guide</a> — toolgrit.com (T&nbsp;=&nbsp;K&middot;D&middot;F relationship and default K values by condition).</li>
+      <li id="ref3"><a href="https://engineeringlibrary.org/reference/fastener-torque-nasa-design-manual" target="_blank" rel="noopener">Fastener Torque — NASA Design Manual</a> — engineeringlibrary.org (K derivation from thread/collar friction; scatter in tabulated K vs. measured values).</li>
+      <li id="ref4"><a href="https://crafter.fastenal.com/static-assets/pdfs/Mechanical_Properties_of_Metric_Fasteners.pdf" target="_blank" rel="noopener">Mechanical Properties of Metric Fasteners</a> — crafter.fastenal.com (ISO 898-1 proof/yield stress by property class, incl. the 8.8 M16 split).</li>
+      <li id="ref5"><a href="https://www.bigboltnut.com/product/iso-3506-1-gr-a270.html" target="_blank" rel="noopener">ISO 3506-1 Grade A2-70</a> — bigboltnut.com (A2-70 0.2% proof stress, 450&nbsp;MPa).</li>
+      <li id="ref6"><a href="https://engdatabase.com/data/bolt-specifications/a480" target="_blank" rel="noopener">A4-80 Bolt Specifications</a> — engdatabase.com (A4-80 0.2% proof stress 600&nbsp;MPa, tensile 800&nbsp;MPa).</li>
+      <li id="ref7"><a href="https://www.iso.org/standard/76575.html" target="_blank" rel="noopener">ISO 898-2:2022</a> — iso.org (nut property classes and their pairing with bolt classes: nut class number = first number of the bolt class, e.g. class 8 nut with 8.8 bolt; stainless nuts per ISO 3506-2 match the bolt grade).</li>
+      <li id="ref8"><a href="https://vibromera.eu/calculators/bolt-strength-class-iso898/" target="_blank" rel="noopener">Bolt Strength Class Calculator (ISO 898-1)</a> — vibromera.eu (75–90% of proof load as a typical preload target; torque-wrench accuracy).</li>
+      <li id="ref9"><a href="https://ntrs.nasa.gov/citations/20170003491" target="_blank" rel="noopener">Installation Torque Tables for Noncritical Applications (NASA/TM&mdash;2017-219475)</a> — ntrs.nasa.gov (pullout-load and torque formulas, pitch-diameter approximation, shear-strength-to-tensile ratios by material family, safety factors, and the 1.5&times;d minimum-engagement rule; user-supplied document, read in full).</li>
+      <li id="ref10"><a href="https://www.roymech.co.uk/bolt-calculators/thread-stress-area-calculator/" target="_blank" rel="noopener">Thread Tensile Stress Area Calculator</a> — roymech.co.uk (simplified ISO metric stress-area formula).</li>
+      <li id="ref11"><a href="https://mechconcepts.tech/bolt-torque-calculation/" target="_blank" rel="noopener">Bolt Torque Calculation Formula + Preload Guide</a> — mechconcepts.tech (nut-factor ranges by condition, incl. higher K and galling risk for dry stainless).</li>
       <li id="ref12">Axial Strength and Mating Screw Recommended Tightening Torque for PEM&reg; Brand Self-clinching Nuts — Metric (updated 10/28/21) — PennEngineering, user-supplied PDF (all PEM mating-screw torques and min. axial strengths, via data/clinch-nuts_pem.js; K&nbsp;=&nbsp;0.20, RT nuts K&nbsp;=&nbsp;0.25).</li>
-      <li id="ref13"><a href="https://cdn.standards.iteh.ai/samples/61175/2853a9f105a143848badc377786b7ddf/ISO-2320-2015.pdf">ISO 2320:2015 (preview)</a> — iteh.ai (clause 8 tables, footnote e: for non-metallic insert prevailing torque nuts the maximum prevailing torque is 50% of the all-metal first-installation value; class 5 values M5–M24 match the all-metal table in ref 14).</li>
-      <li id="ref14"><a href="https://www.crestindustrial.com/prevailing-torque-lock-nut-values---metric.html">Prevailing Torque Lock Nut Values — Metric</a> — crestindustrial.com (all-metal lock nut first-installation max prevailing torque, classes 5/8 and 10/12, M4–M24; waxed-nut K&nbsp;0.10–0.125).</li>
+      <li id="ref13"><a href="https://cdn.standards.iteh.ai/samples/61175/2853a9f105a143848badc377786b7ddf/ISO-2320-2015.pdf" target="_blank" rel="noopener">ISO 2320:2015 (preview)</a> — iteh.ai (clause 8 tables, footnote e: for non-metallic insert prevailing torque nuts the maximum prevailing torque is 50% of the all-metal first-installation value; class 5 values M5–M24 match the all-metal table in ref 14).</li>
+      <li id="ref14"><a href="https://www.crestindustrial.com/prevailing-torque-lock-nut-values---metric.html" target="_blank" rel="noopener">Prevailing Torque Lock Nut Values — Metric</a> — crestindustrial.com (all-metal lock nut first-installation max prevailing torque, classes 5/8 and 10/12, M4–M24; waxed-nut K&nbsp;0.10–0.125).</li>
     </ol>
 
-    <p>Last updated: 2026-11-27 &middot; Rev 17</p>
+    <p>Last updated: 2026-12-03 &middot; Rev 19</p>
   </div>
 
 </main>
@@ -1300,117 +1276,9 @@ document.getElementById('limit-note').style.display = 'none';
 updateAll();
 </script>
 
-<script>
-(function(){
-  var STATES = ['auto','light','dark'];
-  var LABELS = {auto:'Auto', light:'Light', dark:'Dark'};
-  var btn = document.getElementById('mdg-theme-toggle');
-  var root = document.documentElement;
-  function current(){
-    var t = root.getAttribute('data-theme');
-    return (t === 'light' || t === 'dark') ? t : 'auto';
-  }
-  // Newest saved choice: localStorage (shared by same-origin pages) vs window.name (follows the tab,
-  // covers browsers that give each file:// page its own storage). Timestamps decide which is newer.
-  function saved(){
-    var s = null, t = 0, m;
-    try { s = localStorage.getItem('mdg-theme'); t = +localStorage.getItem('mdg-theme-ts') || 0; } catch (e) {}
-    m = /^mdg-theme=(auto|light|dark)@(\d+)$/.exec(window.name || '');
-    if (m && +m[2] > t) { s = m[1]; }
-    return STATES.indexOf(s) > -1 ? s : null;
-  }
-  function show(state){
-    if (state === 'auto') { root.removeAttribute('data-theme'); }
-    else { root.setAttribute('data-theme', state); }
-    if (btn) { btn.textContent = LABELS[state]; }
-  }
-  function save(state){
-    var ts = Date.now();
-    try { localStorage.setItem('mdg-theme', state); localStorage.setItem('mdg-theme-ts', String(ts)); } catch (e) {}
-    if (!window.name || /^mdg-theme=/.test(window.name)) { window.name = 'mdg-theme=' + state + '@' + ts; }
-  }
-  // Re-apply the saved choice when the page is shown from the back/forward cache, when the tab regains
-  // focus, or when another tab changes it, so the toggle never shows a stale state.
-  function sync(){ var s = saved(); if (s && s !== current()) { show(s); } }
-  show(current());
-  sync();
-  window.addEventListener('pageshow', sync);
-  document.addEventListener('visibilitychange', function(){ if (!document.hidden) { sync(); } });
-  window.addEventListener('storage', function(e){ if (!e.key || e.key.indexOf('mdg-theme') === 0) { sync(); } });
-  if (btn) {
-    btn.addEventListener('click', function(){
-      var next = STATES[(STATES.indexOf(current()) + 1) % STATES.length];
-      show(next);
-      save(next);
-    });
-  }
-})();
-</script>
+<script src="../../assets/js/mdg-theme.js"></script>
 
-<script>
-(function(){
-  var PAGE_W_MM = 210, PAGE_H_MM = 297, MARGIN_MM = 12;
-  var PX_PER_MM = 96 / 25.4;
-  var AVAIL_W_PX = (PAGE_W_MM - MARGIN_MM * 2) * PX_PER_MM;
-  var AVAIL_H_PX = (PAGE_H_MM - MARGIN_MM * 2) * PX_PER_MM;
-  // Legibility floor: never shrink below this, even if that means the page then
-  // spills onto a 2nd (or 3rd) sheet. A handful of very long pages (e.g. the
-  // Material Library table, the O-Ring groove-design page) would otherwise need
-  // to zoom out well below half size to fit a single sheet, which prints too
-  // small to read — a 1-page PDF nobody can actually use is worse than 2 legible ones.
-  var MIN_SCALE = 0.65;
-
-  // Section 5: Ctrl+P prints it open; Save PDF exports it only when open (site rule).
-  var clampSec = document.getElementById('clamp-section');
-  function openClamp(){ if (clampSec && !clampSec.open) { clampSec.open = true; clampSec.dataset.mdgForced = '1'; } }
-  function restoreClamp(){ if (clampSec && clampSec.dataset.mdgForced) { clampSec.open = false; delete clampSec.dataset.mdgForced; } }
-  window.addEventListener('beforeprint', function(){ if (!document.documentElement.classList.contains('mdg-pdf-mode')) openClamp(); });
-  window.addEventListener('afterprint', restoreClamp);
-  function enterPdfMode(){
-    document.documentElement.classList.add('mdg-pdf-mode');
-    var main = document.querySelector('main');
-    if (!main) return;
-    main.style.maxWidth = 'none';
-    main.style.margin = '0';
-    main.style.zoom = '';
-    main.style.width = AVAIL_W_PX + 'px';
-    void main.offsetHeight;
-    var h0 = main.scrollHeight;
-    var scale = Math.min(1, AVAIL_H_PX / h0);
-    if (scale < MIN_SCALE) scale = MIN_SCALE;
-    if (scale < 1) {
-      main.style.width = (AVAIL_W_PX / scale) + 'px';
-      main.style.zoom = scale;
-    }
-    var d = document.getElementById('mdg-print-date');
-    if (d) d.textContent = new Date().toLocaleDateString();
-  }
-  function exitPdfMode(){
-    document.documentElement.classList.remove('mdg-pdf-mode');
-    var main = document.querySelector('main');
-    if (main) {
-      main.style.maxWidth = '';
-      main.style.margin = '';
-      main.style.width = '';
-      main.style.zoom = '';
-    }
-  }
-  window.__mdgEnterPdfMode = enterPdfMode;
-  window.__mdgExitPdfMode = exitPdfMode;
-
-  var btn = document.getElementById('mdg-save-pdf');
-  if (btn) {
-    btn.addEventListener('click', function(){
-      enterPdfMode();
-      window.print();
-    });
-  }
-  window.addEventListener('afterprint', exitPdfMode);
-  window.addEventListener('focus', function(){
-    if (document.documentElement.classList.contains('mdg-pdf-mode')) exitPdfMode();
-  });
-})();
-</script>
+<script src="../../assets/js/mdg-pdf.js"></script>
 <script src="../../assets/js/requests.js" data-mdg-request="change"></script>
 </body>
 </html>

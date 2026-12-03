@@ -1,7 +1,7 @@
 /* Machine Design Guides — shared design tokens & components.
    Copy the :root / dark blocks + the component classes you use into each
    standalone calculator page's own <style> block (pages must stay
-   self-contained — see docs/00-structure-and-conventions.md). */
+   self-contained — see structure-and-conventions.md). */
 
 :root {
   --mdg-bg: #f7f7f5;
@@ -71,7 +71,7 @@ body {
   background: var(--mdg-accent);
 }
 
-/* Dark-mode toggle — see docs/00-structure-and-conventions.md ("Dark mode toggle").
+/* Dark-mode toggle — see structure-and-conventions.md ("Dark mode toggle").
    A 3-state control (Auto / Light / Dark) that sets/removes data-theme on <html> and persists
    the choice in localStorage under "mdg-theme", shared site-wide across every page origin-wide.
    Each page also inlines a tiny synchronous script at the very top of <head> (right after the
@@ -113,8 +113,16 @@ table.mdg-table th, table.mdg-table td {
 }
 table.mdg-table th { background: var(--mdg-bg); font-weight: 600; }
 .mdg-scroll { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }  /* wide tables side-scroll on narrow screens (REQ-0019) */
+.mdg-scroll-capped { max-height: 420px; overflow: auto; border: 1px solid var(--mdg-border); border-radius: 6px; }  /* long lists; prints in full */
+.mdg-scroll-capped table.mdg-table th { position: sticky; top: 0; }
+.mdg-scroll-capped table.mdg-table th, .mdg-scroll-capped table.mdg-table td { border-top: 0; }
+/* Result tiles — shared component (assets/css/style.css) */
+.result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.6rem; margin-top: 0.75rem; }
+.result { background: var(--mdg-bg); border: 1px solid var(--mdg-border); border-radius: 6px; padding: 0.55rem 0.7rem; }
+.result .k { font-size: 0.72rem; color: var(--mdg-text-muted); }  /* no uppercase: labels carry case-sensitive symbols and units */
+.result .v { font-family: var(--mdg-font-mono, ui-monospace, Consolas, monospace); font-size: 1.05rem; margin-top: 0.15rem; }
 
-/* Unit-on-input rows — see docs/00-structure-and-conventions.md ("Unit placement on inputs").
+/* Unit-on-input rows — see structure-and-conventions.md ("Unit placement on inputs").
    The unit always sits to the right of its input box, never wrapped below it. Wrap the <input>
    and its unit span in .input-row inside the .field; don't leave a bare unit as trailing text
    after the <input> — a flex-column .field wraps that text onto its own line underneath. */
@@ -122,7 +130,7 @@ table.mdg-table th { background: var(--mdg-bg); font-weight: 600; }
 .input-row input { flex: 1 1 auto; min-width: 0; }
 .input-row .unit { font-size: 0.85rem; color: var(--mdg-text-muted); white-space: nowrap; }
 
-/* Collapsible reference tables — see docs/00-structure-and-conventions.md ("Collapsible reference
+/* Collapsible reference tables — see structure-and-conventions.md ("Collapsible reference
    tables"). Native <details>/<summary>, default closed, for cluttered lookup/reference tables that
    aren't the primary result. Standard icon: a single right-pointing triangle before the summary
    text, rotating 90° open. Only the triangle animates (0.18s ease) — the content itself shows/hides
@@ -159,7 +167,7 @@ table.mdg-table th { background: var(--mdg-bg); font-weight: 600; }
 .mdg-collapsible > summary .hint { font-weight: 400; font-size: 0.78rem; color: var(--mdg-text-muted); }
 .mdg-collapsible-body { padding: 0 0.9rem 0.9rem; }
 
-/* Citations & references — see docs/00-structure-and-conventions.md.
+/* Citations & references — see structure-and-conventions.md.
    sup a = in-body superscript marker linking down to its reference entry;
    .ref-list = the "Applicable design standards" and "References" lists
    at the bottom of the page. */
@@ -176,25 +184,6 @@ sup a:hover, .ref-list a:hover { text-decoration: underline; }
   .mdg-collapsible-body { display: block !important; }
 }
 
-/* Save-as-PDF — see docs/00-structure-and-conventions.md ("Save as PDF"). Forces a light,
-   compact one-page-where-possible A4 layout via a temporary .mdg-pdf-mode class on <html>,
-   applied just before window.print() and removed on afterprint/focus. Collapsible reference
-   tables are hidden entirely (not just forced open, as normal print does) to keep the export
-   compact, since they hold lookup detail rather than the primary result. */
-@page { size: A4; margin: 12mm; }
+/* Save PDF / compact PDF: the print CSS lives in assets/js/mdg-pdf.js, which injects it. Pages keep only
+   .mdg-print-header { display: none; } inline (see structure-and-conventions.md, "Save as PDF"). */
 .mdg-print-header { display: none; }
-:root.mdg-pdf-mode {
-  --mdg-bg: #ffffff; --mdg-surface: #ffffff; --mdg-border: #d0d0cc;
-  --mdg-text: #1c1c1a; --mdg-text-muted: #6b6b64;
-}
-html.mdg-pdf-mode body { background: #ffffff; }
-html.mdg-pdf-mode .mdg-header,
-html.mdg-pdf-mode .mdg-no-print { display: none !important; }
-html.mdg-pdf-mode .mdg-collapsible:not([open]) { display: none !important; }
-html.mdg-pdf-mode .mdg-print-header {
-  display: flex; align-items: baseline; justify-content: space-between; gap: 1rem;
-  padding-bottom: 0.5rem; margin-bottom: 0.9rem; border-bottom: 2px solid #1c1c1a;
-}
-html.mdg-pdf-mode .mdg-print-header .mdg-print-title { font-size: 1.05rem; font-weight: 700; color: #1c1c1a; }
-html.mdg-pdf-mode .mdg-print-header .mdg-print-title .mdg-print-tag { font-weight: 600; font-size: 0.7rem; color: #6b6b64; margin-left: 0.5rem; }
-html.mdg-pdf-mode .mdg-print-header .mdg-print-meta { font-size: 0.72rem; color: #6b6b64; white-space: nowrap; }

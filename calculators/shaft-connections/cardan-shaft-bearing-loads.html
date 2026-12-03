@@ -87,10 +87,11 @@
   .opt.on { border: 2px solid var(--mdg-accent); }
   .opt span { font-size: 0.8rem; color: var(--mdg-text-muted); }
   .opt svg { max-height: 76px; }
-  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.6rem; }
-  .kpi { border: 1px solid var(--mdg-border); border-radius: var(--mdg-radius); padding: 0.55rem 0.75rem; }
-  .kpi .v { font-size: 1.25rem; font-weight: 700; }
-  .kpi .l { font-size: 0.75rem; color: var(--mdg-text-muted); }
+  /* Result tiles — shared component (assets/css/style.css) */
+  .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.6rem; margin-top: 0.75rem; }
+  .result { background: var(--mdg-bg); border: 1px solid var(--mdg-border); border-radius: 6px; padding: 0.55rem 0.7rem; }
+  .result .k { font-size: 0.72rem; color: var(--mdg-text-muted); }  /* no uppercase: labels carry case-sensitive symbols and units */
+  .result .v { font-family: var(--mdg-font-mono, ui-monospace, Consolas, monospace); font-size: 1.05rem; margin-top: 0.15rem; }
   .ro { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.5rem; }
   .ro div { border: 1px solid var(--mdg-border); border-radius: 6px; padding: 0.35rem 0.6rem; font-size: 0.75rem; color: var(--mdg-text-muted); }
   .ro b { display: block; font-size: 0.95rem; color: var(--mdg-text); }
@@ -134,34 +135,11 @@
   sup a:hover, .ref-list a:hover { text-decoration: underline; }
   .ref-list { margin: 0; padding-left: 1.25rem; font-size: 0.8rem; color: var(--mdg-text-muted); }
   .ref-list li { margin-bottom: 0.35rem; }
-  @media print {
-    .mdg-header, .mdg-no-print { display: none !important; }
-    .mdg-collapsible:not([open]) { display: block; }
-    .mdg-collapsible > summary::before { display: none; }
-    .mdg-collapsible-body { display: block !important; }
-  }
 
-  /* Save-as-PDF — see MDG/structure-and-conventions.md ("Save as PDF"). */
-  @page { size: A4; margin: 12mm; }
+  /* Save PDF / compact PDF / window.mdg: assets/js/mdg-pdf.js (adds the shared print CSS). Only page-specific
+     PDF-mode rules stay here; the print header is hidden inline so it never flashes before the script loads. */
   .mdg-print-header { display: none; }
-  :root.mdg-pdf-mode {
-    --mdg-bg: #ffffff; --mdg-surface: #ffffff; --mdg-border: #d0d0cc;
-    --mdg-text: #1c1c1a; --mdg-text-muted: #6b6b64; --mdg-accent: #5f7f1f;
-    --input-bg: #eff3e6; --input-border: #c9d4ad; --manual-bg: #fff1cc; --manual-border: #9a5b00; --manual-text: #7a4700;
-    --pass-bg: #e3f1e8; --pass-text: #1d6b42; --fail-bg: #fbe4e2; --fail-text: #9b1c13; --info-bg: #eef0f3; --info-text: #3d4450;
-    --alpha0: #a5623b; --alpha90: #5f7f1f;
-  }
-  html.mdg-pdf-mode body { background: #ffffff; }
-  html.mdg-pdf-mode .mdg-header,
-  html.mdg-pdf-mode .mdg-no-print { display: none !important; }
-  html.mdg-pdf-mode .mdg-collapsible:not([open]) { display: none !important; }
-  html.mdg-pdf-mode .mdg-print-header {
-    display: flex; align-items: baseline; justify-content: space-between; gap: 1rem;
-    padding-bottom: 0.5rem; margin-bottom: 0.9rem; border-bottom: 2px solid #1c1c1a;
-  }
-  html.mdg-pdf-mode .mdg-print-header .mdg-print-title { font-size: 1.05rem; font-weight: 700; color: #1c1c1a; }
-  html.mdg-pdf-mode .mdg-print-header .mdg-print-title .mdg-print-tag { font-weight: 600; font-size: 0.7rem; color: #6b6b64; margin-left: 0.5rem; }
-  html.mdg-pdf-mode .mdg-print-header .mdg-print-meta { font-size: 0.72rem; color: #6b6b64; white-space: nowrap; }
+  :root.mdg-pdf-mode { --mdg-accent: #5f7f1f; --input-bg: #eff3e6; --input-border: #c9d4ad; --manual-bg: #fff1cc; --manual-border: #9a5b00; --manual-text: #7a4700; --pass-bg: #e3f1e8; --pass-text: #1d6b42; --fail-bg: #fbe4e2; --fail-text: #9b1c13; --info-bg: #eef0f3; --info-text: #3d4450; --alpha0: #a5623b; --alpha90: #5f7f1f; }
 </style>
 </head>
 <body>
@@ -266,10 +244,10 @@
   <!-- ============ 5. PEAK LOADS ============ -->
   <div class="mdg-card">
     <h2>5. Peak bearing loads (rated case)</h2>
-    <div class="kpis">
-      <div class="kpi"><div class="v" id="k-B">–</div><div class="l">B (DE) radial</div></div>
-      <div class="kpi"><div class="v" id="k-A">–</div><div class="l">A (NDE) radial</div></div>
-      <div class="kpi"><div class="v" id="k-Fa">–</div><div class="l" id="k-Fa-l">Axial F<sub>RL</sub> on located bearing, spline sliding under torque</div></div>
+    <div class="result-grid">
+      <div class="result"><div class="k">B (DE) radial</div><div class="v" id="k-B">–</div></div>
+      <div class="result"><div class="k">A (NDE) radial</div><div class="v" id="k-A">–</div></div>
+      <div class="result"><div class="k" id="k-Fa-l">Axial F<sub>RL</sub> on located bearing, spline sliding under torque</div><div class="v" id="k-Fa">–</div></div>
     </div>
     <div class="sub">Radial breakdown (N)</div>
     <div class="mdg-scroll"><table class="mdg-table" id="t-break"></table></div>
@@ -279,7 +257,7 @@
   <!-- ============ 6. SHAFT CHECKS ============ -->
   <div class="mdg-card">
     <h2>6. Shaft checks</h2>
-    <details class="mdg-collapsible">
+    <details class="mdg-collapsible" data-mdg-condensed="keep">
       <summary>Torque, joint life, length and angle <span class="hint">against the selected shaft</span></summary>
       <div class="mdg-collapsible-body">
         <div class="mdg-scroll"><table class="mdg-table" id="t-checks"></table></div>
@@ -295,9 +273,9 @@
       <summary>Torque-induced bearing loads, α = 0° and 90° <span class="hint">plus speed non-uniformity</span></summary>
       <div class="mdg-collapsible-body">
         <div id="bars"></div>
-        <div class="kpis" style="margin-top:0.75rem">
-          <div class="kpi"><div class="v" id="k-U">–</div><div class="l">Non-uniformity U = tan β·sin β, joint 1<sup><a href="#ref12">12</a></sup></div></div>
-          <div class="kpi"><div class="v" id="k-phi">–</div><div class="l">Max. gimbal error φ<sub>K</sub>, joint 1<sup><a href="#ref12">12</a></sup></div></div>
+        <div class="result-grid" style="margin-top:0.75rem">
+          <div class="result"><div class="k">Non-uniformity U = tan β·sin β, joint 1<sup><a href="#ref12">12</a></sup></div><div class="v" id="k-U">–</div></div>
+          <div class="result"><div class="k">Max. gimbal error φ<sub>K</sub>, joint 1<sup><a href="#ref12">12</a></sup></div><div class="v" id="k-phi">–</div></div>
         </div>
         <p class="note">Torque only (rated case); weight and unbalance are added in section 5. GWB give no loads between the two positions.</p>
       </div>
@@ -334,7 +312,7 @@
           </div>
           <div>
             <h3>Results</h3>
-            <div class="kpis" id="life-kpis"></div>
+            <div class="result-grid" id="life-kpis"></div>
             <p class="note" id="life-note"></p>
           </div>
         </div>
@@ -378,33 +356,33 @@
   <div class="mdg-card mdg-footer">
     <p><strong>Applicable design standards</strong></p>
     <ul class="ref-list">
-      <li><a href="https://www.iso.org/standard/38102.html"><strong>ISO 281</strong></a> — Rolling bearings — Dynamic load ratings and rating life</li>
-      <li><a href="https://www.iso.org/standard/38101.html"><strong>ISO 76</strong></a> — Rolling bearings — Static load ratings</li>
-      <li><a href="https://www.iso.org/standard/54074.html"><strong>ISO 21940-11</strong></a> — Mechanical vibration — Rotor balancing — Part 11: Procedures and tolerances for rotors with rigid behaviour (replaces ISO 1940-1)</li>
-      <li><a href="https://www.dinmedia.de/en/standard/din-5480-1/127379425"><strong>DIN 5480-1</strong></a> — Involute splines based on reference diameters — Part 1: General</li>
+      <li><a href="https://www.iso.org/standard/38102.html" target="_blank" rel="noopener"><strong>ISO 281</strong></a> — Rolling bearings — Dynamic load ratings and rating life</li>
+      <li><a href="https://www.iso.org/standard/38101.html" target="_blank" rel="noopener"><strong>ISO 76</strong></a> — Rolling bearings — Static load ratings</li>
+      <li><a href="https://www.iso.org/standard/54074.html" target="_blank" rel="noopener"><strong>ISO 21940-11</strong></a> — Mechanical vibration — Rotor balancing — Part 11: Procedures and tolerances for rotors with rigid behaviour (replaces ISO 1940-1)</li>
+      <li><a href="https://www.dinmedia.de/en/standard/din-5480-1/127379425" target="_blank" rel="noopener"><strong>DIN 5480-1</strong></a> — Involute splines based on reference diameters — Part 1: General</li>
     </ul>
     <p>This page does not reproduce the standards' own tables; conformance-critical work should refer to the standards and the shaft manufacturer.</p>
 
     <p><strong>References</strong></p>
     <ol class="ref-list">
-      <li id="ref1"><a href="https://medialibrary.allisonoffhighway.com/wp-content/uploads/IK_englisch.pdf#page=48">GWB Driveshafts for Industrial Applications, p. 46 (radial forces on connecting bearings)</a> — allisonoffhighway.com (Z and W bearing loads, symbols).</li>
-      <li id="ref2"><a href="https://medialibrary.allisonoffhighway.com/wp-content/uploads/IK_englisch.pdf#page=14">GWB Driveshafts for Industrial Applications, Release 05/2022, data sheets p. 12–23</a> — allisonoffhighway.com (torque ratings, angle, M, lengths, mass, inertia, spline; via data/driveshafts_gwb.js).</li>
-      <li id="ref3"><a href="https://medialibrary.allisonoffhighway.com/wp-content/uploads/IK_englisch.pdf#page=46">GWB Driveshafts for Industrial Applications, p. 44 (length)</a> — allisonoffhighway.com (operating length).</li>
+      <li id="ref1"><a href="https://medialibrary.allisonoffhighway.com/wp-content/uploads/IK_englisch.pdf#page=48" target="_blank" rel="noopener">GWB Driveshafts for Industrial Applications, p. 46 (radial forces on connecting bearings)</a> — allisonoffhighway.com (Z and W bearing loads, symbols).</li>
+      <li id="ref2"><a href="https://medialibrary.allisonoffhighway.com/wp-content/uploads/IK_englisch.pdf#page=14" target="_blank" rel="noopener">GWB Driveshafts for Industrial Applications, Release 05/2022, data sheets p. 12–23</a> — allisonoffhighway.com (torque ratings, angle, M, lengths, mass, inertia, spline; via data/driveshafts_gwb.js).</li>
+      <li id="ref3"><a href="https://medialibrary.allisonoffhighway.com/wp-content/uploads/IK_englisch.pdf#page=46" target="_blank" rel="noopener">GWB Driveshafts for Industrial Applications, p. 44 (length)</a> — allisonoffhighway.com (operating length).</li>
       <li id="ref4">Involute Splines (DIN 5480) shared library — data/splines_din5480.js (teeth number z for the shaft's spline).</li>
-      <li id="ref5"><a href="https://medialibrary.allisonoffhighway.com/wp-content/uploads/IK_englisch.pdf#page=47">GWB Driveshafts for Industrial Applications, p. 45 (axial forces)</a> — allisonoffhighway.com (F<sub>RL</sub>, μ).</li>
-      <li id="ref6"><a href="https://medialibrary.allisonoffhighway.com/wp-content/uploads/IK_englisch.pdf#page=50">GWB Driveshafts for Industrial Applications, p. 48–49 (selection)</a> — allisonoffhighway.com (torque limits, L<sub>C</sub> life, K<sub>1</sub>).</li>
-      <li id="ref7"><a href="https://medialibrary.allisonoffhighway.com/wp-content/uploads/IK_englisch.pdf#page=49">GWB Driveshafts for Industrial Applications, p. 47 (balancing)</a> — allisonoffhighway.com (balance grades, G 16 producer balancing).</li>
-      <li id="ref8"><a href="https://www.dcma.mil/Portals/31/Documents/NPP/Forms/ISO_1940-1.pdf">ISO 1940-1:2003, clauses 5.3 and 6.2</a> — dcma.mil (G = e<sub>per</sub>·Ω in mm/s, permissible residual unbalance).</li>
-      <li id="ref9"><a href="https://medialibrary.allisonoffhighway.com/wp-content/uploads/IK_englisch.pdf#page=40">GWB Driveshafts for Industrial Applications, p. 38–43 (angles, speed)</a> — allisonoffhighway.com (angle difference, n·β limit, critical speed).</li>
-      <li id="ref10"><a href="https://calculator.academy/driveshaft-critical-speed-calculator/">Driveshaft Critical Speed Calculator</a> — calculator.academy (steel-tube critical speed constant, simply supported).</li>
-      <li id="ref11"><a href="https://spicerparts.com/en-emea/node/203">Spicer driveshaft safe operating speed calculator</a> — spicerparts.com (vibration near ½ critical speed).</li>
-      <li id="ref12"><a href="https://medialibrary.allisonoffhighway.com/wp-content/uploads/IK_englisch.pdf#page=38">GWB Driveshafts for Industrial Applications, p. 36 (kinematics)</a> — allisonoffhighway.com (non-uniformity, gimbal error).</li>
+      <li id="ref5"><a href="https://medialibrary.allisonoffhighway.com/wp-content/uploads/IK_englisch.pdf#page=47" target="_blank" rel="noopener">GWB Driveshafts for Industrial Applications, p. 45 (axial forces)</a> — allisonoffhighway.com (F<sub>RL</sub>, μ).</li>
+      <li id="ref6"><a href="https://medialibrary.allisonoffhighway.com/wp-content/uploads/IK_englisch.pdf#page=50" target="_blank" rel="noopener">GWB Driveshafts for Industrial Applications, p. 48–49 (selection)</a> — allisonoffhighway.com (torque limits, L<sub>C</sub> life, K<sub>1</sub>).</li>
+      <li id="ref7"><a href="https://medialibrary.allisonoffhighway.com/wp-content/uploads/IK_englisch.pdf#page=49" target="_blank" rel="noopener">GWB Driveshafts for Industrial Applications, p. 47 (balancing)</a> — allisonoffhighway.com (balance grades, G 16 producer balancing).</li>
+      <li id="ref8"><a href="https://www.dcma.mil/Portals/31/Documents/NPP/Forms/ISO_1940-1.pdf" target="_blank" rel="noopener">ISO 1940-1:2003, clauses 5.3 and 6.2</a> — dcma.mil (G = e<sub>per</sub>·Ω in mm/s, permissible residual unbalance).</li>
+      <li id="ref9"><a href="https://medialibrary.allisonoffhighway.com/wp-content/uploads/IK_englisch.pdf#page=40" target="_blank" rel="noopener">GWB Driveshafts for Industrial Applications, p. 38–43 (angles, speed)</a> — allisonoffhighway.com (angle difference, n·β limit, critical speed).</li>
+      <li id="ref10"><a href="https://calculator.academy/driveshaft-critical-speed-calculator/" target="_blank" rel="noopener">Driveshaft Critical Speed Calculator</a> — calculator.academy (steel-tube critical speed constant, simply supported).</li>
+      <li id="ref11"><a href="https://spicerparts.com/en-emea/node/203" target="_blank" rel="noopener">Spicer driveshaft safe operating speed calculator</a> — spicerparts.com (vibration near ½ critical speed).</li>
+      <li id="ref12"><a href="https://medialibrary.allisonoffhighway.com/wp-content/uploads/IK_englisch.pdf#page=38" target="_blank" rel="noopener">GWB Driveshafts for Industrial Applications, p. 36 (kinematics)</a> — allisonoffhighway.com (non-uniformity, gimbal error).</li>
       <li id="ref13">SKF rolling bearing data — data/bearings_skf.js (C, C<sub>0</sub>, f<sub>0</sub>).</li>
-      <li id="ref14"><a href="https://nsk.com/content/dam/nsk/eu/en_gb/documents/bearings-europe/P_TI-0102_EN.pdf">NSK Technical Insight TI/E/0102, Bearing life</a> — nsk.com (life exponent p, reliability factor a<sub>1</sub>).</li>
-      <li id="ref15"><a href="https://help.bdsbearing.com/hubfs/Knowledge%20Base/SKF/SKF%20Deep%20Groove%20Ball%20Bearings.pdf">SKF General Catalogue, Single row deep groove ball bearings, p. 299</a> — bdsbearing.com (e, X, Y factors, Normal clearance; P<sub>0</sub>).</li>
+      <li id="ref14"><a href="https://nsk.com/content/dam/nsk/eu/en_gb/documents/bearings-europe/P_TI-0102_EN.pdf" target="_blank" rel="noopener">NSK Technical Insight TI/E/0102, Bearing life</a> — nsk.com (life exponent p, reliability factor a<sub>1</sub>).</li>
+      <li id="ref15"><a href="https://help.bdsbearing.com/hubfs/Knowledge%20Base/SKF/SKF%20Deep%20Groove%20Ball%20Bearings.pdf" target="_blank" rel="noopener">SKF General Catalogue, Single row deep groove ball bearings, p. 299</a> — bdsbearing.com (e, X, Y factors, Normal clearance; P<sub>0</sub>).</li>
     </ol>
 
-    <p>Last updated: 2026-12-02 &middot; Rev 3</p>
+    <p>Last updated: 2026-12-03 &middot; Rev 5</p>
   </div>
 
 </main>
@@ -740,11 +718,11 @@
     var jl = dutyOK ? comb('J') : null;
     function lifeKpi(k, label) {
       var v = dutyOK && !missing ? comb(k) : null, okv = v !== null && Lreq !== null ? v >= Lreq : null;
-      return '<div class="kpi"><div class="v">' + (v === null ? '–' : life(v) + ' h') + '</div><div class="l">' + label + ' ' + (okv === null ? '' : badge(okv ? 'pass' : 'fail', okv ? 'PASS' : 'FAIL')) + '</div></div>';
+      return '<div class="result"><div class="k">' + label + ' ' + (okv === null ? '' : badge(okv ? 'pass' : 'fail', okv ? 'PASS' : 'FAIL')) + '</div><div class="v">' + (v === null ? '–' : life(v) + ' h') + '</div></div>';
     }
     $('life-kpis').innerHTML = lifeKpi('B', 'B (DE) combined L<sub>nh</sub>') + lifeKpi('A', 'A (NDE) combined L<sub>nh</sub>') +
-      '<div class="kpi"><div class="v">' + (jl === null ? '–' : life(jl) + ' h') + '</div><div class="l">Joint bearing life L<sub>h</sub> (GWB) ' + (jl === null || Lreq === null ? '' : badge(jl >= Lreq ? 'pass' : 'fail', jl >= Lreq ? 'PASS' : 'FAIL')) + '</div></div>' +
-      '<div class="kpi"><div class="v">' + (sp0.B ? sp0.B.toFixed(1) : '–') + ' / ' + (sp0.A ? sp0.A.toFixed(1) : '–') + '</div><div class="l">Static safety s<sub>0</sub> = C<sub>0</sub>/P<sub>0</sub> at T<sub>SP</sub>, B / A</div></div>';
+      '<div class="result"><div class="k">Joint bearing life L<sub>h</sub> (GWB) ' + (jl === null || Lreq === null ? '' : badge(jl >= Lreq ? 'pass' : 'fail', jl >= Lreq ? 'PASS' : 'FAIL')) + '</div><div class="v">' + (jl === null ? '–' : life(jl) + ' h') + '</div></div>' +
+      '<div class="result"><div class="k">Static safety s<sub>0</sub> = C<sub>0</sub>/P<sub>0</sub> at T<sub>SP</sub>, B / A</div><div class="v">' + (sp0.B ? sp0.B.toFixed(1) : '–') + ' / ' + (sp0.A ? sp0.A.toFixed(1) : '–') + '</div></div>';
     var worst = null; rows.forEach(function (o) { if (o.LJ && sum.J > 0) { var d = (o.c.t / 100) / o.LJ / sum.J; if (!worst || d > worst.d) worst = { d: d, n: o.c.name, t: o.c.t }; } });
     $('life-note').innerHTML = !dutyOK ? 'Results need the time shares to total 100 %.' : missing ? 'Enter f<sub>0</sub> for the shaded bearing to calculate its life.' :
       (worst ? 'Joint life is set mostly by "' + esc(worst.n) + '" (' + (worst.d * 100).toFixed(0) + ' % of joint damage in ' + f(worst.t) + ' % of the time). Compare s<sub>0</sub> with the bearing maker\'s guideline.' : '');
@@ -813,111 +791,9 @@
 })();
 </script>
 
-<script>
-(function(){
-  var STATES = ['auto','light','dark'];
-  var LABELS = {auto:'Auto', light:'Light', dark:'Dark'};
-  var btn = document.getElementById('mdg-theme-toggle');
-  var root = document.documentElement;
-  function current(){
-    var t = root.getAttribute('data-theme');
-    return (t === 'light' || t === 'dark') ? t : 'auto';
-  }
-  // Newest saved choice: localStorage (shared by same-origin pages) vs window.name (follows the tab,
-  // covers browsers that give each file:// page its own storage). Timestamps decide which is newer.
-  function saved(){
-    var s = null, t = 0, m;
-    try { s = localStorage.getItem('mdg-theme'); t = +localStorage.getItem('mdg-theme-ts') || 0; } catch (e) {}
-    m = /^mdg-theme=(auto|light|dark)@(\d+)$/.exec(window.name || '');
-    if (m && +m[2] > t) { s = m[1]; }
-    return STATES.indexOf(s) > -1 ? s : null;
-  }
-  function show(state){
-    if (state === 'auto') { root.removeAttribute('data-theme'); }
-    else { root.setAttribute('data-theme', state); }
-    if (btn) { btn.textContent = LABELS[state]; }
-  }
-  function save(state){
-    var ts = Date.now();
-    try { localStorage.setItem('mdg-theme', state); localStorage.setItem('mdg-theme-ts', String(ts)); } catch (e) {}
-    if (!window.name || /^mdg-theme=/.test(window.name)) { window.name = 'mdg-theme=' + state + '@' + ts; }
-  }
-  // Re-apply the saved choice when the page is shown from the back/forward cache, when the tab regains
-  // focus, or when another tab changes it, so the toggle never shows a stale state.
-  function sync(){ var s = saved(); if (s && s !== current()) { show(s); } }
-  show(current());
-  sync();
-  window.addEventListener('pageshow', sync);
-  document.addEventListener('visibilitychange', function(){ if (!document.hidden) { sync(); } });
-  window.addEventListener('storage', function(e){ if (!e.key || e.key.indexOf('mdg-theme') === 0) { sync(); } });
-  if (btn) {
-    btn.addEventListener('click', function(){
-      var next = STATES[(STATES.indexOf(current()) + 1) % STATES.length];
-      show(next);
-      save(next);
-    });
-  }
-})();
-</script>
+<script src="../../assets/js/mdg-theme.js"></script>
 
-<script>
-(function(){
-  var PAGE_W_MM = 210, PAGE_H_MM = 297, MARGIN_MM = 12;
-  var PX_PER_MM = 96 / 25.4;
-  var AVAIL_W_PX = (PAGE_W_MM - MARGIN_MM * 2) * PX_PER_MM;
-  var AVAIL_H_PX = (PAGE_H_MM - MARGIN_MM * 2) * PX_PER_MM;
-  // Legibility floor: never shrink below this, even if that means the page then
-  // spills onto a 2nd (or 3rd) sheet. A handful of very long pages (e.g. the
-  // Material Library table, the O-Ring groove-design page) would otherwise need
-  // to zoom out well below half size to fit a single sheet, which prints too
-  // small to read — a 1-page PDF nobody can actually use is worse than 2 legible ones.
-  var MIN_SCALE = 0.65;
-
-  function enterPdfMode(){
-    document.documentElement.classList.add('mdg-pdf-mode');
-    var main = document.querySelector('main');
-    if (!main) return;
-    main.style.maxWidth = 'none';
-    main.style.margin = '0';
-    main.style.zoom = '';
-    main.style.width = AVAIL_W_PX + 'px';
-    void main.offsetHeight;
-    var h0 = main.scrollHeight;
-    var scale = Math.min(1, AVAIL_H_PX / h0);
-    if (scale < MIN_SCALE) scale = MIN_SCALE;
-    if (scale < 1) {
-      main.style.width = (AVAIL_W_PX / scale) + 'px';
-      main.style.zoom = scale;
-    }
-    var d = document.getElementById('mdg-print-date');
-    if (d) d.textContent = new Date().toLocaleDateString();
-  }
-  function exitPdfMode(){
-    document.documentElement.classList.remove('mdg-pdf-mode');
-    var main = document.querySelector('main');
-    if (main) {
-      main.style.maxWidth = '';
-      main.style.margin = '';
-      main.style.width = '';
-      main.style.zoom = '';
-    }
-  }
-  window.__mdgEnterPdfMode = enterPdfMode;
-  window.__mdgExitPdfMode = exitPdfMode;
-
-  var btn = document.getElementById('mdg-save-pdf');
-  if (btn) {
-    btn.addEventListener('click', function(){
-      enterPdfMode();
-      window.print();
-    });
-  }
-  window.addEventListener('afterprint', exitPdfMode);
-  window.addEventListener('focus', function(){
-    if (document.documentElement.classList.contains('mdg-pdf-mode')) exitPdfMode();
-  });
-})();
-</script>
+<script src="../../assets/js/mdg-pdf.js"></script>
 <script src="../../assets/js/requests.js" data-mdg-request="change"></script>
 </body>
 </html>

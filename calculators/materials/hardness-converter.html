@@ -73,14 +73,15 @@
 
   /* results */
   .designation { font-size: 0.85rem; color: var(--mdg-text-muted); margin: 0 0 0.8rem; }
-  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem; }
-  .tile { border: 1px solid var(--mdg-border); border-radius: 6px; padding: 0.6rem 0.8rem; min-width: 0; }
-  .tile.is-input { background: var(--input-bg); border-color: var(--input-border); }
-  .tile .lbl { font-size: 0.75rem; color: var(--mdg-text-muted); margin: 0 0 0.15rem; }
-  .tile .val { font-size: 1.35rem; font-weight: 600; font-variant-numeric: tabular-nums; margin: 0; }
-  .tile .val small { font-size: 0.8rem; font-weight: 500; color: var(--mdg-text-muted); }
-  .tile .val.na { color: var(--mdg-text-muted); font-weight: 500; font-size: 1.05rem; }
-  .tile .val.mat { font-size: 1.05rem; }
+  /* Result tiles — shared component (assets/css/style.css) */
+  .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.6rem; margin-top: 0.75rem; }
+  .result { background: var(--mdg-bg); border: 1px solid var(--mdg-border); border-radius: 6px; padding: 0.55rem 0.7rem; }
+  .result .k { font-size: 0.72rem; color: var(--mdg-text-muted); }  /* no uppercase: labels carry case-sensitive symbols and units */
+  .result .v { font-family: var(--mdg-font-mono, ui-monospace, Consolas, monospace); font-size: 1.05rem; margin-top: 0.15rem; }
+  .result.is-input { background: var(--input-bg); border-color: var(--input-border); }
+  .result .v small { font-size: 0.75rem; color: var(--mdg-text-muted); }
+  .result .v.na { color: var(--mdg-text-muted); }
+  .result .v.mat { font-family: inherit; }
   .note { font-size: 0.8rem; color: var(--mdg-text-muted); margin: 0.8rem 0 0; }
   .warn { font-size: 0.8rem; color: var(--mdg-warn); background: var(--mdg-warn-bg); border-radius: 6px; padding: 0.5rem 0.7rem; margin: 0.8rem 0 0; }
 
@@ -95,29 +96,16 @@
   .mdg-collapsible[open] > summary::before { transform: rotate(90deg); }
   .mdg-collapsible > summary .hint { font-weight: 400; font-size: 0.78rem; color: var(--mdg-text-muted); }
   .mdg-collapsible-body { padding: 0 0.9rem 0.9rem; }
-  .table-scroll { overflow: auto; max-height: 420px; }
-  .table-scroll table th { position: sticky; top: 0; }
+  .mdg-scroll-capped { max-height: 420px; overflow: auto; border: 1px solid var(--mdg-border); border-radius: 6px; }  /* long lists; prints in full */
+  .mdg-scroll-capped table.mdg-table th { position: sticky; top: 0; }
+  .mdg-scroll-capped table.mdg-table th, .mdg-scroll-capped table.mdg-table td { border-top: 0; }
   table.mdg-table td.num, table.mdg-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
   table.mdg-table tr.match td { background: var(--input-bg); font-weight: 600; }
   table.mdg-table td.na { color: var(--mdg-text-muted); }
 
-  @media print {
-    .mdg-header, .mdg-no-print { display: none !important; }
-    .mdg-collapsible:not([open]) { display: block; }
-    .mdg-collapsible > summary::before { display: none; }
-    .mdg-collapsible-body { display: block !important; }
-  }
-  @page { size: A4; margin: 12mm; }
+  /* Save PDF / compact PDF / window.mdg: assets/js/mdg-pdf.js (adds the shared print CSS). Only page-specific
+     PDF-mode rules stay here; the print header is hidden inline so it never flashes before the script loads. */
   .mdg-print-header { display: none; }
-  :root.mdg-pdf-mode { --mdg-bg: #ffffff; --mdg-surface: #ffffff; --mdg-border: #d0d0cc; --mdg-text: #1c1c1a; --mdg-text-muted: #6b6b64; }
-  html.mdg-pdf-mode body { background: #ffffff; }
-  html.mdg-pdf-mode .mdg-header, html.mdg-pdf-mode .mdg-no-print { display: none !important; }
-  html.mdg-pdf-mode .mdg-collapsible:not([open]) { display: none !important; }
-  html.mdg-pdf-mode .mdg-print-header { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem;
-    padding-bottom: 0.5rem; margin-bottom: 0.9rem; border-bottom: 2px solid #1c1c1a; }
-  html.mdg-pdf-mode .mdg-print-header .mdg-print-title { font-size: 1.05rem; font-weight: 700; color: #1c1c1a; }
-  html.mdg-pdf-mode .mdg-print-header .mdg-print-title .mdg-print-tag { font-weight: 600; font-size: 0.7rem; color: #6b6b64; margin-left: 0.5rem; }
-  html.mdg-pdf-mode .mdg-print-header .mdg-print-meta { font-size: 0.72rem; color: #6b6b64; white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -169,7 +157,7 @@
   <div class="mdg-card">
     <h2>2. Result</h2>
     <p class="designation" id="designation"></p>
-    <div class="tiles" id="tiles"></div>
+    <div class="result-grid" id="tiles"></div>
     <div class="warn" id="warn" hidden></div>
     <p class="note" id="resultNote"></p>
   </div>
@@ -183,26 +171,26 @@
   <details class="mdg-collapsible" id="steelRef">
     <summary>ASTM E140 steel reference rows <span class="hint">HV, HRC, HRB and HB, nearest row highlighted</span></summary>
     <div class="mdg-collapsible-body">
-      <div class="table-scroll"><table class="mdg-table" id="refTable"></table></div>
+      <div class="mdg-scroll mdg-scroll-capped"><table class="mdg-table" id="refTable"></table></div>
     </div>
   </details>
 
   <div class="mdg-card mdg-footer">
     <p><strong>Applicable design standards</strong></p>
     <ul class="ref-list">
-      <li><a href="https://webstore.ansi.org/standards/astm/astme14012b">ASTM E140</a> &mdash; Standard Hardness Conversion Tables for Metals: Relationship Among Brinell, Vickers, Rockwell, Superficial, Knoop, Scleroscope and Leeb Hardness.</li>
-      <li><a href="https://www.iso.org/standard/36860.html">ISO 18265</a> &mdash; Metallic materials &mdash; Conversion of hardness values.</li>
-      <li><a href="https://store.astm.org/d2240-15r21.html">ASTM D2240</a> &mdash; Standard Test Method for Rubber Property &mdash; Durometer Hardness.</li>
+      <li><a href="https://webstore.ansi.org/standards/astm/astme14012b" target="_blank" rel="noopener">ASTM E140</a> &mdash; Standard Hardness Conversion Tables for Metals: Relationship Among Brinell, Vickers, Rockwell, Superficial, Knoop, Scleroscope and Leeb Hardness.</li>
+      <li><a href="https://www.iso.org/standard/36860.html" target="_blank" rel="noopener">ISO 18265</a> &mdash; Metallic materials &mdash; Conversion of hardness values.</li>
+      <li><a href="https://store.astm.org/d2240-15r21.html" target="_blank" rel="noopener">ASTM D2240</a> &mdash; Standard Test Method for Rubber Property &mdash; Durometer Hardness.</li>
     </ul>
     <p>This page does not reproduce the standards' full tables; conformance-critical work should refer to the standard itself.</p>
 
     <p><strong>References</strong></p>
     <ol class="ref-list">
-      <li id="ref1"><a href="https://www.threadcheck.com/astm-hardness-conversion-chart/technicalinfo/">ASTM Hardness Conversion Chart</a> &mdash; threadcheck.com (HRC 20&ndash;68 and HRB 83&ndash;100 rows against HV and HB, transcribed from ASTM E140).</li>
+      <li id="ref1"><a href="https://www.threadcheck.com/astm-hardness-conversion-chart/technicalinfo/" target="_blank" rel="noopener">ASTM Hardness Conversion Chart</a> &mdash; threadcheck.com (HRC 20&ndash;68 and HRB 83&ndash;100 rows against HV and HB, transcribed from ASTM E140).</li>
       <li id="ref2">Uploaded file &ldquo;Hardness Conversion Calculator.html&rdquo; &mdash; internal (Shore A / D example materials; HRB 60&ndash;78 rows against HV and HB, not checked against E140).</li>
     </ol>
 
-    <p>Last updated: 2026-11-27 &middot; Rev 4</p>
+    <p>Last updated: 2026-12-03 &middot; Rev 6</p>
   </div>
 
 </main>
@@ -266,9 +254,9 @@
     scaleSel.value = list.some(function(s){return s[0]===keep;}) ? keep : def;
     if (!list.some(function(s){return s[0]===keep;})) valIn.value = modeSel.value==='steel' ? 40 : 60;
   }
-  function tile(label, html, cls){ return '<div class="tile'+(cls?' '+cls:'')+'"><p class="lbl">'+label+'</p>'+html+'</div>'; }
-  function valHtml(v, d, unit){ return '<p class="val">'+fmt(v,d)+' <small>'+unit+'</small></p>'; }
-  var NA = '<p class="val na" title="Outside the range the standard covers for this scale">n/a</p>';
+  function tile(label, html, cls){ return '<div class="result'+(cls?' '+cls:'')+'"><div class="k">'+label+'</div>'+html+'</div>'; }
+  function valHtml(v, d, unit){ return '<div class="v">'+fmt(v,d)+' <small>'+unit+'</small></div>'; }
+  var NA = '<div class="v na" title="Outside the range the standard covers for this scale">n/a</div>';
 
   function steel(){
     var s = scaleSel.value, v = parseFloat(valIn.value), r = RANGE[s];
@@ -280,7 +268,7 @@
     if (isNaN(v)) { $('designation').textContent=''; $('tiles').innerHTML=''; $('warn').hidden=true; return; }
     if (v < r[0] || v > r[1]) {
       $('designation').textContent = unit+' '+v+' (steel)';
-      $('tiles').innerHTML = ['hrc','hrb','hb','hv'].map(function(k){ return tile(label(k), '<p class="val na">&mdash;</p>'); }).join('');
+      $('tiles').innerHTML = ['hrc','hrb','hb','hv'].map(function(k){ return tile(label(k), '<div class="v na">&mdash;</div>'); }).join('');
       $('warn').hidden = false; $('warn').textContent = unit+' '+v+' is outside the table range ('+r[0]+' to '+r[1]+'). Enter a value inside the range.';
       renderRef(null); return;
     }
@@ -324,7 +312,7 @@
     var best = d.rows.reduce(function(a,r){ return Math.abs(r[0]-v) < Math.abs(a[0]-v) ? r : a; });
     $('designation').textContent = d.label+' '+v+', nearest reference material: '+best[1];
     $('tiles').innerHTML = tile(d.label, valHtml(v,0,d.label), 'is-input') +
-      tile('Nearest reference', '<p class="val mat">'+best[1]+'</p>');
+      tile('Nearest reference', '<div class="v mat">'+best[1]+'</div>');
     var oor = v < d.range[0] || v > d.range[1];
     $('warn').hidden = !oor;
     $('warn').textContent = 'Readings below '+d.range[0]+' or above '+d.range[1]+' on '+d.label+' are unreliable. Use Shore D for harder material, or Shore 00 for softer.';
@@ -344,89 +332,9 @@
 })();
 </script>
 
-<script>
-(function(){
-  var STATES = ['auto','light','dark'];
-  var LABELS = {auto:'Auto', light:'Light', dark:'Dark'};
-  var btn = document.getElementById('mdg-theme-toggle');
-  var root = document.documentElement;
-  function current(){
-    var t = root.getAttribute('data-theme');
-    return (t === 'light' || t === 'dark') ? t : 'auto';
-  }
-  // Newest saved choice: localStorage (shared by same-origin pages) vs window.name (follows the tab,
-  // covers browsers that give each file:// page its own storage). Timestamps decide which is newer.
-  function saved(){
-    var s = null, t = 0, m;
-    try { s = localStorage.getItem('mdg-theme'); t = +localStorage.getItem('mdg-theme-ts') || 0; } catch (e) {}
-    m = /^mdg-theme=(auto|light|dark)@(\d+)$/.exec(window.name || '');
-    if (m && +m[2] > t) { s = m[1]; }
-    return STATES.indexOf(s) > -1 ? s : null;
-  }
-  function show(state){
-    if (state === 'auto') { root.removeAttribute('data-theme'); }
-    else { root.setAttribute('data-theme', state); }
-    if (btn) { btn.textContent = LABELS[state]; }
-  }
-  function save(state){
-    var ts = Date.now();
-    try { localStorage.setItem('mdg-theme', state); localStorage.setItem('mdg-theme-ts', String(ts)); } catch (e) {}
-    if (!window.name || /^mdg-theme=/.test(window.name)) { window.name = 'mdg-theme=' + state + '@' + ts; }
-  }
-  // Re-apply the saved choice when the page is shown from the back/forward cache, when the tab regains
-  // focus, or when another tab changes it, so the toggle never shows a stale state.
-  function sync(){ var s = saved(); if (s && s !== current()) { show(s); } }
-  show(current());
-  sync();
-  window.addEventListener('pageshow', sync);
-  document.addEventListener('visibilitychange', function(){ if (!document.hidden) { sync(); } });
-  window.addEventListener('storage', function(e){ if (!e.key || e.key.indexOf('mdg-theme') === 0) { sync(); } });
-  if (btn) {
-    btn.addEventListener('click', function(){
-      var next = STATES[(STATES.indexOf(current()) + 1) % STATES.length];
-      show(next);
-      save(next);
-    });
-  }
-})();
-</script>
+<script src="../../assets/js/mdg-theme.js"></script>
 
-<script>
-(function(){
-  var PAGE_W_MM = 210, PAGE_H_MM = 297, MARGIN_MM = 12;
-  var PX_PER_MM = 96 / 25.4;
-  var AVAIL_W_PX = (PAGE_W_MM - MARGIN_MM * 2) * PX_PER_MM;
-  var AVAIL_H_PX = (PAGE_H_MM - MARGIN_MM * 2) * PX_PER_MM;
-  var MIN_SCALE = 0.65;
-  function enterPdfMode(){
-    document.documentElement.classList.add('mdg-pdf-mode');
-    var main = document.querySelector('main');
-    if (!main) return;
-    main.style.maxWidth = 'none'; main.style.margin = '0'; main.style.zoom = '';
-    main.style.width = AVAIL_W_PX + 'px';
-    void main.offsetHeight;
-    var h0 = main.scrollHeight;
-    var scale = Math.min(1, AVAIL_H_PX / h0);
-    if (scale < MIN_SCALE) scale = MIN_SCALE;
-    if (scale < 1) { main.style.width = (AVAIL_W_PX / scale) + 'px'; main.style.zoom = scale; }
-    var d = document.getElementById('mdg-print-date');
-    if (d) d.textContent = new Date().toLocaleDateString();
-  }
-  function exitPdfMode(){
-    document.documentElement.classList.remove('mdg-pdf-mode');
-    var main = document.querySelector('main');
-    if (main) { main.style.maxWidth = ''; main.style.margin = ''; main.style.width = ''; main.style.zoom = ''; }
-  }
-  window.__mdgEnterPdfMode = enterPdfMode;
-  window.__mdgExitPdfMode = exitPdfMode;
-  var btn = document.getElementById('mdg-save-pdf');
-  if (btn) { btn.addEventListener('click', function(){ enterPdfMode(); window.print(); }); }
-  window.addEventListener('afterprint', exitPdfMode);
-  window.addEventListener('focus', function(){
-    if (document.documentElement.classList.contains('mdg-pdf-mode')) exitPdfMode();
-  });
-})();
-</script>
+<script src="../../assets/js/mdg-pdf.js"></script>
 <script src="../../assets/js/requests.js" data-mdg-request="change"></script>
 </body>
 </html>

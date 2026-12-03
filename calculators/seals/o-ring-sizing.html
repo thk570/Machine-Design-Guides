@@ -80,7 +80,7 @@
   .field { display: flex; flex-direction: column; min-width: 160px; }
   .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.6rem; margin-top: 0.75rem; }
   .result { background: var(--mdg-bg); border: 1px solid var(--mdg-border); border-radius: 6px; padding: 0.55rem 0.7rem; }
-  .result .k { font-size: 0.72rem; color: var(--mdg-text-muted); text-transform: uppercase; letter-spacing: 0.02em; }
+  .result .k { font-size: 0.72rem; color: var(--mdg-text-muted); }
   .result .v { font-family: var(--mdg-font-mono); font-size: 1.05rem; margin-top: 0.15rem; }
   .pill-row { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
   .pill { border: 1px solid var(--mdg-border); border-radius: 999px; padding: 0.35rem 0.85rem;
@@ -104,34 +104,11 @@
   .ref-list { margin: 0; padding-left: 1.25rem; font-size: 0.8rem; color: var(--mdg-text-muted); }
   .ref-list li { margin-bottom: 0.35rem; }
   .ref-list li:target { color: var(--mdg-text); }
-  @media print {
-    .mdg-header, .mdg-no-print { display: none !important; }
-    .mdg-collapsible:not([open]) { display: block; }
-    .mdg-collapsible > summary::before { display: none; }
-    .mdg-collapsible-body { display: block !important; }
-  }
 
 
-  /* Save-as-PDF — see docs/00-structure-and-conventions.md ("Save as PDF"). Forces a light,
-     compact one-page A4 layout via a temporary .mdg-pdf-mode class on <html>, applied just
-     before window.print() and removed on afterprint/focus. */
-  @page { size: A4; margin: 12mm; }
+  /* Save PDF / condensed / window.mdg: assets/js/mdg-pdf.js (adds its own print CSS). Hidden here so the
+     print header never flashes before that script loads. */
   .mdg-print-header { display: none; }
-  :root.mdg-pdf-mode {
-    --mdg-bg: #ffffff; --mdg-surface: #ffffff; --mdg-border: #d0d0cc;
-    --mdg-text: #1c1c1a; --mdg-text-muted: #6b6b64;
-  }
-  html.mdg-pdf-mode body { background: #ffffff; }
-  html.mdg-pdf-mode .mdg-header,
-  html.mdg-pdf-mode .mdg-no-print { display: none !important; }
-  html.mdg-pdf-mode .mdg-collapsible:not([open]) { display: none !important; }
-  html.mdg-pdf-mode .mdg-print-header {
-    display: flex; align-items: baseline; justify-content: space-between; gap: 1rem;
-    padding-bottom: 0.5rem; margin-bottom: 0.9rem; border-bottom: 2px solid #1c1c1a;
-  }
-  html.mdg-pdf-mode .mdg-print-header .mdg-print-title { font-size: 1.05rem; font-weight: 700; color: #1c1c1a; }
-  html.mdg-pdf-mode .mdg-print-header .mdg-print-title .mdg-print-tag { font-weight: 600; font-size: 0.7rem; color: #6b6b64; margin-left: 0.5rem; }
-  html.mdg-pdf-mode .mdg-print-header .mdg-print-meta { font-size: 0.72rem; color: #6b6b64; white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -177,7 +154,7 @@
         </select>
       </div>
     </div>
-    <div class="mdg-scroll"><table class="mdg-table">
+    <div class="mdg-scroll" data-mdg-condensed="drop"><table class="mdg-table">
       <thead><tr><th>Use</th><th>Material</th><th>Temp range</th><th>Hardness</th><th>CTE band (×10⁻⁶/°C)</th><th>Relative cost</th><th>Fit for selected medium</th><th>Typical use</th></tr></thead>
       <tbody id="material-body"></tbody>
     </table></div>
@@ -1467,8 +1444,8 @@ m64 -18 c30 -29 10 -94 -28 -94 -21 0 -36 23 -36 55 0 50 33 71 64 39z M4110
       </div>
     </details>
 
-    <h3>Stretch and compression limits (typical)</h3>
-    <div class="mdg-scroll"><table class="mdg-table">
+    <h3 data-mdg-condensed="drop">Stretch and compression limits (typical)</h3>
+    <div class="mdg-scroll" data-mdg-condensed="drop"><table class="mdg-table">
       <thead><tr><th>Gland type</th><th>Ring seats on</th><th>Definition</th><th>Limits</th></tr></thead>
       <tbody>
         <tr><td>Face seal, external pressure</td><td>Inner wall, d8 (ring ID)</td><td>Stretch (D − ID)/ID</td><td>0–6%<sup><a href="#ref3">3</a></sup></td></tr>
@@ -1544,7 +1521,7 @@ m64 -18 c30 -29 10 -94 -28 -94 -21 0 -36 23 -36 55 0 50 33 71 64 39z M4110
         <div class="result"><div class="k">Nominal ID range, ISO 3601-1 tolerance</div><div class="v" id="out-id-nom">–</div></div>
       </div>
       <div id="out-warning"></div>
-      <div class="mdg-scroll"><table class="mdg-table" style="margin-top:0.75rem;">
+      <div class="mdg-scroll"><table class="mdg-table" style="margin-top:0.75rem;" data-mdg-result="Size range">
         <thead id="size-table-head"></thead>
         <tbody id="size-table-body"></tbody>
       </table></div>
@@ -1642,19 +1619,19 @@ m64 -18 c30 -29 10 -94 -28 -94 -21 0 -36 23 -36 55 0 50 33 71 64 39z M4110
           </select>
         </div>
       </div>
-      <div id="chk-summary"></div>
-      <div class="mdg-scroll"><table class="mdg-table" style="margin-top:0.75rem;">
+      <div id="chk-summary" data-mdg-result="Ring check"></div>
+      <div class="mdg-scroll"><table class="mdg-table" style="margin-top:0.75rem;" data-mdg-result="Ring check">
         <thead id="chk-head"></thead>
         <tbody id="chk-body"></tbody>
       </table></div>
       <div id="chk-warnings"></div>
       <p class="note">Each cell is the worst case over the elastomer's CTE band and, if ticked, the ID tolerance<sup><a href="#ref6">6</a></sup>; fluid swell is applied at T&nbsp;max only. Cross-section is grown by the elastomer's expansion and swell, then thinned as CS/√(1&nbsp;+&nbsp;stretch); fill is ring area over gland area, against 85&nbsp;%<sup><a href="#ref5">5</a>,<a href="#ref4">4</a></sup>. Squeeze defaults to 5–30&nbsp;% at the extremes for static seals<sup><a href="#ref4">4</a></sup> (15–30&nbsp;% installed<sup><a href="#ref5">5</a></sup>).</p>
-      <p class="note" id="extrusion-note">Extrusion uses COG's centred-gap guide values<sup><a href="#ref5">5</a></sup> against the full diametral clearance (fully eccentric, conservative); 80 Shore A uses the 70 table, silicone is cut by 60&nbsp;% and the basis is ≤&nbsp;71&nbsp;°C<sup><a href="#ref3">3</a></sup>. Above the limit, fit a backup ring (ISO&nbsp;3601-4) or a harder compound.</p>
+      <p class="note" id="extrusion-note" data-mdg-condensed="drop">Extrusion uses COG's centred-gap guide values<sup><a href="#ref5">5</a></sup> against the full diametral clearance (fully eccentric, conservative); 80 Shore A uses the 70 table, silicone is cut by 60&nbsp;% and the basis is ≤&nbsp;71&nbsp;°C<sup><a href="#ref3">3</a></sup>. Above the limit, fit a backup ring (ISO&nbsp;3601-4) or a harder compound.</p>
     </div>
   </div>
 
   <div class="mdg-card mdg-footer" style="margin-bottom:0;">
-    <h3 style="margin-top:0;">Applicable design standards</h3>
+    <p><strong>Applicable design standards</strong></p>
     <ul class="ref-list">
       <li><a href="https://store.astm.org/d2000-18.html" target="_blank" rel="noopener">ASTM D2000</a> — Standard Classification System for Rubber Products in Automotive Applications (elastomer compound classification)</li>
       <li><a href="https://store.astm.org/d2240-15r21.html" target="_blank" rel="noopener">ASTM D2240</a> — Standard Test Method for Rubber Property — Durometer Hardness (the Shore A scale used in section 1)</li>
@@ -1667,7 +1644,7 @@ m64 -18 c30 -29 10 -94 -28 -94 -21 0 -36 23 -36 55 0 50 33 71 64 39z M4110
     <p class="note" style="margin-top:0.5rem;">This page doesn't reproduce these standards' own tables/codes —
       check the actual standard for a design that must claim conformance.</p>
 
-    <h3>References</h3>
+    <p><strong>References</strong></p>
     <ol class="ref-list">
       <li id="ref1"><a href="https://isohydraulic.com/o-ring-material-selection-guide/" target="_blank" rel="noopener">O-Ring Material Selection Guide: NBR, FKM, EPDM, HNBR and FFKM</a> — isohydraulic.com (temperature range, hardness, and relative cost index)</li>
       <li id="ref2"><a href="../materials/material-library.html">Material Library</a> — this site's shared material property reference (data/materials.js); backs the elastomer CTE bands and the groove and mating part CTEs in section 4, each traceable to its sources there.</li>
@@ -1678,7 +1655,7 @@ m64 -18 c30 -29 10 -94 -28 -94 -21 0 -36 23 -36 55 0 50 33 71 64 39z M4110
     </ol>
     <p class="note" style="margin-top:0.75rem;">Third-party technical/supplier sources, not the standards
       themselves — verify against the governing standard or datasheet for a specific design.<br>
-      Last updated: 2026-12-02 &middot; Rev 15</p>
+      Last updated: 2026-12-03 &middot; Rev 17</p>
   </div>
 
 </main>
@@ -2307,106 +2284,18 @@ setHardnessFromElastomer();
 onSealTypeChange();
 </script>
 
-<script>
-(function(){
-  var STATES = ['auto','light','dark'];
-  var LABELS = {auto:'Auto', light:'Light', dark:'Dark'};
-  var btn = document.getElementById('mdg-theme-toggle');
-  var root = document.documentElement;
-  function current(){
-    var t = root.getAttribute('data-theme');
-    return (t === 'light' || t === 'dark') ? t : 'auto';
-  }
-  // Newest saved choice: localStorage (shared by same-origin pages) vs window.name (follows the tab,
-  // covers browsers that give each file:// page its own storage). Timestamps decide which is newer.
-  function saved(){
-    var s = null, t = 0, m;
-    try { s = localStorage.getItem('mdg-theme'); t = +localStorage.getItem('mdg-theme-ts') || 0; } catch (e) {}
-    m = /^mdg-theme=(auto|light|dark)@(\d+)$/.exec(window.name || '');
-    if (m && +m[2] > t) { s = m[1]; }
-    return STATES.indexOf(s) > -1 ? s : null;
-  }
-  function show(state){
-    if (state === 'auto') { root.removeAttribute('data-theme'); }
-    else { root.setAttribute('data-theme', state); }
-    if (btn) { btn.textContent = LABELS[state]; }
-  }
-  function save(state){
-    var ts = Date.now();
-    try { localStorage.setItem('mdg-theme', state); localStorage.setItem('mdg-theme-ts', String(ts)); } catch (e) {}
-    if (!window.name || /^mdg-theme=/.test(window.name)) { window.name = 'mdg-theme=' + state + '@' + ts; }
-  }
-  // Re-apply the saved choice when the page is shown from the back/forward cache, when the tab regains
-  // focus, or when another tab changes it, so the toggle never shows a stale state.
-  function sync(){ var s = saved(); if (s && s !== current()) { show(s); } }
-  show(current());
-  sync();
-  window.addEventListener('pageshow', sync);
-  document.addEventListener('visibilitychange', function(){ if (!document.hidden) { sync(); } });
-  window.addEventListener('storage', function(e){ if (!e.key || e.key.indexOf('mdg-theme') === 0) { sync(); } });
-  if (btn) {
-    btn.addEventListener('click', function(){
-      var next = STATES[(STATES.indexOf(current()) + 1) % STATES.length];
-      show(next);
-      save(next);
-    });
-  }
-})();
-</script>
+<script src="../../assets/js/mdg-theme.js"></script>
 
 <script>
-(function(){
-  var PAGE_W_MM = 210, PAGE_H_MM = 297, MARGIN_MM = 12;
-  var PX_PER_MM = 96 / 25.4;
-  var AVAIL_W_PX = (PAGE_W_MM - MARGIN_MM * 2) * PX_PER_MM;
-  var AVAIL_H_PX = (PAGE_H_MM - MARGIN_MM * 2) * PX_PER_MM;
-  var MIN_SCALE = 0.65;
-
-  function enterPdfMode(){
-    document.documentElement.classList.add('mdg-pdf-mode');
-    var main = document.querySelector('main');
-    if (!main) return;
-    main.style.maxWidth = 'none';
-    main.style.margin = '0';
-    main.style.zoom = '';
-    main.style.width = AVAIL_W_PX + 'px';
-    void main.offsetHeight;
-    var h0 = main.scrollHeight;
-    var scale = Math.min(1, AVAIL_H_PX / h0);
-    if (scale < MIN_SCALE) scale = MIN_SCALE;
-    if (scale < 1) {
-      main.style.width = (AVAIL_W_PX / scale) + 'px';
-      main.style.zoom = scale;
-    }
-    var d = document.getElementById('mdg-print-date');
-    if (d) d.textContent = new Date().toLocaleDateString();
-  }
-  function exitPdfMode(){
-    document.documentElement.classList.remove('mdg-pdf-mode');
-    var main = document.querySelector('main');
-    if (main) {
-      main.style.maxWidth = '';
-      main.style.margin = '';
-      main.style.width = '';
-      main.style.zoom = '';
-    }
-  }
-  window.__mdgEnterPdfMode = enterPdfMode;
-  window.__mdgExitPdfMode = exitPdfMode;
-
-  var btn = document.getElementById('mdg-save-pdf');
-  if (btn) {
-    btn.addEventListener('click', function(){
-      enterPdfMode();
-      window.print();
-    });
-  }
-  window.addEventListener('afterprint', exitPdfMode);
-  window.addEventListener('focus', function(){
-    if (document.documentElement.classList.contains('mdg-pdf-mode')) exitPdfMode();
-  });
-})();
+// window.mdg hook (assets/js/mdg-pdf.js): section 4 mode pills as state key "mode" ("suggest" | "check").
+window.mdgPage = { state: { mode: {
+  label: 'Mode', group: '4. Thermal Fit and Ring Check',
+  get: function () { return document.querySelector('#mode-pills .pill.active').dataset.mode; },
+  set: function (v) { var b = document.querySelector('#mode-pills .pill[data-mode="' + v + '"]'); if (!b) throw new Error('mode'); b.click(); },
+  display: function () { return document.querySelector('#mode-pills .pill.active').textContent.trim(); }
+} } };
 </script>
+<script src="../../assets/js/mdg-pdf.js"></script>
 <script src="../../assets/js/requests.js" data-mdg-request="change"></script>
 </body>
 </html>

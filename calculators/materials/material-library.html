@@ -137,27 +137,10 @@
   .cmp-key .arr { width: 0.8rem; height: 0.9rem; }
   .props.cmp td.dir.eq { color: var(--mdg-text-muted); font-size: 0.85rem; }
   .key { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 0.7rem; font-size: 0.76rem; color: var(--mdg-text-muted); }
-  @media print { .mdg-header, .mdg-no-print { display: none !important; } tr.detail-row { break-inside: avoid; } }
-  /* Save-as-PDF — see docs/00-structure-and-conventions.md ("Save as PDF"). Forces a light,
-     compact one-page A4 layout via a temporary .mdg-pdf-mode class on <html>, applied just
-     before window.print() and removed on afterprint/focus. */
-  @page { size: A4; margin: 12mm; }
+  @media print { tr.detail-row { break-inside: avoid; } }  /* page-specific; shared print rules in mdg-pdf.js */
+  /* Save PDF / compact PDF / window.mdg: assets/js/mdg-pdf.js (adds the shared print CSS). Only page-specific
+     PDF-mode rules stay here; the print header is hidden inline so it never flashes before the script loads. */
   .mdg-print-header { display: none; }
-  :root.mdg-pdf-mode {
-    --mdg-bg: #ffffff; --mdg-surface: #ffffff; --mdg-border: #d0d0cc;
-    --mdg-text: #1c1c1a; --mdg-text-muted: #6b6b64;
-  }
-  html.mdg-pdf-mode body { background: #ffffff; }
-  html.mdg-pdf-mode .mdg-header,
-  html.mdg-pdf-mode .mdg-collapsible,
-  html.mdg-pdf-mode .mdg-no-print { display: none !important; }
-  html.mdg-pdf-mode .mdg-print-header {
-    display: flex; align-items: baseline; justify-content: space-between; gap: 1rem;
-    padding-bottom: 0.5rem; margin-bottom: 0.9rem; border-bottom: 2px solid #1c1c1a;
-  }
-  html.mdg-pdf-mode .mdg-print-header .mdg-print-title { font-size: 1.05rem; font-weight: 700; color: #1c1c1a; }
-  html.mdg-pdf-mode .mdg-print-header .mdg-print-title .mdg-print-tag { font-weight: 600; font-size: 0.7rem; color: #6b6b64; margin-left: 0.5rem; }
-  html.mdg-pdf-mode .mdg-print-header .mdg-print-meta { font-size: 0.72rem; color: #6b6b64; white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -222,14 +205,14 @@
     <p>Hardness is for the stated condition, at the surface on case-hardened and nitrided rows (core and case depth in the detail view). Values marked ≈ are converted from the UTS with ASTM E140<sup><a href="#ref3">3</a></sup> and are estimates; the column sorts by an approximate HB equivalent.</p>
     <p>Metal temperature limits (detail view, where entered): above the mechanical limit the stated condition loses strength or hardness; the corrosion and minimum limits are as labelled. The basis is given per grade.</p>
     <p>Cost bands are approximate, small-lot UK stock prices from shop listings where one was found, otherwise estimates (shown with ~). They are a relative guide to material and form, not quotes, and are not live.</p>
-    <p style="margin-top:0.75rem;"><strong>Applicable design standards</strong></p>
+    <p><strong>Applicable design standards</strong></p>
     <ul class="ref-list">
-      <li id="ref3"><a href="https://webstore.ansi.org/standards/astm/astme14012b">ASTM E140</a> — Standard Hardness Conversion Tables for Metals: Relationship Among Brinell, Vickers, Rockwell, Superficial, Knoop, Scleroscope and Leeb Hardness.</li>
-      <li id="ref2"><a href="https://webstore.iec.ch/publication/1191">IEC 60112</a> — Method for the determination of the proof and the comparative tracking indices of solid insulating materials.</li>
-      <li id="ref1"><a href="https://www.mmpds.org/">MMPDS-14</a> — Metallic Materials Properties Development and Standardization.</li>
+      <li id="ref3"><a href="https://webstore.ansi.org/standards/astm/astme14012b" target="_blank" rel="noopener">ASTM E140</a> — Standard Hardness Conversion Tables for Metals: Relationship Among Brinell, Vickers, Rockwell, Superficial, Knoop, Scleroscope and Leeb Hardness.</li>
+      <li id="ref2"><a href="https://webstore.iec.ch/publication/1191" target="_blank" rel="noopener">IEC 60112</a> — Method for the determination of the proof and the comparative tracking indices of solid insulating materials.</li>
+      <li id="ref1"><a href="https://www.mmpds.org/" target="_blank" rel="noopener">MMPDS-14</a> — Metallic Materials Properties Development and Standardization.</li>
     </ul>
     <p>Per-grade sources are listed in each row's detail view.</p>
-    <p>Last updated: 2026-12-02 &middot; Rev 14</p>
+    <p>Last updated: 2026-12-03 &middot; Rev 16</p>
   </div>
 
 </main>
@@ -670,111 +653,9 @@
 })();
 </script>
 
-<script>
-(function(){
-  var STATES = ['auto','light','dark'];
-  var LABELS = {auto:'Auto', light:'Light', dark:'Dark'};
-  var btn = document.getElementById('mdg-theme-toggle');
-  var root = document.documentElement;
-  function current(){
-    var t = root.getAttribute('data-theme');
-    return (t === 'light' || t === 'dark') ? t : 'auto';
-  }
-  // Newest saved choice: localStorage (shared by same-origin pages) vs window.name (follows the tab,
-  // covers browsers that give each file:// page its own storage). Timestamps decide which is newer.
-  function saved(){
-    var s = null, t = 0, m;
-    try { s = localStorage.getItem('mdg-theme'); t = +localStorage.getItem('mdg-theme-ts') || 0; } catch (e) {}
-    m = /^mdg-theme=(auto|light|dark)@(\d+)$/.exec(window.name || '');
-    if (m && +m[2] > t) { s = m[1]; }
-    return STATES.indexOf(s) > -1 ? s : null;
-  }
-  function show(state){
-    if (state === 'auto') { root.removeAttribute('data-theme'); }
-    else { root.setAttribute('data-theme', state); }
-    if (btn) { btn.textContent = LABELS[state]; }
-  }
-  function save(state){
-    var ts = Date.now();
-    try { localStorage.setItem('mdg-theme', state); localStorage.setItem('mdg-theme-ts', String(ts)); } catch (e) {}
-    if (!window.name || /^mdg-theme=/.test(window.name)) { window.name = 'mdg-theme=' + state + '@' + ts; }
-  }
-  // Re-apply the saved choice when the page is shown from the back/forward cache, when the tab regains
-  // focus, or when another tab changes it, so the toggle never shows a stale state.
-  function sync(){ var s = saved(); if (s && s !== current()) { show(s); } }
-  show(current());
-  sync();
-  window.addEventListener('pageshow', sync);
-  document.addEventListener('visibilitychange', function(){ if (!document.hidden) { sync(); } });
-  window.addEventListener('storage', function(e){ if (!e.key || e.key.indexOf('mdg-theme') === 0) { sync(); } });
-  if (btn) {
-    btn.addEventListener('click', function(){
-      var next = STATES[(STATES.indexOf(current()) + 1) % STATES.length];
-      show(next);
-      save(next);
-    });
-  }
-})();
-</script>
+<script src="../../assets/js/mdg-theme.js"></script>
 
-<script>
-(function(){
-  var PAGE_W_MM = 210, PAGE_H_MM = 297, MARGIN_MM = 12;
-  var PX_PER_MM = 96 / 25.4;
-  var AVAIL_W_PX = (PAGE_W_MM - MARGIN_MM * 2) * PX_PER_MM;
-  var AVAIL_H_PX = (PAGE_H_MM - MARGIN_MM * 2) * PX_PER_MM;
-  // Legibility floor: never shrink below this, even if that means the page then
-  // spills onto a 2nd (or 3rd) sheet. A handful of very long pages (e.g. the
-  // Material Library table, the O-Ring groove-design page) would otherwise need
-  // to zoom out well below half size to fit a single sheet, which prints too
-  // small to read — a 1-page PDF nobody can actually use is worse than 2 legible ones.
-  var MIN_SCALE = 0.65;
-
-  function enterPdfMode(){
-    document.documentElement.classList.add('mdg-pdf-mode');
-    var main = document.querySelector('main');
-    if (!main) return;
-    main.style.maxWidth = 'none';
-    main.style.margin = '0';
-    main.style.zoom = '';
-    main.style.width = AVAIL_W_PX + 'px';
-    void main.offsetHeight;
-    var h0 = main.scrollHeight;
-    var scale = Math.min(1, AVAIL_H_PX / h0);
-    if (scale < MIN_SCALE) scale = MIN_SCALE;
-    if (scale < 1) {
-      main.style.width = (AVAIL_W_PX / scale) + 'px';
-      main.style.zoom = scale;
-    }
-    var d = document.getElementById('mdg-print-date');
-    if (d) d.textContent = new Date().toLocaleDateString();
-  }
-  function exitPdfMode(){
-    document.documentElement.classList.remove('mdg-pdf-mode');
-    var main = document.querySelector('main');
-    if (main) {
-      main.style.maxWidth = '';
-      main.style.margin = '';
-      main.style.width = '';
-      main.style.zoom = '';
-    }
-  }
-  window.__mdgEnterPdfMode = enterPdfMode;
-  window.__mdgExitPdfMode = exitPdfMode;
-
-  var btn = document.getElementById('mdg-save-pdf');
-  if (btn) {
-    btn.addEventListener('click', function(){
-      enterPdfMode();
-      window.print();
-    });
-  }
-  window.addEventListener('afterprint', exitPdfMode);
-  window.addEventListener('focus', function(){
-    if (document.documentElement.classList.contains('mdg-pdf-mode')) exitPdfMode();
-  });
-})();
-</script>
+<script src="../../assets/js/mdg-pdf.js"></script>
 <script src="../../assets/js/requests.js" data-mdg-request="change"></script>
 </body>
 </html>

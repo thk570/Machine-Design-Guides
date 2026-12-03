@@ -4,7 +4,7 @@
 // <script src="../../data/materials.js"> from a page that needs it — same reasoning as
 // data/manifest.js: a <script src> tag isn't subject to the same-origin/CORS block that fetch()
 // hits under file://, so this still works by double-clicking index.html or any calculator page
-// straight off the filesystem. See docs/00-structure-and-conventions.md ("Shared material library")
+// straight off the filesystem. See structure-and-conventions.md ("Shared material library")
 // for the convention this file follows and how a page should consume it.
 //
 // Arranged MMPDS-style: material type (class) -> grade/condition. Not a reproduction of MMPDS itself

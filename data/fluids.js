@@ -1,5 +1,5 @@
 // Machine Design Guides — shared fluid property library (liquids), temperature-dependent.
-// Same shared-data exception as data/materials.js (see docs/00-structure-and-conventions.md): pages load it with
+// Same shared-data exception as data/materials.js (see structure-and-conventions.md): pages load it with
 // <script src="../../data/fluids.js"> instead of holding their own fluid tables. Used by
 // calculators/thermal/pipe-pressure-drop.html.
 //

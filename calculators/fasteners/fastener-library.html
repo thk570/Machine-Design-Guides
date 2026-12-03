@@ -86,10 +86,12 @@
     border-left: 4px solid var(--mdg-accent); }
   .designation .big { font-size: 1.3rem; font-weight: 700; }
   .designation .sub { font-size: 0.85rem; color: var(--mdg-text-muted); margin-top: 0.2rem; }
-  .kpis { display: flex; gap: 0.6rem; flex-wrap: wrap; }
-  .kpi { border: 1px solid var(--mdg-border); border-radius: 6px; padding: 0.45rem 0.75rem; min-width: 118px; background: var(--mdg-bg); }
-  .kpi b { display: block; font-family: var(--mdg-font-mono); font-size: 1.02rem; font-weight: 600; }
-  .kpi span { font-size: 0.72rem; color: var(--mdg-text-muted); }
+  .designation .result-grid { flex: 1 1 420px; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); margin-top: 0; }
+  /* Result tiles — shared component (assets/css/style.css) */
+  .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.6rem; margin-top: 0.75rem; }
+  .result { background: var(--mdg-bg); border: 1px solid var(--mdg-border); border-radius: 6px; padding: 0.55rem 0.7rem; }
+  .result .k { font-size: 0.72rem; color: var(--mdg-text-muted); }  /* no uppercase: labels carry case-sensitive symbols and units */
+  .result .v { font-family: var(--mdg-font-mono, ui-monospace, Consolas, monospace); font-size: 1.05rem; margin-top: 0.15rem; }
   .warn { background: rgba(181,72,77,0.10); border: 1px solid var(--poor); border-radius: 6px;
     padding: 0.5rem 0.75rem; font-size: 0.83rem; margin-top: 0.6rem; }
   .info { background: var(--mdg-accent-soft); border: 1px solid var(--mdg-border); border-radius: 6px;
@@ -140,30 +142,9 @@
   .ref-list li { margin-bottom: 0.35rem; }
   .ref-list li:target { color: var(--mdg-text); }
 
-  @media print {
-    .mdg-header, .mdg-no-print { display: none !important; }
-    .mdg-collapsible:not([open]) { display: block; }
-    .mdg-collapsible > summary::before { display: none; }
-    .mdg-collapsible-body { display: block !important; }
-  }
-  /* Save-as-PDF — see docs/00-structure-and-conventions.md ("Save as PDF"). */
-  @page { size: A4; margin: 12mm; }
+  /* Save PDF / compact PDF / window.mdg: assets/js/mdg-pdf.js (adds the shared print CSS). Only page-specific
+     PDF-mode rules stay here; the print header is hidden inline so it never flashes before the script loads. */
   .mdg-print-header { display: none; }
-  :root.mdg-pdf-mode {
-    --mdg-bg: #ffffff; --mdg-surface: #ffffff; --mdg-border: #d0d0cc;
-    --mdg-text: #1c1c1a; --mdg-text-muted: #6b6b64;
-  }
-  html.mdg-pdf-mode body { background: #ffffff; }
-  html.mdg-pdf-mode .mdg-header,
-  html.mdg-pdf-mode .mdg-no-print { display: none !important; }
-  html.mdg-pdf-mode .mdg-collapsible:not([open]) { display: none !important; }
-  html.mdg-pdf-mode .mdg-print-header {
-    display: flex; align-items: baseline; justify-content: space-between; gap: 1rem;
-    padding-bottom: 0.5rem; margin-bottom: 0.9rem; border-bottom: 2px solid #1c1c1a;
-  }
-  html.mdg-pdf-mode .mdg-print-header .mdg-print-title { font-size: 1.05rem; font-weight: 700; color: #1c1c1a; }
-  html.mdg-pdf-mode .mdg-print-header .mdg-print-title .mdg-print-tag { font-weight: 600; font-size: 0.7rem; color: #6b6b64; margin-left: 0.5rem; }
-  html.mdg-pdf-mode .mdg-print-header .mdg-print-meta { font-size: 0.72rem; color: #6b6b64; white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -219,14 +200,14 @@
         <div class="big" id="des-main">–</div>
         <div class="sub" id="des-sub">–</div>
       </div>
-      <div class="kpis" id="kpis"></div>
+      <div class="result-grid" id="kpis"></div>
     </div>
     <div id="flags"></div>
   </div>
 
   <div class="grid-2">
     <!-- ============ 3. GEOMETRY ============ -->
-    <div class="mdg-card diagram">
+    <div class="mdg-card diagram mdg-diagram">
       <h2>3. Head &amp; Drive Geometry</h2>
       <div id="diagram"></div>
       <p class="note">Schematic, not to scale — it defines the symbols used in section 4 and changes with the head type and drive.</p>
@@ -299,8 +280,8 @@
       <li><strong>ISO 262</strong> — ISO general purpose metric screw threads — Selected sizes for screws, bolts and nuts</li>
       <li><strong>ISO 273</strong> — Fasteners — Clearance holes for bolts and screws</li>
       <li><strong>ISO 724</strong> — ISO general-purpose metric screw threads — Basic dimensions</li>
-      <li><a href="https://www.iso.org/standard/60610.html">ISO 898-1</a> — Mechanical properties of fasteners made of carbon steel and alloy steel — Part 1: Bolts, screws and studs with specified property classes</li>
-      <li><a href="https://www.iso.org/standard/70045.html">ISO 3506-1</a> — Fasteners — Mechanical properties of corrosion-resistant stainless steel fasteners — Part 1: Bolts, screws and studs with specified grades and property classes</li>
+      <li><a href="https://www.iso.org/standard/60610.html" target="_blank" rel="noopener">ISO 898-1</a> — Mechanical properties of fasteners made of carbon steel and alloy steel — Part 1: Bolts, screws and studs with specified property classes</li>
+      <li><a href="https://www.iso.org/standard/70045.html" target="_blank" rel="noopener">ISO 3506-1</a> — Fasteners — Mechanical properties of corrosion-resistant stainless steel fasteners — Part 1: Bolts, screws and studs with specified grades and property classes</li>
       <li><strong>ISO 4014</strong> — Hexagon head bolts — Product grades A and B</li>
       <li><strong>ISO 4017</strong> — Hexagon head screws — Product grades A and B</li>
       <li><strong>ISO 4162</strong> — Hexagon flange bolts — Small series</li>
@@ -317,10 +298,10 @@
       manufacturer and distributor extracts, cross-checked where two sources were available. For
       conformance-critical work (procurement, inspection, safety-critical joints), check the actual standard.</p>
 
-    <p style="margin-top:0.75rem;"><strong>References</strong></p>
+    <p><strong>References</strong></p>
     <ol class="ref-list" id="ref-list"></ol>
 
-    <p>Last updated: 2026-11-27 &middot; Rev 10</p>
+    <p>Last updated: 2026-12-03 &middot; Rev 12</p>
   </div>
 
 </main>
@@ -688,7 +669,7 @@
     var k = [[tt.b.replace(' / socket', ''), 'Tool'], headK, [trim(e.k), 'Head height k (mm)']];
     if (r.Sp) k.push([fmtLoad(kN(r.Sp, A)), 'Proof load']); else k.push([fmtLoad(kN(r.Rp, A)), 'Load at R<sub>p0.2</sub>']);
     k.push([fmtLoad(kN(r.Rm, A)), 'Min. breaking load']);
-    $('kpis').innerHTML = k.map(function (x) { return '<div class="kpi"><b>' + x[0] + '</b><span>' + x[1] + '</span></div>'; }).join('');
+    $('kpis').innerHTML = k.map(function (x) { return '<div class="result"><div class="k">' + x[1] + '</div><div class="v">' + x[0] + '</div></div>'; }).join('');
 
     var flags = [];
     if (e.din912) flags.push('<div class="warn">' + state.size + ' is not an ISO 4762 size. Dimensions shown are for the withdrawn DIN 912; check availability before specifying.</div>');
@@ -783,106 +764,9 @@
 })();
 </script>
 
-<script>
-(function(){
-  var STATES = ['auto','light','dark'];
-  var LABELS = {auto:'Auto', light:'Light', dark:'Dark'};
-  var btn = document.getElementById('mdg-theme-toggle');
-  var root = document.documentElement;
-  function current(){
-    var t = root.getAttribute('data-theme');
-    return (t === 'light' || t === 'dark') ? t : 'auto';
-  }
-  // Newest saved choice: localStorage (shared by same-origin pages) vs window.name (follows the tab,
-  // covers browsers that give each file:// page its own storage). Timestamps decide which is newer.
-  function saved(){
-    var s = null, t = 0, m;
-    try { s = localStorage.getItem('mdg-theme'); t = +localStorage.getItem('mdg-theme-ts') || 0; } catch (e) {}
-    m = /^mdg-theme=(auto|light|dark)@(\d+)$/.exec(window.name || '');
-    if (m && +m[2] > t) { s = m[1]; }
-    return STATES.indexOf(s) > -1 ? s : null;
-  }
-  function show(state){
-    if (state === 'auto') { root.removeAttribute('data-theme'); }
-    else { root.setAttribute('data-theme', state); }
-    if (btn) { btn.textContent = LABELS[state]; }
-  }
-  function save(state){
-    var ts = Date.now();
-    try { localStorage.setItem('mdg-theme', state); localStorage.setItem('mdg-theme-ts', String(ts)); } catch (e) {}
-    if (!window.name || /^mdg-theme=/.test(window.name)) { window.name = 'mdg-theme=' + state + '@' + ts; }
-  }
-  // Re-apply the saved choice when the page is shown from the back/forward cache, when the tab regains
-  // focus, or when another tab changes it, so the toggle never shows a stale state.
-  function sync(){ var s = saved(); if (s && s !== current()) { show(s); } }
-  show(current());
-  sync();
-  window.addEventListener('pageshow', sync);
-  document.addEventListener('visibilitychange', function(){ if (!document.hidden) { sync(); } });
-  window.addEventListener('storage', function(e){ if (!e.key || e.key.indexOf('mdg-theme') === 0) { sync(); } });
-  if (btn) {
-    btn.addEventListener('click', function(){
-      var next = STATES[(STATES.indexOf(current()) + 1) % STATES.length];
-      show(next);
-      save(next);
-    });
-  }
-})();
-</script>
+<script src="../../assets/js/mdg-theme.js"></script>
 
-<script>
-(function(){
-  var PAGE_W_MM = 210, PAGE_H_MM = 297, MARGIN_MM = 12;
-  var PX_PER_MM = 96 / 25.4;
-  var AVAIL_W_PX = (PAGE_W_MM - MARGIN_MM * 2) * PX_PER_MM;
-  var AVAIL_H_PX = (PAGE_H_MM - MARGIN_MM * 2) * PX_PER_MM;
-  var MIN_SCALE = 0.65;   // legibility floor — see conventions doc ("Save as PDF")
-
-  function enterPdfMode(){
-    document.documentElement.classList.add('mdg-pdf-mode');
-    var main = document.querySelector('main');
-    if (!main) return;
-    main.style.maxWidth = 'none';
-    main.style.margin = '0';
-    main.style.zoom = '';
-    main.style.width = AVAIL_W_PX + 'px';
-    void main.offsetHeight;
-    var h0 = main.scrollHeight;
-    var scale = Math.min(1, AVAIL_H_PX / h0);
-    if (scale < MIN_SCALE) scale = MIN_SCALE;
-    if (scale < 1) {
-      main.style.width = (AVAIL_W_PX / scale) + 'px';
-      main.style.zoom = scale;
-    }
-    var d = document.getElementById('mdg-print-date');
-    if (d) d.textContent = new Date().toLocaleDateString();
-  }
-  function exitPdfMode(){
-    document.documentElement.classList.remove('mdg-pdf-mode');
-    var main = document.querySelector('main');
-    if (main) {
-      main.style.maxWidth = '';
-      main.style.margin = '';
-      main.style.width = '';
-      main.style.zoom = '';
-    }
-  }
-  window.__mdgEnterPdfMode = enterPdfMode;
-  window.__mdgExitPdfMode = exitPdfMode;
-
-  var btn = document.getElementById('mdg-save-pdf');
-  if (btn) {
-    btn.addEventListener('click', function(){
-      enterPdfMode();
-      window.print();
-    });
-  }
-  window.addEventListener('afterprint', exitPdfMode);
-  window.addEventListener('focus', function(){
-    if (document.documentElement.classList.contains('mdg-pdf-mode')) exitPdfMode();
-  });
-})();
-</script>
+<script src="../../assets/js/mdg-pdf.js"></script>
 <script src="../../assets/js/requests.js" data-mdg-request="change"></script>
 </body>
 </html>

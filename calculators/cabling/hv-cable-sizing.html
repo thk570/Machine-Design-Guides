@@ -64,43 +64,25 @@
     border-radius: 6px; background: var(--input-bg); color: var(--mdg-text); font-size: 0.92rem;
     font-family: var(--mdg-font); }
   .field { margin-bottom: 0; }
-  .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0.75rem; }
-  .stat { background: var(--mdg-bg); border: 1px solid var(--mdg-border); border-radius: var(--mdg-radius);
-    padding: 0.6rem 0.75rem; }
-  .stat .label { font-size: 0.75rem; color: var(--mdg-text-muted); }
-  .stat .value { font-size: 1.15rem; font-weight: 600; margin-top: 0.15rem; }
-  .stat .unit { font-size: 0.75rem; color: var(--mdg-text-muted); font-weight: 400; }
+  /* Result tiles — shared component (assets/css/style.css) */
+  .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.6rem; margin-top: 0.75rem; }
+  .result { background: var(--mdg-bg); border: 1px solid var(--mdg-border); border-radius: 6px; padding: 0.55rem 0.7rem; }
+  .result .k { font-size: 0.72rem; color: var(--mdg-text-muted); }  /* no uppercase: labels carry case-sensitive symbols and units */
+  .result .v { font-family: var(--mdg-font-mono, ui-monospace, Consolas, monospace); font-size: 1.05rem; margin-top: 0.15rem; }
+  .result .unit { font-size: 0.75rem; color: var(--mdg-text-muted); font-weight: 400; }
   .pass { color: #2f8f4e; }
   .fail { color: #b23b3b; }
   .dim-cell.na { color: var(--mdg-text-muted); }
-  .stat.headline { border-color: var(--mdg-accent); }
-  .stat.headline .value { color: var(--mdg-accent); font-size: 1.35rem; }
-  .stat.warn-state { border-color: #b23b3b; }
-  .stat.warn-state .value { color: #b23b3b; }
+  .result.headline { border-color: var(--mdg-accent); }
+  .result.headline .v { color: var(--mdg-accent); }
+  .result.warn-state { border-color: #b23b3b; }
+  .result.warn-state .v { color: #b23b3b; }
   .caution { font-size: 0.8rem; background: color-mix(in srgb, #b5842a 12%, transparent);
     border: 1px solid #b5842a; border-radius: var(--mdg-radius); padding: 0.5rem 0.75rem; margin: 0.75rem 0 0; }
   label .sub { color: var(--mdg-text-muted); font-weight: 400; }
-  @media print { .mdg-header, .mdg-no-print { display: none !important; } }
-  /* Save-as-PDF — see docs/00-structure-and-conventions.md ("Save as PDF"). Forces a light,
-     compact one-page A4 layout via a temporary .mdg-pdf-mode class on <html>, applied just
-     before window.print() and removed on afterprint/focus. */
-  @page { size: A4; margin: 12mm; }
+  /* Save PDF / compact PDF / window.mdg: assets/js/mdg-pdf.js (adds the shared print CSS). Only page-specific
+     PDF-mode rules stay here; the print header is hidden inline so it never flashes before the script loads. */
   .mdg-print-header { display: none; }
-  :root.mdg-pdf-mode {
-    --mdg-bg: #ffffff; --mdg-surface: #ffffff; --mdg-border: #d0d0cc;
-    --mdg-text: #1c1c1a; --mdg-text-muted: #6b6b64;
-  }
-  html.mdg-pdf-mode body { background: #ffffff; }
-  html.mdg-pdf-mode .mdg-header,
-  html.mdg-pdf-mode .mdg-collapsible,
-  html.mdg-pdf-mode .mdg-no-print { display: none !important; }
-  html.mdg-pdf-mode .mdg-print-header {
-    display: flex; align-items: baseline; justify-content: space-between; gap: 1rem;
-    padding-bottom: 0.5rem; margin-bottom: 0.9rem; border-bottom: 2px solid #1c1c1a;
-  }
-  html.mdg-pdf-mode .mdg-print-header .mdg-print-title { font-size: 1.05rem; font-weight: 700; color: #1c1c1a; }
-  html.mdg-pdf-mode .mdg-print-header .mdg-print-title .mdg-print-tag { font-weight: 600; font-size: 0.7rem; color: #6b6b64; margin-left: 0.5rem; }
-  html.mdg-pdf-mode .mdg-print-header .mdg-print-meta { font-size: 0.72rem; color: #6b6b64; white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -167,30 +149,30 @@
 
   <div class="mdg-card">
     <h2>Current rating &amp; safety factor</h2>
-    <div class="stat-grid">
-      <div class="stat">
-        <div class="label">Base rating (std. conditions)<sup><a href="#ref1">1</a></sup></div>
-        <div class="value" id="outBase">–</div>
+    <div class="result-grid">
+      <div class="result">
+        <div class="k">Base rating (std. conditions)<sup><a href="#ref1">1</a></sup></div>
+        <div class="v" id="outBase">–</div>
       </div>
-      <div class="stat">
-        <div class="label">Temperature factor<sup><a href="#ref2">2</a></sup></div>
-        <div class="value" id="outTempFactor">–</div>
+      <div class="result">
+        <div class="k">Temperature factor<sup><a href="#ref2">2</a></sup></div>
+        <div class="v" id="outTempFactor">–</div>
       </div>
-      <div class="stat">
-        <div class="label">Frequency factor</div>
-        <div class="value" id="outFreqFactor">–</div>
+      <div class="result">
+        <div class="k">Frequency factor</div>
+        <div class="v" id="outFreqFactor">–</div>
       </div>
-      <div class="stat">
-        <div class="label">Installation factor<sup><a href="#ref3">3</a></sup></div>
-        <div class="value" id="outInstallFactor">–</div>
+      <div class="result">
+        <div class="k">Installation factor<sup><a href="#ref3">3</a></sup></div>
+        <div class="v" id="outInstallFactor">–</div>
       </div>
-      <div class="stat">
-        <div class="label">Rating (service conditions)</div>
-        <div class="value" id="outService">–</div>
+      <div class="result">
+        <div class="k">Rating (service conditions)</div>
+        <div class="v" id="outService">–</div>
       </div>
-      <div class="stat">
-        <div class="label">Safety factor</div>
-        <div class="value" id="outSafety">–</div>
+      <div class="result">
+        <div class="k">Safety factor</div>
+        <div class="v" id="outSafety">–</div>
       </div>
     </div>
     <div id="warnBox"></div>
@@ -201,14 +183,14 @@
 
   <div class="mdg-card">
     <h2>Expected conductor life</h2>
-    <div class="stat-grid">
-      <div class="stat">
-        <div class="label">Expected life at θ<sub>c</sub><sup><a href="#ref4">4</a></sup></div>
-        <div class="value" id="outLife">–</div>
+    <div class="result-grid">
+      <div class="result">
+        <div class="k">Expected life at θ<sub>c</sub><sup><a href="#ref4">4</a></sup></div>
+        <div class="v" id="outLife">–</div>
       </div>
-      <div class="stat">
-        <div class="label">≈ equivalent, continuous</div>
-        <div class="value" id="outLifeYears">–</div>
+      <div class="result">
+        <div class="k">≈ equivalent, continuous</div>
+        <div class="v" id="outLifeYears">–</div>
       </div>
     </div>
     <p class="note">Follows a 10&nbsp;°C-halving (Arrhenius/Montsinger) ageing rule, anchored at 3000&nbsp;h for a
@@ -247,14 +229,14 @@
       load is the worst case. θ<sub>max</sub> defaults to 250&nbsp;°C (XLPE/EPR); PVC is typically 160&nbsp;°C<sup><a href="#ref5">5</a></sup>
       — check the cable datasheet's short-circuit rating. "Occurs" is 0 for a one-off event.</p>
 
-    <div class="stat-grid" style="margin-top:0.75rem;">
-      <div class="stat">
-        <div class="label">Adiabatic temperature rise, ΔT</div>
-        <div class="value" id="outTransientRise">–</div>
+    <div class="result-grid" style="margin-top:0.75rem;">
+      <div class="result">
+        <div class="k">Adiabatic temperature rise, ΔT</div>
+        <div class="v" id="outTransientRise">–</div>
       </div>
-      <div class="stat headline" id="outTransientTempTile">
-        <div class="label">Peak transient temperature, θ<sub>t</sub></div>
-        <div class="value" id="outTransientTemp">–</div>
+      <div class="result headline" id="outTransientTempTile">
+        <div class="k">Peak transient temperature, θ<sub>t</sub></div>
+        <div class="v" id="outTransientTemp">–</div>
       </div>
     </div>
     <div id="transientWarning"></div>
@@ -307,13 +289,13 @@
       programme, check current figures against the datasheet revision actually procured. Figures throughout are for
       indication only.</p>
 
-    <p style="margin-top:0.75rem;"><strong>Applicable design standards</strong></p>
+    <p><strong>Applicable design standards</strong></p>
     <ul class="ref-list">
-      <li><a href="https://webstore.iec.ch/publication/1418">IEC 60287</a> — Electric cables — Calculation of the
+      <li><a href="https://webstore.iec.ch/publication/1418" target="_blank" rel="noopener">IEC 60287</a> — Electric cables — Calculation of the
         current rating.</li>
-      <li><a href="https://webstore.iec.ch/publication/23404">IEC 60364-5-52</a> — Low-voltage electrical
+      <li><a href="https://webstore.iec.ch/publication/23404" target="_blank" rel="noopener">IEC 60364-5-52</a> — Low-voltage electrical
         installations — Part 5-52: Selection and erection of electrical equipment — Wiring systems.</li>
-      <li><a href="https://webstore.iec.ch/publication/1428">IEC 60949</a> — Calculation of thermally permissible
+      <li><a href="https://webstore.iec.ch/publication/1428" target="_blank" rel="noopener">IEC 60949</a> — Calculation of thermally permissible
         short-circuit currents, taking into account non-adiabatic heating effects.</li>
     </ul>
     <p>This page does not reproduce these standards' own tables or calculation procedure in full; conformance-critical
@@ -334,7 +316,7 @@
         short-circuit temperatures: 160&nbsp;°C PVC, 250&nbsp;°C XLPE/EPR).</li>
     </ol>
 
-    <p>Last updated: 2026-10-29 &middot; Rev 8</p>
+    <p>Last updated: 2026-12-03 &middot; Rev 10</p>
   </div>
 
 </main>
@@ -569,111 +551,9 @@
   recalc();
 </script>
 
-<script>
-(function(){
-  var STATES = ['auto','light','dark'];
-  var LABELS = {auto:'Auto', light:'Light', dark:'Dark'};
-  var btn = document.getElementById('mdg-theme-toggle');
-  var root = document.documentElement;
-  function current(){
-    var t = root.getAttribute('data-theme');
-    return (t === 'light' || t === 'dark') ? t : 'auto';
-  }
-  // Newest saved choice: localStorage (shared by same-origin pages) vs window.name (follows the tab,
-  // covers browsers that give each file:// page its own storage). Timestamps decide which is newer.
-  function saved(){
-    var s = null, t = 0, m;
-    try { s = localStorage.getItem('mdg-theme'); t = +localStorage.getItem('mdg-theme-ts') || 0; } catch (e) {}
-    m = /^mdg-theme=(auto|light|dark)@(\d+)$/.exec(window.name || '');
-    if (m && +m[2] > t) { s = m[1]; }
-    return STATES.indexOf(s) > -1 ? s : null;
-  }
-  function show(state){
-    if (state === 'auto') { root.removeAttribute('data-theme'); }
-    else { root.setAttribute('data-theme', state); }
-    if (btn) { btn.textContent = LABELS[state]; }
-  }
-  function save(state){
-    var ts = Date.now();
-    try { localStorage.setItem('mdg-theme', state); localStorage.setItem('mdg-theme-ts', String(ts)); } catch (e) {}
-    if (!window.name || /^mdg-theme=/.test(window.name)) { window.name = 'mdg-theme=' + state + '@' + ts; }
-  }
-  // Re-apply the saved choice when the page is shown from the back/forward cache, when the tab regains
-  // focus, or when another tab changes it, so the toggle never shows a stale state.
-  function sync(){ var s = saved(); if (s && s !== current()) { show(s); } }
-  show(current());
-  sync();
-  window.addEventListener('pageshow', sync);
-  document.addEventListener('visibilitychange', function(){ if (!document.hidden) { sync(); } });
-  window.addEventListener('storage', function(e){ if (!e.key || e.key.indexOf('mdg-theme') === 0) { sync(); } });
-  if (btn) {
-    btn.addEventListener('click', function(){
-      var next = STATES[(STATES.indexOf(current()) + 1) % STATES.length];
-      show(next);
-      save(next);
-    });
-  }
-})();
-</script>
+<script src="../../assets/js/mdg-theme.js"></script>
 
-<script>
-(function(){
-  var PAGE_W_MM = 210, PAGE_H_MM = 297, MARGIN_MM = 12;
-  var PX_PER_MM = 96 / 25.4;
-  var AVAIL_W_PX = (PAGE_W_MM - MARGIN_MM * 2) * PX_PER_MM;
-  var AVAIL_H_PX = (PAGE_H_MM - MARGIN_MM * 2) * PX_PER_MM;
-  // Legibility floor: never shrink below this, even if that means the page then
-  // spills onto a 2nd (or 3rd) sheet. A handful of very long pages (e.g. the
-  // Material Library table, the O-Ring groove-design page) would otherwise need
-  // to zoom out well below half size to fit a single sheet, which prints too
-  // small to read — a 1-page PDF nobody can actually use is worse than 2 legible ones.
-  var MIN_SCALE = 0.65;
-
-  function enterPdfMode(){
-    document.documentElement.classList.add('mdg-pdf-mode');
-    var main = document.querySelector('main');
-    if (!main) return;
-    main.style.maxWidth = 'none';
-    main.style.margin = '0';
-    main.style.zoom = '';
-    main.style.width = AVAIL_W_PX + 'px';
-    void main.offsetHeight;
-    var h0 = main.scrollHeight;
-    var scale = Math.min(1, AVAIL_H_PX / h0);
-    if (scale < MIN_SCALE) scale = MIN_SCALE;
-    if (scale < 1) {
-      main.style.width = (AVAIL_W_PX / scale) + 'px';
-      main.style.zoom = scale;
-    }
-    var d = document.getElementById('mdg-print-date');
-    if (d) d.textContent = new Date().toLocaleDateString();
-  }
-  function exitPdfMode(){
-    document.documentElement.classList.remove('mdg-pdf-mode');
-    var main = document.querySelector('main');
-    if (main) {
-      main.style.maxWidth = '';
-      main.style.margin = '';
-      main.style.width = '';
-      main.style.zoom = '';
-    }
-  }
-  window.__mdgEnterPdfMode = enterPdfMode;
-  window.__mdgExitPdfMode = exitPdfMode;
-
-  var btn = document.getElementById('mdg-save-pdf');
-  if (btn) {
-    btn.addEventListener('click', function(){
-      enterPdfMode();
-      window.print();
-    });
-  }
-  window.addEventListener('afterprint', exitPdfMode);
-  window.addEventListener('focus', function(){
-    if (document.documentElement.classList.contains('mdg-pdf-mode')) exitPdfMode();
-  });
-})();
-</script>
+<script src="../../assets/js/mdg-pdf.js"></script>
 <script src="../../assets/js/requests.js" data-mdg-request="change"></script>
 </body>
 </html>

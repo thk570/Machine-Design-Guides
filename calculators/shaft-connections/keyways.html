@@ -68,7 +68,7 @@
   .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.6rem; margin-top: 0.75rem; }
   .result { background: var(--mdg-bg); border: 1px solid var(--mdg-border); border-radius: 6px; padding: 0.55rem 0.7rem; }
   .result.headline { border-color: var(--mdg-accent); }
-  .result .k { font-size: 0.72rem; color: var(--mdg-text-muted); text-transform: uppercase; letter-spacing: 0.02em; }
+  .result .k { font-size: 0.72rem; color: var(--mdg-text-muted); }
   .result .v { font-family: var(--mdg-font-mono); font-size: 1.05rem; margin-top: 0.15rem; }
   .result.headline .v { font-size: 1.3rem; color: var(--mdg-accent); }
   .pill-row { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
@@ -91,7 +91,7 @@
   .kw-diagram { margin: 0; flex: none; background: var(--mdg-surface); border: 1px solid var(--mdg-border); border-radius: 6px; padding: 0.5rem; width: 220px; }
   .kw-diagram svg.mdg-svg-diagram { display: block; max-width: 100%; height: auto; }
   .kw-diagram figcaption { font-size: 0.72rem; color: var(--mdg-text-muted); text-align: center; margin-top: 0.5rem; }
-  /* Collapsible reference tables — see docs/00-structure-and-conventions.md ("Collapsible reference
+  /* Collapsible reference tables — see structure-and-conventions.md ("Collapsible reference
      tables"). Native <details>/<summary>, default closed, for cluttered lookup/reference tables that
      aren't the primary result. */
   .mdg-collapsible { border: 1px solid var(--mdg-border); border-radius: var(--mdg-radius);
@@ -105,34 +105,11 @@
   .mdg-collapsible[open] > summary::before { transform: rotate(90deg); }
   .mdg-collapsible > summary .hint { font-weight: 400; font-size: 0.78rem; color: var(--mdg-text-muted); }
   .mdg-collapsible-body { padding: 0 0.9rem 0.9rem; }
-  @media print {
-    .mdg-header, .mdg-no-print { display: none !important; }
-    .mdg-collapsible:not([open]) { display: block; }
-    .mdg-collapsible > summary::before { display: none; }
-    .mdg-collapsible-body { display: block !important; }
-  }
 
 
-  /* Save-as-PDF — see docs/00-structure-and-conventions.md ("Save as PDF"). Forces a light,
-     compact one-page A4 layout via a temporary .mdg-pdf-mode class on <html>, applied just
-     before window.print() and removed on afterprint/focus. */
-  @page { size: A4; margin: 12mm; }
+  /* Save PDF / compact PDF / window.mdg: assets/js/mdg-pdf.js (adds the shared print CSS). Only page-specific
+     PDF-mode rules stay here; the print header is hidden inline so it never flashes before the script loads. */
   .mdg-print-header { display: none; }
-  :root.mdg-pdf-mode {
-    --mdg-bg: #ffffff; --mdg-surface: #ffffff; --mdg-border: #d0d0cc;
-    --mdg-text: #1c1c1a; --mdg-text-muted: #6b6b64;
-  }
-  html.mdg-pdf-mode body { background: #ffffff; }
-  html.mdg-pdf-mode .mdg-header,
-  html.mdg-pdf-mode .mdg-no-print { display: none !important; }
-  html.mdg-pdf-mode .mdg-collapsible:not([open]) { display: none !important; }
-  html.mdg-pdf-mode .mdg-print-header {
-    display: flex; align-items: baseline; justify-content: space-between; gap: 1rem;
-    padding-bottom: 0.5rem; margin-bottom: 0.9rem; border-bottom: 2px solid #1c1c1a;
-  }
-  html.mdg-pdf-mode .mdg-print-header .mdg-print-title { font-size: 1.05rem; font-weight: 700; color: #1c1c1a; }
-  html.mdg-pdf-mode .mdg-print-header .mdg-print-title .mdg-print-tag { font-weight: 600; font-size: 0.7rem; color: #6b6b64; margin-left: 0.5rem; }
-  html.mdg-pdf-mode .mdg-print-header .mdg-print-meta { font-size: 0.72rem; color: #6b6b64; white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -381,9 +358,9 @@
   <div class="mdg-card mdg-footer">
     <p><strong>Applicable design standards</strong></p>
     <ul class="ref-list">
-      <li><a href="https://www.beuth.de/en/standard/din-6885-1/346315269">DIN 6885-1:2021</a> — Drive type fastenings without taper action, parallel keys, keyways — Deep pattern — Part 1: Dimensions, tolerances, mass.</li>
-      <li><a href="https://webstore.ansi.org/standards/din/din68852021-2487706">DIN 6885-3:2021</a> — Low pattern parallel keys/keyways (shallower t1/t2 for lighter-duty shafts) — not reproduced on this page, which covers deep pattern ("Type A") only.</li>
-      <li><a href="https://www.iso.org/standard/5056.html">ISO/R 773:1969</a> — Rectangular or square parallel keys and their corresponding keyways (dimensions in millimetres).</li>
+      <li><a href="https://www.beuth.de/en/standard/din-6885-1/346315269" target="_blank" rel="noopener">DIN 6885-1:2021</a> — Drive type fastenings without taper action, parallel keys, keyways — Deep pattern — Part 1: Dimensions, tolerances, mass.</li>
+      <li><a href="https://webstore.ansi.org/standards/din/din68852021-2487706" target="_blank" rel="noopener">DIN 6885-3:2021</a> — Low pattern parallel keys/keyways (shallower t1/t2 for lighter-duty shafts) — not reproduced on this page, which covers deep pattern ("Type A") only.</li>
+      <li><a href="https://www.iso.org/standard/5056.html" target="_blank" rel="noopener">ISO/R 773:1969</a> — Rectangular or square parallel keys and their corresponding keyways (dimensions in millimetres).</li>
     </ul>
     <p>Doesn't reproduce the standards' full tolerance tables, fillet radii/chamfers, taper/gib-head/Woodruff
       keys, or splines. Verify safety-critical, high-torque, fatigue or shock-loaded joints against the actual
@@ -391,14 +368,14 @@
 
     <p><strong>References</strong></p>
     <ol class="ref-list">
-      <li id="ref1"><a href="https://www.theworldmaterial.com/astm-sae-aisi-1045-carbon-steel-material/">AISI 1045 Carbon Steel</a> — theworldmaterial.com (1045 as a common key-stock grade; backs the shared material library entry used as this page's default).</li>
-      <li id="ref2"><a href="https://engineeringhardware.com/guide/standard/din-6885-parallel-keys/">DIN 6885 Parallel Keys Dimensions &amp; ISO Equivalent</a> — engineeringhardware.com (full DIN 6885-1 shaft-diameter/b/h/t1/t2 table).</li>
-      <li id="ref3"><a href="https://www.jwwinco.com/fileadmin/user_upload/6885_1.pdf">Keys and Keyways WN 6885</a> — jwwinco.com (key width h9 tolerance; shaft/hub keyway width tolerance combinations for tight, normal and sliding fits).</li>
-      <li id="ref4"><a href="https://calcimator.com/calculators/engineering/keyway-design">Keyway Design Calculator — Shear, Bearing &amp; Key Length</a> — calcimator.com (F&thinsp;=&thinsp;2T/d, shear and bearing stress formulas, 0.577&times;Sy distortion-energy allowable shear).</li>
-      <li id="ref5"><a href="https://www.roymech.co.uk/Useful_Tables/Keyways/key_strength.html">Key and Spline Strength Calculations</a> — roymech.co.uk (allowable-stress/factor-of-safety approach to key design; long-key load-distribution caveat).</li>
+      <li id="ref1"><a href="https://www.theworldmaterial.com/astm-sae-aisi-1045-carbon-steel-material/" target="_blank" rel="noopener">AISI 1045 Carbon Steel</a> — theworldmaterial.com (1045 as a common key-stock grade; backs the shared material library entry used as this page's default).</li>
+      <li id="ref2"><a href="https://engineeringhardware.com/guide/standard/din-6885-parallel-keys/" target="_blank" rel="noopener">DIN 6885 Parallel Keys Dimensions &amp; ISO Equivalent</a> — engineeringhardware.com (full DIN 6885-1 shaft-diameter/b/h/t1/t2 table).</li>
+      <li id="ref3"><a href="https://www.jwwinco.com/fileadmin/user_upload/6885_1.pdf" target="_blank" rel="noopener">Keys and Keyways WN 6885</a> — jwwinco.com (key width h9 tolerance; shaft/hub keyway width tolerance combinations for tight, normal and sliding fits).</li>
+      <li id="ref4"><a href="https://calcimator.com/calculators/engineering/keyway-design" target="_blank" rel="noopener">Keyway Design Calculator — Shear, Bearing &amp; Key Length</a> — calcimator.com (F&thinsp;=&thinsp;2T/d, shear and bearing stress formulas, 0.577&times;Sy distortion-energy allowable shear).</li>
+      <li id="ref5"><a href="https://www.roymech.co.uk/Useful_Tables/Keyways/key_strength.html" target="_blank" rel="noopener">Key and Spline Strength Calculations</a> — roymech.co.uk (allowable-stress/factor-of-safety approach to key design; long-key load-distribution caveat).</li>
     </ol>
 
-    <p>Last updated: 2026-11-27 &middot; Rev 11</p>
+    <p>Last updated: 2026-12-03 &middot; Rev 13</p>
   </div>
 
 </main>
@@ -651,111 +628,9 @@ buildMaterialOptions();
 updateAll();
 </script>
 
-<script>
-(function(){
-  var STATES = ['auto','light','dark'];
-  var LABELS = {auto:'Auto', light:'Light', dark:'Dark'};
-  var btn = document.getElementById('mdg-theme-toggle');
-  var root = document.documentElement;
-  function current(){
-    var t = root.getAttribute('data-theme');
-    return (t === 'light' || t === 'dark') ? t : 'auto';
-  }
-  // Newest saved choice: localStorage (shared by same-origin pages) vs window.name (follows the tab,
-  // covers browsers that give each file:// page its own storage). Timestamps decide which is newer.
-  function saved(){
-    var s = null, t = 0, m;
-    try { s = localStorage.getItem('mdg-theme'); t = +localStorage.getItem('mdg-theme-ts') || 0; } catch (e) {}
-    m = /^mdg-theme=(auto|light|dark)@(\d+)$/.exec(window.name || '');
-    if (m && +m[2] > t) { s = m[1]; }
-    return STATES.indexOf(s) > -1 ? s : null;
-  }
-  function show(state){
-    if (state === 'auto') { root.removeAttribute('data-theme'); }
-    else { root.setAttribute('data-theme', state); }
-    if (btn) { btn.textContent = LABELS[state]; }
-  }
-  function save(state){
-    var ts = Date.now();
-    try { localStorage.setItem('mdg-theme', state); localStorage.setItem('mdg-theme-ts', String(ts)); } catch (e) {}
-    if (!window.name || /^mdg-theme=/.test(window.name)) { window.name = 'mdg-theme=' + state + '@' + ts; }
-  }
-  // Re-apply the saved choice when the page is shown from the back/forward cache, when the tab regains
-  // focus, or when another tab changes it, so the toggle never shows a stale state.
-  function sync(){ var s = saved(); if (s && s !== current()) { show(s); } }
-  show(current());
-  sync();
-  window.addEventListener('pageshow', sync);
-  document.addEventListener('visibilitychange', function(){ if (!document.hidden) { sync(); } });
-  window.addEventListener('storage', function(e){ if (!e.key || e.key.indexOf('mdg-theme') === 0) { sync(); } });
-  if (btn) {
-    btn.addEventListener('click', function(){
-      var next = STATES[(STATES.indexOf(current()) + 1) % STATES.length];
-      show(next);
-      save(next);
-    });
-  }
-})();
-</script>
+<script src="../../assets/js/mdg-theme.js"></script>
 
-<script>
-(function(){
-  var PAGE_W_MM = 210, PAGE_H_MM = 297, MARGIN_MM = 12;
-  var PX_PER_MM = 96 / 25.4;
-  var AVAIL_W_PX = (PAGE_W_MM - MARGIN_MM * 2) * PX_PER_MM;
-  var AVAIL_H_PX = (PAGE_H_MM - MARGIN_MM * 2) * PX_PER_MM;
-  // Legibility floor: never shrink below this, even if that means the page then
-  // spills onto a 2nd (or 3rd) sheet. A handful of very long pages (e.g. the
-  // Material Library table, the O-Ring groove-design page) would otherwise need
-  // to zoom out well below half size to fit a single sheet, which prints too
-  // small to read — a 1-page PDF nobody can actually use is worse than 2 legible ones.
-  var MIN_SCALE = 0.65;
-
-  function enterPdfMode(){
-    document.documentElement.classList.add('mdg-pdf-mode');
-    var main = document.querySelector('main');
-    if (!main) return;
-    main.style.maxWidth = 'none';
-    main.style.margin = '0';
-    main.style.zoom = '';
-    main.style.width = AVAIL_W_PX + 'px';
-    void main.offsetHeight;
-    var h0 = main.scrollHeight;
-    var scale = Math.min(1, AVAIL_H_PX / h0);
-    if (scale < MIN_SCALE) scale = MIN_SCALE;
-    if (scale < 1) {
-      main.style.width = (AVAIL_W_PX / scale) + 'px';
-      main.style.zoom = scale;
-    }
-    var d = document.getElementById('mdg-print-date');
-    if (d) d.textContent = new Date().toLocaleDateString();
-  }
-  function exitPdfMode(){
-    document.documentElement.classList.remove('mdg-pdf-mode');
-    var main = document.querySelector('main');
-    if (main) {
-      main.style.maxWidth = '';
-      main.style.margin = '';
-      main.style.width = '';
-      main.style.zoom = '';
-    }
-  }
-  window.__mdgEnterPdfMode = enterPdfMode;
-  window.__mdgExitPdfMode = exitPdfMode;
-
-  var btn = document.getElementById('mdg-save-pdf');
-  if (btn) {
-    btn.addEventListener('click', function(){
-      enterPdfMode();
-      window.print();
-    });
-  }
-  window.addEventListener('afterprint', exitPdfMode);
-  window.addEventListener('focus', function(){
-    if (document.documentElement.classList.contains('mdg-pdf-mode')) exitPdfMode();
-  });
-})();
-</script>
+<script src="../../assets/js/mdg-pdf.js"></script>
 <script src="../../assets/js/requests.js" data-mdg-request="change"></script>
 </body>
 </html>

@@ -57,7 +57,6 @@
     padding: 0.4rem 0.6rem; text-align: left; font-size: 0.85rem; }
   table.mdg-table th { background: var(--mdg-bg); font-weight: 600; }
   table.mdg-table tr.current td { font-weight: 600; background: rgba(59,110,165,0.14); }
-  .table-scroll { overflow-x: auto; }
   .note { font-size: 0.8rem; color: var(--mdg-text-muted); margin-top: 0.5rem; }
   label { font-size: 0.85rem; font-weight: 600; display: block; margin-bottom: 0.25rem; }
   select, input[type=number], input[type=text], textarea {
@@ -73,7 +72,7 @@
   .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.6rem; margin-top: 0.75rem; }
   .result { background: var(--mdg-bg); border: 1px solid var(--mdg-border); border-radius: 6px; padding: 0.55rem 0.7rem; }
   .result.headline { border-color: var(--mdg-accent); }
-  .result .k { font-size: 0.72rem; color: var(--mdg-text-muted); text-transform: uppercase; letter-spacing: 0.02em; }
+  .result .k { font-size: 0.72rem; color: var(--mdg-text-muted); }
   .result .v { font-family: var(--mdg-font-mono); font-size: 1.05rem; margin-top: 0.15rem; }
   .result.headline .v { font-size: 1.3rem; color: var(--mdg-accent); }
   .warn { background: rgba(181,72,77,0.12); border: 1px solid var(--poor); border-radius: 6px;
@@ -187,28 +186,11 @@
     font-size: 0.74rem; cursor: pointer; background: var(--mdg-surface); color: var(--mdg-accent); font-family: var(--mdg-font); }
   .dict-check:hover { border-color: var(--mdg-accent); }
 
-  @media print { .mdg-header, .mdg-no-print { display: none !important; } }
 
-  /* Save-as-PDF — see docs/00-structure-and-conventions.md ("Save as PDF"). Forces a light,
-     compact one-page A4 layout via a temporary .mdg-pdf-mode class on <html>, applied just
-     before window.print() and removed on afterprint/focus. */
-  @page { size: A4; margin: 12mm; }
+  /* Save PDF / compact PDF / window.mdg: assets/js/mdg-pdf.js (adds the shared print CSS). Only page-specific
+     PDF-mode rules stay here; the print header is hidden inline so it never flashes before the script loads. */
   .mdg-print-header { display: none; }
-  :root.mdg-pdf-mode {
-    --mdg-bg: #ffffff; --mdg-surface: #ffffff; --mdg-border: #d0d0cc;
-    --mdg-text: #1c1c1a; --mdg-text-muted: #6b6b64;
-  }
-  html.mdg-pdf-mode body { background: #ffffff; }
-  html.mdg-pdf-mode .mdg-header,
-  html.mdg-pdf-mode .mdg-no-print { display: none !important; }
-  html.mdg-pdf-mode .mdg-collapsible:not([open]) { display: none !important; }
-  html.mdg-pdf-mode .mdg-print-header {
-    display: flex; align-items: baseline; justify-content: space-between; gap: 1rem;
-    padding-bottom: 0.5rem; margin-bottom: 0.9rem; border-bottom: 2px solid #1c1c1a;
-  }
-  html.mdg-pdf-mode .mdg-print-header .mdg-print-title { font-size: 1.05rem; font-weight: 700; color: #1c1c1a; }
-  html.mdg-pdf-mode .mdg-print-header .mdg-print-title .mdg-print-tag { font-weight: 600; font-size: 0.7rem; color: #6b6b64; margin-left: 0.5rem; }
-  html.mdg-pdf-mode .mdg-print-header .mdg-print-meta { font-size: 0.72rem; color: #6b6b64; white-space: nowrap; }
+  .mdg-scroll { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }  /* wide tables side-scroll on narrow screens (REQ-0019) */
 </style>
 </head>
 <body>
@@ -317,7 +299,7 @@
       to return to the researched values for this characteristic.</p>
     <details class="mdg-collapsible mdg-no-print" style="margin-top:0.85rem;">
       <summary>Compare across all characteristics <span class="hint">same tier names, every GD&amp;T type at once</span></summary>
-      <div class="mdg-collapsible-body table-scroll">
+      <div class="mdg-collapsible-body mdg-scroll">
         <table class="mdg-table">
           <thead><tr><th>Characteristic</th><th>Commercial</th><th>General</th><th>Precision</th><th>High precision</th><th>Ultra / metrology</th></tr></thead>
           <tbody id="compare-body"></tbody>
@@ -357,25 +339,25 @@
 
     <p><strong>Applicable design standards</strong></p>
     <ul class="ref-list">
-      <li><a href="https://www.asme.org/codes-standards/find-codes-standards/y14-5-dimensioning-tolerancing">ASME Y14.5-2018</a> — Dimensioning and Tolerancing.</li>
-      <li><a href="https://www.iso.org/standard/66787.html">ISO 1101:2017</a> — Geometrical product specifications (GPS) — Geometrical tolerancing.</li>
-      <li><a href="https://www.iso.org/standard/25060.html">ISO 2768-1:1989</a> / <a href="https://www.iso.org/standard/25061.html">ISO 2768-2:1989</a> — General tolerances for linear/angular and geometric dimensions without individual tolerance indications.</li>
+      <li><a href="https://www.asme.org/codes-standards/find-codes-standards/y14-5-dimensioning-tolerancing" target="_blank" rel="noopener">ASME Y14.5-2018</a> — Dimensioning and Tolerancing.</li>
+      <li><a href="https://www.iso.org/standard/66787.html" target="_blank" rel="noopener">ISO 1101:2017</a> — Geometrical product specifications (GPS) — Geometrical tolerancing.</li>
+      <li><a href="https://www.iso.org/standard/25060.html" target="_blank" rel="noopener">ISO 2768-1:1989</a> / <a href="https://www.iso.org/standard/25061.html" target="_blank" rel="noopener">ISO 2768-2:1989</a> — General tolerances for linear/angular and geometric dimensions without individual tolerance indications.</li>
     </ul>
     <p>This page doesn't reproduce those standards' own tolerance grades or verification rules — it's a rough,
       process-capability-based "how tight is tight" guide, not a substitute for calling out an actual tolerance class.</p>
 
     <p><strong>References</strong></p>
     <ol class="ref-list">
-      <li id="ref1"><a href="https://www.xometry.com/manufacturing-standards/">Manufacturing Standards</a> — xometry.com (standard-shop geometric tolerance of ±0.005″/≈0.13&nbsp;mm for parallelism, perpendicularity, cylindricity, concentricity, flatness, circularity and straightness on parts up to 12″, scaling with part length; angularity ±0.5°/±1°).</li>
-      <li id="ref2"><a href="https://www.eng-tips.com/threads/lets-have-a-discussion-on-position-tolerance-of-dowel-pins.331679/">Let's have a discussion on position tolerance of dowel pins</a> — eng-tips.com (Ø0.010″ called a reasonable machining tolerance for hole location; Ø0.001″ reasonable for standard machining; Ø0.0005″ "way too tight" for conventional/CNC milling; Ø0.00025″ impractical).</li>
-      <li id="ref3"><a href="https://www.criterionprecision.com/feeds/blog/tight-tolerance-jig-bore-machining">Tight-Tolerance Jig Bore Machining</a> — criterionprecision.com (jig-boring hole location within 1–5&nbsp;µm of datum, ultra-precision work to 1–2&nbsp;µm; bore diameter ±0.0002″; roundness/perpendicularity/straightness under 5&nbsp;µm for mold-base work).</li>
-      <li id="ref4"><a href="https://fractory.com/concentricity-gdt-explained/">Concentricity (GD&amp;T) Explained</a> — fractory.com (concentricity described as difficult to achieve and measure; runout ≈ circularity + concentricity when a part is round; recommends runout, position or profile as the practical substitute).</li>
-      <li id="ref5"><a href="https://www.wevolver.com/article/gdt-explained-symbols-datums-and-tolerances">GD&amp;T Explained: Symbols, Datums and Tolerances</a> — wevolver.com (characteristic groups; datum required for orientation, location and runout, optional for profile, none for form; equal-bilateral profile default).</li>
-      <li id="ref6"><a href="https://download.gdandtbasics.com/hubfs/Charts/GD%26T_Reference_Chart.pdf">GD&amp;T Reference Chart</a> — gdandtbasics.com (tolerance zone shapes: parallel planes, concentric circles, coaxial cylinders, 2D/3D profile boundaries, cylindrical axis zones).</li>
-      <li id="ref7"><a href="https://www.inspectionxpert.com/gdt/geometric-dimensioning-and-tolerancing">Geometric Dimensioning and Tolerancing</a> — inspectionxpert.com (MMC/LMC applies to straightness, angularity, perpendicularity, parallelism and position on a feature of size only).</li>
-      <li id="ref8"><a href="https://gdtseminars.com/2019/05/24/the-new-asme-y14-5-2018-standard/">The New ASME Y14.5-2018 Standard</a> — gdtseminars.com (concentricity and symmetry deleted; position, profile or runout used instead).</li>
+      <li id="ref1"><a href="https://www.xometry.com/manufacturing-standards/" target="_blank" rel="noopener">Manufacturing Standards</a> — xometry.com (standard-shop geometric tolerance of ±0.005″/≈0.13&nbsp;mm for parallelism, perpendicularity, cylindricity, concentricity, flatness, circularity and straightness on parts up to 12″, scaling with part length; angularity ±0.5°/±1°).</li>
+      <li id="ref2"><a href="https://www.eng-tips.com/threads/lets-have-a-discussion-on-position-tolerance-of-dowel-pins.331679/" target="_blank" rel="noopener">Let's have a discussion on position tolerance of dowel pins</a> — eng-tips.com (Ø0.010″ called a reasonable machining tolerance for hole location; Ø0.001″ reasonable for standard machining; Ø0.0005″ "way too tight" for conventional/CNC milling; Ø0.00025″ impractical).</li>
+      <li id="ref3"><a href="https://www.criterionprecision.com/feeds/blog/tight-tolerance-jig-bore-machining" target="_blank" rel="noopener">Tight-Tolerance Jig Bore Machining</a> — criterionprecision.com (jig-boring hole location within 1–5&nbsp;µm of datum, ultra-precision work to 1–2&nbsp;µm; bore diameter ±0.0002″; roundness/perpendicularity/straightness under 5&nbsp;µm for mold-base work).</li>
+      <li id="ref4"><a href="https://fractory.com/concentricity-gdt-explained/" target="_blank" rel="noopener">Concentricity (GD&amp;T) Explained</a> — fractory.com (concentricity described as difficult to achieve and measure; runout ≈ circularity + concentricity when a part is round; recommends runout, position or profile as the practical substitute).</li>
+      <li id="ref5"><a href="https://www.wevolver.com/article/gdt-explained-symbols-datums-and-tolerances" target="_blank" rel="noopener">GD&amp;T Explained: Symbols, Datums and Tolerances</a> — wevolver.com (characteristic groups; datum required for orientation, location and runout, optional for profile, none for form; equal-bilateral profile default).</li>
+      <li id="ref6"><a href="https://download.gdandtbasics.com/hubfs/Charts/GD%26T_Reference_Chart.pdf" target="_blank" rel="noopener">GD&amp;T Reference Chart</a> — gdandtbasics.com (tolerance zone shapes: parallel planes, concentric circles, coaxial cylinders, 2D/3D profile boundaries, cylindrical axis zones).</li>
+      <li id="ref7"><a href="https://www.inspectionxpert.com/gdt/geometric-dimensioning-and-tolerancing" target="_blank" rel="noopener">Geometric Dimensioning and Tolerancing</a> — inspectionxpert.com (MMC/LMC applies to straightness, angularity, perpendicularity, parallelism and position on a feature of size only).</li>
+      <li id="ref8"><a href="https://gdtseminars.com/2019/05/24/the-new-asme-y14-5-2018-standard/" target="_blank" rel="noopener">The New ASME Y14.5-2018 Standard</a> — gdtseminars.com (concentricity and symmetry deleted; position, profile or runout used instead).</li>
     </ol>
-    <p>Last updated: 2026-11-27 &middot; Rev 7</p>
+    <p>Last updated: 2026-12-03 &middot; Rev 9</p>
   </div>
 
 </main>
@@ -1098,106 +1080,9 @@ renderCompareTable();
 updateAll();
 </script>
 
-<script>
-(function(){
-  var STATES = ['auto','light','dark'];
-  var LABELS = {auto:'Auto', light:'Light', dark:'Dark'};
-  var btn = document.getElementById('mdg-theme-toggle');
-  var root = document.documentElement;
-  function current(){
-    var t = root.getAttribute('data-theme');
-    return (t === 'light' || t === 'dark') ? t : 'auto';
-  }
-  // Newest saved choice: localStorage (shared by same-origin pages) vs window.name (follows the tab,
-  // covers browsers that give each file:// page its own storage). Timestamps decide which is newer.
-  function saved(){
-    var s = null, t = 0, m;
-    try { s = localStorage.getItem('mdg-theme'); t = +localStorage.getItem('mdg-theme-ts') || 0; } catch (e) {}
-    m = /^mdg-theme=(auto|light|dark)@(\d+)$/.exec(window.name || '');
-    if (m && +m[2] > t) { s = m[1]; }
-    return STATES.indexOf(s) > -1 ? s : null;
-  }
-  function show(state){
-    if (state === 'auto') { root.removeAttribute('data-theme'); }
-    else { root.setAttribute('data-theme', state); }
-    if (btn) { btn.textContent = LABELS[state]; }
-  }
-  function save(state){
-    var ts = Date.now();
-    try { localStorage.setItem('mdg-theme', state); localStorage.setItem('mdg-theme-ts', String(ts)); } catch (e) {}
-    if (!window.name || /^mdg-theme=/.test(window.name)) { window.name = 'mdg-theme=' + state + '@' + ts; }
-  }
-  // Re-apply the saved choice when the page is shown from the back/forward cache, when the tab regains
-  // focus, or when another tab changes it, so the toggle never shows a stale state.
-  function sync(){ var s = saved(); if (s && s !== current()) { show(s); } }
-  show(current());
-  sync();
-  window.addEventListener('pageshow', sync);
-  document.addEventListener('visibilitychange', function(){ if (!document.hidden) { sync(); } });
-  window.addEventListener('storage', function(e){ if (!e.key || e.key.indexOf('mdg-theme') === 0) { sync(); } });
-  if (btn) {
-    btn.addEventListener('click', function(){
-      var next = STATES[(STATES.indexOf(current()) + 1) % STATES.length];
-      show(next);
-      save(next);
-    });
-  }
-})();
-</script>
+<script src="../../assets/js/mdg-theme.js"></script>
 
-<script>
-(function(){
-  var PAGE_W_MM = 210, PAGE_H_MM = 297, MARGIN_MM = 12;
-  var PX_PER_MM = 96 / 25.4;
-  var AVAIL_W_PX = (PAGE_W_MM - MARGIN_MM * 2) * PX_PER_MM;
-  var AVAIL_H_PX = (PAGE_H_MM - MARGIN_MM * 2) * PX_PER_MM;
-  var MIN_SCALE = 0.65;
-
-  function enterPdfMode(){
-    document.documentElement.classList.add('mdg-pdf-mode');
-    var main = document.querySelector('main');
-    if (!main) return;
-    main.style.maxWidth = 'none';
-    main.style.margin = '0';
-    main.style.zoom = '';
-    main.style.width = AVAIL_W_PX + 'px';
-    void main.offsetHeight;
-    var h0 = main.scrollHeight;
-    var scale = Math.min(1, AVAIL_H_PX / h0);
-    if (scale < MIN_SCALE) scale = MIN_SCALE;
-    if (scale < 1) {
-      main.style.width = (AVAIL_W_PX / scale) + 'px';
-      main.style.zoom = scale;
-    }
-    var d = document.getElementById('mdg-print-date');
-    if (d) d.textContent = new Date().toLocaleDateString();
-  }
-  function exitPdfMode(){
-    document.documentElement.classList.remove('mdg-pdf-mode');
-    var main = document.querySelector('main');
-    if (main) {
-      main.style.maxWidth = '';
-      main.style.margin = '';
-      main.style.width = '';
-      main.style.zoom = '';
-    }
-  }
-  window.__mdgEnterPdfMode = enterPdfMode;
-  window.__mdgExitPdfMode = exitPdfMode;
-
-  var btn = document.getElementById('mdg-save-pdf');
-  if (btn) {
-    btn.addEventListener('click', function(){
-      enterPdfMode();
-      window.print();
-    });
-  }
-  window.addEventListener('afterprint', exitPdfMode);
-  window.addEventListener('focus', function(){
-    if (document.documentElement.classList.contains('mdg-pdf-mode')) exitPdfMode();
-  });
-})();
-</script>
+<script src="../../assets/js/mdg-pdf.js"></script>
 <script src="../../assets/js/requests.js" data-mdg-request="change"></script>
 </body>
 </html>

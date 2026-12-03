@@ -58,7 +58,6 @@
   table.mdg-table th { background: var(--mdg-bg); font-weight: 600; }
   table.mdg-table td.num { font-family: var(--mdg-font-mono); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
   table.mdg-table th.num { text-align: right; }
-  .table-scroll { overflow-x: auto; }
   .note { font-size: 0.82rem; color: var(--mdg-text-muted); margin: 0.5rem 0 0; line-height: 1.45; }
   label { font-size: 0.85rem; font-weight: 600; display: block; margin-bottom: 0.3rem; }
   select, input[type=number] {
@@ -90,7 +89,7 @@
   .props b { font-family: var(--mdg-font-mono); font-variant-numeric: tabular-nums; }
   .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.6rem; margin: 0.25rem 0 0.4rem; }
   .result { background: var(--mdg-bg); border: 1px solid var(--mdg-border); border-radius: 6px; padding: 0.55rem 0.7rem; min-width: 0; }
-  .result .k { font-size: 0.72rem; color: var(--mdg-text-muted); text-transform: uppercase; letter-spacing: 0.03em; }
+  .result .k { font-size: 0.72rem; color: var(--mdg-text-muted); }
   .result .v { font-family: var(--mdg-font-mono); font-size: 1.05rem; margin-top: 0.15rem; font-variant-numeric: tabular-nums; }
   .result .v .unit-sm { font-size: 0.7rem; color: var(--mdg-text-muted); font-family: var(--mdg-font); margin-left: 0.2rem; }
   .result .s { font-size: 0.75rem; color: var(--mdg-text-muted); margin-top: 0.2rem; }
@@ -120,29 +119,10 @@
   .mdg-collapsible > summary .hint { font-weight: 400; font-size: 0.78rem; color: var(--mdg-text-muted); }
   .mdg-collapsible-body { padding: 0 0.9rem 0.9rem; }
   @media (prefers-reduced-motion: reduce) { .mdg-collapsible > summary::before { transition: none; } }
-  @media print {
-    .mdg-header, .mdg-no-print { display: none !important; }
-    .mdg-collapsible:not([open]) { display: block; }
-    .mdg-collapsible > summary::before { display: none; }
-    .mdg-collapsible-body { display: block !important; }
-  }
-  @page { size: A4; margin: 12mm; }
+  /* Save PDF / compact PDF / window.mdg: assets/js/mdg-pdf.js (adds the shared print CSS). Only page-specific
+     PDF-mode rules stay here; the print header is hidden inline so it never flashes before the script loads. */
   .mdg-print-header { display: none; }
-  :root.mdg-pdf-mode {
-    --mdg-bg: #ffffff; --mdg-surface: #ffffff; --mdg-border: #d0d0cc;
-    --mdg-text: #1c1c1a; --mdg-text-muted: #6b6b64;
-  }
-  html.mdg-pdf-mode body { background: #ffffff; }
-  html.mdg-pdf-mode .mdg-header,
-  html.mdg-pdf-mode .mdg-no-print { display: none !important; }
-  html.mdg-pdf-mode .mdg-collapsible:not([open]) { display: none !important; }
-  html.mdg-pdf-mode .mdg-print-header {
-    display: flex; align-items: baseline; justify-content: space-between; gap: 1rem;
-    padding-bottom: 0.5rem; margin-bottom: 0.9rem; border-bottom: 2px solid #1c1c1a;
-  }
-  html.mdg-pdf-mode .mdg-print-header .mdg-print-title { font-size: 1.05rem; font-weight: 700; color: #1c1c1a; }
-  html.mdg-pdf-mode .mdg-print-header .mdg-print-title .mdg-print-tag { font-weight: 600; font-size: 0.7rem; color: #6b6b64; margin-left: 0.5rem; }
-  html.mdg-pdf-mode .mdg-print-header .mdg-print-meta { font-size: 0.72rem; color: #6b6b64; white-space: nowrap; }
+  .mdg-scroll { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }  /* wide tables side-scroll on narrow screens (REQ-0019) */
 </style>
 </head>
 <body>
@@ -294,7 +274,7 @@
   <details class="mdg-collapsible">
     <summary>Minor loss coefficients <span class="hint">typical K for elbows, tees and valves</span></summary>
     <div class="mdg-collapsible-body">
-      <div class="table-scroll"><table class="mdg-table" id="k-table"></table></div>
+      <div class="mdg-scroll"><table class="mdg-table" id="k-table"></table></div>
       <p class="note">Add the K of each fitting in the line to get &Sigma;K<sup><a href="#ref3">3</a></sup>.</p>
     </div>
   </details>
@@ -302,7 +282,7 @@
   <details class="mdg-collapsible">
     <summary>Fluid reference data <span class="hint">tabulated properties and datasheet points behind each fluid</span></summary>
     <div class="mdg-collapsible-body">
-      <div class="table-scroll" id="fluid-tables"></div>
+      <div class="mdg-scroll" id="fluid-tables"></div>
     </div>
   </details>
 
@@ -324,7 +304,7 @@
     </ul>
     <p class="note" style="margin-top:0;">This page does not reproduce either standard. Conformance-critical work should refer to the standards and to measured data for the actual fluid.</p>
 
-    <p style="margin-top:0.75rem;"><strong>References</strong></p>
+    <p><strong>References</strong></p>
     <ol class="ref-list">
       <li id="ref1"><a href="https://en.wikipedia.org/wiki/Darcy%E2%80%93Weisbach_equation" target="_blank" rel="noopener">Darcy&ndash;Weisbach equation</a> &mdash; Wikipedia (&Delta;p/L = f&rho;v&sup2;/2D; head loss form).</li>
       <li id="ref2"><a href="https://www.engineeringtoolbox.com/surface-roughness-ventilation-ducts-d_209.html" target="_blank" rel="noopener">Absolute Roughness of Pipe Material</a> &mdash; engineeringtoolbox.com (roughness presets; upper end of each quoted range).</li>
@@ -339,7 +319,7 @@
       <li id="ref11"><a href="https://www.engineeringtoolbox.com/cubical-expansion-coefficients-d_1262.html" target="_blank" rel="noopener">Volumetric (Cubical) Expansion Coefficients</a> &mdash; engineeringtoolbox.com (oil &beta; &asymp; 0.00070&nbsp;1/K, used for oil density vs temperature).</li>
       <li id="ref12"><a href="https://en.wikipedia.org/wiki/Darcy_friction_factor_formulae" target="_blank" rel="noopener">Darcy friction factor formulae</a> &mdash; Wikipedia (f = 64/Re laminar; Swamee&ndash;Jain, valid 5000 &le; Re &le; 10<sup>8</sup>, 10<sup>&minus;6</sup> &le; &epsilon;/D &le; 0.05; transition Re 2300&ndash;4000).</li>
     </ol>
-    <p class="note" style="margin-top:0.75rem;">Last updated: 2026-11-27 &middot; Rev 6</p>
+    <p class="note" style="margin-top:0.75rem;">Last updated: 2026-12-03 &middot; Rev 8</p>
   </div>
 </main>
 
@@ -402,13 +382,13 @@
     FLUIDS_SORTED.forEach(function (f) {
       if (f.model === 'table') {
         html += '<p style="margin:0.6rem 0 0.3rem; font-weight:600; font-size:0.85rem;">' + f.name + sups(REF[f.id] || []) + '</p>' +
-          '<div class="table-scroll"><table class="mdg-table"><thead><tr><th>Property</th>' + '<th>&deg;C: value</th></tr></thead><tbody>' +
+          '<div class="mdg-scroll"><table class="mdg-table"><thead><tr><th>Property</th>' + '<th>&deg;C: value</th></tr></thead><tbody>' +
           '<tr><td>&rho; (kg/m&sup3;)</td><td>' + f.rho.map(function (p) { return p[0] + '&nbsp;&deg;C: ' + p[1]; }).join(' &middot; ') + '</td></tr>' +
           '<tr><td>&mu; (cP)</td><td>' + f.mu.map(function (p) { return p[0] + '&nbsp;&deg;C: ' + p[1]; }).join(' &middot; ') + '</td></tr></tbody></table></div>';
       }
     });
     html += '<p style="margin:0.9rem 0 0.3rem; font-weight:600; font-size:0.85rem;">Oils &mdash; datasheet points</p>' +
-      '<div class="table-scroll"><table class="mdg-table"><thead><tr><th>Fluid</th><th class="num">&nu; 40&nbsp;&deg;C (mm&sup2;/s)</th><th class="num">&nu; 100&nbsp;&deg;C (mm&sup2;/s)</th><th class="num">&rho; 15&nbsp;&deg;C (kg/m&sup3;)</th><th class="num">Range (&deg;C)</th></tr></thead><tbody>' +
+      '<div class="mdg-scroll"><table class="mdg-table"><thead><tr><th>Fluid</th><th class="num">&nu; 40&nbsp;&deg;C (mm&sup2;/s)</th><th class="num">&nu; 100&nbsp;&deg;C (mm&sup2;/s)</th><th class="num">&rho; 15&nbsp;&deg;C (kg/m&sup3;)</th><th class="num">Range (&deg;C)</th></tr></thead><tbody>' +
       FLUIDS_SORTED.filter(function (f) { return f.model === 'walther'; }).map(function (f) {
         return '<tr><td>' + f.name + sups([(REF[f.id] || [])[0]]) + '</td><td class="num">' + f.nu40 + '</td><td class="num">' + f.nu100 + '</td><td class="num">' + f.rho15 + '</td><td class="num">' + f.range_C[0] + '&ndash;' + f.range_C[1] + '</td></tr>';
       }).join('') + '</tbody></table></div>' +
@@ -478,111 +458,9 @@
   update();
 </script>
 
-<script>
-(function(){
-  var STATES = ['auto','light','dark'];
-  var LABELS = {auto:'Auto', light:'Light', dark:'Dark'};
-  var btn = document.getElementById('mdg-theme-toggle');
-  var root = document.documentElement;
-  function current(){
-    var t = root.getAttribute('data-theme');
-    return (t === 'light' || t === 'dark') ? t : 'auto';
-  }
-  // Newest saved choice: localStorage (shared by same-origin pages) vs window.name (follows the tab,
-  // covers browsers that give each file:// page its own storage). Timestamps decide which is newer.
-  function saved(){
-    var s = null, t = 0, m;
-    try { s = localStorage.getItem('mdg-theme'); t = +localStorage.getItem('mdg-theme-ts') || 0; } catch (e) {}
-    m = /^mdg-theme=(auto|light|dark)@(\d+)$/.exec(window.name || '');
-    if (m && +m[2] > t) { s = m[1]; }
-    return STATES.indexOf(s) > -1 ? s : null;
-  }
-  function show(state){
-    if (state === 'auto') { root.removeAttribute('data-theme'); }
-    else { root.setAttribute('data-theme', state); }
-    if (btn) { btn.textContent = LABELS[state]; }
-  }
-  function save(state){
-    var ts = Date.now();
-    try { localStorage.setItem('mdg-theme', state); localStorage.setItem('mdg-theme-ts', String(ts)); } catch (e) {}
-    if (!window.name || /^mdg-theme=/.test(window.name)) { window.name = 'mdg-theme=' + state + '@' + ts; }
-  }
-  // Re-apply the saved choice when the page is shown from the back/forward cache, when the tab regains
-  // focus, or when another tab changes it, so the toggle never shows a stale state.
-  function sync(){ var s = saved(); if (s && s !== current()) { show(s); } }
-  show(current());
-  sync();
-  window.addEventListener('pageshow', sync);
-  document.addEventListener('visibilitychange', function(){ if (!document.hidden) { sync(); } });
-  window.addEventListener('storage', function(e){ if (!e.key || e.key.indexOf('mdg-theme') === 0) { sync(); } });
-  if (btn) {
-    btn.addEventListener('click', function(){
-      var next = STATES[(STATES.indexOf(current()) + 1) % STATES.length];
-      show(next);
-      save(next);
-    });
-  }
-})();
-</script>
+<script src="../../assets/js/mdg-theme.js"></script>
 
-<script>
-(function(){
-  var PAGE_W_MM = 210, PAGE_H_MM = 297, MARGIN_MM = 12;
-  var PX_PER_MM = 96 / 25.4;
-  var AVAIL_W_PX = (PAGE_W_MM - MARGIN_MM * 2) * PX_PER_MM;
-  var AVAIL_H_PX = (PAGE_H_MM - MARGIN_MM * 2) * PX_PER_MM;
-  // Legibility floor: never shrink below this, even if that means the page then
-  // spills onto a 2nd (or 3rd) sheet. A handful of very long pages (e.g. the
-  // Material Library table, the O-Ring groove-design page) would otherwise need
-  // to zoom out well below half size to fit a single sheet, which prints too
-  // small to read — a 1-page PDF nobody can actually use is worse than 2 legible ones.
-  var MIN_SCALE = 0.65;
-
-  function enterPdfMode(){
-    document.documentElement.classList.add('mdg-pdf-mode');
-    var main = document.querySelector('main');
-    if (!main) return;
-    main.style.maxWidth = 'none';
-    main.style.margin = '0';
-    main.style.zoom = '';
-    main.style.width = AVAIL_W_PX + 'px';
-    void main.offsetHeight;
-    var h0 = main.scrollHeight;
-    var scale = Math.min(1, AVAIL_H_PX / h0);
-    if (scale < MIN_SCALE) scale = MIN_SCALE;
-    if (scale < 1) {
-      main.style.width = (AVAIL_W_PX / scale) + 'px';
-      main.style.zoom = scale;
-    }
-    var d = document.getElementById('mdg-print-date');
-    if (d) d.textContent = new Date().toLocaleDateString();
-  }
-  function exitPdfMode(){
-    document.documentElement.classList.remove('mdg-pdf-mode');
-    var main = document.querySelector('main');
-    if (main) {
-      main.style.maxWidth = '';
-      main.style.margin = '';
-      main.style.width = '';
-      main.style.zoom = '';
-    }
-  }
-  window.__mdgEnterPdfMode = enterPdfMode;
-  window.__mdgExitPdfMode = exitPdfMode;
-
-  var btn = document.getElementById('mdg-save-pdf');
-  if (btn) {
-    btn.addEventListener('click', function(){
-      enterPdfMode();
-      window.print();
-    });
-  }
-  window.addEventListener('afterprint', exitPdfMode);
-  window.addEventListener('focus', function(){
-    if (document.documentElement.classList.contains('mdg-pdf-mode')) exitPdfMode();
-  });
-})();
-</script>
+<script src="../../assets/js/mdg-pdf.js"></script>
 <script src="../../assets/js/requests.js" data-mdg-request="change"></script>
 </body>
 </html>

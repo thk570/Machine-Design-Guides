@@ -76,7 +76,7 @@
   .input-unit .unit { font-size: 0.85rem; color: var(--mdg-text-muted); white-space: nowrap; }
   .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.6rem; margin-top: 0.75rem; }
   .result { background: var(--mdg-bg); border: 1px solid var(--mdg-border); border-radius: 6px; padding: 0.55rem 0.7rem; }
-  .result .k { font-size: 0.72rem; color: var(--mdg-text-muted); text-transform: uppercase; letter-spacing: 0.02em; }
+  .result .k { font-size: 0.72rem; color: var(--mdg-text-muted); }
   .result .v { font-family: var(--mdg-font-mono); font-size: 1.05rem; margin-top: 0.15rem; }
   .pill-row { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.9rem; }
   .pill { border: 1px solid var(--mdg-border); border-radius: 999px; padding: 0.4rem 1rem;
@@ -158,27 +158,9 @@
     .bar-axis .mid { display: none; }
   }
   .toggle-row input { width: auto; }
-  @media print { .mdg-header, .mdg-no-print { display: none !important; } }
-  /* Save-as-PDF — see docs/00-structure-and-conventions.md ("Save as PDF"). Forces a light,
-     compact one-page A4 layout via a temporary .mdg-pdf-mode class on <html>, applied just
-     before window.print() and removed on afterprint/focus. */
-  @page { size: A4; margin: 12mm; }
+  /* Save PDF / compact PDF / window.mdg: assets/js/mdg-pdf.js (adds the shared print CSS). Only page-specific
+     PDF-mode rules stay here; the print header is hidden inline so it never flashes before the script loads. */
   .mdg-print-header { display: none; }
-  :root.mdg-pdf-mode {
-    --mdg-bg: #ffffff; --mdg-surface: #ffffff; --mdg-border: #d0d0cc;
-    --mdg-text: #1c1c1a; --mdg-text-muted: #6b6b64;
-  }
-  html.mdg-pdf-mode body { background: #ffffff; }
-  html.mdg-pdf-mode .mdg-header,
-  html.mdg-pdf-mode .mdg-collapsible,
-  html.mdg-pdf-mode .mdg-no-print { display: none !important; }
-  html.mdg-pdf-mode .mdg-print-header {
-    display: flex; align-items: baseline; justify-content: space-between; gap: 1rem;
-    padding-bottom: 0.5rem; margin-bottom: 0.9rem; border-bottom: 2px solid #1c1c1a;
-  }
-  html.mdg-pdf-mode .mdg-print-header .mdg-print-title { font-size: 1.05rem; font-weight: 700; color: #1c1c1a; }
-  html.mdg-pdf-mode .mdg-print-header .mdg-print-title .mdg-print-tag { font-weight: 600; font-size: 0.7rem; color: #6b6b64; margin-left: 0.5rem; }
-  html.mdg-pdf-mode .mdg-print-header .mdg-print-meta { font-size: 0.72rem; color: #6b6b64; white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -347,7 +329,7 @@
     <div id="fitResultsBody">
       <p><strong id="fitCallout"></strong> &nbsp;<span class="badge" id="fitBadge"></span></p>
 
-      <div class="zone-diagram">
+      <div class="zone-diagram mdg-diagram">
         <div class="zone-pair">
           <div class="zone-axis"></div>
           <div class="zone-axis-label" id="zoneAxisLabel"></div>
@@ -532,10 +514,10 @@
   <div class="mdg-card mdg-footer">
     <p><strong>Applicable design standards</strong></p>
     <ul class="ref-list">
-      <li><a href="https://www.beuth.de/en/standard/din-7190-1/236830328">DIN 7190-1:2017</a> — Interference fits — Part 1: Calculation and design rules for cylindrical single joints (governs the press/shrink-fit design in section 4, beyond what ISO 286 itself covers).</li>
-      <li><a href="https://www.iso.org/standard/80702.html">ISO 1:2022</a> — Geometrical product specifications (GPS) — Standard reference temperature for the specification of geometrical and dimensional properties (the 20&nbsp;°C reference used in section 3).</li>
-      <li><a href="https://www.iso.org/standard/45845.html">ISO 286-1:2010</a> — Geometrical product specifications (GPS) — ISO code system for tolerances on linear sizes — Part 1: Basis of tolerances, deviations and fits.</li>
-      <li><a href="https://www.iso.org/standard/45864.html">ISO 286-2:2010</a> — Geometrical product specifications (GPS) — ISO code system for tolerances on linear sizes — Part 2: Tables of standard tolerance classes and limit deviations for holes and shafts.</li>
+      <li><a href="https://www.beuth.de/en/standard/din-7190-1/236830328" target="_blank" rel="noopener">DIN 7190-1:2017</a> — Interference fits — Part 1: Calculation and design rules for cylindrical single joints (governs the press/shrink-fit design in section 4, beyond what ISO 286 itself covers).</li>
+      <li><a href="https://www.iso.org/standard/80702.html" target="_blank" rel="noopener">ISO 1:2022</a> — Geometrical product specifications (GPS) — Standard reference temperature for the specification of geometrical and dimensional properties (the 20&nbsp;°C reference used in section 3).</li>
+      <li><a href="https://www.iso.org/standard/45845.html" target="_blank" rel="noopener">ISO 286-1:2010</a> — Geometrical product specifications (GPS) — ISO code system for tolerances on linear sizes — Part 1: Basis of tolerances, deviations and fits.</li>
+      <li><a href="https://www.iso.org/standard/45864.html" target="_blank" rel="noopener">ISO 286-2:2010</a> — Geometrical product specifications (GPS) — ISO code system for tolerances on linear sizes — Part 2: Tables of standard tolerance classes and limit deviations for holes and shafts.</li>
     </ul>
     <p>This page computes limits from the standards' own formulae and fundamental-deviation tables rather than
       reproducing their tolerance-class tables verbatim; conformance-critical work should refer to the standards
@@ -543,20 +525,20 @@
 
     <p><strong>References</strong></p>
     <ol class="ref-list">
-      <li id="ref1"><a href="https://www.cobanengineering.com/Tolerances/UpperAndLowerDeviationsShafts.asp">Calculation of Upper and Lower Deviation for Shaft — Coban Engineering</a> — cobanengineering.com (fundamental-deviation tables for shaft letters c, d, e, f, g, h, k, m, n, p, s, u across the full 0–500&nbsp;mm size-range breakdown, and the es = ei + IT / ei = es − IT relations).</li>
+      <li id="ref1"><a href="https://www.cobanengineering.com/Tolerances/UpperAndLowerDeviationsShafts.asp" target="_blank" rel="noopener">Calculation of Upper and Lower Deviation for Shaft — Coban Engineering</a> — cobanengineering.com (fundamental-deviation tables for shaft letters c, d, e, f, g, h, k, m, n, p, s, u across the full 0–500&nbsp;mm size-range breakdown, and the es = ei + IT / ei = es − IT relations).</li>
       <li id="ref2">ISO 286-1's Δ (grade-differential) formula for the K/M/N fundamental deviations — Δ&nbsp;=&nbsp;IT<sub>n</sub>&minus;IT<sub>n−1</sub> for grades up to IT8, ES&nbsp;=&nbsp;&minus;ei(shaft k/m/n)&nbsp;+&nbsp;Δ — supplied by a Google AI Overview summary (source, 2026) and independently cross-checked here against 21 already-agreed K6/K7/K8/M6/M7/M8/N6/N7/N8 values (3–40&nbsp;mm) from three separately-hosted reference charts before being trusted; it also correctly predicted that those same charts' numbers past 40&nbsp;mm are wrong (they imply a non-constant IT7 width within the single 30–50&nbsp;mm coarse range, which ISO 286-1 doesn't allow). Not a primary-standard citation — verify against ISO 286-2 itself before using K5/M5/N5 or anything outside grades 6–8.</li>
-      <li id="ref3"><a href="https://en.wikipedia.org/wiki/IT_Grade">IT Grade — Wikipedia</a> — wikipedia.org, citing ISO 286-1:2010 Table 1 (standard tolerance IT5–IT11 values by nominal-size range, used for the hole and shaft tolerance widths on this page).</li>
-      <li id="ref4"><a href="https://www.roymech.co.uk/Useful_Tables/ISO_Tolerances/ISO_286_2s.html">ISO 286-2 Shaft Tolerance Limits — RoyMech</a> — roymech.co.uk (independent cross-check of the g6, h6, f7, k6, n6 and p6 deviation values used above).</li>
-      <li id="ref5"><a href="https://en.wikipedia.org/wiki/Thermal_expansion">Thermal expansion — Wikipedia</a> — wikipedia.org (L&nbsp;=&nbsp;L<sub>0</sub>(1&nbsp;+&nbsp;αΔT), α near-constant over small temperature changes; used for the hub and shaft diameters in section 3).</li>
-      <li id="ref6"><a href="https://metricmech.com/calculators/press-fit">Press-Fit Interference Calculator — MetricMech</a> — metricmech.com (Lamé thick-cylinder contact-pressure and hub hoop-stress formulae for a shaft-in-hub interference fit).</li>
-      <li id="ref7"><a href="https://www.engineersedge.com/calculators/force_to_press_together_hub_and_shaft_15887.htm">Force to Press Together Hub and Shaft — Engineers Edge</a> — engineersedge.com (typical Coulomb friction coefficients: ≈0.085–0.125 dry/unlubricated, ≈0.05 with assembly lubricant).</li>
-      <li id="ref8"><a href="https://technische-antriebselemente.de/en/guides/iso-fits-h7-h6/">ISO Fits H7/H6: Tolerance Tables &amp; Selection Guide — TEA</a> — technische-antriebselemente.de (effective vs. toleranced interference, roughness-flattening reduction of ≈0.8×(Rz,shaft + Rz,hub), and DIN 7190 as the governing interference-fit design standard).</li>
-      <li id="ref9"><a href="https://www.kuslaprototype.com/surface-roughness-ra-rz-explained">Surface Roughness Ra vs Rz Explained</a> — kuslaprototype.com (Rz/Ra ratio of roughly 4–7 on ordinary machined surfaces — an empirical planning estimate, not an ISO-sanctioned conversion; this page uses the low end, ≈4×, since drawings specify Ra directly).</li>
+      <li id="ref3"><a href="https://en.wikipedia.org/wiki/IT_Grade" target="_blank" rel="noopener">IT Grade — Wikipedia</a> — wikipedia.org, citing ISO 286-1:2010 Table 1 (standard tolerance IT5–IT11 values by nominal-size range, used for the hole and shaft tolerance widths on this page).</li>
+      <li id="ref4"><a href="https://www.roymech.co.uk/Useful_Tables/ISO_Tolerances/ISO_286_2s.html" target="_blank" rel="noopener">ISO 286-2 Shaft Tolerance Limits — RoyMech</a> — roymech.co.uk (independent cross-check of the g6, h6, f7, k6, n6 and p6 deviation values used above).</li>
+      <li id="ref5"><a href="https://en.wikipedia.org/wiki/Thermal_expansion" target="_blank" rel="noopener">Thermal expansion — Wikipedia</a> — wikipedia.org (L&nbsp;=&nbsp;L<sub>0</sub>(1&nbsp;+&nbsp;αΔT), α near-constant over small temperature changes; used for the hub and shaft diameters in section 3).</li>
+      <li id="ref6"><a href="https://metricmech.com/calculators/press-fit" target="_blank" rel="noopener">Press-Fit Interference Calculator — MetricMech</a> — metricmech.com (Lamé thick-cylinder contact-pressure and hub hoop-stress formulae for a shaft-in-hub interference fit).</li>
+      <li id="ref7"><a href="https://www.engineersedge.com/calculators/force_to_press_together_hub_and_shaft_15887.htm" target="_blank" rel="noopener">Force to Press Together Hub and Shaft — Engineers Edge</a> — engineersedge.com (typical Coulomb friction coefficients: ≈0.085–0.125 dry/unlubricated, ≈0.05 with assembly lubricant).</li>
+      <li id="ref8"><a href="https://technische-antriebselemente.de/en/guides/iso-fits-h7-h6/" target="_blank" rel="noopener">ISO Fits H7/H6: Tolerance Tables &amp; Selection Guide — TEA</a> — technische-antriebselemente.de (effective vs. toleranced interference, roughness-flattening reduction of ≈0.8×(Rz,shaft + Rz,hub), and DIN 7190 as the governing interference-fit design standard).</li>
+      <li id="ref9"><a href="https://www.kuslaprototype.com/surface-roughness-ra-rz-explained" target="_blank" rel="noopener">Surface Roughness Ra vs Rz Explained</a> — kuslaprototype.com (Rz/Ra ratio of roughly 4–7 on ordinary machined surfaces — an empirical planning estimate, not an ISO-sanctioned conversion; this page uses the low end, ≈4×, since drawings specify Ra directly).</li>
     </ol>
 
     <p>Materials for sections 3 and 4 (CTE, temperature limits, E, ν, yield strength) come from the shared library, <code>data/materials.js</code>
       — see the <a href="../materials/material-library.html">Material Library</a> page for per-grade citations.</p>
-    <p>Last updated: 2026-12-01 &middot; Rev 12</p>
+    <p>Last updated: 2026-12-03 &middot; Rev 14</p>
   </div>
 
 </main>
@@ -675,7 +657,7 @@ function holeDeviation(grade, D){ return { es: itWidth(D, grade), ei: 0 }; }
 // ES = −ei(shaft letter) + Δ, EI = ES − IT(n). ei(shaft letter) is the same grade-independent
 // fundamental-deviation value already tabulated above for shaft k/m/n (EI_K / EI_MNPSU).
 // Cross-checked against every independently-agreed K6/K7/K8/M6/M7/M8/N6/N7/N8 value we could
-// verify (3–40mm, all 21 cells match exactly) — see docs/00-structure-and-conventions.md ("K/M/N
+// verify (3–40mm, all 21 cells match exactly) — see structure-and-conventions.md ("K/M/N
 // hole deviations") for the derivation. Only grades 6–8 are computed: grade 5 would need IT4,
 // which isn't tabulated on this page (IT_TABLE starts at IT5), so K5/M5/N5 stay unsupported
 // rather than guess; grades 9–11 aren't offered for these letters since ISO 286-2 itself doesn't
@@ -1419,111 +1401,9 @@ document.getElementById('tempToggle').addEventListener('change', updateForceSect
 recompute();
 </script>
 
-<script>
-(function(){
-  var STATES = ['auto','light','dark'];
-  var LABELS = {auto:'Auto', light:'Light', dark:'Dark'};
-  var btn = document.getElementById('mdg-theme-toggle');
-  var root = document.documentElement;
-  function current(){
-    var t = root.getAttribute('data-theme');
-    return (t === 'light' || t === 'dark') ? t : 'auto';
-  }
-  // Newest saved choice: localStorage (shared by same-origin pages) vs window.name (follows the tab,
-  // covers browsers that give each file:// page its own storage). Timestamps decide which is newer.
-  function saved(){
-    var s = null, t = 0, m;
-    try { s = localStorage.getItem('mdg-theme'); t = +localStorage.getItem('mdg-theme-ts') || 0; } catch (e) {}
-    m = /^mdg-theme=(auto|light|dark)@(\d+)$/.exec(window.name || '');
-    if (m && +m[2] > t) { s = m[1]; }
-    return STATES.indexOf(s) > -1 ? s : null;
-  }
-  function show(state){
-    if (state === 'auto') { root.removeAttribute('data-theme'); }
-    else { root.setAttribute('data-theme', state); }
-    if (btn) { btn.textContent = LABELS[state]; }
-  }
-  function save(state){
-    var ts = Date.now();
-    try { localStorage.setItem('mdg-theme', state); localStorage.setItem('mdg-theme-ts', String(ts)); } catch (e) {}
-    if (!window.name || /^mdg-theme=/.test(window.name)) { window.name = 'mdg-theme=' + state + '@' + ts; }
-  }
-  // Re-apply the saved choice when the page is shown from the back/forward cache, when the tab regains
-  // focus, or when another tab changes it, so the toggle never shows a stale state.
-  function sync(){ var s = saved(); if (s && s !== current()) { show(s); } }
-  show(current());
-  sync();
-  window.addEventListener('pageshow', sync);
-  document.addEventListener('visibilitychange', function(){ if (!document.hidden) { sync(); } });
-  window.addEventListener('storage', function(e){ if (!e.key || e.key.indexOf('mdg-theme') === 0) { sync(); } });
-  if (btn) {
-    btn.addEventListener('click', function(){
-      var next = STATES[(STATES.indexOf(current()) + 1) % STATES.length];
-      show(next);
-      save(next);
-    });
-  }
-})();
-</script>
+<script src="../../assets/js/mdg-theme.js"></script>
 
-<script>
-(function(){
-  var PAGE_W_MM = 210, PAGE_H_MM = 297, MARGIN_MM = 12;
-  var PX_PER_MM = 96 / 25.4;
-  var AVAIL_W_PX = (PAGE_W_MM - MARGIN_MM * 2) * PX_PER_MM;
-  var AVAIL_H_PX = (PAGE_H_MM - MARGIN_MM * 2) * PX_PER_MM;
-  // Legibility floor: never shrink below this, even if that means the page then
-  // spills onto a 2nd (or 3rd) sheet. A handful of very long pages (e.g. the
-  // Material Library table, the O-Ring groove-design page) would otherwise need
-  // to zoom out well below half size to fit a single sheet, which prints too
-  // small to read — a 1-page PDF nobody can actually use is worse than 2 legible ones.
-  var MIN_SCALE = 0.65;
-
-  function enterPdfMode(){
-    document.documentElement.classList.add('mdg-pdf-mode');
-    var main = document.querySelector('main');
-    if (!main) return;
-    main.style.maxWidth = 'none';
-    main.style.margin = '0';
-    main.style.zoom = '';
-    main.style.width = AVAIL_W_PX + 'px';
-    void main.offsetHeight;
-    var h0 = main.scrollHeight;
-    var scale = Math.min(1, AVAIL_H_PX / h0);
-    if (scale < MIN_SCALE) scale = MIN_SCALE;
-    if (scale < 1) {
-      main.style.width = (AVAIL_W_PX / scale) + 'px';
-      main.style.zoom = scale;
-    }
-    var d = document.getElementById('mdg-print-date');
-    if (d) d.textContent = new Date().toLocaleDateString();
-  }
-  function exitPdfMode(){
-    document.documentElement.classList.remove('mdg-pdf-mode');
-    var main = document.querySelector('main');
-    if (main) {
-      main.style.maxWidth = '';
-      main.style.margin = '';
-      main.style.width = '';
-      main.style.zoom = '';
-    }
-  }
-  window.__mdgEnterPdfMode = enterPdfMode;
-  window.__mdgExitPdfMode = exitPdfMode;
-
-  var btn = document.getElementById('mdg-save-pdf');
-  if (btn) {
-    btn.addEventListener('click', function(){
-      enterPdfMode();
-      window.print();
-    });
-  }
-  window.addEventListener('afterprint', exitPdfMode);
-  window.addEventListener('focus', function(){
-    if (document.documentElement.classList.contains('mdg-pdf-mode')) exitPdfMode();
-  });
-})();
-</script>
+<script src="../../assets/js/mdg-pdf.js"></script>
 <script src="../../assets/js/requests.js" data-mdg-request="change"></script>
 </body>
 </html>
