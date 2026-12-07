@@ -7,8 +7,8 @@
 // meant to be a short summary, fully visible, not the page's full feature list. Longer detail belongs
 // on the page itself.
 window.MDG_MANIFEST = {
-  "rev": 36,
-  "updated": "2026-12-03",
+  "rev": 37,
+  "updated": "2026-12-04",
   "categories": [
     {
       "slug": "fits",
@@ -328,9 +328,9 @@ window.MDG_MANIFEST = {
       "path": "calculators/drawing-notes/drawing-notes-library.html",
       "standard": "BS 8888 style · internal drawing notes",
       "description": "Copy-ready drawing notes by process, with types, comments, applicable materials and cost. Search by phrase, keyword or material.",
-      "tags": ["drawing notes", "notes", "drawing", "BS 8888", "coating", "anodise", "plating", "heat treatment", "NDT", "part marking", "engraving", "casting", "3D printing", "VPI", "composites", "laminations", "magnets", "pressure test"],
+      "tags": ["drawing notes", "notes", "drawing", "BS 8888", "coating", "anodise", "plating", "heat treatment", "NDT", "part marking", "engraving", "casting", "3D printing", "VPI", "composites", "laminations", "magnets", "pressure test", "e-coat", "laser cutting", "welding"],
       "status": "done",
-      "rev": 7
+      "rev": 8
     },
     {
       "id": "drawing-notes-generator",
