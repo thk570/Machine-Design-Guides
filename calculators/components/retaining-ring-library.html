@@ -239,7 +239,7 @@
     <p>This page does not reproduce the standards' tables. Capacities are Smalley's; use the standard for conformance-critical groove dimensions.</p>
     <p><strong>References</strong></p>
     <ol class="ref-list" id="ref-list"></ol>
-    <p>Last updated: 2026-12-08 &middot; Rev 2</p>
+    <p>Last updated: 2026-12-08 &middot; Rev 3</p>
   </div>
 
 </main>
@@ -316,8 +316,7 @@
     $('series-seg').innerHTML = ser.map(function (s) { return '<button type="button" data-s="' + s + '"' + (state.series.indexOf(s) >= 0 ? ' class="on"' : '') + ' title="' + SERIES[s].title + '">' + s + '</button>'; }).join('');
     $('dia-lbl').innerHTML = state.type === 'ext' ? 'Shaft diameter, D<sub>s</sub>' : 'Housing diameter, D<sub>h</sub>';
     $('c-D-lbl').innerHTML = state.type === 'ext' ? 'Shaft diameter, D<sub>s</sub>' : 'Housing diameter, D<sub>h</sub>';
-    $('speed-lbl').textContent = state.type === 'ext' ? 'Shaft speed' : 'Housing speed (not rated)';
-    $('speed').disabled = state.type !== 'ext';
+    $('speed').closest('.field').style.display = state.type === 'ext' ? '' : 'none';   // housing rings have no speed rating
     var ext = state.type === 'ext', S = ext ? ['DNS', 'ES', 'VSM', 'FS', 'RSSD'] : ['DNH', 'EH', 'VHM', 'FH', 'RSHD'], din = ext ? 'DIN 471' : 'DIN 472';
     $('series-note').innerHTML = 'Spirolox (spiral): <strong>' + S[0] + '</strong> 2-turn, ' + din + ' grooves (European "hard" metric)' + cite(['smalley_part', 'smalley_interchange']) +
       '; <strong>' + S[1] + '</strong> 2-turn, Metric Aerospace ' + (ext ? 'MA 4016' : 'MA 4017') + cite(['smalley_interchange']) +
