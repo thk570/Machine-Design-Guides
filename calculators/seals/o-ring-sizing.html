@@ -1655,7 +1655,7 @@ m64 -18 c30 -29 10 -94 -28 -94 -21 0 -36 23 -36 55 0 50 33 71 64 39z M4110
     </ol>
     <p class="note" style="margin-top:0.75rem;">Third-party technical/supplier sources, not the standards
       themselves — verify against the governing standard or datasheet for a specific design.<br>
-      Last updated: 2026-12-03 &middot; Rev 17</p>
+      Last updated: 2026-12-07 &middot; Rev 18</p>
   </div>
 
 </main>
@@ -2109,7 +2109,18 @@ function updateSizeRange() {
   // Nominal range with ISO 3601-1 tolerance: N + tol(N) ≤ hi and N − tol(N) ≥ lo.
   let nMax = hi, nMin = lo;
   for (let i = 0; i < 20; i++) { nMax = hi - isoTol(nMax); nMin = lo + isoTol(nMin); }
-  outN.textContent = nMin <= nMax ? `${fmt(nMin, 2)}–${fmt(nMax, 2)} mm` : 'narrower than the tolerance';
+  if (nMin <= nMax) outN.textContent = `${fmt(nMin, 2)}–${fmt(nMax, 2)} mm`;
+  else {
+    // No nominal fits: the ISO 3601-1 ID spread is wider than the free-ID window.
+    outN.textContent = 'None';
+    const WALL = { 'axial-internal': 'the outer wall, d7', 'axial-external': 'the inner wall, d8',
+      'radial-piston': 'the groove bottom, d3', 'radial-rod': 'the housing groove bottom', 'dynamic': 'the groove bottom, d3' };
+    const mid = (lo + hi) / 2, t = isoTol(mid);
+    warn.innerHTML = `<div class="warn">No nominal O-ring ID fits. The ring's free ID must stay within ${fmt(a, 2)}–${fmt(b, 2)} mm ` +
+      `(a ${fmt(b - a, 2)} mm window) to meet the ${word.toLowerCase()} limits on ${WALL[c.key] || 'its seating wall'}. ` +
+      `ISO 3601-1 allows an O-ring of about ${fmt(mid, 2)} mm ID to vary by ±${fmt(t, 2)} mm (${fmt(2 * t, 2)} mm in total), more than the window. ` +
+      'Widen the limits, narrow the temperature range, or pick a groove part material closer in CTE to the elastomer.</div>';
+  }
   buildSizeTable(a, b).forEach((X, i, all) => {
     const tr = document.createElement('tr');
     const edge = i === 0 || i === all.length - 1;

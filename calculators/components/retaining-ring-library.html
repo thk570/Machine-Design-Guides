@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(){try{var s=null,t=0,m;try{s=localStorage.getItem('mdg-theme');t=+localStorage.getItem('mdg-theme-ts')||0;}catch(e){}m=/^mdg-theme=(auto|light|dark)@(\d+)$/.exec(window.name||'');if(m&&+m[2]>t){s=m[1];}if(s==='light'||s==='dark'){document.documentElement.setAttribute('data-theme',s);}}catch(e){}})();</script>
+<title>Retaining Ring Library — Machine Design Guides</title>
+<style>
+  /* --- shared tokens (copy of assets/css/style.css — keep pages self-contained) --- */
+  :root {
+    --mdg-bg: #f7f7f5; --mdg-surface: #ffffff; --mdg-border: #dcdcd6;
+    --mdg-text: #1c1c1a; --mdg-text-muted: #6b6b64; --mdg-accent: #5b5b5b;
+    --mdg-accent-soft: rgba(91, 91, 91, 0.10);
+    --mdg-radius: 8px;
+    --mdg-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --poor: #b5484d; --good: #2e7d4f; --amber: #a86a00;
+    --input-bg: #eeeeec; --input-border: #c9c9c3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --mdg-bg: #17181a; --mdg-surface: #201f22; --mdg-border: #35353a;
+      --mdg-text: #e9e9e6; --mdg-text-muted: #9c9c96; --mdg-accent-soft: rgba(91, 91, 91, 0.26);
+      --poor: #e0696d; --good: #5cc28a; --amber: #e0a43a;
+      --input-bg: #2a2a2d; --input-border: #4a4a4f;
+    }
+  }
+  :root[data-theme="dark"] {
+    --mdg-bg: #17181a; --mdg-surface: #201f22; --mdg-border: #35353a;
+    --mdg-text: #e9e9e6; --mdg-text-muted: #9c9c96; --mdg-accent-soft: rgba(91, 91, 91, 0.26);
+    --poor: #e0696d; --good: #5cc28a; --amber: #e0a43a;
+    --input-bg: #2a2a2d; --input-border: #4a4a4f;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--mdg-bg); color: var(--mdg-text); font-family: var(--mdg-font); }
+  .mdg-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    padding: 0.9rem 1.25rem; border-bottom: 1px solid var(--mdg-border); flex-wrap: wrap; }
+  .mdg-header a.mdg-home { color: var(--mdg-text-muted); text-decoration: none; font-size: 0.9rem; }
+  .mdg-tag { display: inline-block; padding: 0.15rem 0.55rem; border-radius: 999px;
+    font-size: 0.75rem; font-weight: 600; color: #fff; background: var(--mdg-accent); }
+  .mdg-theme-toggle { border: 1px solid var(--mdg-border); border-radius: 999px; padding: 0.3rem 0.75rem;
+    font-size: 0.78rem; cursor: pointer; background: var(--mdg-surface); color: var(--mdg-text-muted); font-family: var(--mdg-font); }
+  .mdg-theme-toggle:hover { border-color: var(--mdg-accent); color: var(--mdg-text); }
+  main { max-width: 1100px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
+  .mdg-card { background: var(--mdg-surface); border: 1px solid var(--mdg-border);
+    border-radius: var(--mdg-radius); padding: 1rem 1.25rem; margin-bottom: 1rem; min-width: 0; }
+  .mdg-card h2 { margin: 0 0 0.75rem; font-size: 1.05rem; }
+  .mdg-footer { margin-top: 2rem; font-size: 0.8rem; color: var(--mdg-text-muted); line-height: 1.5; }
+  table.mdg-table { border-collapse: collapse; width: 100%; }
+  table.mdg-table th, table.mdg-table td { border: 1px solid var(--mdg-border); padding: 0.35rem 0.55rem; text-align: left; font-size: 0.84rem; }
+  table.mdg-table th { background: var(--mdg-bg); font-weight: 600; }
+  .mdg-scroll { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
+  table.mdg-table td.num, table.mdg-table th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  table.mdg-table tr.current td { font-weight: 600; background: var(--mdg-accent-soft); }
+  table.pick tbody tr { cursor: pointer; }
+  table.pick tbody tr:hover td { background: var(--mdg-accent-soft); }
+  table.mdg-table thead th { position: sticky; top: 0; z-index: 1; }
+  .mdg-scroll-capped { max-height: 420px; overflow: auto; border: 1px solid var(--mdg-border); border-radius: 6px; }
+  .mdg-scroll-capped table.mdg-table th, .mdg-scroll-capped table.mdg-table td { border-top: 0; }
+  td.sym { font-style: italic; color: var(--mdg-text-muted); width: 4.2rem; white-space: nowrap; }
+  .note { font-size: 0.8rem; color: var(--mdg-text-muted); margin: 0.6rem 0 0; }
+  .lbl { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.35rem; }
+  select, input[type=number] { font-family: var(--mdg-font); font-size: 0.9rem; padding: 0.4rem 0.55rem;
+    border: 1px solid var(--input-border); border-radius: 6px; background: var(--input-bg); color: var(--mdg-text); }
+  select:focus, input:focus { outline: 2px solid var(--mdg-accent); outline-offset: 1px; }
+  input[type=number] { width: 6.5rem; }
+  .field { display: flex; flex-direction: column; min-width: 0; max-width: 100%; }
+  select { max-width: 100%; }
+  .input-row { display: flex; align-items: center; gap: 0.4rem; }
+  .input-row input { flex: 0 1 auto; min-width: 0; }
+  .input-row .unit { font-size: 0.85rem; color: var(--mdg-text-muted); white-space: nowrap; }
+  .row { display: flex; gap: 1.1rem; flex-wrap: wrap; align-items: flex-end; margin-top: 0.8rem; }
+  .row:first-of-type { margin-top: 0; }
+  .seg { display: inline-flex; border: 1px solid var(--mdg-border); border-radius: 6px; overflow: hidden; flex-wrap: wrap; }
+  .seg button { padding: 0.4rem 0.7rem; font-size: 0.84rem; border: 0; border-right: 1px solid var(--mdg-border);
+    background: var(--mdg-bg); color: var(--mdg-text); cursor: pointer; font-family: var(--mdg-font); }
+  .seg button:last-child { border-right: 0; }
+  .seg button.on { background: var(--mdg-accent); color: #fff; }
+  .count { font-size: 0.82rem; color: var(--mdg-text-muted); margin: 0 0 0.5rem; }
+  .designation { border-left: 4px solid var(--mdg-accent); padding-left: 0.9rem; margin-bottom: 0.6rem; }
+  .designation .big { font-size: 1.3rem; font-weight: 700; }
+  .designation .sub { font-size: 0.85rem; color: var(--mdg-text-muted); margin-top: 0.2rem; }
+  .warn { background: rgba(181,72,77,0.10); border: 1px solid var(--poor); border-radius: 6px; padding: 0.5rem 0.75rem; font-size: 0.83rem; margin-top: 0.6rem; }
+  .caution { background: rgba(168,106,0,0.10); border: 1px solid var(--amber); border-radius: 6px; padding: 0.5rem 0.75rem; font-size: 0.83rem; margin-top: 0.6rem; }
+  td.nodata { background: rgba(181,72,77,0.14); color: var(--poor); text-align: center !important; }
+  .ok { color: var(--good); font-weight: 600; } .bad { color: var(--poor); font-weight: 600; } .amb { color: var(--amber); font-weight: 600; }
+  .grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; margin-bottom: 1rem; }
+  .grid-2 > .mdg-card { margin-bottom: 0; }
+  @media (max-width: 820px) { .grid-2 { grid-template-columns: minmax(0, 1fr); } }
+  .result-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.6rem; margin-top: 0.9rem; }
+  .result { border: 1px solid var(--mdg-border); border-radius: 6px; padding: 0.5rem 0.7rem; background: var(--mdg-bg); }
+  .result .k { font-size: 0.78rem; color: var(--mdg-text-muted); }
+  .result .v { font-size: 1.1rem; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 0.15rem; }
+  .result.headline { border-color: var(--mdg-accent); border-width: 2px; }
+  .result.is-bad .v { color: var(--poor); } .result.is-ok .v { color: var(--good); }
+  .btn { border: 1px solid var(--mdg-border); border-radius: 6px; padding: 0.4rem 0.7rem; font-size: 0.82rem; cursor: pointer;
+    background: var(--mdg-bg); color: var(--mdg-text); font-family: var(--mdg-font); }
+  .diagram svg { width: 100%; height: auto; display: block; max-height: 300px; }
+  .diagram text { font-family: var(--mdg-font); font-size: 12px; fill: var(--mdg-text); }
+  .diagram .dim { stroke: var(--mdg-accent); stroke-width: 1; fill: none; }
+  .diagram .dimtxt { fill: var(--mdg-text); font-weight: 600; font-style: italic; }
+  .diagram .part { fill: var(--mdg-accent-soft); stroke: var(--mdg-text); stroke-width: 1.4; }
+  .diagram .ring { fill: var(--mdg-text-muted); stroke: var(--mdg-text); stroke-width: 1; }
+  .diagram .hatch { fill: url(#hatch); stroke: var(--mdg-text); stroke-width: 1.4; }
+  .diagram .cl { stroke: var(--mdg-text-muted); stroke-width: 0.8; stroke-dasharray: 8 3 2 3; fill: none; }
+  .diagram .thin { stroke: var(--mdg-text-muted); stroke-width: 0.8; fill: none; }
+  .diagram .cap { fill: var(--mdg-text-muted); font-size: 11px; }
+  .mdg-collapsible { border: 1px solid var(--mdg-border); border-radius: var(--mdg-radius); background: var(--mdg-surface); margin: 0.75rem 0 0; }
+  .mdg-collapsible > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 0.5rem;
+    padding: 0.65rem 0.9rem; font-size: 0.92rem; font-weight: 600; user-select: none; }
+  .mdg-collapsible > summary::-webkit-details-marker { display: none; }
+  .mdg-collapsible > summary::before { content: ''; flex: none; width: 0; height: 0;
+    border-top: 5px solid transparent; border-bottom: 5px solid transparent;
+    border-left: 6px solid var(--mdg-text-muted); transition: transform 0.18s ease; }
+  .mdg-collapsible[open] > summary::before { transform: rotate(90deg); }
+  .mdg-collapsible > summary .hint { font-weight: 400; font-size: 0.78rem; color: var(--mdg-text-muted); }
+  .mdg-collapsible-body { padding: 0 0.9rem 0.9rem; overflow-x: auto; }
+  sup a, .ref-list a { color: var(--mdg-accent); text-decoration: none; }
+  :root[data-theme="dark"] sup a, :root[data-theme="dark"] .ref-list a { color: #b9b9b4; }
+  .ref-list { margin: 0; padding-left: 1.25rem; font-size: 0.8rem; color: var(--mdg-text-muted); }
+  .ref-list li { margin-bottom: 0.35rem; }
+  .mdg-header a.mdg-home:hover { color: var(--mdg-text); }
+  .mdg-print-header { display: none; }  /* Save PDF: assets/js/mdg-pdf.js adds the print CSS */
+  .designation a { color: var(--mdg-accent); font-size: 0.82rem; }
+  :root[data-theme="dark"] .designation a { color: #b9b9b4; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+<div class="mdg-header">
+  <div>
+    <a class="mdg-home" href="../../index.html">&larr; Machine Design Guides</a>
+    <div style="margin-top:0.25rem; display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+      <strong>Retaining Ring Library</strong>
+      <span class="mdg-tag">Libraries</span>
+    </div>
+  </div>
+  <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+    <div style="font-size:0.85rem; color:var(--mdg-text-muted);">Smalley catalogue data &middot; load capacity per Smalley</div>
+    <button type="button" id="mdg-save-pdf" class="mdg-theme-toggle mdg-no-print" aria-label="Save this page as a one-page PDF">Save PDF</button>
+    <button type="button" id="mdg-theme-toggle" class="mdg-theme-toggle" aria-label="Toggle color theme">Auto</button>
+  </div>
+</div>
+
+<main>
+
+  <div class="mdg-print-header">
+    <div class="mdg-print-title">Retaining Ring Library<span class="mdg-print-tag">Libraries</span></div>
+    <div class="mdg-print-meta">Smalley catalogue data &middot; load capacity per Smalley &middot; <span id="mdg-print-date"></span></div>
+  </div>
+
+  <div class="mdg-card">
+    <p style="margin:0;">Smalley metric retaining rings (Spirolox, constant section and circlip) for shafts (external) and housings (internal). Enter the
+      diameter and thrust load to list the stock rings, then check thrust capacity, edge margin and groove corners for
+      your groove material. Ring data comes from the shared library <code>data/retaining-rings_smalley.js</code> and groove materials from <code>data/materials.js</code>.</p>
+  </div>
+
+  <div class="mdg-card">
+    <h2>1. Application</h2>
+    <div class="row">
+      <div><span class="lbl">Ring type</span><div class="seg" id="type-seg">
+        <button type="button" data-t="ext" class="on">External (shaft)</button><button type="button" data-t="int">Internal (housing)</button></div></div>
+      <div class="field"><label class="lbl" for="dia" id="dia-lbl">Shaft diameter, D<sub>s</sub></label>
+        <div class="input-row"><input type="number" id="dia" step="1" value="25"><span class="unit">mm</span></div></div>
+      <div><span class="lbl">Series</span><div class="seg" id="series-seg"></div></div>
+      <div class="field"><label class="lbl" for="ring-mat">Ring material</label><select id="ring-mat">
+        <option value="ss302">302 stainless steel</option><option value="ss316">316 stainless steel</option><option value="carbon" selected>Carbon steel</option></select></div>
+    </div>
+    <div class="row">
+      <div class="field"><label class="lbl" for="load">Thrust load, P</label>
+        <div class="input-row"><input type="number" id="load" step="100" value="3000"><span class="unit">N</span></div></div>
+      <div class="field"><label class="lbl" for="mat-sel">Groove material</label><select id="mat-sel"></select></div>
+      <div class="field"><label class="lbl" for="sy">Groove yield, S<sub>y</sub></label>
+        <div class="input-row"><input type="number" id="sy" step="5"><span class="unit">MPa</span></div></div>
+      <div class="field"><label class="lbl" for="speed" id="speed-lbl">Shaft speed</label>
+        <div class="input-row"><input type="number" id="speed" step="500" value="6000"><span class="unit">r/min</span></div></div>
+    </div>
+    <p class="note" id="series-note"></p>
+    <p class="note" id="app-note"></p>
+  </div>
+
+  <div class="mdg-card">
+    <h2>2. Rings for this diameter</h2>
+    <p class="count" id="count"></p>
+    <div class="mdg-scroll mdg-scroll-capped"><table class="mdg-table pick" id="results"></table></div>
+    <p class="note" id="res-note"></p>
+  </div>
+
+  <div class="grid-2">
+    <div class="mdg-card diagram mdg-diagram">
+      <h2>3. Geometry</h2>
+      <div id="diagram"></div>
+      <p class="note">Schematic, not to scale; c = retained-part chamfer. Dimension symbols as on Smalley part pages.</p>
+    </div>
+    <div class="mdg-card">
+      <h2>4. Selected ring</h2>
+      <div class="designation"><div class="big" id="des-main">–</div><div class="sub" id="des-sub">–</div></div>
+      <div class="mdg-scroll"><table class="mdg-table"><tbody id="sel-body"></tbody></table></div>
+      <div class="row" style="margin-top:0.6rem;align-items:center"><code id="groove-call" style="font-size:0.8rem"></code><button type="button" class="btn" id="copy-groove">Copy groove callout</button></div>
+      <p class="note" id="sel-note"></p>
+    </div>
+  </div>
+
+  <div class="mdg-card">
+    <h2>5. Load capacity check</h2>
+    <div class="row">
+      <div class="field"><label class="lbl" for="c-D" id="c-D-lbl">Shaft diameter, D<sub>s</sub></label><div class="input-row"><input type="number" id="c-D" step="1"><span class="unit">mm</span></div></div>
+      <div class="field"><label class="lbl" for="c-t">Ring thickness, t</label><div class="input-row"><input type="number" id="c-t" step="0.01"><span class="unit">mm</span></div></div>
+      <div class="field"><label class="lbl" for="c-d">Groove depth, d</label><div class="input-row"><input type="number" id="c-d" step="0.01"><span class="unit">mm</span></div></div>
+      <div class="field"><label class="lbl" for="c-b">Radial wall, b</label><div class="input-row"><input type="number" id="c-b" step="0.01"><span class="unit">mm</span></div></div>
+      <div class="field"><label class="lbl" for="c-ss">Ring shear strength, S<sub>s</sub></label><div class="input-row"><input type="number" id="c-ss" step="0.1"><span class="unit">MPa</span></div></div>
+    </div>
+    <div class="row">
+      <div class="field"><label class="lbl" for="c-z">Edge margin available, z</label><div class="input-row"><input type="number" id="c-z" step="0.1" value="3"><span class="unit">mm</span></div></div>
+      <div class="field"><label class="lbl" for="k-r">Safety factor, ring shear</label><div class="input-row"><input type="number" id="k-r" step="0.5" value="3"></div></div>
+      <div class="field"><label class="lbl" for="k-g">Safety factor, groove</label><div class="input-row"><input type="number" id="k-g" step="0.5" value="2"></div></div>
+      <div class="field"><label class="lbl" for="k-z">Safety factor, edge margin</label><div class="input-row"><input type="number" id="k-z" step="0.5" value="3"></div></div>
+      <button type="button" class="btn" id="reset-sel">Reset to selected ring</button>
+    </div>
+    <div class="result-grid" id="tiles"></div>
+    <div id="msgs"></div>
+    <p class="note" id="chk-note"></p>
+  </div>
+
+  <div class="mdg-card">
+    <h2>6. Design equations</h2>
+    <div class="mdg-scroll"><table class="mdg-table"><tbody id="eq-body"></tbody></table></div>
+    <p class="note" id="eq-note"></p>
+  </div>
+
+  <div class="mdg-card mdg-footer">
+    <p><strong>Applicable design standards</strong></p>
+    <ul class="ref-list">
+      <li><a href="https://www.dinmedia.de/en/standard/din-471/399916408" target="_blank" rel="noopener"><strong>DIN 471</strong></a> — Retaining rings for shafts — Normal type and heavy type (DNS and FS rings fit these grooves).</li>
+      <li><a href="https://www.dinmedia.de/en/standard/din-472/399918034" target="_blank" rel="noopener"><strong>DIN 472</strong></a> — Retaining rings for bores — Normal type and heavy type (DNH and FH rings fit these grooves).</li>
+      <li><a href="https://www.sae.org/standards/content/MA4016A/" target="_blank" rel="noopener"><strong>SAE MA 4016</strong></a> — Ring, retaining — external, spiral wound, heavy and medium duty CRES, metric (ES rings).</li>
+      <li><a href="https://www.sae.org/standards/content/MA4017A/" target="_blank" rel="noopener"><strong>SAE MA 4017</strong></a> — Ring, retaining — internal, spiral wound, heavy and medium duty CRES, metric (EH rings).</li>
+    </ul>
+    <p>This page does not reproduce the standards' tables. Capacities are Smalley's; use the standard for conformance-critical groove dimensions.</p>
+    <p><strong>References</strong></p>
+    <ol class="ref-list" id="ref-list"></ol>
+    <p>Last updated: 2026-12-08 &middot; Rev 1</p>
+  </div>
+
+</main>
+
+<script src="../../data/retaining-rings_smalley.js"></script>
+<script src="../../data/materials.js"></script>
+<script>
+(function () {
+  var L = window.MDG_RETAINING_RINGS_SMALLEY, M = window.MDG_MATERIALS;
+  if (!L || !M) { document.querySelector('main').insertAdjacentHTML('afterbegin', '<div class="warn">' + (!L ? 'data/retaining-rings_smalley.js' : 'data/materials.js') +
+    ' could not be loaded — this page needs the shared retaining ring and material libraries.</div>'); return; }
+  var SOURCES = L.sources, SERIES = L.series, RMAT = L.ringMaterials, FAM = {};
+  Object.keys(L.families).forEach(function (k) { FAM[k] = L.families[k].title; });
+  var ROWS = L.rings.map(function (r) { var o = {}; L.columns.forEach(function (c, i) { o[c] = r[i]; }); o.type = SERIES[o.series].type;
+    o.d = o.type === 'ext' ? (o.D - o.Dg) / 2 : (o.Dg - o.D) / 2; o.mats = (SERIES[o.series].mats || '').split(' ');
+    o.tol = [[o.Dg_tu, o.Dg_tl], [o.w_tu, o.w_tl], [o.Df_tu, o.Df_tl], [o.t_tu, o.t_tl], [o.b_tu, o.b_tl]].map(function (t) { return t[0] === null || t[1] === null ? null : t; });
+    return o; });
+  function wireIn(r) { return r.t / r.turns / 25.4; }                     // material thickness = ring thickness / turns (in)
+  function ssMat(m, r) { var w = wireIn(r), s = RMAT[m].shear; for (var i = 0; i < s.length; i++) if (w <= s[i][0]) return s[i][1] * 0.00689476; return null; }
+  function stocked(r, m) { return RMAT[m || state.rmat].codes.some(function (c) { return r.mats.indexOf(c) >= 0; }); }
+  function prOf(r) { if (!stocked(r)) return null; return state.rmat === 'carbon' ? r.PR : PR(r.D, r.t, ssMat(state.rmat, r), 3); }
+  function tol(v, t, dp) { if (!t) return f(v, dp); var s = function (x, lo) { return (x > 0 || (x === 0 && !lo) ? '+' : '−') + Math.abs(x).toFixed(2); };
+    return t[0] === -t[1] ? f(v, dp) + ' ±' + Math.abs(t[0]).toFixed(Math.round(t[0] * 1000) % 10 ? 3 : 2) : f(v, dp) + ' ' + s(t[0]) + '/' + s(t[1], 1); }
+  // groove materials: metals from the shared library (insulating materials and grades without a yield left out)
+  var MTYPES = {}; M.types.forEach(function (t) { MTYPES[t.slug] = t.title; });
+  var MATS = M.grades.filter(function (g) { return g.type !== 'insulating-materials' && MTYPES[g.type] && g.yield_MPa !== null && g.yield_MPa !== undefined; })
+    .map(function (g) { return [g.id, g.grade + (g.condition ? ' ' + g.condition : ''), g.yield_MPa, MTYPES[g.type]]; });
+
+  // ---------- helpers ----------
+  function $(id) { return document.getElementById(id); }
+  function f(v, dp) { if (v === null || v === undefined || isNaN(v)) return '–'; return Number(v).toLocaleString('en-GB', { minimumFractionDigits: dp || 0, maximumFractionDigits: dp || 0 }); }
+  function num(id) { var v = parseFloat($(id).value); return isNaN(v) ? null : v; }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+  function ncmp(a, b) { return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' }); }
+  var REF_ORDER = ['smalley_part', 'smalley_interchange', 'smalley_vhm', 'smalley_fs', 'smalley_rssd', 'smalley_load', 'smalley_selector', 'smalley_mat'];
+  // house rule: drop-downs alphanumeric ascending
+  MATS.sort(function (a, b) { return ncmp(a[3], b[3]) || ncmp(a[1], b[1]); });
+  function cite(keys) { return '<sup>' + keys.slice().sort(function (a, b) { return REF_ORDER.indexOf(a) - REF_ORDER.indexOf(b); }).map(function (k) { var n = REF_ORDER.indexOf(k) + 1; return '<a href="#ref' + n + '">' + n + '</a>'; }).join(',') + '</sup>'; }
+  $('ref-list').innerHTML = REF_ORDER.map(function (k, i) { var s = SOURCES[k];
+    return '<li id="ref' + (i + 1) + '"><a href="' + s.url + '" target="_blank" rel="noopener">' + s.label + '</a> — ' + s.domain + ' (' + s.backs + ').</li>'; }).join('');
+
+  var state = { type: 'ext', series: null, sel: null, mat: 'steel-s355j2', rmat: 'carbon' };
+  (function () { var html = '<option value="custom">Custom</option>', grp = null;
+    MATS.forEach(function (m) { if (m[3] !== grp) { html += (grp ? '</optgroup>' : '') + '<optgroup label="' + esc(m[3]) + '">'; grp = m[3]; }
+      html += '<option value="' + esc(m[0]) + '"' + (m[0] === state.mat ? ' selected' : '') + '>' + esc(m[1]) + ' (' + m[2] + ' MPa)</option>'; });
+    $('mat-sel').innerHTML = html + (grp ? '</optgroup>' : ''); })();
+  var m0 = MATS.filter(function (x) { return x[0] === state.mat; })[0]; if (!m0) { state.mat = 'custom'; $('mat-sel').value = 'custom'; }
+  $('sy').value = m0 ? m0[2] : 355;
+
+  // ---------- Smalley equations (SI: N, mm, MPa) ----------
+  function PG(D, d, Sy, K) { return D * d * Sy * Math.PI / K; }          // groove deformation
+  function PR(D, T, Ss, K) { return D * T * Ss * Math.PI / K; }          // ring shear
+  function zShear(P, Dg, Sy, K) { return K * 3 * P / (Sy * Dg * Math.PI); }
+  function zBend(P, Dg, Sy, d, K) { return Math.sqrt(K * 6 * d * P / (Sy * Dg * Math.PI)); }
+  function rMax(D) { return D <= 25.4 ? 0.127 : 0.254; }                // 0.005 in up to 1 in, 0.010 in above
+  function impliedSs(r) { return r.PR * 3 / (Math.PI * r.D * r.t); }
+
+  function seriesFor(t) { return Object.keys(SERIES).filter(function (s) { return SERIES[s].type === t; }).sort(ncmp); }
+  function assess(r) {
+    var P = num('load'), Sy = num('sy'), n = num('speed'), why = [];
+    var pr = prOf(r), pg = Sy ? PG(r.D, r.d, Sy, 2) : null, allow = pg === null || pr === null ? null : Math.min(pr, pg);
+    if (pr === null) why.push('not stocked in ' + RMAT[state.rmat].name.replace(' steel', ''));
+    if (P !== null && allow !== null && allow < P) why.push('capacity below load');
+    if (r.type === 'ext' && n !== null && r.rpm && n > r.rpm) why.push('speed above ' + f(r.rpm) + ' r/min');
+    return { pr: pr, pg: pg, allow: allow, why: why };
+  }
+
+  function renderControls() {
+    $('type-seg').querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-t') === state.type); });
+    var ser = seriesFor(state.type);
+    if (!state.series || state.series.some(function (s) { return ser.indexOf(s) < 0; })) state.series = ser.slice();
+    $('series-seg').innerHTML = ser.map(function (s) { return '<button type="button" data-s="' + s + '"' + (state.series.indexOf(s) >= 0 ? ' class="on"' : '') + ' title="' + SERIES[s].title + '">' + s + '</button>'; }).join('');
+    $('dia-lbl').innerHTML = state.type === 'ext' ? 'Shaft diameter, D<sub>s</sub>' : 'Housing diameter, D<sub>h</sub>';
+    $('c-D-lbl').innerHTML = state.type === 'ext' ? 'Shaft diameter, D<sub>s</sub>' : 'Housing diameter, D<sub>h</sub>';
+    $('speed-lbl').textContent = state.type === 'ext' ? 'Shaft speed' : 'Housing speed (not rated)';
+    $('speed').disabled = state.type !== 'ext';
+    var ext = state.type === 'ext', S = ext ? ['DNS', 'ES', 'VSM', 'FS', 'RSSD'] : ['DNH', 'EH', 'VHM', 'FH', 'RSHD'], din = ext ? 'DIN 471' : 'DIN 472';
+    $('series-note').innerHTML = 'Spirolox (spiral): <strong>' + S[0] + '</strong> 2-turn, ' + din + ' grooves (European "hard" metric)' + cite(['smalley_part', 'smalley_interchange']) +
+      '; <strong>' + S[1] + '</strong> 2-turn, Metric Aerospace ' + (ext ? 'MA 4016' : 'MA 4017') + cite(['smalley_interchange']) +
+      '; <strong>' + S[2] + '</strong> 1-turn, light duty, low clearance, for locating rather than load' + cite(['smalley_vhm']) +
+      '.<br>Constant section (snap ring): <strong>' + S[3] + '</strong> 1-turn, ' + din + ' grooves' + cite(['smalley_fs']) +
+      '.<br>Circlip (tapered section): <strong>' + S[4] + '</strong> 1-turn, metric heavy duty' + cite(['smalley_rssd']) + '.';
+  }
+
+  function render() {
+    renderControls();
+    var D = num('dia');
+    var pool = ROWS.filter(function (r) { return r.type === state.type && state.series.indexOf(r.series) >= 0; });
+    var match = pool.filter(function (r) { return D !== null && Math.abs(r.D - D) < 0.01; });
+    var near = '';
+    if (!match.length && D !== null) {
+      var ds = {}; pool.forEach(function (r) { ds[r.D] = 1; });
+      var list = Object.keys(ds).map(Number).sort(function (a, b) { return Math.abs(a - D) - Math.abs(b - D); }).slice(0, 4).sort(function (a, b) { return a - b; });
+      near = ' No stock ring for this diameter. Nearest: ' + list.join(', ') + ' mm.';
+    }
+    var res = match.map(function (r) { return { r: r, a: assess(r) }; }).sort(function (x, y) { return (x.a.why.length - y.a.why.length) || ncmp(x.r.pn, y.r.pn); });
+    $('count').textContent = match.length + ' ring' + (match.length === 1 ? '' : 's') + ' for this diameter; ' + res.filter(function (x) { return !x.a.why.length; }).length + ' carry the load.' + near;
+    var ext = state.type === 'ext';
+    $('results').innerHTML = '<thead><tr><th>Part number</th><th>Family</th><th>Series</th><th class="num">' + (ext ? 'D<sub>s</sub>' : 'D<sub>h</sub>') + '</th><th class="num">D<sub>g</sub></th><th class="num">d</th><th class="num">w</th>' +
+      '<th class="num">' + (ext ? 'D<sub>i</sub>' : 'D<sub>o</sub>') + '</th><th class="num">t</th><th class="num">b</th><th class="num">Turns</th><th class="num">P<sub>R</sub> (N)' + (state.rmat === 'carbon' ? '' : '*') + '</th><th class="num">P<sub>G</sub> catalogue (N)</th>' +
+      '<th class="num">P<sub>G</sub> your groove (N)</th><th class="num">Allowable (N)</th>' + '<th class="num">Max speed (r/min)</th>' + '<th>Status</th></tr></thead><tbody>' +
+      res.map(function (x) { var r = x.r, a = x.a;
+        return '<tr data-pn="' + r.pn + '"' + (r.pn === state.sel ? ' class="current"' : '') + '><td style="white-space:nowrap">' + r.pn + '</td><td>' + FAM[SERIES[r.series].fam] + '</td><td>' + r.series + '</td><td class="num">' + f(r.D, 2) + '</td><td class="num">' + f(r.Dg, 2) +
+          '</td><td class="num">' + f(r.d, 2) + '</td><td class="num">' + f(r.w, 2) + '</td><td class="num">' + f(r.Df, 2) + '</td><td class="num">' + f(r.t, 2) + '</td><td class="num">' + f(r.b, 2) + '</td><td class="num">' + r.turns +
+          (a.pr === null ? '</td><td class="nodata">–</td>' : '</td><td class="num">' + f(a.pr) + (state.rmat === 'carbon' ? dag(r) : '*') + '</td>') + '<td class="num">' + f(r.PG) + dag(r) + '</td><td class="num">' + f(a.pg) + '</td><td class="num"><strong>' + f(a.allow) + '</strong></td>' +
+          (r.rpm ? '<td class="num">' + f(r.rpm) + '</td>' : '<td class="nodata">–</td>') + '<td>' + (a.why.length ? '<span class="bad">' + a.why.join('; ') + '</span>' : '<span class="ok">OK</span>') + '</td></tr>'; }).join('') + '</tbody>';
+    $('res-note').innerHTML = 'Catalogue P<sub>R</sub> (K = 3) and P<sub>G</sub> (45,000 psi groove, K = 2)' + cite(['smalley_selector', 'smalley_part']) +
+      '. "Your groove" re-runs P<sub>G</sub> with your S<sub>y</sub>; allowable is the lower of P<sub>R</sub> and that value' + cite(['smalley_load']) + '. &dagger; Circlip values as listed, with no safety factor or groove yield stated' + cite(['smalley_rssd']) + '.' +
+      (state.rmat === 'carbon' ? '' : ' * Recalculated from Smalley\'s ' + RMAT[state.rmat].name + ' shear strength' + cite(['smalley_mat']) + '; not verified by Smalley.') +
+      ' Red – = no Smalley value: not stocked in this material, or no speed rating (speed check skipped).';
+    $('app-note').innerHTML = 'Groove materials: metals from the shared library; pick Custom to type S<sub>y</sub>. Static load only: the method ignores dynamic and eccentric loads, so add margin and test' + cite(['smalley_load']) + '.';
+    if (!state.sel || !res.some(function (x) { return x.r.pn === state.sel; })) { state.sel = res.length ? res[0].r.pn : null; fillCheck(); }
+    renderSel(); renderCheck();
+  }
+
+  function dag(r) { return SERIES[r.series].fam === 'cl' ? '&dagger;' : ''; }
+  function selRing() { return ROWS.filter(function (x) { return x.pn === state.sel; })[0]; }
+  function renderSel() {
+    var r = selRing();
+    if (!r) { $('des-main').textContent = '–'; $('des-sub').textContent = 'No ring selected'; $('sel-body').innerHTML = ''; $('sel-note').textContent = ''; diagram(null); return; }
+    $('des-main').innerHTML = esc(r.pn) + ' <a href="https://www.smalley.com/ring/' + encodeURIComponent(r.pn.toLowerCase()) + '" target="_blank" rel="noopener">Smalley part page</a>';
+    $('des-sub').textContent = (r.type === 'ext' ? 'External (shaft)' : 'Internal (housing)') + ' · ' + FAM[SERIES[r.series].fam] + ', ' + SERIES[r.series].title + (r.crimp ? ' · crimped' : '');
+    var T = r.tol, a = assess(r), ext = r.type === 'ext', rows = [
+      [ext ? 'D<sub>s</sub>' : 'D<sub>h</sub>', ext ? 'Shaft diameter' : 'Housing diameter', f(r.D, 2), 'mm'], ['D<sub>g</sub>', 'Groove diameter', tol(r.Dg, T[0], 2), 'mm'],
+      ['d', 'Groove depth (calculated)', f(r.d, 3), 'mm'], ['w', 'Groove width', tol(r.w, T[1], 2), 'mm'],
+      [ext ? 'D<sub>i</sub>' : 'D<sub>o</sub>', ext ? 'Free inside diameter' : 'Free outside diameter', tol(r.Df, T[2], 2), 'mm'],
+      ['t', 'Ring thickness', tol(r.t, T[3], 2), 'mm'], ['b', 'Radial wall', tol(r.b, T[4], 2), 'mm'], ['', 'Number of turns', r.turns, ''],
+      ['P<sub>R</sub>', 'Ring shear capacity, ' + RMAT[state.rmat].name.toLowerCase() + (a.pr === null ? ' (not stocked)' : state.rmat !== 'carbon' ? ', K = 3, recalculated*' : dag(r) ? ', basis not stated' : ', K = 3'), a.pr === null ? '–' : f(a.pr), 'N'], ['P<sub>G</sub>', 'Groove capacity' + (dag(r) ? ', basis not stated' : ', 45,000 psi, K = 2'), f(r.PG), 'N']];
+    rows.push(['n', 'Rotational capacity', r.rpm ? f(r.rpm) : '–', 'r/min']);
+    rows.push(['', 'Max operating temperature, ' + RMAT[state.rmat].name.toLowerCase(), SERIES[r.series].fam === 'spl' || state.rmat !== 'carbon' ? f(RMAT[state.rmat].Tmax_C) : '–', '°C']);
+    $('sel-body').innerHTML = rows.map(function (x) { return '<tr><td class="sym">' + x[0] + '</td><td>' + x[1] + (x[3] ? ' (' + x[3] + ')' : '') + '</td><td class="' + (x[2] === '–' ? 'nodata' : 'num') + '">' + x[2] + '</td></tr>'; }).join('');
+    $('groove-call').textContent = 'GROOVE Ø' + tol(r.Dg, T[0], 2).replace(/−/g, '-') + ' × ' + tol(r.w, T[1], 2).replace(/−/g, '-') + ' WIDE FOR SMALLEY ' + r.pn;
+    var fam = SERIES[r.series].fam, MN = { carbon: L.families[fam].carbon, spring: 'spring steel', ss302: '302 stainless', ss316: '316 stainless' };
+    $('sel-note').innerHTML = 'Stock in ' + r.mats.map(function (c) { return MN[c] || c; }).join(', ') + cite([fam === 'cl' ? 'smalley_rssd' : fam === 'cs' ? 'smalley_fs' : 'smalley_part']) +
+      '. Tolerances as listed by Smalley' + cite(['smalley_selector']) + '; temperature limit from Smalley materials' + cite(['smalley_mat']) + '. ' +
+      (['DNS', 'DNH', 'FS', 'FH'].indexOf(r.series) >= 0 ? 'Fits ' + (ext ? 'DIN 471' : 'DIN 472') + ' grooves' + cite([SERIES[r.series].fam === 'cs' ? 'smalley_fs' : 'smalley_interchange']) + '.' : '');
+    diagram(r);
+  }
+
+  function fillCheck() {
+    var r = selRing(); if (!r) return;
+    $('c-D').value = r.D; $('c-t').value = r.t; $('c-d').value = +r.d.toFixed(3); $('c-b').value = r.b; var ss = state.rmat === 'carbon' || !stocked(r) ? impliedSs(r) : ssMat(state.rmat, r); $('c-ss').value = +ss.toFixed(1);
+  }
+  function tile(k, v, cls) { return '<div class="result' + (cls ? ' ' + cls : '') + '"><div class="k">' + k + '</div><div class="v">' + v + '</div></div>'; }
+  function renderCheck() {
+    var D = num('c-D'), T = num('c-t'), d = num('c-d'), b = num('c-b'), Ss = num('c-ss'), z = num('c-z'), P = num('load'), Sy = num('sy');
+    var Kr = num('k-r'), Kg = num('k-g'), Kz = num('k-z');
+    if ([D, T, d, b, Ss, Sy, Kr, Kg, Kz].some(function (v) { return v === null || v <= 0; })) { $('tiles').innerHTML = ''; $('msgs').innerHTML = '<div class="caution">Fill every input above with a positive value.</div>'; return; }
+    var Dg = state.type === 'ext' ? D - 2 * d : D + 2 * d;
+    var pr = PR(D, T, Ss, Kr), pg = PG(D, d, Sy, Kg), allow = Math.min(pr, pg), lim = pr < pg ? 'Ring shear' : 'Groove deformation';
+    var util = P ? P / allow : null;
+    var zs = P ? zShear(P, Dg, Sy, Kz) : null, zb = P ? zBend(P, Dg, Sy, d, Kz) : null, zreq = P ? Math.max(zs, zb) : null;
+    var h = tile('Allowable thrust', f(allow) + ' N', 'headline') + tile('Limited by', lim) +
+      tile('Utilisation P / allowable', util === null ? '–' : f(util * 100) + ' %', util === null ? '' : (util <= 1 ? 'is-ok' : 'is-bad')) +
+      tile('P<sub>R</sub> ring shear', f(pr) + ' N') + tile('P<sub>G</sub> groove deformation', f(pg) + ' N') +
+      tile('z required (shear / bending)', zreq === null ? '–' : f(zs, 2) + ' / ' + f(zb, 2) + ' mm', zreq === null || z === null ? '' : (z >= zreq ? 'is-ok' : 'is-bad')) +
+      tile('z rule of thumb, 3d', f(3 * d, 2) + ' mm') + tile('Groove bottom radius, max', f(rMax(D), 2) + ' mm') +
+      tile('Retained part chamfer, max', f(0.375 * (b - d), 2) + ' mm') + tile('Retained part radius, max', f(0.5 * (b - d), 2) + ' mm');
+    $('tiles').innerHTML = h;
+    var m = [];
+    if (util !== null && util > 1) m.push('<div class="warn">Load exceeds the allowable thrust by ' + f((util - 1) * 100) + ' %. Use a harder groove material, a deeper groove or a heavier ring.</div>');
+    if (zreq !== null && z !== null && z < zreq) m.push('<div class="warn">Edge margin ' + f(z, 2) + ' mm is below the required ' + f(zreq, 2) + ' mm.</div>');
+    else if (z !== null && z < 3 * d) m.push('<div class="caution">Edge margin passes the equations but is under the 3d rule of thumb (' + f(3 * d, 2) + ' mm).</div>');
+    if (b <= d) m.push('<div class="warn">Radial wall must exceed groove depth for the chamfer and radius limits.</div>');
+    $('msgs').innerHTML = m.join('');
+    var r = selRing();
+    $('chk-note').innerHTML = 'Inputs start from the selected ring and can be overwritten. S<sub>s</sub> starts at ' +
+      (state.rmat === 'carbon' || (r && !stocked(r)) ? 'the value implied by the catalogue P<sub>R</sub>' + (r && dag(r) ? ', assuming K = 3' : '') : 'Smalley\'s ' + RMAT[state.rmat].name + ' value for the wire thickness (t / turns)' + cite(['smalley_mat'])) + '. Square groove and part corners give full capacity' + cite(['smalley_load']) + '.';
+  }
+
+  function vdim(x, y1, y2, label) { return '<path class="dim" d="M' + x + ' ' + y1 + ' V' + y2 + ' M' + (x - 4) + ' ' + y1 + ' H' + (x + 4) + ' M' + (x - 4) + ' ' + y2 + ' H' + (x + 4) + '"/><text class="dimtxt" x="' + (x + 6) + '" y="' + ((y1 + y2) / 2 + 4) + '">' + label + '</text>'; }
+  function hdim(x1, x2, y, label) { return '<path class="dim" d="M' + x1 + ' ' + y + ' H' + x2 + ' M' + x1 + ' ' + (y - 4) + ' V' + (y + 4) + ' M' + x2 + ' ' + (y - 4) + ' V' + (y + 4) + '"/><text class="dimtxt" text-anchor="middle" x="' + ((x1 + x2) / 2) + '" y="' + (y - 6) + '">' + label + '</text>'; }
+  function diagram(r) {
+    if (!r) { $('diagram').innerHTML = ''; return; }
+    var s = '<defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" style="stroke:var(--mdg-text-muted);stroke-width:1"/></pattern></defs>';
+    var sub = function (base, x) { return base + '<tspan font-size="9" dy="3">' + x + '</tspan>'; };
+    if (r.type === 'ext') {
+      s += '<path class="hatch" d="M30 120 H250 V140 H264 V120 H340 V235 H30 Z"/>';                         // shaft with groove
+      s += '<path class="part" d="M120 62 H249 V108 L237 120 H120 Z"/><text x="150" y="95">Retained part</text>';
+      s += '<rect class="ring" x="251" y="74" width="11" height="66"/>';
+      s += '<path class="thin" d="M262 74 V30 M340 120 V30"/>' + hdim(262, 340, 38, 'z');
+      s += '<path class="thin" d="M264 140 H310 M340 120 H310"/>' + vdim(300, 120, 140, 'd');
+      s += '<path class="thin" d="M262 74 H322"/>' + vdim(320, 74, 140, 'b');
+      s += hdim(251, 262, 64, 't') + hdim(250, 264, 160, 'w');
+      s += '<text class="dimtxt" x="216" y="134">c</text><path class="thin" d="M222 130 L241 117"/>';
+      s += vdim(60, 120, 235, sub('D', 's') + '/2');
+    } else {
+      s += '<path class="hatch" d="M30 30 H340 V120 H264 V100 H250 V120 H30 Z"/>';                          // housing with groove
+      s += '<path class="part" d="M120 178 H249 V132 L237 120 H120 Z"/><text x="150" y="158">Retained part</text>';
+      s += '<rect class="ring" x="251" y="100" width="11" height="66"/>';
+      s += '<path class="thin" d="M262 166 V218 M340 120 V218"/>' + hdim(262, 340, 210, 'z');
+      s += '<path class="thin" d="M264 100 H310 M340 120 H310"/>' + vdim(300, 100, 120, 'd');
+      s += '<path class="thin" d="M262 166 H322"/>' + vdim(320, 100, 166, 'b');
+      s += hdim(251, 262, 186, 't') + hdim(250, 264, 88, 'w');
+      s += '<text class="dimtxt" x="214" y="112">c</text><path class="thin" d="M222 111 L241 124"/>';
+      s += vdim(80, 120, 235, sub('D', 'h') + '/2');
+    }
+    s += '<path class="cl" d="M20 235 H360"/>';
+    $('diagram').innerHTML = '<svg viewBox="0 0 380 245" role="img" aria-label="Retaining ring in a ' + (r.type === 'ext' ? 'shaft' : 'housing') + ' groove, half section">' + s + '</svg>';
+  }
+
+  function statics() {
+    $('eq-body').innerHTML = [
+      ['Ring shear', 'P<sub>R</sub> = D · T · S<sub>s</sub> · π / K', 'K = 3; T = ring thickness t'],
+      ['Groove deformation', 'P<sub>G</sub> = D · d · S<sub>y</sub> · π / K', 'K = 2; D = D<sub>s</sub> or D<sub>h</sub>'],
+      ['Allowable thrust', 'P<sub>allow</sub> = min(P<sub>R</sub>, P<sub>G</sub>)', ''],
+      ['Edge margin, shear', 'z = 3 · K · P / (S<sub>y</sub> · D<sub>G</sub> · π)', 'K = 3; D<sub>G</sub> = groove diameter D<sub>g</sub>'],
+      ['Edge margin, bending', 'z = √(6 · K · d · P / (S<sub>y</sub> · D<sub>G</sub> · π))', 'K = 3; larger z governs'],
+      ['Groove bottom radius', '≤ 0.13 mm for D ≤ 25.4 mm; ≤ 0.25 mm above', '0.005 in to 1 in, 0.010 in above'],
+      ['Retained part', 'chamfer ≤ 0.375(b − d); radius ≤ 0.5(b − d)', '']
+    ].map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td></tr>'; }).join('');
+    $('eq-note').innerHTML = 'Smalley equations' + cite(['smalley_load']) + ', converted from inch units; they hold in any consistent units (N, mm, MPa). Symbols as Smalley uses them. P<sub>G</sub> and P<sub>R</sub> match the DNS/DNH part pages exactly; some ES/EH and FS/FH listings differ (P<sub>G</sub> up to about 18 %).';
+  }
+
+  // ---------- events ----------
+  $('type-seg').addEventListener('click', function (e) { var b = e.target.closest('[data-t]'); if (!b) return; state.type = b.getAttribute('data-t'); state.series = null;
+    $('dia').value = state.type === 'ext' ? 25 : 47; state.sel = null; render(); });
+  $('series-seg').addEventListener('click', function (e) { var b = e.target.closest('[data-s]'); if (!b) return; var s = b.getAttribute('data-s'), i = state.series.indexOf(s);
+    if (i >= 0) { if (state.series.length > 1) state.series.splice(i, 1); } else state.series.push(s); render(); });
+  $('ring-mat').addEventListener('change', function () { state.rmat = this.value; fillCheck(); render(); });
+  $('copy-groove').addEventListener('click', function () { var b = this; try { navigator.clipboard.writeText($('groove-call').textContent).then(function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy groove callout'; }, 1200); }, function () {}); } catch (e) {} });
+  $('mat-sel').addEventListener('change', function () { state.mat = this.value; var m = MATS.filter(function (x) { return x[0] === state.mat; })[0]; if (m) $('sy').value = m[2]; render(); });
+  $('sy').addEventListener('input', function () { var v = num('sy'), m = MATS.filter(function (x) { return x[0] === state.mat; })[0]; if (m && m[2] !== v) { state.mat = 'custom'; $('mat-sel').value = 'custom'; } render(); });
+  ['dia', 'load', 'speed'].forEach(function (id) { $(id).addEventListener('input', render); });
+  ['c-D', 'c-t', 'c-d', 'c-b', 'c-ss', 'c-z', 'k-r', 'k-g', 'k-z'].forEach(function (id) { $(id).addEventListener('input', renderCheck); });
+  $('reset-sel').addEventListener('click', function () { fillCheck(); renderCheck(); });
+  $('results').addEventListener('click', function (e) { var tr = e.target.closest('tr[data-pn]'); if (!tr) return; state.sel = tr.getAttribute('data-pn'); fillCheck(); render(); });
+  window.__mdgRingState = state; window.__mdgRingRender = render;
+
+  statics(); render();
+})();
+</script>
+
+<script src="../../assets/js/mdg-theme.js"></script>
+
+<script src="../../assets/js/mdg-pdf.js"></script>
+<script src="../../assets/js/requests.js" data-mdg-request="change"></script>
+</body>
+</html>

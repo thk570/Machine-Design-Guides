@@ -7,8 +7,8 @@
 // meant to be a short summary, fully visible, not the page's full feature list. Longer detail belongs
 // on the page itself.
 window.MDG_MANIFEST = {
-  "rev": 37,
-  "updated": "2026-12-04",
+  "rev": 39,
+  "updated": "2026-12-08",
   "categories": [
     {
       "slug": "fits",
@@ -99,7 +99,7 @@ window.MDG_MANIFEST = {
       "description": "Material and cross-section selection, Parker-style groove/gland design for four seal types, and thermal-fit sizing.",
       "tags": ["o-ring", "seal", "metric", "groove", "gland", "elastomer", "working fluid", "thermal expansion", "CTE", "cost"],
       "status": "done",
-      "rev": 17
+      "rev": 18
     },
     {
       "id": "hole-basis-fits",
@@ -298,6 +298,17 @@ window.MDG_MANIFEST = {
       "tags": ["wave spring", "Smalley", "bearing preload", "crest-to-crest", "nested", "single turn", "spring rate", "work height", "COTS"],
       "status": "done",
       "rev": 9
+    },
+    {
+      "id": "retaining-ring-library",
+      "title": "Retaining Ring Library",
+      "category": "libraries",
+      "path": "calculators/components/retaining-ring-library.html",
+      "standard": "Smalley catalogue data · DIN 471/472",
+      "description": "Smalley metric retaining rings by shaft or housing diameter, with thrust capacity, edge margin and groove checks.",
+      "tags": ["retaining ring", "circlip", "snap ring", "Spirolox", "Smalley", "DIN 471", "DIN 472", "groove", "thrust load", "COTS"],
+      "status": "done",
+      "rev": 1
     },
     {
       "id": "locknut-library",
