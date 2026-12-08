@@ -168,12 +168,12 @@
     </div>
     <div class="row">
       <div class="field"><label class="lbl" for="load">Thrust load, P</label>
-        <div class="input-row"><input type="number" id="load" step="100" value="3000"><span class="unit">N</span></div></div>
+        <div class="input-row"><input type="number" id="load" step="0.5" value="3"><span class="unit">kN</span></div></div>
       <div class="field"><label class="lbl" for="mat-sel">Groove material</label><select id="mat-sel"></select></div>
       <div class="field"><label class="lbl" for="sy">Groove yield, S<sub>y</sub></label>
         <div class="input-row"><input type="number" id="sy" step="5"><span class="unit">MPa</span></div></div>
       <div class="field"><label class="lbl" for="speed" id="speed-lbl">Shaft speed</label>
-        <div class="input-row"><input type="number" id="speed" step="500" value="6000"><span class="unit">r/min</span></div></div>
+        <div class="input-row"><input type="number" id="speed" step="500" value="6000"><span class="unit">RPM</span></div></div>
     </div>
     <p class="note" id="series-note"></p>
     <p class="note" id="app-note"></p>
@@ -239,7 +239,7 @@
     <p>This page does not reproduce the standards' tables. Capacities are Smalley's; use the standard for conformance-critical groove dimensions.</p>
     <p><strong>References</strong></p>
     <ol class="ref-list" id="ref-list"></ol>
-    <p>Last updated: 2026-12-08 &middot; Rev 1</p>
+    <p>Last updated: 2026-12-08 &middot; Rev 2</p>
   </div>
 
 </main>
@@ -271,6 +271,8 @@
   // ---------- helpers ----------
   function $(id) { return document.getElementById(id); }
   function f(v, dp) { if (v === null || v === undefined || isNaN(v)) return '–'; return Number(v).toLocaleString('en-GB', { minimumFractionDigits: dp || 0, maximumFractionDigits: dp || 0 }); }
+  function loadN() { var v = num('load'); return v === null ? null : v * 1000; }            // input kN, equations in N
+  function fk(v) { return v === null || v === undefined || isNaN(v) ? '–' : f(v / 1000, 2); }  // N -> kN display
   function num(id) { var v = parseFloat($(id).value); return isNaN(v) ? null : v; }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
   function ncmp(a, b) { return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' }); }
@@ -299,11 +301,11 @@
 
   function seriesFor(t) { return Object.keys(SERIES).filter(function (s) { return SERIES[s].type === t; }).sort(ncmp); }
   function assess(r) {
-    var P = num('load'), Sy = num('sy'), n = num('speed'), why = [];
+    var P = loadN(), Sy = num('sy'), n = num('speed'), why = [];
     var pr = prOf(r), pg = Sy ? PG(r.D, r.d, Sy, 2) : null, allow = pg === null || pr === null ? null : Math.min(pr, pg);
     if (pr === null) why.push('not stocked in ' + RMAT[state.rmat].name.replace(' steel', ''));
     if (P !== null && allow !== null && allow < P) why.push('capacity below load');
-    if (r.type === 'ext' && n !== null && r.rpm && n > r.rpm) why.push('speed above ' + f(r.rpm) + ' r/min');
+    if (r.type === 'ext' && n !== null && r.rpm && n > r.rpm) why.push('speed above ' + f(r.rpm) + ' RPM');
     return { pr: pr, pg: pg, allow: allow, why: why };
   }
 
@@ -339,12 +341,12 @@
     $('count').textContent = match.length + ' ring' + (match.length === 1 ? '' : 's') + ' for this diameter; ' + res.filter(function (x) { return !x.a.why.length; }).length + ' carry the load.' + near;
     var ext = state.type === 'ext';
     $('results').innerHTML = '<thead><tr><th>Part number</th><th>Family</th><th>Series</th><th class="num">' + (ext ? 'D<sub>s</sub>' : 'D<sub>h</sub>') + '</th><th class="num">D<sub>g</sub></th><th class="num">d</th><th class="num">w</th>' +
-      '<th class="num">' + (ext ? 'D<sub>i</sub>' : 'D<sub>o</sub>') + '</th><th class="num">t</th><th class="num">b</th><th class="num">Turns</th><th class="num">P<sub>R</sub> (N)' + (state.rmat === 'carbon' ? '' : '*') + '</th><th class="num">P<sub>G</sub> catalogue (N)</th>' +
-      '<th class="num">P<sub>G</sub> your groove (N)</th><th class="num">Allowable (N)</th>' + '<th class="num">Max speed (r/min)</th>' + '<th>Status</th></tr></thead><tbody>' +
+      '<th class="num">' + (ext ? 'D<sub>i</sub>' : 'D<sub>o</sub>') + '</th><th class="num">t</th><th class="num">b</th><th class="num">Turns</th><th class="num">P<sub>R</sub> (kN)' + (state.rmat === 'carbon' ? '' : '*') + '</th><th class="num">P<sub>G</sub> catalogue (kN)</th>' +
+      '<th class="num">P<sub>G</sub> your groove (kN)</th><th class="num">Allowable (kN)</th>' + '<th class="num">Max speed (RPM)</th>' + '<th>Status</th></tr></thead><tbody>' +
       res.map(function (x) { var r = x.r, a = x.a;
         return '<tr data-pn="' + r.pn + '"' + (r.pn === state.sel ? ' class="current"' : '') + '><td style="white-space:nowrap">' + r.pn + '</td><td>' + FAM[SERIES[r.series].fam] + '</td><td>' + r.series + '</td><td class="num">' + f(r.D, 2) + '</td><td class="num">' + f(r.Dg, 2) +
           '</td><td class="num">' + f(r.d, 2) + '</td><td class="num">' + f(r.w, 2) + '</td><td class="num">' + f(r.Df, 2) + '</td><td class="num">' + f(r.t, 2) + '</td><td class="num">' + f(r.b, 2) + '</td><td class="num">' + r.turns +
-          (a.pr === null ? '</td><td class="nodata">–</td>' : '</td><td class="num">' + f(a.pr) + (state.rmat === 'carbon' ? dag(r) : '*') + '</td>') + '<td class="num">' + f(r.PG) + dag(r) + '</td><td class="num">' + f(a.pg) + '</td><td class="num"><strong>' + f(a.allow) + '</strong></td>' +
+          (a.pr === null ? '</td><td class="nodata">–</td>' : '</td><td class="num">' + fk(a.pr) + (state.rmat === 'carbon' ? dag(r) : '*') + '</td>') + '<td class="num">' + fk(r.PG) + dag(r) + '</td><td class="num">' + fk(a.pg) + '</td><td class="num"><strong>' + fk(a.allow) + '</strong></td>' +
           (r.rpm ? '<td class="num">' + f(r.rpm) + '</td>' : '<td class="nodata">–</td>') + '<td>' + (a.why.length ? '<span class="bad">' + a.why.join('; ') + '</span>' : '<span class="ok">OK</span>') + '</td></tr>'; }).join('') + '</tbody>';
     $('res-note').innerHTML = 'Catalogue P<sub>R</sub> (K = 3) and P<sub>G</sub> (45,000 psi groove, K = 2)' + cite(['smalley_selector', 'smalley_part']) +
       '. "Your groove" re-runs P<sub>G</sub> with your S<sub>y</sub>; allowable is the lower of P<sub>R</sub> and that value' + cite(['smalley_load']) + '. &dagger; Circlip values as listed, with no safety factor or groove yield stated' + cite(['smalley_rssd']) + '.' +
@@ -367,8 +369,8 @@
       ['d', 'Groove depth (calculated)', f(r.d, 3), 'mm'], ['w', 'Groove width', tol(r.w, T[1], 2), 'mm'],
       [ext ? 'D<sub>i</sub>' : 'D<sub>o</sub>', ext ? 'Free inside diameter' : 'Free outside diameter', tol(r.Df, T[2], 2), 'mm'],
       ['t', 'Ring thickness', tol(r.t, T[3], 2), 'mm'], ['b', 'Radial wall', tol(r.b, T[4], 2), 'mm'], ['', 'Number of turns', r.turns, ''],
-      ['P<sub>R</sub>', 'Ring shear capacity, ' + RMAT[state.rmat].name.toLowerCase() + (a.pr === null ? ' (not stocked)' : state.rmat !== 'carbon' ? ', K = 3, recalculated*' : dag(r) ? ', basis not stated' : ', K = 3'), a.pr === null ? '–' : f(a.pr), 'N'], ['P<sub>G</sub>', 'Groove capacity' + (dag(r) ? ', basis not stated' : ', 45,000 psi, K = 2'), f(r.PG), 'N']];
-    rows.push(['n', 'Rotational capacity', r.rpm ? f(r.rpm) : '–', 'r/min']);
+      ['P<sub>R</sub>', 'Ring shear capacity, ' + RMAT[state.rmat].name.toLowerCase() + (a.pr === null ? ' (not stocked)' : state.rmat !== 'carbon' ? ', K = 3, recalculated*' : dag(r) ? ', basis not stated' : ', K = 3'), a.pr === null ? '–' : fk(a.pr), 'kN'], ['P<sub>G</sub>', 'Groove capacity' + (dag(r) ? ', basis not stated' : ', 45,000 psi, K = 2'), fk(r.PG), 'kN']];
+    rows.push(['n', 'Rotational capacity', r.rpm ? f(r.rpm) : '–', 'RPM']);
     rows.push(['', 'Max operating temperature, ' + RMAT[state.rmat].name.toLowerCase(), SERIES[r.series].fam === 'spl' || state.rmat !== 'carbon' ? f(RMAT[state.rmat].Tmax_C) : '–', '°C']);
     $('sel-body').innerHTML = rows.map(function (x) { return '<tr><td class="sym">' + x[0] + '</td><td>' + x[1] + (x[3] ? ' (' + x[3] + ')' : '') + '</td><td class="' + (x[2] === '–' ? 'nodata' : 'num') + '">' + x[2] + '</td></tr>'; }).join('');
     $('groove-call').textContent = 'GROOVE Ø' + tol(r.Dg, T[0], 2).replace(/−/g, '-') + ' × ' + tol(r.w, T[1], 2).replace(/−/g, '-') + ' WIDE FOR SMALLEY ' + r.pn;
@@ -385,16 +387,16 @@
   }
   function tile(k, v, cls) { return '<div class="result' + (cls ? ' ' + cls : '') + '"><div class="k">' + k + '</div><div class="v">' + v + '</div></div>'; }
   function renderCheck() {
-    var D = num('c-D'), T = num('c-t'), d = num('c-d'), b = num('c-b'), Ss = num('c-ss'), z = num('c-z'), P = num('load'), Sy = num('sy');
+    var D = num('c-D'), T = num('c-t'), d = num('c-d'), b = num('c-b'), Ss = num('c-ss'), z = num('c-z'), P = loadN(), Sy = num('sy');
     var Kr = num('k-r'), Kg = num('k-g'), Kz = num('k-z');
     if ([D, T, d, b, Ss, Sy, Kr, Kg, Kz].some(function (v) { return v === null || v <= 0; })) { $('tiles').innerHTML = ''; $('msgs').innerHTML = '<div class="caution">Fill every input above with a positive value.</div>'; return; }
     var Dg = state.type === 'ext' ? D - 2 * d : D + 2 * d;
     var pr = PR(D, T, Ss, Kr), pg = PG(D, d, Sy, Kg), allow = Math.min(pr, pg), lim = pr < pg ? 'Ring shear' : 'Groove deformation';
     var util = P ? P / allow : null;
     var zs = P ? zShear(P, Dg, Sy, Kz) : null, zb = P ? zBend(P, Dg, Sy, d, Kz) : null, zreq = P ? Math.max(zs, zb) : null;
-    var h = tile('Allowable thrust', f(allow) + ' N', 'headline') + tile('Limited by', lim) +
+    var h = tile('Allowable thrust', fk(allow) + ' kN', 'headline') + tile('Limited by', lim) +
       tile('Utilisation P / allowable', util === null ? '–' : f(util * 100) + ' %', util === null ? '' : (util <= 1 ? 'is-ok' : 'is-bad')) +
-      tile('P<sub>R</sub> ring shear', f(pr) + ' N') + tile('P<sub>G</sub> groove deformation', f(pg) + ' N') +
+      tile('P<sub>R</sub> ring shear', fk(pr) + ' kN') + tile('P<sub>G</sub> groove deformation', fk(pg) + ' kN') +
       tile('z required (shear / bending)', zreq === null ? '–' : f(zs, 2) + ' / ' + f(zb, 2) + ' mm', zreq === null || z === null ? '' : (z >= zreq ? 'is-ok' : 'is-bad')) +
       tile('z rule of thumb, 3d', f(3 * d, 2) + ' mm') + tile('Groove bottom radius, max', f(rMax(D), 2) + ' mm') +
       tile('Retained part chamfer, max', f(0.375 * (b - d), 2) + ' mm') + tile('Retained part radius, max', f(0.5 * (b - d), 2) + ' mm');
