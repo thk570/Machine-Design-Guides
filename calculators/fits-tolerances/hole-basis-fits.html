@@ -204,7 +204,7 @@
     <label>Mode</label>
     <div class="pill-row">
       <button type="button" class="pill" data-mode="custom">Custom</button>
-      <button type="button" class="pill" data-mode="dowel">Dowel (ISO 2388)</button>
+      <button type="button" class="pill" data-mode="dowel">Dowel (ISO 2338)</button>
       <button type="button" class="pill active" data-mode="preferred">Preferred fit</button>
     </div>
 
@@ -316,7 +316,7 @@
           </select>
         </div>
       </div>
-      <p class="note">Dowels are ISO 2388, in m6 or
+      <p class="note">Dowels are ISO 2338, in m6 or
         h8 grade; m6 is the more widely available and the default for new designs. The shaft material list starts with an A1/A2/A4 stainless shortlist here (ISO 3506-1 minimum strengths).</p>
     </div>
 
@@ -538,7 +538,7 @@
 
     <p>Materials for sections 3 and 4 (CTE, temperature limits, E, ν, yield strength) come from the shared library, <code>data/materials.js</code>
       — see the <a href="../materials/material-library.html">Material Library</a> page for per-grade citations.</p>
-    <p>Last updated: 2026-12-03 &middot; Rev 14</p>
+    <p>Last updated: 2026-12-10 &middot; Rev 15</p>
   </div>
 
 </main>
@@ -667,7 +667,7 @@ function deltaCorrection(grade, D){
   return itWidth(D, grade) - itWidth(D, grade - 1);
 }
 
-// Non-H hole letters — needed for dowel mode (ISO 2388 dowel holes are E7/H7/K7/P7) and for
+// Non-H hole letters — needed for dowel mode (ISO 2338 dowel holes are E7/H7/K7/P7) and for
 // Custom mode's full hole-letter freedom. H, the clearance letters (C-G), JS and the
 // interference letters (P,R,S,U) mirror their shaft counterparts exactly (ISO 286-1's Δ
 // correction is 0 for those); K, M and N use the Δ-corrected formula above.
@@ -700,7 +700,7 @@ function holeDeviationExact(letter, grade, D){
 }
 
 // =====================================================================
-// Dowel fits (ISO 2388).
+// Dowel fits (ISO 2338).
 // Dowel grade fixes the shaft (m6 or h8); fit type picks the mating hole class.
 // =====================================================================
 const DOWEL_FITS = {

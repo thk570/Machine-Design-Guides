@@ -7,8 +7,8 @@
 // meant to be a short summary, fully visible, not the page's full feature list. Longer detail belongs
 // on the page itself.
 window.MDG_MANIFEST = {
-  "rev": 39,
-  "updated": "2026-12-08",
+  "rev": 40,
+  "updated": "2026-12-10",
   "categories": [
     {
       "slug": "fits",
@@ -110,7 +110,7 @@ window.MDG_MANIFEST = {
       "description": "Hole-basis fit classes and limit dimensions to ISO 286, plus an interference-fit assembly and press-off force estimate.",
       "tags": ["fit", "tolerance", "ISO 286", "limits", "clearance", "interference", "press fit", "force estimate"],
       "status": "done",
-      "rev": 14
+      "rev": 15
     },
     {
       "id": "iso2768-general-tolerances",
@@ -187,7 +187,7 @@ window.MDG_MANIFEST = {
       "description": "Metric screw reference, M3–M30: head/drive dimensions, thread geometry, tap drills, clearance holes and strengths.",
       "tags": ["fastener", "screw", "bolt", "socket head cap screw", "button head", "countersunk", "low head", "hex head", "flange bolt", "Torx", "hexalobular", "hex key", "property class", "ISO 898", "ISO 3506", "ISO 4762", "ISO 7380", "ISO 10642", "DIN 7984", "ISO 4017", "ISO 4162", "ISO 10664", "clearance hole", "counterbore", "countersink", "tap drill", "fine pitch"],
       "status": "done",
-      "rev": 12
+      "rev": 13
     },
     {
       "id": "din76-thread-undercuts",
@@ -275,7 +275,7 @@ window.MDG_MANIFEST = {
       "description": "SKF bearings d 10–130 mm: deep groove, cylindrical roller, angular contact, four-point and thrust — dimensions, ratings, speeds.",
       "tags": ["bearing", "rolling bearing", "SKF", "deep groove", "cylindrical roller", "angular contact", "four-point contact", "thrust bearing", "load rating", "limiting speed", "abutment", "2RS", "2Z", "COTS"],
       "status": "done",
-      "rev": 9
+      "rev": 10
     },
     {
       "id": "driveshaft-library",
@@ -297,7 +297,7 @@ window.MDG_MANIFEST = {
       "description": "Smalley metric wave springs by housing bore, with load at your installed height range and a linear-range check.",
       "tags": ["wave spring", "Smalley", "bearing preload", "crest-to-crest", "nested", "single turn", "spring rate", "work height", "COTS"],
       "status": "done",
-      "rev": 9
+      "rev": 10
     },
     {
       "id": "retaining-ring-library",
@@ -308,7 +308,7 @@ window.MDG_MANIFEST = {
       "description": "Smalley metric retaining rings by shaft or housing diameter, with thrust capacity, edge margin and groove checks.",
       "tags": ["retaining ring", "circlip", "snap ring", "Spirolox", "Smalley", "DIN 471", "DIN 472", "groove", "thrust load", "COTS"],
       "status": "done",
-      "rev": 1
+      "rev": 3
     },
     {
       "id": "locknut-library",
@@ -319,7 +319,7 @@ window.MDG_MANIFEST = {
       "description": "SKF KM, KMFE and KMT lock nut library, M10–M60, with MB lock washers, shaft-slot size and axial load capacity.",
       "tags": ["lock nut", "locknut", "KM", "KMFE", "KMT", "MB", "lock washer", "SKF", "shaft nut", "bearing retention", "DIN 981", "COTS"],
       "status": "done",
-      "rev": 9
+      "rev": 10
     },
     {
       "id": "shaft-seal-library",
@@ -330,7 +330,7 @@ window.MDG_MANIFEST = {
       "description": "SKF radial shaft seals for 10–60 mm shafts, filtered by size, design, lip material, temperature and lip speed.",
       "tags": ["shaft seal", "radial shaft seal", "rotary seal", "oil seal", "lip seal", "SKF", "HMS5", "HMSA10", "CRW1", "NBR", "FKM", "DIN 3760", "ISO 6194", "COTS"],
       "status": "done",
-      "rev": 8
+      "rev": 9
     },
     {
       "id": "drawing-notes-library",
