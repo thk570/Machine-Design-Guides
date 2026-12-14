@@ -7,8 +7,8 @@
 // meant to be a short summary, fully visible, not the page's full feature list. Longer detail belongs
 // on the page itself.
 window.MDG_MANIFEST = {
-  "rev": 40,
-  "updated": "2026-12-10",
+  "rev": 41,
+  "updated": "2026-12-14",
   "categories": [
     {
       "slug": "fits",
@@ -66,7 +66,7 @@ window.MDG_MANIFEST = {
       "description": "Density, modulus, strength, thermal and electrical properties by material and grade, basis stated — shared by other calculators.",
       "tags": ["materials", "MMPDS", "properties", "density", "elastic modulus", "yield strength", "CTE", "thermal conductivity", "cost", "compare", "insulating", "polymer", "dielectric strength", "steel", "tool steel", "aluminum", "titanium", "copper"],
       "status": "done",
-      "rev": 16
+      "rev": 17
     },
     {
       "id": "supplier-library",

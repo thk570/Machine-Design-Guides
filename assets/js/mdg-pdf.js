@@ -67,6 +67,8 @@
     '.mdg-print-header { display: none; }',
     ':root.mdg-pdf-mode { --mdg-bg: #ffffff; --mdg-surface: #ffffff; --mdg-border: #d0d0cc; --mdg-text: #1c1c1a; --mdg-text-muted: #6b6b64; }',
     'html.mdg-pdf-mode body { background: #ffffff; }',
+    // keep backgrounds (diagram lines, band fills, tints) that browsers drop when printing
+    'html.mdg-pdf-mode, html.mdg-pdf-mode * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }',
     'html.mdg-pdf-mode .mdg-header, html.mdg-pdf-mode .mdg-no-print { display: none !important; }',
     'html.mdg-pdf-mode .mdg-collapsible:not([open]), html.mdg-pdf-mode details[data-mdg-print-open]:not([open]) { display: none !important; }',
     'html.mdg-pdf-mode .mdg-scroll-capped { max-height: none !important; overflow: visible !important; }',
@@ -483,9 +485,12 @@
     var p = page();
     if (rv) rv.textContent = p.rev != null ? ' · Rev ' + p.rev : '';
   }
+  var savedTheme;  // data-theme before PDF mode (undefined = not in PDF mode)
   function enterPdfMode(opts) {
     var condensed = !!(opts && opts.condensed);
     var root = document.documentElement;
+    // light theme while in PDF mode, so printed backgrounds are never dark; restored on exit
+    if (savedTheme === undefined) { savedTheme = root.getAttribute('data-theme'); root.setAttribute('data-theme', 'light'); }
     root.classList.add('mdg-pdf-mode');
     root.classList.toggle('mdg-condensed', condensed);
     markCondensed(condensed);
@@ -507,6 +512,10 @@
   function exitPdfMode() {
     var root = document.documentElement;
     root.classList.remove('mdg-pdf-mode', 'mdg-condensed');
+    if (savedTheme !== undefined) {
+      if (savedTheme === null) root.removeAttribute('data-theme'); else root.setAttribute('data-theme', savedTheme);
+      savedTheme = undefined;
+    }
     markCondensed(false);
     var m = document.querySelector('main');
     if (m) { m.style.maxWidth = ''; m.style.margin = ''; m.style.width = ''; m.style.zoom = ''; }
