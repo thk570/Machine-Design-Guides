@@ -116,6 +116,30 @@
   .mdg-clamp > summary h2 { margin: 0; }
   .mdg-clamp[open] > summary { margin-bottom: 0.75rem; }
   .tbl-wrap { overflow-x: auto; }
+  /* Temperature cases: same grid as the Fits page (Fit at Temperature) */
+  .tgrid { display: grid; grid-template-columns: 4.2rem minmax(0,1.3fr) minmax(0,1fr) 4.4rem minmax(0,1fr) 7.5rem; gap: 0.5rem 0.6rem; align-items: center; }
+  .tgrid .h { font-size: 0.78rem; font-weight: 600; color: var(--mdg-text-muted); }
+  .tgrid .lbl { font-size: 0.85rem; font-weight: 600; display: flex; align-items: center; gap: 0.3rem; white-space: nowrap; }
+  .tgrid .lbl input { width: auto; margin: 0; }
+  .tgrid .off { color: var(--mdg-text-muted); font-weight: 400; }
+  .tgrid input[type=text] { width: 100%; font-family: var(--mdg-font); font-size: 0.9rem; padding: 0.4rem 0.55rem; border: 1px solid var(--input-border); border-radius: 6px; background: var(--input-bg); color: var(--mdg-text); box-sizing: border-box; }
+  .tgrid input:disabled { opacity: 0.45; }
+  .tgrid .h.cp-h { text-align: center; }
+  .cp { display: flex; gap: 0.2rem; justify-content: center; }
+  .cp button { font-family: var(--mdg-font); font-size: 0.95rem; line-height: 1; width: 2rem; padding: 0.35rem 0; border: 1px solid var(--mdg-border); border-radius: 6px; background: var(--mdg-surface); color: var(--mdg-text); cursor: pointer; min-height: 32px; }
+  .cp button:hover:not(:disabled) { border-color: var(--mdg-accent); }
+  .cp button:disabled { opacity: 0.4; cursor: default; }
+  .tgrid .state { font-size: 0.75rem; color: var(--mdg-text-muted); }
+  .tgrid .state.mis { color: var(--poor); font-weight: 600; }
+  @media (max-width: 640px) {
+    .tgrid { grid-template-columns: minmax(0,1fr) 4.4rem minmax(0,1fr); }
+    .tgrid .h { display: none; }
+    .tgrid .nm { grid-column: 2 / -1; }
+    .tgrid .lbl { margin-top: 0.4rem; }
+    .tgrid .state { grid-column: 1 / -1; margin-top: -0.2rem; }
+  }
+  .layer-row { display: flex; gap: 1rem; flex-wrap: wrap; align-items: flex-end; margin-bottom: 0.5rem; }
+  .layer-row .field { min-width: 150px; }
   table.mdg-table tbody#clamp-tbody tr { cursor: pointer; }
   table.mdg-table tbody#clamp-tbody tr:hover td { background: rgba(165,98,59,0.10); }
   /* Save PDF / compact PDF / window.mdg: assets/js/mdg-pdf.js (adds the shared print CSS). Only page-specific
@@ -427,9 +451,64 @@
       (plus prevailing torque for Nyloc and Stover nuts). The per-screw maximum is the preload from section 4; click a row to select n.</p>
   </details>
 
-  <!-- ============ 6. QUICK REFERENCE TABLE ============ -->
+  <!-- ============ 6. PRELOAD CHANGE WITH TEMPERATURE ============ -->
+  <details class="mdg-card mdg-clamp" id="thermal-section" data-mdg-print-open>
+    <summary><h2>6. Preload Change with Temperature</h2></summary>
+    <p class="lib-note">Bolt and clamped-part expansion (CTE) and modulus (E) are read from the shared library (data/materials.js). Starts from the per-screw preload in section 5.</p>
+    <div class="row">
+      <div class="field" style="min-width:260px;">
+        <label for="th-bolt">Bolt / screw material</label>
+        <select id="th-bolt"></select>
+        <div class="field-hint" id="th-bolt-hint"></div>
+      </div>
+      <div class="field">
+        <label for="th-da">Clamped part outer diameter, D<sub>A</sub></label>
+        <div class="input-row"><input type="number" id="th-da" value="40" min="1" step="1"><span class="unit">mm</span></div>
+        <div class="field-hint">Smallest part width around the screw.</div>
+      </div>
+    </div>
+    <div class="layer-row" id="th-layer1">
+      <div class="field" style="min-width:260px;">
+        <label for="th-mat1">Clamped layer 1 (at screw head)</label>
+        <select id="th-mat1"></select>
+      </div>
+      <div class="field">
+        <label for="th-t1">Thickness</label>
+        <div class="input-row"><input type="number" id="th-t1" value="10" min="0.1" step="0.5"><span class="unit">mm</span></div>
+      </div>
+      <div class="field"><button type="button" class="link-btn" id="th-add">+ Add layer 2</button></div>
+    </div>
+    <div class="layer-row" id="th-layer2" style="display:none;">
+      <div class="field" style="min-width:260px;">
+        <label for="th-mat2">Clamped layer 2</label>
+        <select id="th-mat2"></select>
+      </div>
+      <div class="field">
+        <label for="th-t2">Thickness</label>
+        <div class="input-row"><input type="number" id="th-t2" value="10" min="0.1" step="0.5"><span class="unit">mm</span></div>
+      </div>
+      <div class="field"><button type="button" class="link-btn" id="th-remove">&minus; Remove layer 2</button></div>
+    </div>
+    <div class="tgrid" id="th-grid"></div>
+    <p class="note">Assembly is at the ISO 1 reference temperature<sup><a href="#ref15">15</a></sup>. Tick the next case to add it. &rarr; copies screw to clamped parts, &larr; copies clamped parts to screw.</p>
+    <div class="result-grid">
+      <div class="result"><div class="k">Grip length, L</div><div class="v" id="out-th-l">–</div></div>
+      <div class="result"><div class="k">Screw stiffness, k<sub>b</sub></div><div class="v" id="out-th-kb">–</div></div>
+      <div class="result"><div class="k">Clamped stiffness, k<sub>c</sub></div><div class="v" id="out-th-kc">–</div></div>
+      <div class="result"><div class="k">Lowest preload, all cases</div><div class="v" id="out-th-fmin">–</div></div>
+      <div class="result headline"><div class="k">Highest preload, all cases</div><div class="v" id="out-th-fmax">–</div></div>
+    </div>
+    <div id="thermal-alert"></div>
+    <div class="mdg-scroll"><table class="mdg-table">
+      <thead><tr><th>Case</th><th>Screw / clamped (&deg;C)</th><th>&Delta;F / screw (kN)</th><th>Preload / screw (kN)</th><th>% of initial</th><th>% of proof</th></tr></thead>
+      <tbody id="thermal-tbody"></tbody>
+    </table></div>
+    <p class="note" id="thermal-note">&Delta;F&nbsp;=&nbsp;(&Sigma;&alpha;<sub>c</sub>&middot;t&nbsp;&minus;&nbsp;&alpha;<sub>b</sub>&middot;L)&middot;&Delta;T&nbsp;/&nbsp;(1/k<sub>b</sub>&nbsp;+&nbsp;1/k<sub>c</sub>), positive when the clamped parts expand more than the screw; each part is at its own uniform temperature, with room-temperature CTE, E and proof load. k<sub>c</sub> is a simplified VDI 2230 Blatt 1 cone/sleeve estimate<sup><a href="#ref16">16</a>,<a href="#ref17">17</a></sup> summed layer by layer (d<sub>w</sub>&nbsp;=&nbsp;1.5&middot;d, ISO 273 medium hole; through-bolt or tapped-thread coefficients). Embedding, head, thread, insert (PEM, rivnut) and engaged-thread compliance are ignored.</p>
+  </details>
+
+  <!-- ============ 7. QUICK REFERENCE TABLE ============ -->
   <div class="mdg-card">
-    <h2>6. Quick Reference — all sizes</h2>
+    <h2>7. Quick Reference — all sizes</h2>
     <details class="mdg-collapsible">
       <summary><span id="qr-title">All sizes &amp; pitches</span> <span class="hint" id="qr-hint">current selection highlighted</span></summary>
       <div class="mdg-collapsible-body">
@@ -495,9 +574,12 @@
       <li id="ref12">Axial Strength and Mating Screw Recommended Tightening Torque for PEM&reg; Brand Self-clinching Nuts — Metric (updated 10/28/21) — PennEngineering, user-supplied PDF (all PEM mating-screw torques and min. axial strengths, via data/clinch-nuts_pem.js; K&nbsp;=&nbsp;0.20, RT nuts K&nbsp;=&nbsp;0.25).</li>
       <li id="ref13"><a href="https://cdn.standards.iteh.ai/samples/61175/2853a9f105a143848badc377786b7ddf/ISO-2320-2015.pdf" target="_blank" rel="noopener">ISO 2320:2015 (preview)</a> — iteh.ai (clause 8 tables, footnote e: for non-metallic insert prevailing torque nuts the maximum prevailing torque is 50% of the all-metal first-installation value; class 5 values M5–M24 match the all-metal table in ref 14).</li>
       <li id="ref14"><a href="https://www.crestindustrial.com/prevailing-torque-lock-nut-values---metric.html" target="_blank" rel="noopener">Prevailing Torque Lock Nut Values — Metric</a> — crestindustrial.com (all-metal lock nut first-installation max prevailing torque, classes 5/8 and 10/12, M4–M24; waxed-nut K&nbsp;0.10–0.125).</li>
+      <li id="ref15"><a href="https://www.iso.org/standard/80702.html" target="_blank" rel="noopener">ISO 1:2022</a> — iso.org (standard reference temperature, 20&nbsp;&deg;C, for geometrical and dimensional properties; assembly temperature in section 6).</li>
+      <li id="ref16"><a href="https://mechcalc.net/blog/en/methods/vdi2230/vdi2230-05-clamped-parts-resilience-cone/" target="_blank" rel="noopener">VDI 2230 (005): Clamped-Parts Resilience &delta;P and the Cone Model</a> — mechcalc.net (cone angle tan&nbsp;&phi;<sub>D</sub> for through-bolt joints, limiting diameter D<sub>A,Gr</sub>, cone-only &delta;P).</li>
+      <li id="ref17"><a href="https://ssbolts.com/fastener-information-center/torque-connection-design/joint-stiffness-load-distribution/" target="_blank" rel="noopener">Joint Stiffness Calculation: Bolt &amp; Plate Stiffness per VDI 2230</a> — ssbolts.com (tapped-thread joint cone angle and joint coefficient w&nbsp;=&nbsp;2; through-bolt w&nbsp;=&nbsp;1).</li>
     </ol>
 
-    <p>Last updated: 2026-12-03 &middot; Rev 19</p>
+    <p>Last updated: 2026-12-15 &middot; Rev 20</p>
   </div>
 
 </main>
@@ -1123,7 +1205,7 @@ function updateTapped() {
     const limitText = { parent: 'Parent thread', screw: 'Screw', unchecked: 'Not checked' }[r.limit];
     document.getElementById('out-limit').textContent = limitText;
     limitBox.classList.toggle('flag', r.limit !== 'parent');
-    clampCtx = { Fmax: r.F, Fp: r.Fp, K, d: thread.d, Tp: 0 };
+    clampCtx = { Fmax: r.F, Fp: r.Fp, K, d: thread.d, Tp: 0, Fpull: r.P };
 
     if (r.limit === 'screw') {
       const Tparent = K * r.Fparent * thread.d / 1000;
@@ -1191,6 +1273,7 @@ function updateClamp() {
       ' The clamp load tool needs a per-screw preload from the selection above.</div>';
     tbody.innerHTML = '';
     document.getElementById('clamp-n-state').textContent = '';
+    updateThermal(null, (c && c.na) || null);
     return;
   }
   const Fclamp = Math.max(0.1, parseFloat(document.getElementById('clamp-load').value) || 0.1) * 1000;
@@ -1218,6 +1301,7 @@ function updateClamp() {
   }
   if (c.tpMissing) html += '<div class="warn">No prevailing torque listed for this size or class; seating torque shown alone.</div>';
   alertEl.innerHTML = html;
+  updateThermal(r.F, null);
 
   tbody.innerHTML = '';
   for (let i = Math.max(1, nmin - 1); i <= nmin + 5; i++) {
@@ -1237,6 +1321,243 @@ document.getElementById('clamp-n').addEventListener('input', () => {
   updateClamp();
 });
 document.getElementById('clamp-use-min').addEventListener('click', () => { clampUserN = null; updateClamp(); });
+
+// ================= PRELOAD CHANGE WITH TEMPERATURE (section 6) =================
+// Simplified VDI 2230 Blatt 1 joint model: bolt compliance L/(E·As); clamped parts as a cone (or cone + sleeve)
+// of pressure around the screw. Thermal mismatch dF = (Σα_c·t − α_b·L)·dT / (δ_b + δ_c).
+const TH_BOLT_TYPES = ['steel-carbon-alloy', 'stainless-steel', 'titanium', 'aluminum'];
+let thLayer2 = false, thBoltUser = false;
+// Library has no ISO 898 grade; nearest medium-carbon (≤8.8) / alloy (≥9.8) QT steel. A4-80 has no CTE in the library.
+const TH_BOLT_DEFAULT = { '4.6': 'steel-1045-qt', '5.6': 'steel-1045-qt', '8.8': 'steel-1045-qt', '9.8': 'steel-4140-qt-ht150',
+  '10.9': 'steel-4140-qt-ht150', '12.9': 'steel-4140-qt-ht150', 'A2-70': 'ss-a2-70', 'A4-80': 'ss-a2-70' };
+function thGrades(types) {
+  if (!materialsReady()) return [];
+  return window.MDG_MATERIALS.grades.filter(g => (!types || types.includes(g.type)) && typeof g.cte_um_per_mK === 'number' && typeof g.E_GPa === 'number');
+}
+function thFillSelect(sel, types, selectedId) {
+  sel.innerHTML = '';
+  window.MDG_MATERIALS.types.filter(t => !types || types.includes(t.slug)).sort((a, b) => NAT(a.title, b.title)).forEach(t => {
+    const gs = thGrades([t.slug]).map(g => ({ g, label: `${g.grade} (${g.condition})` })).sort((a, b) => NAT(a.label, b.label));
+    if (!gs.length) return;
+    const grp = document.createElement('optgroup'); grp.label = t.title;
+    gs.forEach(({ g, label }) => {
+      const o = document.createElement('option'); o.value = g.id; o.textContent = label;
+      if (g.id === selectedId) o.selected = true;
+      grp.appendChild(o);
+    });
+    sel.appendChild(grp);
+  });
+}
+function thGrade(id) { return window.MDG_MATERIALS.grades.find(g => g.id === id) || null; }
+// Compliance of the clamped parts (mm/N): E in MPa, lengths in mm.
+// Clamped-part compliance (mm/N) by summing each layer's own cone/sleeve integral (layer 1 at the screw head).
+// VDI 2230 deformation body: diameter D(u) = d_w + 2·u·tanφ, u = distance from a loaded face, capped at D_A (sleeve).
+// Through-bolt (w = 1): two cones meeting at mid-grip, u = min(z, L−z). Tapped thread (w = 2): one cone from the head, u = z.
+// Cone segment D1→D2: (1/(π·E·d_h·tanφ))·ln[(D2−d_h)(D1+d_h)/((D2+d_h)(D1−d_h))]; sleeve of height h: 4h/(π·E·(D_A²−d_h²)).
+function thClampCompliance(layers, dw, dh, DA, tapped) {
+  if (!(DA > dh)) return null;
+  const L = layers.reduce((a, l) => a + l.t, 0);
+  let tp = 0, uc = 0;
+  if (DA > dw) {
+    const y = DA / dw, beta = L / dw;
+    tp = tapped ? 0.348 + 0.013 * Math.log(beta) + 0.193 * Math.log(y)
+                : 0.362 + 0.032 * Math.log(beta / 2) + 0.153 * Math.log(y);   // tanφ_D, VDI 2230 Blatt 1
+    if (!(tp > 0)) return null;
+    uc = (DA - dw) / (2 * tp);                                                  // depth at which the cone reaches D_A
+  }
+  const seg = (a, b, E) => {                                                    // compliance of u in [a, b], a ≤ b
+    if (b <= a) return 0;
+    let r = 0;
+    const cb = Math.min(b, uc);
+    if (tp > 0 && a < cb) {
+      const D1 = dw + 2 * a * tp, D2 = dw + 2 * cb * tp;
+      r += Math.log(((D2 - dh) * (D1 + dh)) / ((D2 + dh) * (D1 - dh))) / (Math.PI * E * dh * tp);
+    }
+    const sa = Math.max(a, uc);
+    if (b > sa) r += 4 * (b - sa) / (Math.PI * E * (DA * DA - dh * dh));
+    return r;
+  };
+  let z = 0, delta = 0;
+  layers.forEach(l => {
+    const z0 = z, z1 = z + l.t; z = z1;
+    if (tapped) { delta += seg(z0, z1, l.E); return; }
+    const m = L / 2;
+    if (z1 <= m) delta += seg(z0, z1, l.E);                                     // head-side cone
+    else if (z0 >= m) delta += seg(L - z1, L - z0, l.E);                        // nut-side cone (mirror)
+    else delta += seg(z0, m, l.E) + seg(L - z1, m, l.E);                          // layer straddles mid-grip: both halves
+  });
+  return delta;
+}
+function thActiveJoint() {
+  const bolted = jointType === 'bolted';
+  return { th: bolted ? selectedThread(bSizeSel, bPitchSel) : selectedThread(tSizeSel, tPitchSel),
+           classKey: bolted ? pclassSel.value : document.getElementById('pclass-t').value };
+}
+function syncThermalBoltDefault() {
+  if (!materialsReady() || thBoltUser) return;
+  const { classKey } = thActiveJoint();
+  let id = TH_BOLT_DEFAULT[classKey];
+  if (classKey === 'Al-2024-T4') { const g = thGrades(['aluminum']).find(x => x.id.startsWith('al-2024')); id = g ? g.id : null; }
+  const sel = document.getElementById('th-bolt');
+  if (id && [...sel.options].some(o => o.value === id)) sel.value = id;
+  document.getElementById('th-bolt-hint').textContent = classKey === 'A4-80'
+    ? 'A4-80 has no CTE in the library; A2-70 used by default.' : 'Default follows the property class; change if needed.';
+}
+// Temperature cases, same pattern as the Fits page: fixed reference row (ISO 1, 20 °C), T1 always on,
+// one trailing unticked row adds the next case; unticking a case with a later ticked one removes it.
+const TH_T_REF = 20;
+const thCases = [{ n: 1, on: true, name: '', b: -40, c: -40 }, { n: 2, on: false, name: '', b: 85, c: 85 }];
+const thGridEl = document.getElementById('th-grid');
+const thEsc = v => String(v).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+const thT = v => (v < 0 ? '−' : '') + Math.abs(v);
+function renderThGrid() {
+  let html = `<div class="h">Case</div><div class="h">Name</div><div class="h">Screw</div><div class="h cp-h">Copy</div><div class="h">Clamped</div><div class="h">State</div>
+    <div class="lbl">Ref</div>
+    <div><input type="text" value="Assembly (ISO 1)" readonly disabled aria-label="Reference case name"></div>
+    <div class="input-row"><input type="number" value="${TH_T_REF}" readonly disabled aria-label="Screw reference temperature"><span class="unit">&deg;C</span></div>
+    <div class="cp"></div>
+    <div class="input-row"><input type="number" value="${TH_T_REF}" readonly disabled aria-label="Clamped parts reference temperature"><span class="unit">&deg;C</span></div>
+    <div class="state"></div>`;
+  thCases.forEach((c, i) => {
+    const dis = c.on ? '' : 'disabled';
+    const lbl = i === 0 ? `T${c.n}` : `<input type="checkbox" data-tick="${i}" ${c.on ? 'checked' : ''} aria-label="Include case T${c.n}"><span class="${c.on ? '' : 'off'}">T${c.n}</span>`;
+    html += `<div class="lbl">${lbl}</div>
+      <div><input type="text" maxlength="50" placeholder="Name" value="${thEsc(c.name)}" data-f="name" data-i="${i}" ${dis} aria-label="Case T${c.n} name"></div>
+      <div class="input-row"><input type="number" step="1" value="${isNaN(c.b) ? '' : c.b}" data-f="b" data-i="${i}" ${dis} aria-label="Screw temperature T${c.n}"><span class="unit">&deg;C</span></div>
+      <div class="cp"><button type="button" data-i="${i}" data-d="bc" title="Copy screw temperature to clamped parts" aria-label="Copy screw temperature to clamped parts" ${dis}>&rarr;</button><button type="button" data-i="${i}" data-d="cb" title="Copy clamped-part temperature to screw" aria-label="Copy clamped-part temperature to screw" ${dis}>&larr;</button></div>
+      <div class="input-row"><input type="number" step="1" value="${isNaN(c.c) ? '' : c.c}" data-f="c" data-i="${i}" ${dis} aria-label="Clamped parts temperature T${c.n}"><span class="unit">&deg;C</span></div>
+      <div class="state" id="th-state${i}"></div>`;
+  });
+  thGridEl.innerHTML = html;
+}
+thGridEl.addEventListener('change', e => {
+  const t = e.target.closest('input[data-tick]'); if (!t) return;
+  const i = +t.dataset.tick; thCases[i].on = t.checked;
+  if (!t.checked && thCases.slice(i + 1).some(c => c.on)) thCases.splice(i, 1);
+  while (thCases.length > 2 && !thCases[thCases.length - 1].on && !thCases[thCases.length - 2].on) thCases.pop();
+  thCases.forEach((c, k) => c.n = k + 1);
+  const last = thCases[thCases.length - 1];
+  if (last.on) thCases.push({ n: last.n + 1, on: false, name: '', b: last.b, c: last.c });
+  renderThGrid(); updateAll();
+});
+thGridEl.addEventListener('input', e => {
+  const f = e.target.dataset.f; if (!f) return;
+  const c = thCases[+e.target.dataset.i];
+  c[f] = f === 'name' ? e.target.value : (e.target.value === '' ? NaN : parseFloat(e.target.value));
+  updateAll();
+});
+thGridEl.addEventListener('click', e => {
+  const b = e.target.closest('button[data-d]'); if (!b) return;
+  const i = +b.dataset.i, c = thCases[i];
+  if (b.dataset.d === 'bc') c.c = c.b; else c.b = c.c;
+  thGridEl.querySelectorAll(`input[data-i="${i}"]`).forEach(inp => {
+    if (inp.dataset.f === 'b') inp.value = isNaN(c.b) ? '' : c.b;
+    if (inp.dataset.f === 'c') inp.value = isNaN(c.c) ? '' : c.c;
+  });
+  updateAll();
+});
+renderThGrid();
+function updateThermal(F0, naMsg) {
+  const outIds = ['out-th-l', 'out-th-kb', 'out-th-kc', 'out-th-fmin', 'out-th-fmax'];
+  const alertEl = document.getElementById('thermal-alert'), tbody = document.getElementById('thermal-tbody');
+  const blank = msg => {
+    outIds.forEach(id => document.getElementById(id).textContent = '–'); tbody.innerHTML = '';
+    thGridEl.querySelectorAll('.state[id]').forEach(el => { el.textContent = ''; });
+    alertEl.innerHTML = msg ? `<div class="warn">${msg}</div>` : '';
+  };
+  if (!materialsReady()) { blank('data/materials.js not loaded.'); return; }
+  syncThermalBoltDefault();
+  if (F0 === null || !(F0 > 0)) { blank((naMsg ? naMsg + ' ' : '') + 'No preload available from section 5 for this selection.'); return; }
+
+  const num = (id, dflt) => { const v = parseFloat(document.getElementById(id).value); return isFinite(v) ? v : dflt; };
+  const { th, classKey } = thActiveJoint();
+  const d = th.d, As = stressArea(d, th.p);
+  const bolt = thGrade(document.getElementById('th-bolt').value);
+  const layers = [{ g: thGrade(document.getElementById('th-mat1').value), t: Math.max(0.1, num('th-t1', 0)) }];
+  if (thLayer2) layers.push({ g: thGrade(document.getElementById('th-mat2').value), t: Math.max(0.1, num('th-t2', 0)) });
+  if (!bolt || layers.some(l => !l.g)) { blank('Select a material for each part.'); return; }
+
+  const L = layers.reduce((a, l) => a + l.t, 0);
+  const dw = 1.5 * d;
+  const clr = window.MDG_FASTENERS && window.MDG_FASTENERS.clearance && window.MDG_FASTENERS.clearance.values[th.sizeKey];
+  const dh = clr ? clr[1] : 1.1 * d;
+  const DA = Math.max(0, num('th-da', 0));
+  const db = L / (bolt.E_GPa * 1000 * As);
+  const dc = thClampCompliance(layers.map(l => ({ t: l.t, E: l.g.E_GPa * 1000 })), dw, dh, DA, jointType === 'tapped');
+  if (dc === null) { blank(`Clamped outer diameter must exceed the clearance hole (${fmt(dh, 1)}&nbsp;mm).`); return; }
+  const kb = 1 / db, kc = 1 / dc;                                                    // N/mm
+  const active = thCases.filter(c => c.on && isFinite(c.b) && isFinite(c.c));
+  const res = [{ name: 'Assembly (ISO 1)', b: TH_T_REF, c: TH_T_REF, dF: 0, F: F0 }].concat(active.map(c => {
+    const mis = layers.reduce((a, l) => a + l.g.cte_um_per_mK * 1e-6 * l.t, 0) * (c.c - TH_T_REF) - bolt.cte_um_per_mK * 1e-6 * L * (c.b - TH_T_REF);
+    const dFfree = mis / (db + dc), dF = Math.max(-F0, dFfree);                    // preload cannot go below zero
+    return { name: `T${c.n}` + (c.name ? ' · ' + thEsc(c.name) : ''), b: c.b, c: c.c, dF, F: F0 + dFfree, c0: c };
+  }));
+  const Fp = (clampCtx && clampCtx.Fp) || null;
+  const Fpull = (jointType === 'tapped' && clampCtx && clampCtx.Fpull) || null;   // parent-thread pull-out load, N
+
+  document.getElementById('out-th-l').textContent = `${fmt(L, 1)} mm`;
+  document.getElementById('out-th-kb').textContent = `${fmt(kb / 1000, 0)} kN/mm`;
+  document.getElementById('out-th-kc').textContent = `${fmt(kc / 1000, 0)} kN/mm`;
+  const fk = F => `${fmt(Math.max(0, F) / 1000, 2)} kN`;
+  const Fs = res.map(r => r.F);
+  document.getElementById('out-th-fmin').textContent = fk(Math.min(...Fs));
+  document.getElementById('out-th-fmax').textContent = fk(Math.max(...Fs));
+
+  tbody.innerHTML = '';
+  res.forEach(r => {
+    const tr = document.createElement('tr');
+    const pct = Fp ? `${fmt(Math.max(0, r.F) / Fp * 100, 0)}` : 'n/a';
+    tr.innerHTML = `<td>${r.name}</td><td>${thT(r.b)} / ${thT(r.c)}</td><td>${r.dF >= 0 ? '+' : '&minus;'}${fmt(Math.abs(r.dF) / 1000, 2)}</td>` +
+      `<td>${fmt(Math.max(0, r.F) / 1000, 2)}</td><td>${fmt(Math.max(0, r.F) / F0 * 100, 0)}</td><td>${pct}</td>`;
+    tbody.appendChild(tr);
+  });
+  thCases.forEach((c, i) => {
+    const el = document.getElementById('th-state' + i); if (!el) return;
+    const r = res.find(x => x.c0 === c);
+    let txt = '', cls = 'state';
+    if (c.on && r) {
+      if (r.F <= 0) { txt = 'Preload lost'; cls += ' mis'; }
+      else if (Fp && r.F > Fp) { txt = 'Over proof'; cls += ' mis'; }
+      else if (Fpull && r.F > Fpull) { txt = 'Over pull-out'; cls += ' mis'; }
+      else txt = `${r.dF >= 0 ? '+' : '−'}${fmt(Math.abs(r.dF) / 1000, 2)} kN`;
+    }
+    el.className = cls; el.textContent = txt;
+  });
+
+  let html = '';
+  const lost = res.filter(r => r.F <= 0);
+  if (lost.length) html += `<div class="warn"><strong>Joint loses preload</strong> in ${lost.map(r => r.name).join(', ')}: ` +
+    'the clamped parts shrink away from the screw and clamp load falls to zero. Increase the initial preload, use a screw material closer in CTE to the clamped parts, or shorten the grip.</div>';
+  if (Fp) {
+    const over = res.filter(r => r.F > Fp);
+    if (over.length) html += `<div class="warn"><strong>Preload exceeds proof load</strong> in ${over.map(r => r.name).join(', ')} ` +
+      `(${fmt(Math.max(...over.map(r => r.F)) / Fp * 100, 0)}% of proof): the screw may yield and lose preload on cooling. Lower the assembly preload.</div>`;
+  }
+  if (Fpull) {
+    const strip = res.filter(r => r.F > Fpull);
+    if (strip.length) html += `<div class="warn"><strong>Preload exceeds the parent-thread pull-out load (${fmt(Fpull / 1000, 2)}&nbsp;kN)</strong> in ${strip.map(r => r.name).join(', ')}: ` +
+      'the tapped thread may strip. Lower the assembly preload or increase thread engagement.</div>';
+  }
+  if (classKey === 'Al-2024-T4' && !bolt.id.startsWith('al-2024')) html += '<div class="warn">Aluminium PEM class selected; check the bolt material above.</div>';
+  alertEl.innerHTML = html;
+}
+function thSetLayer2(on) {
+  thLayer2 = on;
+  document.getElementById('th-layer2').style.display = on ? '' : 'none';
+  document.getElementById('th-add').style.visibility = on ? 'hidden' : 'visible';
+  updateAll();
+}
+document.getElementById('th-add').addEventListener('click', () => thSetLayer2(true));
+document.getElementById('th-remove').addEventListener('click', () => thSetLayer2(false));
+document.getElementById('th-bolt').addEventListener('change', () => { thBoltUser = true; updateAll(); });
+['th-mat1', 'th-mat2'].forEach(id => document.getElementById(id).addEventListener('change', updateAll));
+['th-t1', 'th-t2', 'th-da'].forEach(id => document.getElementById(id).addEventListener('input', updateAll));
+function buildThermalOptions() {
+  if (!materialsReady()) return;
+  thFillSelect(document.getElementById('th-bolt'), TH_BOLT_TYPES, 'steel-1045-qt');
+  thFillSelect(document.getElementById('th-mat1'), null, 'al-6061-t6');
+  thFillSelect(document.getElementById('th-mat2'), null, 'steel-s355j2');
+}
 
 // ---------- shared update ----------
 function updateAll() {
@@ -1271,6 +1592,21 @@ renderJointPills();
 renderFrictionPills();
 renderEdgePills();
 buildMaterialOptions();
+buildThermalOptions();
+// Hand-off from the Fastener Library: ?size=M8&class=8.8 (coarse pitch, both joint panels). Invalid values are ignored.
+(function () {
+  const q = new URLSearchParams(window.location.search);
+  const size = q.get('size'), cls = q.get('class');
+  if (size && THREAD[size]) {
+    bSizeSel.value = size; tSizeSel.value = size;
+    populatePitch(bPitchSel, size, 'coarse'); populatePitch(tPitchSel, size, 'coarse');
+  }
+  if (cls && cls !== 'Al-2024-T4' && CLASSES[cls]) {
+    [pclassSel, document.getElementById('pclass-t')].forEach(sel => {
+      if ([...sel.options].some(o => o.value === cls)) sel.value = cls;
+    });
+  }
+})();
 clampEdgeDist();
 document.getElementById('limit-note').style.display = 'none';
 updateAll();

@@ -7,8 +7,8 @@
 // meant to be a short summary, fully visible, not the page's full feature list. Longer detail belongs
 // on the page itself.
 window.MDG_MANIFEST = {
-  "rev": 41,
-  "updated": "2026-12-14",
+  "rev": 42,
+  "updated": "2026-12-15",
   "categories": [
     {
       "slug": "fits",
@@ -174,9 +174,9 @@ window.MDG_MANIFEST = {
       "path": "calculators/fasteners/screw-torque.html",
       "standard": "ISO 898-1 / ISO 3506-1 / NASA/TM-2017-219475 / PEM data",
       "description": "Tightening torque for bolted, PEM clinch-nut and tapped-hole joints, plus clamp load design for the number of screws.",
-      "tags": ["screw", "bolt", "torque", "preload", "ISO 898", "ISO 3506", "nyloc", "rivnut", "self-clinching nut", "PEM", "clinch nut", "pullout", "thread stripping", "NASA", "fine pitch", "Stover", "prevailing torque", "all-metal lock nut", "clamp load"],
+      "tags": ["screw", "bolt", "torque", "preload", "ISO 898", "ISO 3506", "nyloc", "rivnut", "self-clinching nut", "PEM", "clinch nut", "pullout", "thread stripping", "NASA", "fine pitch", "Stover", "prevailing torque", "all-metal lock nut", "clamp load", "thermal expansion", "preload loss", "CTE", "temperature"],
       "status": "done",
-      "rev": 19
+      "rev": 20
     },
     {
       "id": "fastener-library",
