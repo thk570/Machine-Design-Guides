@@ -81,7 +81,7 @@ window.MDG_MATERIALS = {
     { "slug": "steel-carbon-alloy", "title": "Steel (Carbon & Alloy)" },
     { "slug": "stainless-steel", "title": "Stainless Steel" },
     { "slug": "tool-steel", "title": "Tool Steels" },
-    { "slug": "aluminum", "title": "Aluminum Alloys" },
+    { "slug": "aluminum", "title": "Aluminium Alloys" },
     { "slug": "magnesium", "title": "Magnesium Alloys" },
     { "slug": "titanium", "title": "Titanium Alloys" },
     { "slug": "copper-alloy", "title": "Copper Alloys" },
