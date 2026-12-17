@@ -67,6 +67,10 @@
 // caveats for the property set. The Creepage & Clearance calculator's substrate-material lookup filters
 // this library to grades with `cti_group` set, rather than hard-coding its own material list, the same
 // way the Busbar calculator filters on `conductivity_pct_IACS`.
+// Temperature-dependent CTE (optional, `cte_mean_vs_T`, metals only, added 2026-12-15): {points: [[T_C, alpha], ...], est, basis, note, ref}.
+// Each point is the MEAN linear CTE (µm/m·K) between 20 °C and T_C (ASTM E228 style), ascending in T_C; `est` lists T_C values the source
+// itself marks as estimated. Present only where a cited source gives at least two temperatures; the single `cte_um_per_mK` stays as the
+// constant fallback. The Thermal Expansion page reads it and holds the nearest end value outside the tabulated span.
 // Elastomers (O-ring compounds) sit in their own `elastomers` array with `elastomerTypes`, not in `grades`, so
 // pages that list every grade for structural use (Fits, Keyways, Screw Torques, Thermal Expansion) don't offer
 // them. Read by the Material Library and O-ring pages. Each carries a typical `cte_um_per_mK` (Parker, ASTM E831)
@@ -678,6 +682,12 @@ window.MDG_MATERIALS = {
       "hardness_note": "Estimate, converted from the UTS (ASTM E140).",
       "spline": {"class": "Steel, 160–200 HB", "shear_MPa": 137.8949, "comp_straight_MPa": 10.3421, "comp_crowned_MPa": 41.3685, "tensile_MPa": 151.6844},
       "cte_um_per_mK": 12.2,
+      "cte_mean_vs_T": {
+          "points": [[100, 12.4], [200, 13.3], [300, 13.8], [400, 13.9]],
+          "basis": "MMPDS-14 Fig. 2.3.1.0(b), AISI 4130 and 4340 (mean from 70 °F), read off the curves",
+          "note": "Read off the curve, about ±0.2. The 4130 and 4340 curves agree up to about 315 °C, then 4130 rises slightly higher.",
+          "ref": {"label": "Metallic Materials Properties Development and Standardization (MMPDS-14), 1 July 2019, Fig. 2.3.1.0(b) (AISI 4130 and 4340)"}
+        },
       "k_W_per_mK": 42.7,
       "melting_C": [1420, 1460],
       "typical": ["cte_um_per_mK", "k_W_per_mK", "melting_C"],
@@ -707,6 +717,12 @@ window.MDG_MATERIALS = {
       "hardness_HB": [197, 197],
       "spline": {"class": "Steel, 160–200 HB", "shear_MPa": 137.8949, "comp_straight_MPa": 10.3421, "comp_crowned_MPa": 41.3685, "tensile_MPa": 151.6844},
       "cte_um_per_mK": 12.2,
+      "cte_mean_vs_T": {
+          "points": [[100, 12.4], [200, 13.3], [300, 13.8], [400, 13.9]],
+          "basis": "MMPDS-14 Fig. 2.3.1.0(b), AISI 4130 and 4340 (mean from 70 °F), read off the curves",
+          "note": "Read off the curve, about ±0.2. The 4130 and 4340 curves agree up to about 315 °C, then 4130 rises slightly higher.",
+          "ref": {"label": "Metallic Materials Properties Development and Standardization (MMPDS-14), 1 July 2019, Fig. 2.3.1.0(b) (AISI 4130 and 4340)"}
+        },
       "k_W_per_mK": 42.7,
       "melting_C": [1420, 1460],
       "cost_band": 1,
@@ -737,6 +753,12 @@ window.MDG_MATERIALS = {
       "hardness_note": "Estimate, converted from the UTS (ASTM E140).",
       "spline": {"class": "Steel, 230–260 HB", "shear_MPa": 206.8423, "comp_straight_MPa": 13.7895, "comp_crowned_MPa": 55.1580, "tensile_MPa": 220.6318},
       "cte_um_per_mK": 12.2,
+      "cte_mean_vs_T": {
+          "points": [[100, 12.4], [200, 13.3], [300, 13.8], [400, 13.9]],
+          "basis": "MMPDS-14 Fig. 2.3.1.0(b), AISI 4130 and 4340 (mean from 70 °F), read off the curves",
+          "note": "Read off the curve, about ±0.2. The 4130 and 4340 curves agree up to about 315 °C, then 4130 rises slightly higher.",
+          "ref": {"label": "Metallic Materials Properties Development and Standardization (MMPDS-14), 1 July 2019, Fig. 2.3.1.0(b) (AISI 4130 and 4340)"}
+        },
       "k_W_per_mK": 42.7,
       "melting_C": [1420, 1460],
       "typical": ["cte_um_per_mK", "k_W_per_mK", "melting_C"],
@@ -769,6 +791,12 @@ window.MDG_MATERIALS = {
       "hardness_note": "Estimate, converted from the UTS (ASTM E140).",
       "spline": {"class": "Steel, 302–351 HB (33–38 HRC)", "shear_MPa": 275.7898, "comp_straight_MPa": 20.6842, "comp_crowned_MPa": 82.7369, "tensile_MPa": 310.2635},
       "cte_um_per_mK": 12.2,
+      "cte_mean_vs_T": {
+          "points": [[100, 12.4], [200, 13.3], [300, 13.8], [400, 13.9]],
+          "basis": "MMPDS-14 Fig. 2.3.1.0(b), AISI 4130 and 4340 (mean from 70 °F), read off the curves",
+          "note": "Read off the curve, about ±0.2. The 4130 and 4340 curves agree up to about 315 °C, then 4130 rises slightly higher.",
+          "ref": {"label": "Metallic Materials Properties Development and Standardization (MMPDS-14), 1 July 2019, Fig. 2.3.1.0(b) (AISI 4130 and 4340)"}
+        },
       "k_W_per_mK": 42.7,
       "melting_C": [1420, 1460],
       "typical": ["cte_um_per_mK", "k_W_per_mK", "melting_C"],
@@ -862,6 +890,12 @@ window.MDG_MATERIALS = {
       "hardness_HB": [363, 363],
       "spline": {"class": "Steel, 302–351 HB (33–38 HRC)", "shear_MPa": 275.7898, "comp_straight_MPa": 20.6842, "comp_crowned_MPa": 82.7369, "tensile_MPa": 310.2635},
       "cte_um_per_mK": 12.3,
+      "cte_mean_vs_T": {
+          "points": [[100, 12.4], [200, 13.3], [300, 13.8], [400, 13.9]],
+          "basis": "MMPDS-14 Fig. 2.3.1.0(b), AISI 4130 and 4340 (mean from 70 °F), read off the curves",
+          "note": "Read off the curve, about ±0.2. The 4130 and 4340 curves agree up to about 315 °C, then 4130 rises slightly higher.",
+          "ref": {"label": "Metallic Materials Properties Development and Standardization (MMPDS-14), 1 July 2019, Fig. 2.3.1.0(b) (AISI 4130 and 4340)"}
+        },
       "k_W_per_mK": 44.5,
       "melting_C": [1420, 1460],
       "cost_band": 1,
@@ -892,6 +926,12 @@ window.MDG_MATERIALS = {
       "hardness_note": "Estimate, converted from the UTS (ASTM E140).",
       "spline": {"class": "Steel, 302–351 HB (33–38 HRC)", "shear_MPa": 275.7898, "comp_straight_MPa": 20.6842, "comp_crowned_MPa": 82.7369, "tensile_MPa": 310.2635},
       "cte_um_per_mK": 12.3,
+      "cte_mean_vs_T": {
+          "points": [[100, 12.4], [200, 13.3], [300, 13.8], [400, 13.9]],
+          "basis": "MMPDS-14 Fig. 2.3.1.0(b), AISI 4130 and 4340 (mean from 70 °F), read off the curves",
+          "note": "Read off the curve, about ±0.2. The 4130 and 4340 curves agree up to about 315 °C, then 4130 rises slightly higher.",
+          "ref": {"label": "Metallic Materials Properties Development and Standardization (MMPDS-14), 1 July 2019, Fig. 2.3.1.0(b) (AISI 4130 and 4340)"}
+        },
       "k_W_per_mK": 44.5,
       "melting_C": [1420, 1460],
       "typical": ["cte_um_per_mK", "k_W_per_mK", "melting_C"],
@@ -924,6 +964,12 @@ window.MDG_MATERIALS = {
       "hardness_note": "Estimate, converted from the UTS (ASTM E140).",
       "spline": {"class": "Through-hardened steel (aircraft quality), 42–46 HRC", "shear_MPa": 310.2635, "comp_straight_MPa": null, "comp_crowned_MPa": null, "tensile_MPa": 344.7372},
       "cte_um_per_mK": 12.3,
+      "cte_mean_vs_T": {
+          "points": [[100, 12.4], [200, 13.3], [300, 13.8], [400, 13.9]],
+          "basis": "MMPDS-14 Fig. 2.3.1.0(b), AISI 4130 and 4340 (mean from 70 °F), read off the curves",
+          "note": "Read off the curve, about ±0.2. The 4130 and 4340 curves agree up to about 315 °C, then 4130 rises slightly higher.",
+          "ref": {"label": "Metallic Materials Properties Development and Standardization (MMPDS-14), 1 July 2019, Fig. 2.3.1.0(b) (AISI 4130 and 4340)"}
+        },
       "k_W_per_mK": 44.5,
       "melting_C": [1420, 1460],
       "typical": ["cte_um_per_mK", "k_W_per_mK", "melting_C"],
@@ -955,6 +1001,12 @@ window.MDG_MATERIALS = {
       "hardness_est": true,
       "hardness_note": "Estimate, converted from the UTS (ASTM E140).",
       "cte_um_per_mK": 12.3,
+      "cte_mean_vs_T": {
+          "points": [[100, 12.4], [200, 13.3], [300, 13.8], [400, 13.9]],
+          "basis": "MMPDS-14 Fig. 2.3.1.0(b), AISI 4130 and 4340 (mean from 70 °F), read off the curves",
+          "note": "Read off the curve, about ±0.2. The 4130 and 4340 curves agree up to about 315 °C, then 4130 rises slightly higher.",
+          "ref": {"label": "Metallic Materials Properties Development and Standardization (MMPDS-14), 1 July 2019, Fig. 2.3.1.0(b) (AISI 4130 and 4340)"}
+        },
       "k_W_per_mK": 44.5,
       "melting_C": [1420, 1460],
       "typical": ["cte_um_per_mK", "k_W_per_mK", "melting_C"],
@@ -1357,6 +1409,12 @@ window.MDG_MATERIALS = {
       "hardness_HRC": [40, 47],
       "hardness_note": "AMS 5643 range.",
       "cte_um_per_mK": 11.3,
+      "cte_mean_vs_T": {
+          "points": [[100, 10.7], [200, 11.0], [300, 11.25], [427, 11.6]],
+          "basis": "MMPDS-14 Fig. 2.6.9.0(b), 17-4PH H900 (mean from 70 °F), read off the curve",
+          "note": "Read off the curve, about ±0.2.",
+          "ref": {"label": "Metallic Materials Properties Development and Standardization (MMPDS-14), 1 July 2019, Fig. 2.6.9.0(b) (17-4PH); cross-check: Marcegaglia Fagersta 1.4542 data sheet"}
+        },
       "k_W_per_mK": 18.3,
       "melting_C": [1404, 1440],
       "cost_band": 3,
@@ -1387,6 +1445,12 @@ window.MDG_MATERIALS = {
       "hardness_HRC": [34, 42],
       "hardness_note": "AMS 5643 range.",
       "cte_um_per_mK": 11.3,
+      "cte_mean_vs_T": {
+          "points": [[100, 11.3], [200, 11.7], [300, 11.9], [427, 12.2]],
+          "basis": "MMPDS-14 Fig. 2.6.9.0(b), H1075 curve used for H1025 (MMPDS has no H1025 curve)",
+          "note": "H1025 is not in MMPDS. H1075 (nearest) is used, so treat it as approximate, about ±0.3 or more.",
+          "ref": {"label": "Metallic Materials Properties Development and Standardization (MMPDS-14), 1 July 2019, Fig. 2.6.9.0(b) (17-4PH)"}
+        },
       "k_W_per_mK": 18.3,
       "melting_C": [1404, 1440],
       "typical": ["density_kg_m3", "cte_um_per_mK", "k_W_per_mK", "melting_C"],
@@ -1417,6 +1481,12 @@ window.MDG_MATERIALS = {
       "hardness_HRC": [28, 37],
       "hardness_note": "AMS 5643 range.",
       "cte_um_per_mK": 11.3,
+      "cte_mean_vs_T": {
+          "points": [[100, 11.9], [200, 12.5], [300, 12.8], [482, 13.2]],
+          "basis": "MMPDS-14 Fig. 2.6.9.0(b), 17-4PH H1150 (mean from 70 °F), read off the curve",
+          "note": "Read off the curve, about ±0.2.",
+          "ref": {"label": "Metallic Materials Properties Development and Standardization (MMPDS-14), 1 July 2019, Fig. 2.6.9.0(b) (17-4PH)"}
+        },
       "k_W_per_mK": 18.3,
       "melting_C": [1404, 1440],
       "typical": ["cte_um_per_mK", "k_W_per_mK", "melting_C"],
@@ -1601,6 +1671,12 @@ window.MDG_MATERIALS = {
       "hardness_HB": [123, 123],
       "hardness_note": "Source converts it from 70 HRB.",
       "cte_um_per_mK": 17.3,
+      "cte_mean_vs_T": {
+          "points": [[100, 16.0], [200, 16.5], [300, 17.0], [400, 17.5], [500, 18.0]],
+          "basis": "EN 1.4301 mill data sheet (thyssenkrupp and Marcegaglia Fagersta list the same values)",
+          "note": "Mill values for 1.4301. The library's single value (17.3) is close to the 300 °C mean. MMPDS-14 Fig. 2.7.1.0(b) (AISI 301) reads 16.2 / 16.9 / 17.5 / 18.2 / 18.5 at 100 to 500 °C.",
+          "ref": {"label": "Swiss Steel Group — Datenblatt 4301 (1.4301) data sheet; cross-check Metallic Materials Properties Development and Standardization (MMPDS-14), 1 July 2019, Fig. 2.7.1.0(b)", "url": "https://www.swisssteel-group.com/content-media/documents/Data-Sheets/Stainless-Steel/Datenblatt_4301_UK.pdf"}
+        },
       "k_W_per_mK": 16.2,
       "melting_C": [1400, 1455],
       "cost_band": 2,
@@ -2099,6 +2175,12 @@ window.MDG_MATERIALS = {
       "hardness_HB": [95, 95],
       "hardness_note": "500 kg, 10 mm ball.",
       "cte_um_per_mK": 23.6,
+      "cte_mean_vs_T": {
+          "points": [[100, 23.6], [200, 24.3], [300, 25.2]],
+          "basis": "ASM / MatWeb datasheet at 100 °C; 200 and 300 °C read from MMPDS-14 Fig. 3.6.2.0(b) (6061, mean from 70 °F)",
+          "note": "MMPDS values read off the curve, about ±0.2. They confirm the datasheet's 300 °C estimate.",
+          "ref": {"label": "Metallic Materials Properties Development and Standardization (MMPDS-14), 1 July 2019, Fig. 3.6.2.0(b) (6061); ASM Material Data Sheet via matweb.com"}
+        },
       "k_W_per_mK": 167,
       "melting_C": [582, 652],
       "max_temp_C": 170,
@@ -2129,6 +2211,12 @@ window.MDG_MATERIALS = {
       "hardness_HB": [95, 95],
       "hardness_note": "500 kg, 10 mm ball; T6/T651 typical.",
       "cte_um_per_mK": 23.6,
+      "cte_mean_vs_T": {
+          "points": [[100, 23.6], [200, 24.3], [300, 25.2]],
+          "basis": "ASM / MatWeb datasheet at 100 °C; 200 and 300 °C read from MMPDS-14 Fig. 3.6.2.0(b) (6061, mean from 70 °F)",
+          "note": "MMPDS values read off the curve, about ±0.2. They confirm the datasheet's 300 °C estimate.",
+          "ref": {"label": "Metallic Materials Properties Development and Standardization (MMPDS-14), 1 July 2019, Fig. 3.6.2.0(b) (6061); ASM Material Data Sheet via matweb.com"}
+        },
       "k_W_per_mK": 167,
       "melting_C": [582, 652],
       "max_temp_C": 170,
@@ -2405,6 +2493,12 @@ window.MDG_MATERIALS = {
       "hardness_HRC": [36, 36],
       "hardness_note": "Source estimates HB from 36 HRC.",
       "cte_um_per_mK": 8.6,
+      "cte_mean_vs_T": {
+          "points": [[100, 9.0], [315, 9.65], [650, 10.3]],
+          "basis": "MMPDS-14 Fig. 5.4.1.0(a2), Ti-6Al-4V (mean from 70 °F), read off the curve",
+          "note": "Read off the curve, about ±0.2. The ASM / Allvac datasheet gives 8.6 / 9.2 / 9.7, about 5% lower. The same MMPDS curve is referenced for annealed and STA.",
+          "ref": {"label": "Metallic Materials Properties Development and Standardization (MMPDS-14), 1 July 2019, Fig. 5.4.1.0(a2) (Ti-6Al-4V)"}
+        },
       "k_W_per_mK": 6.7,
       "melting_C": [1604, 1660],
       "max_temp_C": 330,
@@ -2433,6 +2527,12 @@ window.MDG_MATERIALS = {
       "yield_MPa": 931,
       "ultimate_MPa": 1000,
       "cte_um_per_mK": 8.6,
+      "cte_mean_vs_T": {
+          "points": [[100, 9.0], [315, 9.65], [650, 10.3]],
+          "basis": "MMPDS-14 Fig. 5.4.1.0(a2), Ti-6Al-4V (mean from 70 °F), read off the curve",
+          "note": "Read off the curve, about ±0.2. The ASM / Allvac datasheet gives 8.6 / 9.2 / 9.7, about 5% lower. The same MMPDS curve is referenced for annealed and STA.",
+          "ref": {"label": "Metallic Materials Properties Development and Standardization (MMPDS-14), 1 July 2019, Fig. 5.4.1.0(a2) (Ti-6Al-4V)"}
+        },
       "k_W_per_mK": 6.7,
       "melting_C": [1604, 1660],
       "max_temp_C": 330,
@@ -2463,6 +2563,11 @@ window.MDG_MATERIALS = {
       "yield_MPa": 69,
       "ultimate_MPa": 220,
       "cte_um_per_mK": 17.3,
+      "cte_mean_vs_T": {
+          "points": [[100, 16.8], [200, 17.3], [300, 17.7]],
+          "basis": "Datasheet (Cu-ETP, CW004A)",
+          "ref": {"label": "Bikar — Cu-ETP (CW004A) data sheet (cross-check: copper.org Introduction to Copper fact sheet, 16.8 / 17.3 at 25–100 / 20–200 °C)", "url": "https://my.bikar.com/en_US/products/102_006-102-006-2"}
+        },
       "k_W_per_mK": 393,
       "melting_C": [1083, 1083],
       "max_temp_C": 200,
@@ -2494,6 +2599,11 @@ window.MDG_MATERIALS = {
       "yield_MPa": 69,
       "ultimate_MPa": 220,
       "cte_um_per_mK": 17.6,
+      "cte_mean_vs_T": {
+          "points": [[100, 16.8], [200, 17.3], [300, 17.7]],
+          "basis": "Datasheet (Cu-ETP, CW004A = C11000)",
+          "ref": {"label": "Bikar — Cu-ETP (CW004A) data sheet (cross-check: copper.org Introduction to Copper fact sheet, 16.8 / 17.3 at 25–100 / 20–200 °C)", "url": "https://my.bikar.com/en_US/products/102_006-102-006-2"}
+        },
       "k_W_per_mK": 391,
       "melting_C": [1065, 1083],
       "max_temp_C": 200,

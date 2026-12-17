@@ -7,8 +7,8 @@
 // meant to be a short summary, fully visible, not the page's full feature list. Longer detail belongs
 // on the page itself.
 window.MDG_MANIFEST = {
-  "rev": 42,
-  "updated": "2026-12-15",
+  "rev": 43,
+  "updated": "2026-12-17",
   "categories": [
     {
       "slug": "fits",
@@ -250,10 +250,10 @@ window.MDG_MANIFEST = {
       "category": "thermal",
       "path": "calculators/thermal/thermal-expansion.html",
       "standard": "ASTM E228 (CTE basis)",
-      "description": "X/Y dimensions at two target temperatures from a reference size, with an optional second material to compare growth.",
-      "tags": ["thermal expansion", "CTE", "linear expansion", "temperature", "shrink fit", "differential expansion", "ASTM E228", "material comparison"],
+      "description": "Size at one or two target temperatures, restrained-expansion stress, required-temperature solver, optional second material.",
+      "tags": ["thermal expansion", "CTE", "linear expansion", "temperature", "shrink fit", "differential expansion", "ASTM E228", "material comparison", "thermal stress"],
       "status": "done",
-      "rev": 10
+      "rev": 11
     },
     {
       "id": "pipe-pressure-drop",

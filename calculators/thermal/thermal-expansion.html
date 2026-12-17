@@ -61,12 +61,43 @@
   .note { font-size: 0.82rem; color: var(--mdg-text-muted); margin: 0.5rem 0 0; line-height: 1.45; }
   label { font-size: 0.85rem; font-weight: 600; display: block; margin-bottom: 0.3rem; }
   label .sub { font-weight: 400; color: var(--mdg-text-muted); }
-  select, input[type=number] {
+  select, input[type=number], input[type=text] {
     font-family: var(--mdg-font); font-size: 0.9rem; padding: 0.4rem 0.55rem;
     border: 1px solid var(--input-border); border-radius: 6px; background: var(--input-bg); color: var(--mdg-text);
     width: 100%;
   }
   input:disabled, select:disabled { opacity: 0.55; cursor: not-allowed; }
+  /* temperature grid: same pattern as the Fits page (section 3) */
+  .toggle-row { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; }
+  .toggle-row input { width: auto; accent-color: var(--mdg-accent); }
+  .hidden { display: none !important; }
+  .a-in { border-color: var(--col-a) !important; border-width: 2px !important; }
+  .b-in { border-color: var(--col-b) !important; border-width: 2px !important;
+    background: color-mix(in srgb, var(--col-b) 14%, var(--mdg-surface)) !important; }
+  .tgrid { display: grid; grid-template-columns: 4.2rem minmax(0,1.3fr) minmax(0,1fr) 4.4rem minmax(0,1fr) 7.5rem; gap: 0.5rem 0.6rem; align-items: center; }
+  .tgrid.noB { grid-template-columns: 4.2rem minmax(0,1.3fr) minmax(0,1fr) 7.5rem; }
+  .tgrid .h { font-size: 0.78rem; font-weight: 600; color: var(--mdg-text-muted); }
+  .tgrid .h.cp-h { text-align: center; }
+  .tgrid .lbl { font-size: 0.85rem; font-weight: 600; display: flex; align-items: center; gap: 0.3rem; white-space: nowrap; }
+  .tgrid .lbl input { width: auto; margin: 0; accent-color: var(--mdg-accent); }
+  .cp { display: flex; gap: 0.2rem; justify-content: center; }
+  .cp button { font-size: 0.95rem; line-height: 1; width: 2rem; padding: 0.35rem 0; border: 1px solid var(--mdg-border);
+    border-radius: 6px; background: var(--mdg-surface); color: var(--mdg-text); min-height: 32px; cursor: pointer; }
+  .cp button:disabled { opacity: 0.45; cursor: not-allowed; }
+  .tgrid input:disabled { opacity: 1; }
+  .tgrid .dim { opacity: 0.55; }
+  .state { font-size: 0.75rem; color: var(--mdg-text-muted); }
+  @media (max-width: 640px) {
+    .tgrid, .tgrid.noB { grid-template-columns: minmax(0,1fr) 4rem minmax(0,1fr); gap: 0.5rem 0.3rem; }
+    .cp button { width: 1.85rem; }
+    .tgrid .input-row { gap: 0.3rem; }
+    .tgrid .input-row input { padding-left: 0.4rem; padding-right: 0.3rem; }
+    .tgrid .h { display: none; }
+    .tgrid .nm { grid-column: 2 / -1; }
+    .tgrid .lbl { margin-top: 0.4rem; }
+    .tgrid .state { grid-column: 1 / -1; margin-top: -0.2rem; }
+    .tgrid.noB .state { grid-column: 2 / -1; margin-top: 0; }
+  }
   .row { display: flex; gap: 1rem; flex-wrap: wrap; align-items: flex-end; margin-bottom: 0.85rem; }
   .row:last-child { margin-bottom: 0; }
   .field { display: flex; flex-direction: column; min-width: 150px; flex: 1 1 150px; }
@@ -81,10 +112,6 @@
   .chip { display: inline-block; min-width: 1.4rem; text-align: center; padding: 0.05rem 0.45rem; border-radius: 4px;
     font-size: 0.78rem; font-weight: 700; color: #fff; }
   .chip.a { background: var(--col-a); } .chip.b { background: var(--col-b); }
-  .mat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.25rem; }
-  .mat-col { border: 1px solid var(--mdg-border); border-radius: 6px; padding: 0.8rem 0.9rem; min-width: 0; }
-  .mat-col.a { border-top: 3px solid var(--col-a); }
-  .mat-col.b { border-top: 3px solid var(--col-b); }
   .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.6rem; margin: 0.25rem 0 0.9rem; }
   .result { background: var(--mdg-bg); border: 1px solid var(--mdg-border); border-radius: 6px; padding: 0.55rem 0.7rem; }
   .result .k { font-size: 0.72rem; color: var(--mdg-text-muted); }
@@ -146,11 +173,10 @@
   </div>
 
   <div class="mdg-card">
-    <p style="margin:0;">Size of an X&times;Y part at two target temperatures from its dimensions at a reference
-      temperature, using the linear relation L&nbsp;=&nbsp;L<sub>0</sub>(1&nbsp;+&nbsp;&alpha;&Delta;T)<sup><a href="#ref1">1</a></sup>.
-      Coefficients come from the shared material library<sup><a href="#ref3">3</a></sup>. Optionally add a second
-      material to see how the two grow apart &mdash; useful for sanity-checking a shrink fit, a bore in a housing, or
-      a mixed-material joint.</p>
+    <p style="margin:0;">Size of a part at one or two target temperatures from its dimensions at a reference
+      temperature, using the linear relation L&nbsp;=&nbsp;L<sub>0</sub>(1&nbsp;+&nbsp;&alpha;&Delta;T)<sup><a href="#ref1">1</a></sup>
+      with the coefficient from the shared material library<sup><a href="#ref3">3</a></sup>. It also gives the stress if the
+      part is fully restrained, can compare a second material, and can solve for the temperature that gives a target size change.</p>
   </div>
 
   <!-- ============ 1. INPUTS ============ -->
@@ -158,104 +184,123 @@
     <h2>1. Inputs</h2>
 
     <div class="row">
-      <div class="field">
-        <label for="a-t0">Reference temperature, T<sub>0</sub></label>
-        <div class="input-row"><input type="number" id="a-t0" value="20" step="1"><span class="unit">&deg;C</span></div>
+      <div class="field wide">
+        <label for="a-mat">Material A</label>
+        <select id="a-mat" class="a-in"></select>
       </div>
       <div class="field">
-        <label for="a-t1">Target temperature 1, T<sub>1</sub></label>
-        <div class="input-row"><input type="number" id="a-t1" value="60" step="1"><span class="unit">&deg;C</span></div>
+        <label for="a-x">X at T<sub>0</sub></label>
+        <div class="input-row"><input type="number" id="a-x" class="a-in" value="100" min="0" step="0.01"><span class="unit">mm</span></div>
       </div>
-      <div class="field">
-        <label for="a-t2">Target temperature 2, T<sub>2</sub></label>
-        <div class="input-row"><input type="number" id="a-t2" value="100" step="1"><span class="unit">&deg;C</span></div>
+      <div class="field ycol hidden">
+        <label for="a-y">Y at T<sub>0</sub></label>
+        <div class="input-row"><input type="number" id="a-y" class="a-in" value="50" min="0" step="0.01"><span class="unit">mm</span></div>
       </div>
     </div>
-    <div class="row">
+    <div class="row hidden" id="a-custom-field">
       <div class="field">
-        <label for="a-x">Dimension X at T<sub>0</sub></label>
-        <div class="input-row"><input type="number" id="a-x" value="100" min="0" step="0.01"><span class="unit">mm</span></div>
+        <label for="a-custom">Custom CTE, &alpha;</label>
+        <div class="input-row"><input type="number" id="a-custom" class="a-in" value="12" min="0" step="0.1"><span class="unit">&micro;m/m&middot;K</span></div>
       </div>
       <div class="field">
-        <label for="a-y">Dimension Y at T<sub>0</sub></label>
-        <div class="input-row"><input type="number" id="a-y" value="50" min="0" step="0.01"><span class="unit">mm</span></div>
+        <label for="a-custom-e">Custom modulus, E <span class="sub">(for stress)</span></label>
+        <div class="input-row"><input type="number" id="a-custom-e" class="a-in" value="200" min="0" step="1"><span class="unit">GPa</span></div>
+      </div>
+      <div class="field">
+        <label for="a-custom-y">Custom yield <span class="sub">(optional)</span></label>
+        <div class="input-row"><input type="number" id="a-custom-y" class="a-in" value="" min="0" step="1"><span class="unit">MPa</span></div>
       </div>
     </div>
-    <p class="note" style="margin-top:-0.2rem;">Enter a bore or shaft diameter in X (and Y if needed) &mdash; a hole
-      grows or shrinks like solid material of the same part, so the same relation applies.
-      Targets below T<sub>0</sub> give shrinkage.</p>
 
-    <hr class="divider">
+    <div class="toggle-row">
+      <input type="checkbox" id="y-on">
+      <label for="y-on" style="margin:0;">Add a second dimension (Y)</label>
+    </div>
+    <div class="toggle-row">
+      <input type="checkbox" id="b-on">
+      <label for="b-on" style="margin:0;">Compare with a second material (B)</label>
+    </div>
 
-    <div class="mat-grid">
-      <div class="mat-col a">
-        <h3><span class="chip a">A</span> Material A</h3>
-        <div class="field" style="margin-bottom:0.6rem;">
-          <label for="a-mat">Material</label>
-          <select id="a-mat"></select>
+    <div id="b-body" class="hidden">
+      <div class="row" style="margin-bottom:0.4rem;">
+        <div class="field wide">
+          <label for="b-mat">Material B</label>
+          <select id="b-mat" class="b-in"></select>
         </div>
-        <div class="field" id="a-custom-field" style="display:none;">
-          <label for="a-custom">Custom CTE, &alpha;</label>
-          <div class="input-row"><input type="number" id="a-custom" value="12" min="0" step="0.1"><span class="unit">&micro;m/m&middot;K</span></div>
+        <div class="field">
+          <label for="b-x">X at T<sub>0</sub></label>
+          <div class="input-row"><input type="number" id="b-x" class="b-in" value="100" min="0" step="0.01"><span class="unit">mm</span></div>
         </div>
-        <div class="note" id="a-cte-note" style="margin-top:0.4rem;"></div>
+        <div class="field ycol hidden">
+          <label for="b-y">Y at T<sub>0</sub></label>
+          <div class="input-row"><input type="number" id="b-y" class="b-in" value="50" min="0" step="0.01"><span class="unit">mm</span></div>
+        </div>
       </div>
-
-      <div class="mat-col b" id="b-col">
-        <h3><span class="chip b">B</span> Material B (compare)
-          <label class="check" style="margin-left:auto; font-weight:500;"><input type="checkbox" id="b-on"> Enable</label></h3>
-        <div id="b-body">
-          <label class="check" style="margin-bottom:0.6rem; font-weight:500;"><input type="checkbox" id="b-sync" checked> Same dimensions &amp; temperatures as A</label>
-          <div class="field" style="margin-bottom:0.6rem;">
-            <label for="b-mat">Material</label>
-            <select id="b-mat"></select>
-          </div>
-          <div class="field" id="b-custom-field" style="display:none; margin-bottom:0.6rem;">
-            <label for="b-custom">Custom CTE, &alpha;</label>
-            <div class="input-row"><input type="number" id="b-custom" value="12" min="0" step="0.1"><span class="unit">&micro;m/m&middot;K</span></div>
-          </div>
-          <div class="note" id="b-cte-note" style="margin:0 0 0.6rem;"></div>
-          <div id="b-dims">
-            <div class="row" style="margin-bottom:0.6rem;">
-              <div class="field"><label for="b-x">X at T<sub>0</sub></label>
-                <div class="input-row"><input type="number" id="b-x" value="100" min="0" step="0.01"><span class="unit">mm</span></div></div>
-              <div class="field"><label for="b-y">Y at T<sub>0</sub></label>
-                <div class="input-row"><input type="number" id="b-y" value="50" min="0" step="0.01"><span class="unit">mm</span></div></div>
-            </div>
-            <div class="row" style="margin-bottom:0;">
-              <div class="field"><label for="b-t0">T<sub>0</sub></label>
-                <div class="input-row"><input type="number" id="b-t0" value="20" step="1"><span class="unit">&deg;C</span></div></div>
-              <div class="field"><label for="b-t1">T<sub>1</sub></label>
-                <div class="input-row"><input type="number" id="b-t1" value="60" step="1"><span class="unit">&deg;C</span></div></div>
-              <div class="field"><label for="b-t2">T<sub>2</sub></label>
-                <div class="input-row"><input type="number" id="b-t2" value="100" step="1"><span class="unit">&deg;C</span></div></div>
-            </div>
-          </div>
+      <div class="row hidden" id="b-custom-field">
+        <div class="field">
+          <label for="b-custom">Custom CTE, &alpha;</label>
+          <div class="input-row"><input type="number" id="b-custom" class="b-in" value="12" min="0" step="0.1"><span class="unit">&micro;m/m&middot;K</span></div>
         </div>
+        <div class="field">
+          <label for="b-custom-e">Custom modulus, E <span class="sub">(for stress)</span></label>
+          <div class="input-row"><input type="number" id="b-custom-e" class="b-in" value="200" min="0" step="1"><span class="unit">GPa</span></div>
+        </div>
+        <div class="field">
+          <label for="b-custom-y">Custom yield <span class="sub">(optional)</span></label>
+          <div class="input-row"><input type="number" id="b-custom-y" class="b-in" value="" min="0" step="1"><span class="unit">MPa</span></div>
+        </div>
+      </div>
+      <div class="toggle-row">
+        <input type="checkbox" id="b-sync" checked>
+        <label for="b-sync" style="margin:0;">Same dimension(s) as A</label>
       </div>
     </div>
-    <p class="lib-note">Materials from the shared library (data/materials.js), grouped by type. &alpha; is the
-      library's single mean value per grade<sup><a href="#ref3">3</a></sup>; choose &ldquo;Custom CTE&rdquo; for anything not listed.</p>
-    <div id="input-warnings"></div>
+
+    <div class="tgrid noB" id="tg" style="margin-top:0.6rem;">
+      <div class="h">Case</div><div class="h">Name</div><div class="h">Material A</div>
+      <div class="h cp-h bcol hidden">Copy</div><div class="h bcol hidden">Material B</div><div class="h" id="st-h">State</div>
+
+      <div class="lbl dim">Ref</div>
+      <div class="nm dim"><input type="text" id="n-t0" value="Reference (ISO 1)" readonly disabled aria-label="Reference temperature name"></div>
+      <div class="input-row dim"><input type="number" id="a-t0" class="a-in" value="20" step="1" disabled aria-label="Reference temperature, material A"><span class="unit">°C</span></div>
+      <div class="cp bcol hidden dim"><button type="button" data-k="t0" data-dir="ab" disabled aria-label="Copy A to B">&rarr;</button><button type="button" data-k="t0" data-dir="ba" disabled aria-label="Copy B to A">&larr;</button></div>
+      <div class="input-row bcol hidden dim"><input type="number" id="b-t0" class="b-in" value="20" step="1" disabled aria-label="Reference temperature, material B"><span class="unit">°C</span></div>
+      <div class="state" id="st-t0"></div>
+
+      <div class="lbl">T1</div>
+      <div class="nm"><input type="text" id="n-t1" placeholder="Name" maxlength="50" aria-label="Name of target 1"></div>
+      <div class="input-row"><input type="number" id="a-t1" class="a-in" value="60" step="1" aria-label="Target temperature 1, material A"><span class="unit">°C</span></div>
+      <div class="cp bcol hidden"><button type="button" data-k="t1" data-dir="ab" aria-label="Copy A to B">&rarr;</button><button type="button" data-k="t1" data-dir="ba" aria-label="Copy B to A">&larr;</button></div>
+      <div class="input-row bcol hidden"><input type="number" id="b-t1" class="b-in" value="60" step="1" aria-label="Target temperature 1, material B"><span class="unit">°C</span></div>
+      <div class="state" id="st-t1"></div>
+
+      <div class="lbl"><input type="checkbox" id="t2-on" aria-label="Use target 2"><span data-r="t2">T2</span></div>
+      <div class="nm" data-r="t2"><input type="text" id="n-t2" placeholder="Name" maxlength="50" aria-label="Name of target 2"></div>
+      <div class="input-row" data-r="t2"><input type="number" id="a-t2" class="a-in" value="100" step="1" aria-label="Target temperature 2, material A"><span class="unit">°C</span></div>
+      <div class="cp bcol hidden" data-r="t2"><button type="button" data-k="t2" data-dir="ab" aria-label="Copy A to B">&rarr;</button><button type="button" data-k="t2" data-dir="ba" aria-label="Copy B to A">&larr;</button></div>
+      <div class="input-row bcol hidden" data-r="t2"><input type="number" id="b-t2" class="b-in" value="100" step="1" aria-label="Target temperature 2, material B"><span class="unit">°C</span></div>
+      <div class="state" id="st-t2"></div>
+    </div>
+    <p class="note">Reference temperature is fixed at 20&nbsp;°C (ISO 1). Tick T2 to add a second target. Targets below 20&nbsp;°C give shrinkage. A bore grows or shrinks like solid material of the same part, so enter a bore diameter as a dimension.</p>
   </div>
 
   <!-- ============ 2. RESULTS ============ -->
   <div class="mdg-card">
-    <h2>2. Dimensions at Temperature</h2>
+    <h2>2. Results</h2>
     <div class="result-grid" id="headline"></div>
-
     <div id="tables"></div>
+    <div id="warnings"></div>
 
     <figure class="diagram-wrap" id="diagram-fig" style="display:none;">
       <svg id="te-svg" viewBox="0 0 340 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="teTitle">
-        <title id="teTitle">Part outline at the reference temperature and the two target temperatures, expansion exaggerated</title>
+        <title id="teTitle">Part outline at the reference temperature and the target temperatures, expansion exaggerated</title>
         <g id="te-group"></g>
       </svg>
       <figcaption id="te-caption"></figcaption>
     </figure>
-    <p class="note">&Delta;L&nbsp;=&nbsp;&alpha;&thinsp;L<sub>0</sub>&thinsp;(T&nbsp;&minus;&nbsp;T<sub>0</sub>),
-      L&nbsp;=&nbsp;L<sub>0</sub>&nbsp;+&nbsp;&Delta;L<sup><a href="#ref1">1</a>,<a href="#ref2">2</a></sup>.
-      The same strain applies to X and Y, so a part keeps its proportions; area grows by roughly 2&alpha;&Delta;T<sup><a href="#ref1">1</a></sup>.</p>
+    <p class="note">&Delta;L&nbsp;=&nbsp;&alpha;&thinsp;L<sub>0</sub>&thinsp;(T&nbsp;&minus;&nbsp;T<sub>0</sub>) with &alpha;(T) from the library where available<sup><a href="#ref1">1</a>,<a href="#ref2">2</a>,<a href="#ref3">3</a></sup>.
+      &sigma;&nbsp;=&nbsp;&minus;E&middot;&epsilon; for a part fully restrained along one axis; negative is compression on heating<sup><a href="#ref4">4</a>,<a href="#ref5">5</a></sup>.
+      E and yield are the library&rsquo;s room-temperature values and both fall when hot, so treat large &Delta;T as approximate.</p>
   </div>
 
   <!-- ============ 3. COMPARISON ============ -->
@@ -267,40 +312,70 @@
       means B grows away from A (a B bore loosens round an A shaft; a B shaft tightens in an A bore).</p>
   </div>
 
+  <!-- ============ REQUIRED TEMPERATURE (collapsed) ============ -->
+  <details class="mdg-collapsible" id="inv-card">
+    <summary>Required Temperature <span class="hint">solve for the temperature that gives a target size change</span></summary>
+    <div class="mdg-collapsible-body">
+      <div class="row">
+        <div class="field wide">
+          <label for="inv-what">Find the temperature at which</label>
+          <select id="inv-what">
+            <option value="a">Material A size change equals</option>
+            <option value="b">Material B size change equals</option>
+            <option value="d">Size difference B &minus; A equals</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="inv-dim">Dimension</label>
+          <select id="inv-dim"><option value="x">X</option><option value="y">Y</option></select>
+        </div>
+        <div class="field">
+          <label for="inv-target">Target</label>
+          <div class="input-row"><input type="number" id="inv-target" value="50" step="1"><span class="unit">&micro;m</span></div>
+        </div>
+      </div>
+      <div id="inv-warn"></div>
+      <div class="result-grid" id="inv-out"></div>
+      <p class="note">Solved numerically from the same strain relation as the results, between &minus;273.15 and 1500&nbsp;°C. Size change is measured from that material&rsquo;s T<sub>0</sub>;
+        size difference is B&nbsp;&minus;&nbsp;A at one common temperature and includes any difference already present at T<sub>0</sub>.</p>
+    </div>
+  </details>
+
   <!-- ============ CTE TABLE ============ -->
   <details class="mdg-collapsible">
-    <summary>Coefficients available <span class="hint">mean linear CTE by type and grade, from the shared library</span></summary>
+    <summary>Coefficients Available <span class="hint">mean linear CTE by type and grade, from the shared library</span></summary>
     <div class="mdg-collapsible-body">
       <div class="mdg-scroll"><table class="mdg-table" id="cte-table"></table></div>
-      <p class="note">Values are the library's quoted figures (typically near room temperature up to a few hundred &deg;C) and
-        are applied as constants. Library data sources are cited per grade on the Material Library page.</p>
+      <p class="note">&alpha; is the library&rsquo;s single quoted figure, applied as a constant. Where &alpha;(T) points are held for a grade they are mean values from 20&nbsp;°C
+        to that temperature and are used automatically; sources are cited per grade in the library file.</p>
     </div>
   </details>
 
   <div class="mdg-card">
-    <h2>Limits of this method</h2>
-    <p class="note" style="margin-top:0;">&alpha; normally rises with temperature, so a single mean value is a good
-      estimate over modest temperature spans and degrades for large &Delta;T<sup><a href="#ref1">1</a>,<a href="#ref2">2</a></sup>.
-      For wide ranges, use a coefficient measured over the actual span (dilatometer data, e.g. ASTM&nbsp;E228) or step through
-      smaller ranges. Also not covered: anisotropic materials, phase changes, and restrained expansion (thermal stress).</p>
+    <h2>4. Limits of This Method</h2>
+    <p class="note" style="margin-top:0;">&alpha; normally rises with temperature, so one constant value degrades for large &Delta;T<sup><a href="#ref1">1</a>,<a href="#ref2">2</a></sup>.
+      Grades with &alpha;(T) data use a mean from 20&nbsp;°C, interpolated between the tabulated points and held at the nearest end value outside them.
+      Not covered: phase changes, partial restraint (the stress shown is the fully restrained upper bound) and anisotropic materials such as laminates and filled polymers.</p>
   </div>
 
   <div class="mdg-card mdg-footer" style="margin-bottom:0;">
     <p><strong>Applicable design standards</strong></p>
     <ul class="ref-list">
       <li><a href="https://store.astm.org/e0228-17.html" target="_blank" rel="noopener">ASTM E228</a> &mdash; Standard Test Method for Linear Thermal Expansion of Solid Materials With a Push-Rod Dilatometer (how metal CTE data is measured).</li>
-      <li><a href="https://www.iso.org/standard/81835.html" target="_blank" rel="noopener">ISO 11359-2</a> &mdash; Plastics &mdash; Thermomechanical analysis (TMA) &mdash; Part 2: Determination of coefficient of linear thermal expansion and glass transition temperature (for polymers; none are in the shared library yet).</li>
+      <li><a href="https://www.iso.org/standard/81835.html" target="_blank" rel="noopener">ISO 11359-2</a> &mdash; Plastics &mdash; Thermomechanical analysis (TMA) &mdash; Part 2: Determination of coefficient of linear thermal expansion and glass transition temperature (polymers).</li>
     </ul>
-    <p class="note" style="margin-top:0;">This page applies a simple constant-coefficient relation; it does not reproduce either test standard.
+    <p class="note" style="margin-top:0;">This page applies a simple mean-coefficient relation; it does not reproduce either test standard.
       Conformance-critical work should refer to the standards and to measured data for the actual material.</p>
 
     <p><strong>References</strong></p>
     <ol class="ref-list">
       <li id="ref1"><a href="https://en.wikipedia.org/wiki/Thermal_expansion" target="_blank" rel="noopener">Thermal expansion</a> &mdash; Wikipedia (&Delta;L&nbsp;=&nbsp;&alpha;L<sub>0</sub>&Delta;T and L&nbsp;=&nbsp;L<sub>0</sub>(1&nbsp;+&nbsp;&alpha;&Delta;T); &alpha; near-constant for small temperature changes but varying for larger ones; area &asymp;&nbsp;2&alpha;).</li>
       <li id="ref2"><a href="https://www.engineeringtoolbox.com/linear-thermal-expansion-d_1379.html" target="_blank" rel="noopener">Linear Thermal Expansion</a> &mdash; engineeringtoolbox.com (dL&nbsp;=&nbsp;L<sub>0</sub>&alpha;(t<sub>1</sub>&nbsp;&minus;&nbsp;t<sub>0</sub>) with worked aluminium example; coefficient varies with temperature, so integrate over smaller spans for wide ranges).</li>
-      <li id="ref3">Shared material library, <a href="../materials/material-library.html">data/materials.js</a> &mdash; mean linear CTE per grade (cited per grade on the Material Library page).</li>
+      <li id="ref3">Shared material library, <a href="../materials/material-library.html">data/materials.js</a> &mdash; mean linear CTE per grade, and mean CTE from 20&nbsp;°C at several temperatures for some metals (sources cited per grade in the library file).</li>
+      <li id="ref4"><a href="https://www.purdue.edu/freeform/me323/thermal-strains-and-stresses/" target="_blank" rel="noopener">Thermal strains and stresses</a> &mdash; Purdue University ME 323 (fixed-fixed rod, &sigma;<sub>x</sub>&nbsp;=&nbsp;&minus;E&alpha;&Delta;T, compressive on heating).</li>
+      <li id="ref5"><a href="https://www.engineeringtoolbox.com/stress-restricting-thermal-expansion-d_1756.html" target="_blank" rel="noopener">Restricted Thermal Expansion &mdash; Force and Stress</a> &mdash; engineeringtoolbox.com (&sigma;&nbsp;=&nbsp;E&alpha;&Delta;t and axial force for restricted expansion).</li>
     </ol>
-    <p class="note" style="margin-top:0.75rem;">Last updated: 2026-12-03 &middot; Rev 10</p>
+    <p>Last updated: 2026-12-17 &middot; Rev 11</p>
   </div>
 
 </main>
@@ -308,7 +383,6 @@
 <script src="../../data/materials.js"></script>
 <script>
   var CUSTOM_ID = '__custom';
-  var WIDE_DT = 200; // K — beyond this, show a constant-alpha accuracy caution
   var SETS = {};     // resolved inputs per material, rebuilt on each update
 
   function fmt(n, dp) { return Number(n).toLocaleString(undefined, { minimumFractionDigits: dp, maximumFractionDigits: dp }); }
@@ -349,161 +423,264 @@
     sel.appendChild(c);
   }
 
+
+  // Result precision (conventions): computed values to 3 significant figures, lengths no finer than 1 µm
+  function sf(v) {
+    if (Math.abs(v) < 1e-12) return '0';
+    var t = Number(v).toPrecision(3);
+    if (/e/.test(t)) return Number(t).toLocaleString();
+    var dec = (t.split('.')[1] || '').length;
+    return Number(t).toLocaleString(undefined, { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  }
+  function ssf(v) { return (v > 0 ? '+' : '') + sf(v); }
+  function umLen(v) { // signed length change in µm
+    var a = Math.abs(v), r = a >= 100 ? Number(a.toPrecision(3)) : Math.round(a);
+    return r === 0 ? '0' : (v < 0 ? '-' : '+') + r.toLocaleString();
+  }
+  function fmtT(T) { return Number(T).toLocaleString(undefined, { maximumFractionDigits: 2 }); }
+  function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+  // Mean-CTE-from-20-°C points (`cte_mean_vs_T`, ascending T), used automatically when a grade has >= 2 points
+  function atPoints(g) {
+    var c = g && g.cte_mean_vs_T;
+    return (c && c.points && c.points.length >= 2) ? c.points : null;
+  }
+
   function resolveMaterial(p) {
     var id = el(p + '-mat').value;
     if (id === CUSTOM_ID) {
       var a = num(p + '-custom');
-      return { name: 'Custom (α = ' + (a == null ? '–' : fmt(a, 1)) + ' µm/m·K)', alpha: a };
+      return { name: 'Custom (α = ' + (a == null ? '–' : fmt(a, 1)) + ' µm/m·K)', alpha: a, pts: null,
+               E: num(p + '-custom-e'), yld: num(p + '-custom-y'), custom: true };
     }
     var g = cteGrades().filter(function (x) { return x.id === id; })[0];
-    return g ? { name: g.grade + ' ' + g.condition, alpha: g.cte_um_per_mK, grade: g } : { name: '–', alpha: null };
+    if (!g) return { name: '–', alpha: null, pts: null };
+    return { name: g.grade + ' ' + g.condition, alpha: g.cte_um_per_mK, grade: g, pts: atPoints(g),
+             E: typeof g.E_GPa === 'number' ? g.E_GPa : null, yld: typeof g.yield_MPa === 'number' ? g.yield_MPa : null };
   }
 
+  var bDirty = { t0: false, t1: false, t2: false };
   function syncB() {
-    var on = el('b-on').checked, sync = el('b-sync').checked;
-    el('b-body').style.display = on ? '' : 'none';
-    ['x', 'y', 't0', 't1', 't2'].forEach(function (k) {
+    var on = el('b-on').checked, sync = el('b-sync').checked, yOn = el('y-on').checked, t2 = el('t2-on').checked;
+    el('b-body').classList.toggle('hidden', !on);
+    document.querySelectorAll('.ycol').forEach(function (e) { e.classList.toggle('hidden', !yOn || (e.closest('#b-body') && !on)); });
+    ['x', 'y'].forEach(function (k) {
       var b = el('b-' + k);
       b.disabled = sync;
       if (sync) b.value = el('a-' + k).value;
     });
+    document.querySelectorAll('.bcol').forEach(function (e) { e.classList.toggle('hidden', !on); });
+    el('tg').classList.toggle('noB', !on);
+    el('st-h').style.visibility = on ? '' : 'hidden';
+    ['t0', 't1', 't2'].forEach(function (k) { if (!bDirty[k]) el('b-' + k).value = el('a-' + k).value; });
+    el('a-t2').disabled = !t2; el('b-t2').disabled = !t2; el('n-t2').disabled = !t2;
+    document.querySelectorAll('#tg [data-r="t2"]').forEach(function (e) { e.classList.toggle('dim', !t2); });
+    document.querySelectorAll('#tg button[data-k="t2"]').forEach(function (btn) { btn.disabled = !t2; });
   }
 
   function readSet(p) {
-    var m = resolveMaterial(p);
-    return { p: p, name: m.name, alpha: m.alpha, x: num(p + '-x'), y: num(p + '-y'),
-             t0: num(p + '-t0'), t1: num(p + '-t1'), t2: num(p + '-t2') };
+    var m = resolveMaterial(p), yOn = el('y-on').checked, t2 = el('t2-on').checked;
+    return { p: p, name: m.name, alpha: m.alpha, grade: m.grade || null, pts: m.pts, E: m.E, yld: m.yld, custom: !!m.custom,
+             x: num(p + '-x'), y: yOn ? num(p + '-y') : null, yOn: yOn, t2on: t2,
+             t0: num(p + '-t0'), t1: num(p + '-t1'), t2: t2 ? num(p + '-t2') : null };
   }
   function valid(s) {
-    return s.alpha != null && s.alpha >= 0 && s.x != null && s.y != null && s.x >= 0 && s.y >= 0 &&
-           s.t0 != null && s.t1 != null && s.t2 != null &&
-           s.t0 >= -273.15 && s.t1 >= -273.15 && s.t2 >= -273.15;
+    return s.alpha != null && s.alpha >= 0 && s.x != null && s.x >= 0 && (!s.yOn || (s.y != null && s.y >= 0)) &&
+           s.t0 != null && s.t1 != null && (!s.t2on || s.t2 != null) &&
+           s.t0 >= -273.15 && s.t1 >= -273.15 && (!s.t2on || s.t2 >= -273.15);
   }
-  // strain at temperature T, dimensionless
-  function strain(s, T) { return s.alpha * 1e-6 * (T - s.t0); }
+  // Mean alpha from 20 °C to T (µm/m·K) from the library points: linear in T between points, end values held outside them.
+  function meanAlpha20(s, T) {
+    var q = s.pts, n = q.length;
+    if (T <= q[0][0]) return q[0][1];
+    if (T >= q[n - 1][0]) return q[n - 1][1];
+    for (var i = 1; i < n; i++) {
+      if (T <= q[i][0]) return q[i - 1][1] + (q[i][1] - q[i - 1][1]) * (T - q[i - 1][0]) / (q[i][0] - q[i - 1][0]);
+    }
+    return q[n - 1][1];
+  }
+  function outsideAT(s, T) { return !!s.pts && (T < 20 - 1e-6 || T > s.pts[s.pts.length - 1][0] + 1e-6); }
+  // strain relative to the size at s.t0, dimensionless
+  function strain(s, T) {
+    if (s.pts) {
+      var e = function (t) { return meanAlpha20(s, t) * 1e-6 * (t - 20); };
+      return (1 + e(T)) / (1 + e(s.t0)) - 1;
+    }
+    return s.alpha * 1e-6 * (T - s.t0);
+  }
   function size(L0, s, T) { return L0 * (1 + strain(s, T)); }
 
+
+  function ptName(n) { if (n === 't0') return ''; var v = el('n-' + n).value.trim(); return v ? ' · ' + esc(v) : ''; }
   function pointsOf(s) {
-    return [{ lab: 'T<sub>0</sub>', T: s.t0, ref: true }, { lab: 'T<sub>1</sub>', T: s.t1 }, { lab: 'T<sub>2</sub>', T: s.t2 }];
+    var o = [{ lab: 'T<sub>0</sub>', k: 't0', T: s.t0, ref: true }, { lab: 'T<sub>1</sub>', k: 't1', T: s.t1 }];
+    if (s.t2on) o.push({ lab: 'T<sub>2</sub>', k: 't2', T: s.t2 });
+    return o;
   }
+  // stress at T for a part fully restrained along one axis (MPa; negative = compression); null if no modulus
+  function sigma(s, T) { return (s.E == null || s.E <= 0) ? null : -s.E * 1000 * strain(s, T); }
+  function sFmt(v) { return ssf(v); }
 
   function tableFor(s, chipCls, chipTxt) {
+    var hasE = s.E != null && s.E > 0;
     var rows = pointsOf(s).map(function (pt) {
-      var e = strain(s, pt.T), X = size(s.x, s, pt.T), Y = size(s.y, s, pt.T);
-      return '<tr' + (pt.ref ? ' class="ref-row"' : '') + '><td>' + pt.lab + '</td><td class="num">' + fmt(pt.T, 1) + '</td>' +
-        '<td class="num">' + fmt(X, 4) + '</td><td class="num">' + (pt.ref ? '–' : sgn((X - s.x) * 1000, 1)) + '</td>' +
-        '<td class="num">' + fmt(Y, 4) + '</td><td class="num">' + (pt.ref ? '–' : sgn((Y - s.y) * 1000, 1)) + '</td>' +
-        '<td class="num">' + (pt.ref ? '–' : sgn(e * 100, 4)) + '</td></tr>';
+      var e = strain(s, pt.T), X = size(s.x, s, pt.T);
+      var h = '<tr' + (pt.ref ? ' class="ref-row"' : '') + '><td>' + pt.lab + ptName(pt.k) + '</td><td class="num">' + fmtT(pt.T) + '</td>' +
+        '<td class="num">' + fmt(X, 3) + '</td><td class="num">' + (pt.ref ? '–' : umLen((X - s.x) * 1000)) + '</td>';
+      if (s.yOn) { var Y = size(s.y, s, pt.T); h += '<td class="num">' + fmt(Y, 3) + '</td><td class="num">' + (pt.ref ? '–' : umLen((Y - s.y) * 1000)) + '</td>'; }
+      h += '<td class="num">' + (pt.ref ? '–' : ssf(e * 100)) + '</td>';
+      h += '<td class="num">' + (pt.ref ? '–' : (hasE ? sFmt(sigma(s, pt.T)) : 'n/a')) + '</td></tr>';
+      return h;
     }).join('');
-    return '<h3 style="margin-top:0.4rem;"><span class="chip ' + chipCls + '">' + chipTxt + '</span> ' + s.name +
-      ' <span style="font-weight:400; color:var(--mdg-text-muted); font-size:0.8rem;">&alpha; = ' + fmt(s.alpha, 1) + ' &micro;m/m&middot;K</span></h3>' +
-      '<div class="mdg-scroll"><table class="mdg-table"><thead><tr><th>Point</th><th class="num">Temp (&deg;C)</th>' +
-      '<th class="num">X (mm)</th><th class="num">&Delta;X (&micro;m)</th><th class="num">Y (mm)</th><th class="num">&Delta;Y (&micro;m)</th>' +
-      '<th class="num">Strain (%)</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+    return '<h3 style="margin-top:0.4rem;"><span class="chip ' + chipCls + '">' + chipTxt + '</span> ' + esc(s.name) +
+      ' <span style="font-weight:400; color:var(--mdg-text-muted); font-size:0.8rem;">' +
+      (s.pts ? '&alpha;(T), mean from 20&nbsp;°C' : '&alpha; = ' + fmt(s.alpha, 1) + ' &micro;m/m&middot;K') + '</span></h3>' +
+      '<div class="mdg-scroll"><table class="mdg-table"><thead><tr><th>Point</th><th class="num">Temp (°C)</th>' +
+      '<th class="num">X (mm)</th><th class="num">&Delta;X (&micro;m)</th>' + (s.yOn ? '<th class="num">Y (mm)</th><th class="num">&Delta;Y (&micro;m)</th>' : '') +
+      '<th class="num">Strain (%)</th><th class="num">&sigma; if restrained (MPa)</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
   }
 
-  function headlineFor(s, cls, txt) {
-    var out = '';
-    [['T<sub>1</sub>', s.t1], ['T<sub>2</sub>', s.t2]].forEach(function (pt) {
-      var dX = size(s.x, s, pt[1]) - s.x;
-      out += '<div class="result ' + cls + '"><div class="k">' + txt + ' &mdash; &Delta;X at ' + pt[0] + ' (' + fmt(pt[1], 0) + '&nbsp;&deg;C)</div>' +
-        '<div class="v">' + sgn(dX * 1000, 1) + '<span class="unit-sm">&micro;m</span></div></div>';
+  function headlineFor(s, cls, txt, multi) {
+    var out = '', pre = multi ? txt + ' &mdash; ' : '';
+    pointsOf(s).slice(1).forEach(function (pt) {
+      var dX = size(s.x, s, pt.T) - s.x;
+      out += '<div class="result ' + cls + '"><div class="k">' + pre + '&Delta;X at ' + pt.lab + ' (' + fmtT(pt.T) + '&nbsp;°C)</div>' +
+        '<div class="v">' + umLen(dX * 1000) + '<span class="unit-sm">&micro;m</span></div></div>';
     });
+    var last = pointsOf(s).slice(-1)[0], sg = sigma(s, last.T);
+    if (sg != null) {
+      out += '<div class="result ' + cls + '"><div class="k">' + pre + 'Restrained stress at ' + last.lab + '</div><div class="v">' + sFmt(sg) + '<span class="unit-sm">MPa</span></div></div>';
+      if (s.yld != null && s.yld > 0) out += '<div class="result ' + cls + '"><div class="k">' + pre + 'Share of yield at ' + last.lab + '</div><div class="v">' + sf(Math.abs(sg) / s.yld * 100) + '<span class="unit-sm">%</span></div></div>';
+    }
     return out;
   }
 
   function compareTable(a, b) {
-    var rows = [
-      { lab: 'T<sub>0</sub>', Ta: a.t0, Tb: b.t0, ref: true },
-      { lab: 'T<sub>1</sub>', Ta: a.t1, Tb: b.t1 },
-      { lab: 'T<sub>2</sub>', Ta: a.t2, Tb: b.t2 }
-    ].map(function (r) {
-      var Xa = size(a.x, a, r.Ta), Ya = size(a.y, a, r.Ta), Xb = size(b.x, b, r.Tb), Yb = size(b.y, b, r.Tb);
-      var dgX = (Xb - b.x) - (Xa - a.x), dgY = (Yb - b.y) - (Ya - a.y);
-      var tcell = (r.Ta === r.Tb) ? fmt(r.Ta, 1) : (fmt(r.Ta, 1) + ' / ' + fmt(r.Tb, 1));
-      return '<tr' + (r.ref ? ' class="ref-row"' : '') + '><td>' + r.lab + '</td><td class="num">' + tcell + '</td>' +
-        '<td class="num">' + sgn((Xb - Xa) * 1000, 1) + '</td><td class="num">' + sgn((Yb - Ya) * 1000, 1) + '</td>' +
-        '<td class="num">' + (r.ref ? '–' : sgn(dgX * 1000, 1)) + '</td><td class="num">' + (r.ref ? '–' : sgn(dgY * 1000, 1)) + '</td></tr>';
+    var yOn = a.yOn;
+    var defs = [{ lab: 'T<sub>0</sub>', k: 't0', Ta: a.t0, Tb: b.t0, ref: true }, { lab: 'T<sub>1</sub>', k: 't1', Ta: a.t1, Tb: b.t1 }];
+    if (a.t2on) defs.push({ lab: 'T<sub>2</sub>', k: 't2', Ta: a.t2, Tb: b.t2 });
+    var rows = defs.map(function (r) {
+      var Xa = size(a.x, a, r.Ta), Xb = size(b.x, b, r.Tb), dgX = (Xb - b.x) - (Xa - a.x);
+      var tcell = (r.Ta === r.Tb) ? fmtT(r.Ta) : (fmtT(r.Ta) + ' / ' + fmtT(r.Tb));
+      var h = '<tr' + (r.ref ? ' class="ref-row"' : '') + '><td>' + r.lab + ptName(r.k) + '</td><td class="num">' + tcell + '</td><td class="num">' + umLen((Xb - Xa) * 1000) + '</td>';
+      if (yOn) { var Ya = size(a.y, a, r.Ta), Yb = size(b.y, b, r.Tb); h += '<td class="num">' + umLen((Yb - Ya) * 1000) + '</td>'; }
+      h += '<td class="num">' + (r.ref ? '–' : umLen(dgX * 1000)) + '</td>';
+      if (yOn) { var dgY = (size(b.y, b, r.Tb) - b.y) - (size(a.y, a, r.Ta) - a.y); h += '<td class="num">' + (r.ref ? '–' : umLen(dgY * 1000)) + '</td>'; }
+      return h + '</tr>';
     }).join('');
-    return '<div class="mdg-scroll"><table class="mdg-table"><thead><tr><th>Point</th><th class="num">Temp A / B (&deg;C)</th>' +
-      '<th class="num">Size diff. X, B&minus;A (&micro;m)</th><th class="num">Size diff. Y, B&minus;A (&micro;m)</th>' +
-      '<th class="num">Differential growth X (&micro;m)</th><th class="num">Differential growth Y (&micro;m)</th></tr></thead><tbody>' +
+    return '<div class="mdg-scroll"><table class="mdg-table"><thead><tr><th>Point</th><th class="num">Temp A / B (°C)</th>' +
+      '<th class="num">Size diff. X, B&minus;A (&micro;m)</th>' + (yOn ? '<th class="num">Size diff. Y, B&minus;A (&micro;m)</th>' : '') +
+      '<th class="num">Differential growth X (&micro;m)</th>' + (yOn ? '<th class="num">Differential growth Y (&micro;m)</th>' : '') + '</tr></thead><tbody>' +
       rows + '</tbody></table></div>';
   }
 
   function renderDiagram(a, b) {
-    var g = el('te-group');
-    var sets = [a].concat(b ? [b] : []);
+    var g = el('te-group'), wrap = el('diagram-fig');
+    var sets = [a].concat(b ? [b] : []), twoD = a.yOn;
+    if (!(a.x > 0) || (twoD && !(a.y > 0))) { wrap.style.display = 'none'; return; }
     var all = [];
-    sets.forEach(function (s) { all.push(Math.abs(strain(s, s.t1)), Math.abs(strain(s, s.t2))); });
+    sets.forEach(function (s) { pointsOf(s).slice(1).forEach(function (pt) { all.push(Math.abs(strain(s, pt.T))); }); });
     var maxE = Math.max.apply(null, all);
-    var wrap = el('diagram-fig');
-    if (!(a.x > 0) || !(a.y > 0)) { wrap.style.display = 'none'; return; }
     wrap.style.display = '';
     var k = maxE > 0 ? 0.14 / maxE : 0;
-    var maxW = 190, maxH = 120, sc = Math.min(maxW / a.x, maxH / a.y);
-    var bw = a.x * sc, bh = a.y * sc, cx = 170, cy = 105;
-    function rect(e, stroke, w, dash, fill) {
-      var f = 1 + k * e, rw = bw * f, rh = bh * f;
-      return '<rect x="' + (cx - rw / 2) + '" y="' + (cy - rh / 2) + '" width="' + rw + '" height="' + rh + '" rx="1.5" fill="' + (fill || 'none') +
-        '" stroke="' + stroke + '" stroke-width="' + w + '"' + (dash ? ' stroke-dasharray="4,3"' : '') + '/>';
+    var maxW = 190, maxH = 120, sc = twoD ? Math.min(maxW / a.x, maxH / a.y) : maxW / a.x;
+    var bw = a.x * sc, bh = twoD ? a.y * sc : 26, cx = 170, cy = 105;
+    function rect(e, stroke, w, dash, off) {
+      var f = 1 + k * e, rw = bw * f, rh = twoD ? bh * f : bh + off;
+      return '<rect x="' + (cx - rw / 2) + '" y="' + (cy - rh / 2) + '" width="' + rw + '" height="' + rh + '" rx="1.5" fill="none" stroke="' + stroke +
+        '" stroke-width="' + w + '"' + (dash ? ' stroke-dasharray="4,3"' : '') + '/>';
     }
-    var out = rect(0, 'var(--mdg-text-muted)', 1.2, true);
+    var out = rect(0, 'var(--mdg-text-muted)', 1.2, true, 0);
     sets.forEach(function (s, i) {
       var col = i === 0 ? 'var(--col-a)' : 'var(--col-b)';
-      out += rect(strain(s, s.t2), col, 1.6, false, 'none');
-      out += rect(strain(s, s.t1), col, 1.1, false, 'none');
+      if (s.t2on) out += rect(strain(s, s.t2), col, 1.6, false, 16);
+      out += rect(strain(s, s.t1), col, 1.1, false, 8);
     });
-    // legend
     var ly = 208;
     out += '<line x1="30" y1="' + ly + '" x2="52" y2="' + ly + '" stroke="var(--mdg-text-muted)" stroke-width="1.2" stroke-dasharray="4,3"/>' +
       '<text x="57" y="' + (ly + 4) + '" font-size="11" fill="var(--mdg-text)">T0</text>' +
       '<line x1="95" y1="' + ly + '" x2="117" y2="' + ly + '" stroke="var(--col-a)" stroke-width="1.6"/>' +
-      '<text x="122" y="' + (ly + 4) + '" font-size="11" fill="var(--mdg-text)">A (T1 inner, T2 outer if heating)</text>';
+      '<text x="122" y="' + (ly + 4) + '" font-size="11" fill="var(--mdg-text)">' + (a.t2on ? 'A (T1 inner, T2 outer if heating)' : 'A (T1)') + '</text>';
     if (b) out += '<line x1="30" y1="' + (ly + 14) + '" x2="52" y2="' + (ly + 14) + '" stroke="var(--col-b)" stroke-width="1.6"/>' +
       '<text x="57" y="' + (ly + 18) + '" font-size="11" fill="var(--mdg-text)">B (same outline order)</text>';
     g.innerHTML = out;
-    el('te-caption').textContent = 'Outline at T₀ (dashed) and at T₁ / T₂' + (b ? ' for A and B' : '') +
-      ', drawn on A’s proportions with growth exaggerated — not to scale.';
+    el('te-caption').textContent = 'Outline at T₀ (dashed) and at the target temperatures' + (b ? ' for A and B' : '') +
+      (twoD ? ', drawn on A’s proportions' : ', length only (outline heights are offset so the lines separate)') + ', growth exaggerated — not to scale.';
+  }
+
+  // State (conventions): "Steady state" / "B +n °C vs A" / "Enter both temperatures"; single part leaves it blank
+  function stateText() {
+    var bOn = el('b-on').checked;
+    ['t1', 't2'].forEach(function (k) {
+      var t = '';
+      if (bOn && (k === 't1' || el('t2-on').checked)) {
+        var a = num('a-' + k), b = num('b-' + k);
+        if (a == null || b == null) t = 'Enter both temperatures';
+        else if (a === b) t = 'Steady state';
+        else t = 'B ' + (b - a > 0 ? '+' : '−') + fmtT(Math.abs(b - a)) + ' °C vs A';
+      }
+      el('st-' + k).textContent = t;
+    });
+  }
+
+  // Flag grades used past their library temperature limits (conventions: warning above service limit, caution otherwise)
+  function limitMsgs(s, nm) {
+    var g = s.grade, out = '';
+    if (!g) return out;
+    pointsOf(s).slice(1).forEach(function (pt) {
+      var T = pt.T, pre = nm + ': ' + pt.lab + ' (' + fmtT(T) + '&nbsp;°C) ';
+      if (typeof g.max_service_C === 'number' && T > g.max_service_C) out += '<div class="warn">' + pre + 'is above the service limit of ' + g.max_service_C + '&nbsp;°C.</div>';
+      else if (typeof g.max_temp_C === 'number' && T > g.max_temp_C) out += '<div class="caution">' + pre + 'is above ' + g.max_temp_C + '&nbsp;°C, where this condition loses strength or hardness.</div>';
+      if (typeof g.max_temp_corrosion_C === 'number' && T > g.max_temp_corrosion_C) out += '<div class="caution">' + pre + 'is above the corrosion-resistance limit of ' + g.max_temp_corrosion_C + '&nbsp;°C.</div>';
+      if (typeof g.tg_C === 'number' && g.tg_C > 20 && T > g.tg_C) out += '<div class="caution">' + pre + 'is above the glass transition (' + g.tg_C + '&nbsp;°C).</div>';
+      if (typeof g.min_temp_C === 'number' && T < g.min_temp_C) out += '<div class="caution">' + pre + 'is below the minimum temperature of ' + g.min_temp_C + '&nbsp;°C.</div>';
+    });
+    return out;
   }
 
   function update() {
     syncB();
-    var a = readSet('a');
-    var bOn = el('b-on').checked;
-    var b = bOn ? readSet('b') : null;
-    // custom CTE fields
-    el('a-custom-field').style.display = el('a-mat').value === CUSTOM_ID ? '' : 'none';
-    el('b-custom-field').style.display = el('b-mat').value === CUSTOM_ID ? '' : 'none';
-    [['a', a], ['b', b]].forEach(function (pr) {
-      var s = pr[1], n = el(pr[0] + '-cte-note');
-      if (!s) { n.innerHTML = ''; return; }
-      n.innerHTML = s.alpha != null ? ('&alpha; = <strong>' + fmt(s.alpha, 1) + '</strong> &micro;m/m&middot;K') : '';
-    });
+    stateText();
+    var a = readSet('a'), bOn = el('b-on').checked, b = bOn ? readSet('b') : null;
+    el('a-custom-field').classList.toggle('hidden', el('a-mat').value !== CUSTOM_ID);
+    el('b-custom-field').classList.toggle('hidden', !bOn || el('b-mat').value !== CUSTOM_ID);
 
-    var warns = '';
-    var okA = valid(a), okB = !bOn || valid(b);
-    if (!okA || !okB) {
-      warns = '<div class="warn">Enter valid non-negative dimensions, a non-negative CTE, and temperatures above absolute zero (&minus;273.15&nbsp;&deg;C) for ' +
-        (!okA ? 'material A' : 'material B') + '.</div>';
-    } else {
-      [a].concat(bOn ? [b] : []).forEach(function (s) {
-        var dt = Math.max(Math.abs(s.t1 - s.t0), Math.abs(s.t2 - s.t0));
-        if (dt > WIDE_DT) {
-          warns += '<div class="caution">' + (s.p === 'a' ? 'Material A' : 'Material B') + ': a temperature change of ' + fmt(dt, 0) +
-            '&nbsp;K is large for one mean coefficient &mdash; treat results as approximate<sup><a href="#ref1">1</a>,<a href="#ref2">2</a></sup>.</div>';
-        }
-      });
-    }
-    el('input-warnings').innerHTML = warns;
-
+    var okA = valid(a), okB = !bOn || valid(b), warns = '';
     var tables = el('tables'), head = el('headline');
     if (!okA || !okB) {
+      warns = '<div class="warn">Enter valid non-negative dimensions, a non-negative CTE, and temperatures above absolute zero (&minus;273.15&nbsp;°C) for ' +
+        (!okA ? 'material A' : 'material B') + '.</div>';
       tables.innerHTML = ''; head.innerHTML = ''; el('diagram-fig').style.display = 'none';
-      el('compare-card').style.display = 'none';
+      el('compare-card').style.display = 'none'; el('compare-table').innerHTML = '';
+      el('warnings').innerHTML = warns; el('inv-out').innerHTML = ''; el('inv-warn').innerHTML = '';
       return;
     }
-    head.innerHTML = headlineFor(a, 'a', 'A') + (bOn ? headlineFor(b, 'b', 'B') : '');
+    [a].concat(bOn ? [b] : []).forEach(function (s) {
+      var nm = s.p === 'a' ? 'Material A' : 'Material B';
+      if (!s.pts) {
+        warns += '<div class="caution">' + nm + ': &alpha; is constant (no &alpha;(T) data for this grade), so accuracy falls for large &Delta;T<sup><a href="#ref1">1</a>,<a href="#ref2">2</a></sup>.</div>';
+      } else if (pointsOf(s).some(function (pt) { return outsideAT(s, pt.T); })) {
+        warns += '<div class="caution">' + nm + ': a temperature is outside the &alpha;(T) data (mean from 20&nbsp;°C, tabulated up to ' + s.pts[s.pts.length - 1][0] +
+          '&nbsp;°C); the nearest end value of &alpha; is held there.</div>';
+      }
+      warns += limitMsgs(s, nm);
+      if (s.E != null && s.E > 0) {
+        pointsOf(s).slice(1).forEach(function (pt) {
+          var sg = sigma(s, pt.T);
+          if (s.yld != null && s.yld > 0 && Math.abs(sg) > s.yld) {
+            warns += '<div class="warn">' + nm + ': |&sigma;| at ' + pt.lab + ' exceeds the yield strength (' + fmt(s.yld, 0) + '&nbsp;MPa), so the elastic result no longer holds.</div>';
+          }
+        });
+        if (s.grade && s.grade.type === 'insulating-materials') {
+          warns += '<div class="caution">' + nm + ': polymer modulus falls strongly with temperature and stress relaxes by creep, so the stress is an upper bound.</div>';
+        }
+      } else {
+        warns += '<div class="caution">' + nm + ': no elastic modulus' + (s.custom ? ' (enter a custom modulus)' : ' in the library') + ', so no stress is shown.</div>';
+      }
+    });
+    el('warnings').innerHTML = warns;
+
+    head.innerHTML = headlineFor(a, 'a', 'A', bOn) + (bOn ? headlineFor(b, 'b', 'B', true) : '');
     tables.innerHTML = tableFor(a, 'a', 'A') + (bOn ? tableFor(b, 'b', 'B') : '');
     renderDiagram(a, bOn ? b : null);
     if (bOn) {
@@ -512,6 +689,59 @@
     } else {
       el('compare-card').style.display = 'none';
     }
+    renderInverse(a, bOn ? b : null);
+  }
+
+  // ---------- required temperature (collapsed section) ----------
+  var INV_TMIN = -273.15, INV_TMAX = 1500;
+  function renderInverse(a, b) {
+    var yOn = el('y-on').checked;
+    var dsel = el('inv-dim'); dsel.querySelector('option[value="y"]').disabled = !yOn;
+    if (!yOn && dsel.value === 'y') dsel.value = 'x';
+    var what = el('inv-what').value, dim = dsel.value, tgt = num('inv-target');
+    var optB = el('inv-what').querySelectorAll('option');
+    [].forEach.call(optB, function (o) { if (o.value !== 'a') o.disabled = !b; });
+    if (!b && what !== 'a') { what = 'a'; el('inv-what').value = 'a'; }
+    var out = el('inv-out'), warn = el('inv-warn');
+    if (tgt == null) { out.innerHTML = ''; warn.innerHTML = '<div class="warn">Enter a target in &micro;m.</div>'; return; }
+    var f, sets = [a];
+    if (what === 'a') f = function (T) { return (size(a[dim], a, T) - a[dim]) * 1000; };
+    else if (what === 'b') { f = function (T) { return (size(b[dim], b, T) - b[dim]) * 1000; }; sets = [b]; }
+    else { f = function (T) { return (size(b[dim], b, T) - size(a[dim], a, T)) * 1000; }; sets = [a, b]; }
+    var g = function (T) { return f(T) - tgt; };
+    var roots = [], step = 0.25, prevT = INV_TMIN, prevG = g(prevT);
+    if (prevG === 0) roots.push(prevT);
+    for (var T = INV_TMIN + step; T <= INV_TMAX + 1e-9; T += step) {
+      var gv = g(T);
+      if (gv === 0) { roots.push(T); }
+      else if (prevG !== 0 && (prevG < 0) !== (gv < 0)) {
+        var lo = prevT, hi = T, glo = prevG;
+        for (var k = 0; k < 60; k++) { var mid = (lo + hi) / 2, gm = g(mid); if ((gm < 0) === (glo < 0)) { lo = mid; glo = gm; } else { hi = mid; } }
+        roots.push((lo + hi) / 2);
+      }
+      prevT = T; prevG = gv;
+    }
+    roots = roots.filter(function (r, i) { return i === 0 || Math.abs(r - roots[i - 1]) > 1e-6; }).slice(0, 4);
+    var w = '';
+    if (!roots.length) {
+      out.innerHTML = ''; warn.innerHTML = '<div class="warn">No temperature between &minus;273.15 and 1500&nbsp;°C gives this value.</div>';
+      return;
+    }
+    var h = '';
+    roots.forEach(function (r, i) {
+      var lab = roots.length > 1 ? ' (solution ' + (i + 1) + ')' : '';
+      h += '<div class="result headline"><div class="k">Required temperature' + lab + '</div><div class="v">' + sf(r) + '<span class="unit-sm">°C</span></div></div>';
+      if (what !== 'd') h += '<div class="result"><div class="k">Change from T<sub>0</sub> (' + fmtT(sets[0].t0) + '&nbsp;°C)' + lab + '</div><div class="v">' + ssf(r - sets[0].t0) + '<span class="unit-sm">K</span></div></div>';
+      h += '<div class="result"><div class="k">Check: ' + (what === 'd' ? 'B &minus; A' : 'size change') + ' at that temperature' + lab + '</div><div class="v">' + umLen(f(r)) + '<span class="unit-sm">&micro;m</span></div></div>';
+      sets.forEach(function (s) {
+        var lim = s.grade && (typeof s.grade.max_temp_C === 'number' ? s.grade.max_temp_C : (typeof s.grade.max_service_C === 'number' ? s.grade.max_service_C : null));
+        var nm = s.p === 'a' ? 'Material A' : 'Material B';
+        if (lim != null && r > lim) w += '<div class="caution">' + nm + ': ' + fmt(r, 0) + '&nbsp;°C is above the library limit of ' + fmt(lim, 0) + '&nbsp;°C (maximum temperature or service temperature).</div>';
+        if (outsideAT(s, r)) w += '<div class="caution">' + nm + ': ' + fmt(r, 0) + '&nbsp;°C is outside the &alpha;(T) data (mean from 20&nbsp;°C, tabulated up to ' + s.pts[s.pts.length - 1][0] + '&nbsp;°C); the nearest end value of &alpha; is held there.</div>';
+      });
+    });
+    out.innerHTML = h;
+    warn.innerHTML = w;
   }
 
   function buildCteTable() {
@@ -526,9 +756,21 @@
     el('cte-table').innerHTML = '<thead><tr><th>Type</th><th>Grade</th><th>Condition</th><th class="num">&alpha; (&micro;m/m&middot;K)</th></tr></thead><tbody>' + rows + '</tbody>';
   }
 
+
   populateMaterial('a-mat', 'al-6061-t6');
   populateMaterial('b-mat', 'steel-1045-cd');
   buildCteTable();
+  ['t0', 't1', 't2'].forEach(function (k) {
+    el('b-' + k).addEventListener('input', function () { bDirty[k] = true; });
+  });
+  document.querySelectorAll('#tg button[data-k]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var k = btn.getAttribute('data-k'), ab = btn.getAttribute('data-dir') === 'ab';
+      if (ab) { el('b-' + k).value = el('a-' + k).value; bDirty[k] = false; }
+      else { el('a-' + k).value = el('b-' + k).value; }
+      update();
+    });
+  });
   document.querySelectorAll('main input, main select').forEach(function (n) {
     n.addEventListener('input', update);
     n.addEventListener('change', update);
