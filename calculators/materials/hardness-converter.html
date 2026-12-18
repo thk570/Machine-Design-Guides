@@ -12,7 +12,6 @@
     --mdg-text: #1c1c1a; --mdg-text-muted: #6b6b64; --mdg-accent: #6b5ba5;
     --mdg-radius: 8px;
     --input-bg: #efedf6; --input-border: #cdc8e0;
-    --mdg-warn: #8a5a12; --mdg-warn-bg: #f6ecd9;
     --mdg-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     --mdg-font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
   }
@@ -21,7 +20,6 @@
       --mdg-bg: #17181a; --mdg-surface: #201f22; --mdg-border: #35353a;
       --mdg-text: #e9e9e6; --mdg-text-muted: #9c9c96; --mdg-accent: #8f82c8;
       --input-bg: #2b2935; --input-border: #4b4764;
-      --mdg-warn: #e0b060; --mdg-warn-bg: #33291a;
       color-scheme: dark;
     }
   }
@@ -29,11 +27,10 @@
     --mdg-bg: #17181a; --mdg-surface: #201f22; --mdg-border: #35353a;
     --mdg-text: #e9e9e6; --mdg-text-muted: #9c9c96; --mdg-accent: #8f82c8;
     --input-bg: #2b2935; --input-border: #4b4764;
-    --mdg-warn: #e0b060; --mdg-warn-bg: #33291a;
     color-scheme: dark;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--mdg-bg); color: var(--mdg-text); font-family: var(--mdg-font); font-size: 15px; }
+  body { margin: 0; background: var(--mdg-bg); color: var(--mdg-text); font-family: var(--mdg-font); }
   .mdg-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
     padding: 0.9rem 1.25rem; border-bottom: 1px solid var(--mdg-border); }
   .mdg-header a.mdg-home { color: var(--mdg-text-muted); text-decoration: none; font-size: 0.9rem; }
@@ -42,14 +39,14 @@
     font-size: 0.75rem; font-weight: 600; color: #fff; background: var(--mdg-accent); }
   .mdg-theme-toggle { border: 1px solid var(--mdg-border); border-radius: 999px; padding: 0.3rem 0.75rem;
     font-size: 0.78rem; cursor: pointer; background: var(--mdg-surface); color: var(--mdg-text-muted);
-    font-family: var(--mdg-font); }
+    font-family: var(--mdg-font); min-height: 24px; }
   .mdg-theme-toggle:hover { border-color: var(--mdg-accent); color: var(--mdg-text); }
   main { max-width: 900px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
   .mdg-card { background: var(--mdg-surface); border: 1px solid var(--mdg-border);
     border-radius: var(--mdg-radius); padding: 1rem 1.25rem; margin-bottom: 1rem; }
   .mdg-card h2 { font-size: 1rem; margin: 0 0 0.75rem; }
   .mdg-footer { margin-top: 2rem; padding-top: 0.75rem; border-top: 1px solid var(--mdg-border);
-    font-size: 0.8rem; color: var(--mdg-text-muted); }
+    font-size: 0.8rem; line-height: 1.5; color: var(--mdg-text-muted); }
   table.mdg-table { border-collapse: collapse; width: 100%; }
   table.mdg-table th, table.mdg-table td { border: 1px solid var(--mdg-border);
     padding: 0.4rem 0.6rem; text-align: left; font-size: 0.9rem; }
@@ -64,9 +61,10 @@
   .field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.9rem 1.1rem; }
   .field { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
   .field label { font-size: 0.8rem; font-weight: 600; color: var(--mdg-text-muted); }
-  .field input, .field select { font: inherit; font-size: 0.95rem; color: var(--mdg-text); background: var(--input-bg);
+  .field input { font: inherit; font-size: 0.95rem; color: var(--mdg-text); background: var(--input-bg);
     border: 1px solid var(--input-border); border-radius: 6px; padding: 0.45rem 0.6rem; width: 100%; }
-  .field input:focus, .field select:focus { outline: none; border-color: var(--mdg-accent); box-shadow: 0 0 0 1px var(--mdg-accent); }
+  .field select { color: var(--mdg-text); background: var(--input-bg); border-color: var(--input-border); width: 100%; }  /* size, padding, radius: shared select */
+  .field input:focus, .field select:focus { border-color: var(--mdg-accent); box-shadow: 0 0 0 1px var(--mdg-accent); }
   .input-row { display: flex; align-items: center; gap: 0.4rem; }
   .input-row input { flex: 1 1 auto; min-width: 0; }
   .input-row .unit { font-size: 0.85rem; color: var(--mdg-text-muted); white-space: nowrap; }
@@ -75,15 +73,21 @@
   .designation { font-size: 0.85rem; color: var(--mdg-text-muted); margin: 0 0 0.8rem; }
   /* Result tiles — shared component (assets/css/style.css) */
   .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.6rem; margin-top: 0.75rem; }
-  .result { background: var(--mdg-bg); border: 1px solid var(--mdg-border); border-radius: 6px; padding: 0.55rem 0.7rem; }
+  .result { background: var(--mdg-bg); border: 1px solid var(--mdg-accent); border-left: 4px solid var(--mdg-accent); border-radius: 6px; padding: 0.55rem 0.7rem; }
   .result .k { font-size: 0.72rem; color: var(--mdg-text-muted); }  /* no uppercase: labels carry case-sensitive symbols and units */
-  .result .v { font-family: var(--mdg-font-mono, ui-monospace, Consolas, monospace); font-size: 1.05rem; margin-top: 0.15rem; }
-  .result.is-input { background: var(--input-bg); border-color: var(--input-border); }
-  .result .v small { font-size: 0.75rem; color: var(--mdg-text-muted); }
-  .result .v.na { color: var(--mdg-text-muted); }
-  .result .v.mat { font-family: inherit; }
-  .note { font-size: 0.8rem; color: var(--mdg-text-muted); margin: 0.8rem 0 0; }
-  .warn { font-size: 0.8rem; color: var(--mdg-warn); background: var(--mdg-warn-bg); border-radius: 6px; padding: 0.5rem 0.7rem; margin: 0.8rem 0 0; }
+  .result .v { font-family: var(--mdg-font-mono, ui-monospace, Consolas, monospace); font-size: 1.05rem; font-weight: 400; color: var(--mdg-text); margin-top: 0.15rem; }
+  .result.is-input { background: var(--input-bg); }  /* colour-only modifier: marks the tile that echoes the input */
+  .result .v.mat { font-family: inherit; }  /* page: material names are words, not figures */
+  /* --- shared controls (copy of assets/css/style.css) --- */
+  .note { font-size: 0.8rem; color: var(--mdg-text-muted); margin: 0.5rem 0 0; }
+  table.mdg-table .num, .num { text-align: right; font-family: var(--mdg-font); font-variant-numeric: tabular-nums; }
+  .unit-sm { font-size: 0.7rem; color: var(--mdg-text-muted); font-family: var(--mdg-font); margin-left: 0.25rem; }
+  /* Status boxes — one look each (red warning, amber caution, blue ok-note); translucent fill works in light and dark. */
+  .caution { border-radius: 6px; padding: 0.55rem 0.8rem; font-size: 0.85rem; margin-top: 0.6rem; }
+  .caution { background: rgba(181,132,42,0.13); border: 1px solid #b5842a; }
+  select { font-size: 14.4px; padding: 6.4px 8.8px; border-radius: 6px; border: 1px solid var(--mdg-border); font-family: var(--mdg-font); }
+  :is(button, select, input, summary, a.btn, .check):focus-visible { outline: 2px solid var(--mdg-accent); outline-offset: 2px; }
+  :is(button, select, input):disabled { opacity: 0.5; cursor: not-allowed; }
 
   /* collapsible */
   .mdg-collapsible { border: 1px solid var(--mdg-border); border-radius: var(--mdg-radius); background: var(--mdg-surface); margin: 1rem 0; }
@@ -99,7 +103,6 @@
   .mdg-scroll-capped { max-height: 420px; overflow: auto; border: 1px solid var(--mdg-border); border-radius: 6px; }  /* long lists; prints in full */
   .mdg-scroll-capped table.mdg-table th { position: sticky; top: 0; }
   .mdg-scroll-capped table.mdg-table th, .mdg-scroll-capped table.mdg-table td { border-top: 0; }
-  table.mdg-table td.num, table.mdg-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
   table.mdg-table tr.match td { background: var(--input-bg); font-weight: 600; }
   table.mdg-table td.na { color: var(--mdg-text-muted); }
 
@@ -158,18 +161,18 @@
     <h2>2. Result</h2>
     <p class="designation" id="designation"></p>
     <div class="result-grid" id="tiles"></div>
-    <div class="warn" id="warn" hidden></div>
+    <div class="caution" id="warn" hidden></div>
     <p class="note" id="resultNote"></p>
   </div>
 
   <div class="mdg-card" id="shoreCard" hidden>
-    <h2 id="shoreTitle">3. Shore A reference materials</h2>
+    <h2 id="shoreTitle">3. Shore A Reference Materials</h2>
     <div class="mdg-scroll"><table class="mdg-table" id="shoreTable"></table></div>
     <p class="note">Everyday examples at that durometer; real hardness varies with formulation and cure, so treat them as illustrative.</p>
   </div>
 
   <details class="mdg-collapsible" id="steelRef">
-    <summary>ASTM E140 steel reference rows <span class="hint">HV, HRC, HRB and HB, nearest row highlighted</span></summary>
+    <summary>ASTM E140 Steel Reference Rows <span class="hint">HV, HRC, HRB and HB, nearest row highlighted</span></summary>
     <div class="mdg-collapsible-body">
       <div class="mdg-scroll mdg-scroll-capped"><table class="mdg-table" id="refTable"></table></div>
     </div>
@@ -190,7 +193,7 @@
       <li id="ref2">Uploaded file &ldquo;Hardness Conversion Calculator.html&rdquo; &mdash; internal (Shore A / D example materials; HRB 60&ndash;78 rows against HV and HB, not checked against E140).</li>
     </ol>
 
-    <p>Last updated: 2026-12-03 &middot; Rev 6</p>
+    <p>Last updated: 2026-12-17 &middot; Rev 7</p>
   </div>
 
 </main>
@@ -255,7 +258,7 @@
     if (!list.some(function(s){return s[0]===keep;})) valIn.value = modeSel.value==='steel' ? 40 : 60;
   }
   function tile(label, html, cls){ return '<div class="result'+(cls?' '+cls:'')+'"><div class="k">'+label+'</div>'+html+'</div>'; }
-  function valHtml(v, d, unit){ return '<div class="v">'+fmt(v,d)+' <small>'+unit+'</small></div>'; }
+  function valHtml(v, d, unit){ return '<div class="v">'+fmt(v,d)+'<span class="unit-sm">'+unit+'</span></div>'; }
   var NA = '<div class="v na" title="Outside the range the standard covers for this scale">n/a</div>';
 
   function steel(){
@@ -306,7 +309,7 @@
     $('valLabel').textContent = 'Value'; $('valUnit').textContent = d.label;
     $('inputNote').textContent = 'Readings are reliable from '+d.range[0]+' to '+d.range[1]+' on '+d.label+'.';
     $('steelRef').hidden = true; $('shoreCard').hidden = false;
-    $('shoreTitle').textContent = '3. '+d.label+' reference materials';
+    $('shoreTitle').textContent = '3. '+d.label+' Reference Materials';
     $('resultNote').innerHTML = 'Shore A and D use different indenters, so there is no standard conversion between them or to HRC, HB or HV.';
     if (isNaN(v)) { $('designation').textContent=''; $('tiles').innerHTML=''; $('warn').hidden=true; return; }
     var best = d.rows.reduce(function(a,r){ return Math.abs(r[0]-v) < Math.abs(a[0]-v) ? r : a; });

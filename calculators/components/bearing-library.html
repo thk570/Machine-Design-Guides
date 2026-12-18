@@ -33,17 +33,17 @@
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--mdg-bg); color: var(--mdg-text); font-family: var(--mdg-font); }
-  .mdg-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-    padding: 0.9rem 1.25rem; border-bottom: 1px solid var(--mdg-border); flex-wrap: wrap; }
+  .mdg-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+    padding: 0.9rem 1.25rem; border-bottom: 1px solid var(--mdg-border); }
   .mdg-header a.mdg-home { color: var(--mdg-text-muted); text-decoration: none; font-size: 0.9rem; }
   .mdg-header a.mdg-home:hover { color: var(--mdg-text); }
   .mdg-tag { display: inline-block; padding: 0.15rem 0.55rem; border-radius: 999px;
     font-size: 0.75rem; font-weight: 600; color: #fff; background: var(--mdg-accent); }
   .mdg-theme-toggle { border: 1px solid var(--mdg-border); border-radius: 999px; padding: 0.3rem 0.75rem;
     font-size: 0.78rem; cursor: pointer; background: var(--mdg-surface); color: var(--mdg-text-muted);
-    font-family: var(--mdg-font); }
+    font-family: var(--mdg-font); min-height: 24px; }
   .mdg-theme-toggle:hover { border-color: var(--mdg-accent); color: var(--mdg-text); }
-  main { max-width: 1100px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
+  main { max-width: 1100px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }  /* wider main: dense data tables (intended difference) */
   .mdg-card { background: var(--mdg-surface); border: 1px solid var(--mdg-border);
     border-radius: var(--mdg-radius); padding: 1rem 1.25rem; margin-bottom: 1rem; }
   .mdg-card h2 { margin: 0 0 0.75rem; font-size: 1.05rem; }
@@ -51,11 +51,11 @@
   .mdg-footer { margin-top: 2rem; padding-top: 0.75rem; border-top: 1px solid var(--mdg-border);
     font-size: 0.8rem; color: var(--mdg-text-muted); line-height: 1.5; }
   table.mdg-table { border-collapse: collapse; width: 100%; }
+  /* Dense library tables: 0.84 rem text and 0.35 rem padding (the template uses 0.9 rem / 0.4 rem) */
   table.mdg-table th, table.mdg-table td { border: 1px solid var(--mdg-border);
-    padding: 0.35rem 0.55rem; text-align: left; font-size: 0.84rem; }
+    padding: 0.35rem 0.55rem; text-align: left; font-size: 0.84rem; }  /* dense table: smaller font and padding (intended difference) */
   table.mdg-table th { background: var(--mdg-bg); font-weight: 600; }
   .mdg-scroll { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }  /* wide tables side-scroll on narrow screens (REQ-0019) */
-  table.mdg-table td.num, table.mdg-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
   table.mdg-table tr.current td { font-weight: 600; background: var(--mdg-accent-soft); }
   table.pick tbody tr { cursor: pointer; }
   table.pick tbody tr:hover td { background: var(--mdg-accent-soft); }
@@ -64,23 +64,33 @@
   .mdg-scroll-capped table.mdg-table th { position: sticky; top: 0; }
   .mdg-scroll-capped table.mdg-table th, .mdg-scroll-capped table.mdg-table td { border-top: 0; }
   td.sym { font-style: italic; color: var(--mdg-text-muted); width: 4.2rem; white-space: nowrap; }
-  .note { font-size: 0.8rem; color: var(--mdg-text-muted); margin: 0.6rem 0 0; }
+  /* Shared controls and tiles — copied from assets/css/style.css (structure-and-conventions.md: "Buttons and controls", "Result tiles", "Numeric table columns") */
+  :root { --mdg-grey: #e9e9e4; --mdg-grey-active: #5b5b5b; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --mdg-grey: #2e2e32; --mdg-grey-active: #6b6b70; } }
+  :root[data-theme="dark"] { --mdg-grey: #2e2e32; --mdg-grey-active: #6b6b70; }
+  .note { font-size: 0.8rem; color: var(--mdg-text-muted); margin: 0.5rem 0 0; }
+  table.mdg-table .num, .num { text-align: right; font-family: var(--mdg-font); font-variant-numeric: tabular-nums; }
+  .unit-sm { font-size: 0.7rem; color: var(--mdg-text-muted); font-family: var(--mdg-font); margin-left: 0.25rem; }
+  /* Status box — shared .warn look (assets/css/style.css; the caution and ok-note variants are not used on this page) */
+  .warn { border-radius: 6px; padding: 0.55rem 0.8rem; font-size: 0.85rem; margin-top: 0.6rem; background: rgba(181,72,77,0.12); border: 1px solid #b5484d; }
+  .tab { border: 0; border-radius: 0; padding: 6.4px 11.2px; font-size: 13.44px; font-family: var(--mdg-font);
+    background: var(--mdg-grey); color: var(--mdg-text); cursor: pointer; min-height: 24px; }
+  .tab.active { background: var(--mdg-grey-active); color: #fff; }
+  select { font-size: 14.4px; padding: 6.4px 8.8px; border-radius: 6px; border: 1px solid var(--mdg-border); font-family: var(--mdg-font); }
+  :is(button, select, input, summary, a.btn, .check):focus-visible { outline: 2px solid var(--mdg-accent); outline-offset: 2px; }
+  :is(button, select, input):disabled { opacity: 0.5; cursor: not-allowed; }
   .lbl { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.35rem; }
-  select, input[type=number], input[type=text] { font-family: var(--mdg-font); font-size: 0.9rem; padding: 0.4rem 0.55rem;
-    border: 1px solid var(--input-border); border-radius: 6px; background: var(--input-bg); color: var(--mdg-text); }
+  /* Input tint: editable controls take the page input colours; size and padding of select come from the shared rule above */
+  select, input[type=number], input[type=text] { border-color: var(--input-border); background: var(--input-bg); color: var(--mdg-text); }
+  input[type=number], input[type=text] { font-family: var(--mdg-font); font-size: 14.4px; padding: 6.4px 8.8px; border: 1px solid var(--input-border); border-radius: 6px; }
   input[type=number] { width: 6.5rem; }
   .field { display: flex; flex-direction: column; }
   .input-row { display: flex; align-items: center; gap: 0.4rem; }
-  .input-row input { flex: 0 1 auto; min-width: 0; }
+  .input-row input { flex: 1 1 auto; min-width: 0; }
   .input-row .unit { font-size: 0.85rem; color: var(--mdg-text-muted); white-space: nowrap; }
   .row { display: flex; gap: 1.1rem; flex-wrap: wrap; align-items: flex-end; margin-top: 0.8rem; }
   .row:first-of-type { margin-top: 0; }
-  .seg { display: inline-flex; border: 1px solid var(--mdg-border); border-radius: 6px; overflow: hidden; flex-wrap: wrap; }
-  .seg button { padding: 0.4rem 0.7rem; font-size: 0.84rem; border: 0; border-right: 1px solid var(--mdg-border);
-    background: var(--mdg-bg); color: var(--mdg-text); cursor: pointer; font-family: var(--mdg-font); }
-  .seg button:last-child { border-right: 0; }
-  .seg button.on { background: var(--mdg-accent); color: #fff; }
-  .chk { font-size: 0.85rem; display: inline-flex; gap: 0.35rem; align-items: center; }
+  .tabs { display: inline-flex; flex-wrap: wrap; gap: 2px; }  /* container for the shared .tab filter buttons */
   .count { font-size: 0.82rem; color: var(--mdg-text-muted); margin: 0 0 0.5rem; }
   .designation { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
     border-left: 4px solid var(--mdg-accent); padding-left: 0.9rem; }
@@ -88,16 +98,13 @@
   .designation .sub { font-size: 0.85rem; color: var(--mdg-text-muted); margin-top: 0.2rem; }
   .designation .result-grid { flex: 1 1 420px; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); margin-top: 0; }
   .designation a { color: var(--mdg-accent); font-size: 0.82rem; }
-  /* Result tiles — shared component (assets/css/style.css) */
+  /* Result tiles — shared component (assets/css/style.css). Grey tile, accent border + 4 px accent stripe; no emphasis modifier. */
   .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.6rem; margin-top: 0.75rem; }
-  .result { background: var(--mdg-bg); border: 1px solid var(--mdg-border); border-radius: 6px; padding: 0.55rem 0.7rem; }
+  .result { background: var(--mdg-bg); border: 1px solid var(--mdg-accent); border-left: 4px solid var(--mdg-accent); border-radius: 6px; padding: 0.55rem 0.7rem; }
   .result .k { font-size: 0.72rem; color: var(--mdg-text-muted); }  /* no uppercase: labels carry case-sensitive symbols and units */
-  .result .v { font-family: var(--mdg-font-mono, ui-monospace, Consolas, monospace); font-size: 1.05rem; margin-top: 0.15rem; }
-  .warn { background: rgba(181,72,77,0.10); border: 1px solid var(--poor); border-radius: 6px;
-    padding: 0.5rem 0.75rem; font-size: 0.83rem; margin-top: 0.6rem; }
+  .result .v { font-family: var(--mdg-font-mono, ui-monospace, Consolas, monospace); font-size: 1.05rem; font-weight: 400; color: var(--mdg-text); margin-top: 0.15rem; }
   .info { background: var(--mdg-accent-soft); border: 1px solid var(--mdg-border); border-radius: 6px;
     padding: 0.5rem 0.75rem; font-size: 0.83rem; margin-top: 0.6rem; }
-  .ok { color: var(--good); font-weight: 600; } .bad { color: var(--poor); font-weight: 600; }
   .muted { color: var(--mdg-text-muted); }
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
   .grid-2 > .mdg-card { margin-bottom: 0; }
@@ -108,27 +115,15 @@
   .diagram .dimtxt { fill: var(--mdg-accent); font-weight: 600; font-style: italic; }
   .diagram .part { fill: var(--mdg-accent-soft); stroke: var(--mdg-text); stroke-width: 1.4; }
   .diagram .solid { fill: var(--mdg-text-muted); stroke: var(--mdg-text); stroke-width: 1; opacity: 0.55; }
-  .diagram .env { fill: none; stroke: var(--mdg-text-muted); stroke-width: 1; }
   .diagram .hatch { fill: url(#hatch); stroke: var(--mdg-text-muted); stroke-width: 1; }
   .diagram .cl { stroke: var(--mdg-text-muted); stroke-width: 0.8; stroke-dasharray: 8 3 2 3; fill: none; }
   .diagram .thin { stroke: var(--mdg-text-muted); stroke-width: 0.8; fill: none; }
   .diagram .cap { fill: var(--mdg-text-muted); font-size: 11px; }
-  .mdg-collapsible { border: 1px solid var(--mdg-border); border-radius: var(--mdg-radius);
-    background: var(--mdg-surface); margin: 0.75rem 0 0; }
-  .mdg-collapsible > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 0.5rem;
-    padding: 0.65rem 0.9rem; font-size: 0.92rem; font-weight: 600; user-select: none; }
-  .mdg-collapsible > summary::-webkit-details-marker { display: none; }
-  .mdg-collapsible > summary::before { content: ''; flex: none; width: 0; height: 0;
-    border-top: 5px solid transparent; border-bottom: 5px solid transparent;
-    border-left: 6px solid var(--mdg-text-muted); transition: transform 0.18s ease; }
-  .mdg-collapsible[open] > summary::before { transform: rotate(90deg); }
-  .mdg-collapsible > summary .hint { font-weight: 400; font-size: 0.78rem; color: var(--mdg-text-muted); }
-  .mdg-collapsible-body { padding: 0 0.9rem 0.9rem; overflow-x: auto; }
   sup a, .ref-list a { color: var(--mdg-accent); text-decoration: none; }
   sup a:hover, .ref-list a:hover { text-decoration: underline; }
   .ref-list { margin: 0; padding-left: 1.25rem; font-size: 0.8rem; color: var(--mdg-text-muted); }
   .ref-list li { margin-bottom: 0.35rem; }
-  .ref-list li:target { color: var(--mdg-text); }
+  .ref-list li:target { color: var(--mdg-text); }  /* highlights the reference a superscript jumps to */
   /* Save PDF / compact PDF / window.mdg: assets/js/mdg-pdf.js (adds the shared print CSS). Only page-specific
      PDF-mode rules stay here; the print header is hidden inline so it never flashes before the script loads. */
   .mdg-print-header { display: none; }
@@ -139,7 +134,7 @@
 <div class="mdg-header">
   <div>
     <a class="mdg-home" href="../../index.html">&larr; Machine Design Guides</a>
-    <div style="margin-top:0.25rem; display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+    <div style="margin-top:0.25rem; display:flex; align-items:center; gap:0.5rem;">
       <strong>Bearing Library</strong>
       <span class="mdg-tag">Libraries</span>
     </div>
@@ -167,7 +162,7 @@
   <!-- ============ 1. FILTER ============ -->
   <div class="mdg-card mdg-no-print">
     <h2>1. Filter</h2>
-    <div class="row"><div><span class="lbl">Bearing type</span><div class="seg" id="type-seg"></div></div></div>
+    <div class="row"><div><span class="lbl">Bearing type</span><div class="tabs" id="type-seg" role="group" aria-label="Bearing type"></div></div></div>
     <div class="row">
       <div class="field"><label class="lbl" for="series-sel">Series</label><select id="series-sel"></select></div>
       <div class="field"><label class="lbl" for="d-sel">Bore d</label><select id="d-sel"></select></div>
@@ -185,7 +180,7 @@
 
   <!-- ============ 2. RESULTS ============ -->
   <div class="mdg-card">
-    <h2>2. Matching bearings</h2>
+    <h2>2. Matching Bearings</h2>
     <p class="count" id="count"></p>
     <div class="mdg-scroll mdg-scroll-capped"><table class="mdg-table pick" id="results"></table></div>
     <p class="note" id="res-note"></p>
@@ -193,7 +188,7 @@
 
   <!-- ============ 3. SELECTED ============ -->
   <div class="mdg-card">
-    <h2>3. Selected bearing</h2>
+    <h2>3. Selected Bearing</h2>
     <div class="designation">
       <div><div class="big" id="des-main">–</div><div class="sub" id="des-sub">–</div></div>
       <div class="result-grid" id="kpis"></div>
@@ -208,26 +203,26 @@
       <p class="note">Schematic half-section, not to scale — defines the symbols in section 5.</p>
     </div>
     <div class="mdg-card">
-      <h2>5. Dimensions &amp; abutments</h2>
-      <div class="mdg-scroll"><table class="mdg-table"><tbody id="dim-body"></tbody></table></div>
+      <h2>5. Dimensions &amp; Abutments</h2>
+      <div class="mdg-scroll"><table class="mdg-table"><thead><tr><th>Symbol</th><th>Quantity</th><th class="num">Value</th><th>Unit</th></tr></thead><tbody id="dim-body"></tbody></table></div>
     </div>
   </div>
 
   <div class="grid-2">
     <div class="mdg-card">
-      <h2>6. Calculation data</h2>
-      <div class="mdg-scroll"><table class="mdg-table"><tbody id="calc-body"></tbody></table></div>
+      <h2>6. Calculation Data</h2>
+      <div class="mdg-scroll"><table class="mdg-table"><thead><tr><th>Symbol</th><th>Quantity</th><th class="num">Value</th><th>Unit</th></tr></thead><tbody id="calc-body"></tbody></table></div>
       <p class="note" id="calc-note"></p>
     </div>
     <div class="mdg-card">
-      <h2>7. Tolerances &amp; properties</h2>
-      <div class="mdg-scroll"><table class="mdg-table"><tbody id="tol-body"></tbody></table></div>
+      <h2>7. Tolerances &amp; Properties</h2>
+      <div class="mdg-scroll"><table class="mdg-table"><thead><tr><th>Symbol</th><th>Quantity</th><th class="num">Value</th><th>Unit</th></tr></thead><tbody id="tol-body"></tbody></table></div>
       <p class="note" id="tol-note"></p>
     </div>
   </div>
 
   <div class="mdg-card" id="var-card">
-    <h2>8. Shielded and sealed versions</h2>
+    <h2>8. Shielded and Sealed Versions</h2>
     <div class="mdg-scroll"><table class="mdg-table pick" id="var-table"></table></div>
     <p class="note" id="var-note"></p>
   </div>
@@ -248,7 +243,7 @@
     <p><strong>References</strong></p>
     <ol class="ref-list" id="ref-list"></ol>
 
-    <p>Last updated: 2026-12-10 &middot; Rev 10</p>
+    <p>Last updated: 2026-12-17 &middot; Rev 11</p>
   </div>
 
 </main>
@@ -312,16 +307,17 @@
   function ncmp(a, b) { return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' }); }
   var CAPS = ['Z', '2Z', 'RSL', '2RSL', 'RZ', '2RZ', 'RSH', '2RSH', 'RS1', '2RS1'].sort(ncmp);
   var TYPE_SHORT = { '': 'All', dgbb: 'Deep groove', dgbb2: 'Deep groove, 2-row', crb: 'Cyl. roller', acbb: 'Angular contact', qj: 'Four-point', thrust: 'Thrust ball' };
+  function shortName(t) { return TYPE_SHORT[t.id] || t.title; }   // types without a short name show their full title
   var state = { type: 'dgbb', series: '', d: '', cap: 'open', sel: '6205' };
 
-  function productUrl(des) { return 'https://www.skf.com/group/products/' + typeOf(rowByDes(des).rec.type).family.split('/products/')[1] +
-    '/productid-' + encodeURIComponent(des); }
+  function productUrl(des) { var fam = typeOf(rowByDes(des).rec.type).family;   // types without a family page get no link
+    return fam ? 'https://www.skf.com/group/products/' + fam.split('/products/')[1] + '/productid-' + encodeURIComponent(des) : null; }
   function rowByDes(des) { return ROWS.filter(function (r) { return r.rec.des === des; })[0]; }
 
   function renderFilter() {
-    $('type-seg').innerHTML = [{ id: '', title: 'All' }].concat(TYPES.slice().sort(function (a, b) { return ncmp(TYPE_SHORT[a.id], TYPE_SHORT[b.id]); })).map(function (t) {
-      var short = TYPE_SHORT[t.id];
-      return '<button type="button" data-t="' + t.id + '"' + (t.id === state.type ? ' class="on"' : '') + ' title="' + esc(t.title) + '">' + short + '</button>';
+    $('type-seg').innerHTML = [{ id: '', title: 'All' }].concat(TYPES.slice().sort(function (a, b) { return ncmp(shortName(a), shortName(b)); })).map(function (t) {
+      var short = shortName(t);
+      return '<button type="button" data-t="' + t.id + '" class="tab' + (t.id === state.type ? ' active' : '') + '"' + ' title="' + esc(t.title) + '">' + short + '</button>';
     }).join('');
     var series = state.type ? typeOf(state.type).series.slice().sort(ncmp) : [];
     $('series-sel').innerHTML = '<option value="">Any</option>' + series.map(function (s) {
@@ -331,7 +327,7 @@
     $('d-sel').innerHTML = '<option value="">Any</option>' + Object.keys(ds).map(Number).sort(function (a, b) { return a - b; }).map(function (d) {
       return '<option value="' + d + '"' + (String(d) === String(state.d) ? ' selected' : '') + '>' + d + ' mm</option>'; }).join('');
     var capOk = !state.type || state.type === 'dgbb';
-    $('cap-sel').innerHTML = [['open', 'Open only'], ['any', 'Any (incl. capped)']].concat(CAPS.map(function (c) { return [c, '-' + c + ' — ' + L.sealSuffixes[c].toLowerCase()]; }))
+    $('cap-sel').innerHTML = [['any', 'Any (incl. capped)'], ['open', 'Open only']].concat(CAPS.map(function (c) { return [c, '-' + c + ' — ' + L.sealSuffixes[c].toLowerCase()]; }))
       .map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === state.cap ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('');
     $('cap-sel').disabled = !capOk;
   }
@@ -361,9 +357,9 @@
       return ncmp(typeOf(a.type).title, typeOf(b.type).title) || (a.d - b.d) || (a.D - b.D) || ncmp(a.des, b.des);
     });
     $('count').textContent = rows.length + ' of ' + ROWS.length + ' bearings (incl. capped versions) match.';
-    var h = '<thead><tr><th>Designation</th><th>Type</th><th class="num">d</th><th class="num">D</th><th class="num">B / H</th>' +
-      '<th class="num">C (kN)</th><th class="num">C₀ (kN)</th><th class="num">P<sub>u</sub> (kN)</th><th class="num">n<sub>ref</sub></th>' +
-      '<th class="num">n<sub>lim</sub></th><th class="num">m (kg)</th></tr></thead><tbody>';
+    var h = '<thead><tr><th>Designation</th><th>Type</th><th class="num">d (mm)</th><th class="num">D (mm)</th><th class="num">B / H (mm)</th>' +
+      '<th class="num">C (kN)</th><th class="num">C₀ (kN)</th><th class="num">P<sub>u</sub> (kN)</th><th class="num">n<sub>ref</sub> (r/min)</th>' +
+      '<th class="num">n<sub>lim</sub> (r/min)</th><th class="num">m (kg)</th></tr></thead><tbody>';
     rows.forEach(function (r) {
       var b = r.rec;
       h += '<tr data-des="' + esc(b.des) + '"' + (b.des === state.sel ? ' class="current"' : '') + '><td>' + esc(b.des) + '</td><td>' +
@@ -389,8 +385,8 @@
   }
   function tbl(id, keys, b) {
     $(id).innerHTML = keys.filter(function (k) { return k in b; }).map(function (k) {
-      var f = F[k], u = f[2] ? ' (' + f[2] + ')' : '';
-      return '<tr><td class="sym">' + f[1].replace(/_(\S+)/, '<sub>$1</sub>') + '</td><td>' + f[0] + u + '</td><td class="num">' + fmt(k, b[k]) + '</td></tr>';
+      var f = F[k];
+      return '<tr><td class="sym">' + f[1].replace(/_(\S+)/, '<sub>$1</sub>') + '</td><td>' + f[0] + '</td><td class="num">' + fmt(k, b[k]) + '</td><td>' + (f[2] || '–') + '</td></tr>';
     }).join('');
   }
 
@@ -431,11 +427,12 @@
   function renderSelected() {
     var r = rowByDes(state.sel); if (!r) { r = filtered()[0] || ROWS[0]; state.sel = r.rec.des; }
     var b = r.rec, t = typeOf(b.type);
-    $('des-main').innerHTML = esc(b.des) + ' <a href="' + productUrl(b.des) + '" target="_blank" rel="noopener">SKF page &rarr;</a>';
+    var url = productUrl(b.des);
+    $('des-main').innerHTML = esc(b.des) + (url ? ' <a href="' + url + '" target="_blank" rel="noopener">SKF page &rarr;</a>' : '');
     $('des-sub').textContent = t.title + ' · ' + t.role;
-    var kp = [[trim(b.d) + '×' + trim(b.D) + '×' + trim(b.B || b.H), 'd × D × ' + (b.H ? 'H' : 'B') + ' (mm)'], [trim(b.C), 'C (kN)'], [trim(b.C0), 'C₀ (kN)'],
-      [grp(b.nLim), 'n<sub>lim</sub> (r/min)']];
-    $('kpis').innerHTML = kp.map(function (x) { return '<div class="result"><div class="k">' + x[1] + '</div><div class="v">' + x[0] + '</div></div>'; }).join('');
+    var kp = [[trim(b.d) + '×' + trim(b.D) + '×' + trim(b.B || b.H), 'd × D × ' + (b.H ? 'H' : 'B'), 'mm'], [trim(b.C), 'C', 'kN'], [trim(b.C0), 'C₀', 'kN'],
+      [grp(b.nLim), 'n<sub>lim</sub>', 'r/min']];
+    $('kpis').innerHTML = kp.map(function (x) { return '<div class="result"><div class="k">' + x[1] + '</div><div class="v">' + x[0] + '<span class="unit-sm">' + x[2] + '</span></div></div>'; }).join('');
     var fl = [];
     if (b.type === 'crb' && b.s) fl.push('<div class="info">Non-locating: allows ' + trim(b.s) + ' mm axial displacement between rings.</div>');
     if (b.type === 'thrust') fl.push('<div class="info">Carries axial load in one direction only — no radial load. Minimum axial load factor A applies.</div>');
@@ -450,8 +447,8 @@
     $('var-card').style.display = vs.length ? '' : 'none';
     if (vs.length) {
       var rows = [{ suffix: '', des: base.des }].concat(vs).sort(function (p, q) { return ncmp(p.des, q.des); });
-      $('var-table').innerHTML = '<thead><tr><th>Designation</th><th>Sealing</th><th class="num">n<sub>ref</sub></th><th class="num">n<sub>lim</sub></th>' +
-        '<th class="num">d<sub>a</sub> max</th><th>Lubricant</th><th class="num">m (kg)</th></tr></thead><tbody>' + rows.map(function (v) {
+      $('var-table').innerHTML = '<thead><tr><th>Designation</th><th>Sealing</th><th class="num">n<sub>ref</sub> (r/min)</th><th class="num">n<sub>lim</sub> (r/min)</th>' +
+        '<th class="num">d<sub>a</sub> max (mm)</th><th>Lubricant</th><th class="num">m (kg)</th></tr></thead><tbody>' + rows.map(function (v) {
           var x = rowByDes(v.des).rec;
           return '<tr data-des="' + esc(x.des) + '"' + (x.des === state.sel ? ' class="current"' : '') + '><td>' + esc(x.des) + '</td><td>' + x.sealing +
             '</td><td class="num">' + fmt('nRef', x.nRef) + '</td><td class="num">' + fmt('nLim', x.nLim) + '</td><td class="num">' + fmt('da_max', x.da_max) +

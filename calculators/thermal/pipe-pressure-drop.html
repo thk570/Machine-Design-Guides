@@ -35,47 +35,55 @@
     --link: #5fb7c8; --pipe-fill: rgba(95,183,200,0.14); --input-focus: rgba(95,183,200,0.30);
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--mdg-bg); color: var(--mdg-text); font-family: var(--mdg-font); font-size: 15px; }
-  .mdg-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-    padding: 0.9rem 1.25rem; border-bottom: 1px solid var(--mdg-border); flex-wrap: wrap; }
+  body { margin: 0; background: var(--mdg-bg); color: var(--mdg-text); font-family: var(--mdg-font); }
+  .mdg-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+    padding: 0.9rem 1.25rem; border-bottom: 1px solid var(--mdg-border); }
   .mdg-header a.mdg-home { color: var(--mdg-text-muted); text-decoration: none; font-size: 0.9rem; }
   .mdg-header a.mdg-home:hover { color: var(--mdg-text); }
   .mdg-tag { display: inline-block; padding: 0.15rem 0.55rem; border-radius: 999px;
     font-size: 0.75rem; font-weight: 600; color: #fff; background: var(--mdg-accent); }
   .mdg-theme-toggle { border: 1px solid var(--mdg-border); border-radius: 999px; padding: 0.3rem 0.75rem;
     font-size: 0.78rem; cursor: pointer; background: var(--mdg-surface); color: var(--mdg-text-muted);
-    font-family: var(--mdg-font); }
+    font-family: var(--mdg-font); min-height: 24px; }
   .mdg-theme-toggle:hover { border-color: var(--mdg-accent); color: var(--mdg-text); }
-  main { max-width: 980px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+  /* 980 px (not 900): seven result tiles with sub-lines */
+  main { max-width: 980px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }  /* wider main: dense data tables (intended difference) */
   h2 { font-size: 1.05rem; margin: 0 0 0.75rem; }
   .mdg-card { background: var(--mdg-surface); border: 1px solid var(--mdg-border);
-    border-radius: var(--mdg-radius); padding: 1rem 1.25rem; margin-bottom: 1.1rem; }
+    border-radius: var(--mdg-radius); padding: 1rem 1.25rem; margin-bottom: 1rem; }
   .mdg-footer { margin-top: 2rem; padding-top: 0.75rem; border-top: 1px solid var(--mdg-border);
     font-size: 0.8rem; color: var(--mdg-text-muted); line-height: 1.5; }
   table.mdg-table { border-collapse: collapse; width: 100%; }
   table.mdg-table th, table.mdg-table td { border: 1px solid var(--mdg-border);
-    padding: 0.4rem 0.6rem; text-align: left; font-size: 0.85rem; }
+    padding: 0.4rem 0.6rem; text-align: left; font-size: 0.85rem; }  /* 0.85rem: compact tables (style.css uses 0.9rem) */
   table.mdg-table th { background: var(--mdg-bg); font-weight: 600; }
-  table.mdg-table td.num { font-family: var(--mdg-font-mono); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  table.mdg-table th.num { text-align: right; }
-  .note { font-size: 0.82rem; color: var(--mdg-text-muted); margin: 0.5rem 0 0; line-height: 1.45; }
+  /* Shared controls and tiles — see structure-and-conventions.md ("Buttons and controls", "Result tiles",
+     "Tickboxes and collapsible bands", "Numeric table columns"). One definition each; pages use no other style. */
+  .note { font-size: 0.8rem; color: var(--mdg-text-muted); margin: 0.5rem 0 0; }
+  .lib-note { font-size: 0.8rem; color: var(--mdg-text-muted); margin: 0.5rem 0 0.75rem; }
+  table.mdg-table .num, .num { text-align: right; font-family: var(--mdg-font); font-variant-numeric: tabular-nums; }
+  .unit-sm { font-size: 0.7rem; color: var(--mdg-text-muted); font-family: var(--mdg-font); margin-left: 0.25rem; }
+  .badge { display: inline-block; padding: 0.2rem 0.65rem; border-radius: 999px; font-size: 0.82rem; font-weight: 600; color: #fff; background: var(--mdg-accent); }
+  /* Status boxes — one look each (red warning, amber caution, blue ok-note); translucent fill works in light and dark. */
+  .warn, .caution { border-radius: 6px; padding: 0.55rem 0.8rem; font-size: 0.85rem; margin-top: 0.6rem; }
+  .warn { background: rgba(181,72,77,0.12); border: 1px solid #b5484d; }
+  .caution { background: rgba(181,132,42,0.13); border: 1px solid #b5842a; }
+  select { font-size: 14.4px; padding: 6.4px 8.8px; border-radius: 6px; border: 1px solid var(--mdg-border); font-family: var(--mdg-font); }
+  :is(button, select, input, summary, a.btn, .check):focus-visible { outline: 2px solid var(--mdg-accent); outline-offset: 2px; }
+  :is(button, select, input):disabled { opacity: 0.5; cursor: not-allowed; }
   label { font-size: 0.85rem; font-weight: 600; display: block; margin-bottom: 0.3rem; }
   select, input[type=number] {
     font-family: var(--mdg-font); font-size: 0.9rem; padding: 0.4rem 0.55rem;
     border: 1px solid var(--input-border); border-radius: 6px; background: var(--input-bg); color: var(--mdg-text);
     width: 100%;
   }
-  select:focus, input[type=number]:focus { border-color: var(--mdg-accent); outline: none; box-shadow: 0 0 0 2px var(--input-focus); }
-  button:focus-visible { outline: 2px solid var(--mdg-accent); outline-offset: 1px; }
-  input:disabled, select:disabled { opacity: 0.55; cursor: not-allowed; }
   .row { display: flex; gap: 1rem; flex-wrap: wrap; align-items: flex-end; margin-bottom: 0.85rem; }
   .row:last-child { margin-bottom: 0; }
   .field { display: flex; flex-direction: column; min-width: 150px; flex: 1 1 150px; }
   .field.wide { flex: 2 1 280px; }
   .input-row { display: flex; align-items: center; gap: 0.4rem; }
   .input-row input, .input-row select { flex: 1 1 auto; min-width: 0; }
-  .input-row .unit { font-size: 0.85rem; color: var(--mdg-text-muted); white-space: nowrap; min-width: 2.6rem; }
-  .lib-note { font-size: 0.78rem; color: var(--mdg-text-muted); font-style: italic; margin: -0.4rem 0 0.85rem; }
+  .input-row .unit { font-size: 0.85rem; color: var(--mdg-text-muted); white-space: nowrap; }
   .divider { border: none; border-top: 1px solid var(--mdg-border); margin: 0.9rem 0; }
   .lede { margin: 0 0 0.6rem; line-height: 1.5; }
   .method { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
@@ -87,28 +95,22 @@
   .diagram-wrap figcaption { font-size: 0.72rem; color: var(--mdg-text-muted); text-align: center; margin-top: 0.35rem; }
   .props { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; font-size: 0.9rem; }
   .props b { font-family: var(--mdg-font-mono); font-variant-numeric: tabular-nums; }
-  .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.6rem; margin: 0.25rem 0 0.4rem; }
-  .result { background: var(--mdg-bg); border: 1px solid var(--mdg-border); border-radius: 6px; padding: 0.55rem 0.7rem; min-width: 0; }
-  .result .k { font-size: 0.72rem; color: var(--mdg-text-muted); }
-  .result .v { font-family: var(--mdg-font-mono); font-size: 1.05rem; margin-top: 0.15rem; font-variant-numeric: tabular-nums; }
-  .result .v .unit-sm { font-size: 0.7rem; color: var(--mdg-text-muted); font-family: var(--mdg-font); margin-left: 0.2rem; }
-  .result .s { font-size: 0.75rem; color: var(--mdg-text-muted); margin-top: 0.2rem; }
-  .result.total { border-color: var(--mdg-accent); border-width: 1.5px; }
-  .pill { display: inline-block; font-size: 0.7rem; font-weight: 700; padding: 0.05rem 0.45rem; border-radius: 999px; color: #fff; }
-  .pill.lam { background: #3b6ea5; } .pill.tra { background: #b5842a; } .pill.tur { background: #2b8799; }
-  .warn { background: rgba(181,72,77,0.12); border: 1px solid var(--warn); border-radius: 6px;
-    padding: 0.6rem 0.8rem; font-size: 0.85rem; margin-top: 0.75rem; color: var(--mdg-text); }
-  .caution { background: rgba(181,132,42,0.13); border: 1px solid var(--caution-c); border-radius: 6px;
-    padding: 0.6rem 0.8rem; font-size: 0.85rem; margin-top: 0.75rem; color: var(--mdg-text); }
+  .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.6rem; margin: 0.25rem 0 0.4rem; }  /* wider minimum: tiles carry a sub-line */
+  .result { background: var(--mdg-bg); border: 1px solid var(--mdg-accent); border-left: 4px solid var(--mdg-accent); border-radius: 6px; padding: 0.55rem 0.7rem; }
+  .result .k { font-size: 0.72rem; color: var(--mdg-text-muted); }  /* no uppercase: labels carry case-sensitive symbols and units */
+  .result .v { font-family: var(--mdg-font-mono, ui-monospace, Consolas, monospace); font-size: 1.05rem; font-weight: 400; color: var(--mdg-text); margin-top: 0.15rem; }
+  .result { min-width: 0; }
+  .result .s { font-size: 0.75rem; color: var(--mdg-text-muted); margin-top: 0.2rem; }  /* sub-line under the value */
+  .badge.lam { background: #3b6ea5; } .badge.tra { background: #b5842a; } .badge.tur { background: #2b8799; }  /* flow-regime status */
   ul.assume { margin: 0.4rem 0 0; padding-left: 1.1rem; font-size: 0.82rem; color: var(--mdg-text-muted); line-height: 1.45; }
   ul.assume li { margin-bottom: 0.25rem; }
   code { font-family: var(--mdg-font-mono); font-size: 0.85em; }
-  sup a, .ref-list a { color: var(--link); text-decoration: none; }
+  sup a, .ref-list a { color: var(--link); text-decoration: none; }  /* --link: lighter teal in dark mode for contrast */
   sup a:hover, .ref-list a:hover { text-decoration: underline; }
   .ref-list { margin: 0; padding-left: 1.25rem; font-size: 0.8rem; color: var(--mdg-text-muted); }
   .ref-list li { margin-bottom: 0.35rem; }
   .mdg-collapsible { border: 1px solid var(--mdg-border); border-radius: var(--mdg-radius);
-    background: var(--mdg-surface); margin: 0 0 1.1rem; }
+    background: var(--mdg-surface); margin: 0 0 1.1rem; }  /* page spacing; summary also wraps on narrow screens */
   .mdg-collapsible > summary { cursor: pointer; list-style: none; display: flex; align-items: center; flex-wrap: wrap;
     gap: 0.5rem; padding: 0.65rem 0.9rem; font-size: 0.92rem; font-weight: 600; user-select: none; }
   .mdg-collapsible > summary::-webkit-details-marker { display: none; }
@@ -130,7 +132,7 @@
 <div class="mdg-header">
   <div>
     <a class="mdg-home" href="../../index.html">&larr; Machine Design Guides</a>
-    <div style="margin-top:0.25rem; display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+    <div style="margin-top:0.25rem; display:flex; align-items:center; gap:0.5rem;">
       <strong>Pipe Pressure Drop</strong>
       <span class="mdg-tag">Thermal &amp; Fluids</span>
     </div>
@@ -194,7 +196,7 @@
       </div>
       <div class="field">
         <label for="temp">Fluid temperature</label>
-        <div class="input-row"><input type="number" id="temp" value="60" step="1"><span class="unit">&deg;C</span></div>
+        <div class="input-row"><input type="number" id="temp" value="60" step="1"><span class="unit">°C</span></div>
       </div>
     </div>
     <p class="lib-note">Fluid properties from the shared fluid library (data/fluids.js); choose &ldquo;Custom&rdquo; for anything not listed.</p>
@@ -245,7 +247,7 @@
 
   <!-- ============ 2. FLUID PROPERTIES ============ -->
   <div class="mdg-card">
-    <h2>2. Fluid properties at working temperature</h2>
+    <h2>2. Fluid Properties at Working Temperature</h2>
     <div class="props">
       <span>Density: <b id="p-rho">&mdash;</b> kg/m&sup3;</span>
       <span>Dynamic viscosity: <b id="p-mu">&mdash;</b> cP</span>
@@ -264,7 +266,7 @@
       <div class="result"><div class="k">Friction factor, f</div><div class="v" id="r-f">&mdash;</div><div class="s" id="r-f-s">&mdash;</div></div>
       <div class="result"><div class="k">Pipe friction loss</div><div class="v"><span id="r-pf">&mdash;</span><span class="unit-sm">kPa</span></div><div class="s" id="r-pf-s">&mdash;</div></div>
       <div class="result"><div class="k">Minor losses</div><div class="v"><span id="r-pm">&mdash;</span><span class="unit-sm">kPa</span></div><div class="s" id="r-pm-s">&mdash;</div></div>
-      <div class="result total"><div class="k">Total pressure drop</div><div class="v"><span id="r-pt">&mdash;</span><span class="unit-sm">kPa</span></div><div class="s" id="r-pt-s">&mdash;</div></div>
+      <div class="result"><div class="k">Total pressure drop</div><div class="v"><span id="r-pt">&mdash;</span><span class="unit-sm">kPa</span></div><div class="s" id="r-pt-s">&mdash;</div></div>
       <div class="result"><div class="k">Total head loss</div><div class="v"><span id="r-h">&mdash;</span><span class="unit-sm">m</span></div><div class="s" id="r-h-s">&mdash;</div></div>
     </div>
     <p class="note">&Delta;p = (f&thinsp;L/D + &Sigma;K)&thinsp;&rho;v&sup2;/2; head h = &Delta;p/(&rho;g)<sup><a href="#ref1">1</a></sup>.</p>
@@ -272,7 +274,7 @@
 
   <!-- ============ REFERENCE TABLES ============ -->
   <details class="mdg-collapsible">
-    <summary>Minor loss coefficients <span class="hint">typical K for elbows, tees and valves</span></summary>
+    <summary>Minor Loss Coefficients <span class="hint">typical K for elbows, tees and valves</span></summary>
     <div class="mdg-collapsible-body">
       <div class="mdg-scroll"><table class="mdg-table" id="k-table"></table></div>
       <p class="note">Add the K of each fitting in the line to get &Sigma;K<sup><a href="#ref3">3</a></sup>.</p>
@@ -280,18 +282,18 @@
   </details>
 
   <details class="mdg-collapsible">
-    <summary>Fluid reference data <span class="hint">tabulated properties and datasheet points behind each fluid</span></summary>
+    <summary>Fluid Reference Data <span class="hint">tabulated properties and datasheet points behind each fluid</span></summary>
     <div class="mdg-collapsible-body">
       <div class="mdg-scroll" id="fluid-tables"></div>
     </div>
   </details>
 
   <div class="mdg-card">
-    <h2>Assumptions</h2>
+    <h2>4. Assumptions</h2>
     <ul class="assume">
       <li>Steady, fully-developed, single-phase incompressible liquid flow in a straight round pipe (no fittings other than the lumped &Sigma;K term).</li>
-      <li>Darcy friction factor: laminar <code>f = 64/Re</code> below Re 2300; Swamee&ndash;Jain explicit approximation above Re 4000; linear blend between<sup><a href="#ref12">12</a></sup>.</li>
-      <li>Water and glycol mixes interpolated from tables (linear for density, log-linear for viscosity); oils from the ASTM D341 (Walther) relation fitted to datasheet 40/100&nbsp;&deg;C viscosities.</li>
+      <li>Darcy friction factor: laminar <code>f = 64/Re</code> below Re 2300; Swamee&ndash;Jain explicit approximation above Re 4000; linear blend between<sup><a href="#ref11">11</a></sup>.</li>
+      <li>Water and glycol mixes interpolated from tables (linear for density, log-linear for viscosity); oils from the ASTM D341 (Walther) relation fitted to datasheet 40/100&nbsp;°C viscosities.</li>
       <li>Elevation change and fittings beyond &Sigma;K are not included &mdash; add static head separately if the line isn&rsquo;t level.</li>
     </ul>
   </div>
@@ -309,24 +311,24 @@
       <li id="ref1"><a href="https://en.wikipedia.org/wiki/Darcy%E2%80%93Weisbach_equation" target="_blank" rel="noopener">Darcy&ndash;Weisbach equation</a> &mdash; Wikipedia (&Delta;p/L = f&rho;v&sup2;/2D; head loss form).</li>
       <li id="ref2"><a href="https://www.engineeringtoolbox.com/surface-roughness-ventilation-ducts-d_209.html" target="_blank" rel="noopener">Absolute Roughness of Pipe Material</a> &mdash; engineeringtoolbox.com (roughness presets; upper end of each quoted range).</li>
       <li id="ref3"><a href="https://www.engineeringtoolbox.com/minor-loss-coefficients-pipes-d_626.html" target="_blank" rel="noopener">Minor Loss Coefficients in Pipes</a> &mdash; engineeringtoolbox.com (&Delta;p = &xi;&rho;v&sup2;/2; K for elbows, tees, valves).</li>
-      <li id="ref4"><a href="https://www.engineeringtoolbox.com/water-dynamic-kinematic-viscosity-d_596.html" target="_blank" rel="noopener">Water &mdash; Dynamic and Kinematic Viscosity</a> &mdash; engineeringtoolbox.com (water viscosity 0&ndash;100&nbsp;&deg;C).</li>
-      <li id="ref5"><a href="https://www.engineeringtoolbox.com/water-density-specific-weight-d_595.html" target="_blank" rel="noopener">Water &mdash; Density, Specific Weight</a> &mdash; engineeringtoolbox.com (water density 0&ndash;100&nbsp;&deg;C).</li>
-      <li id="ref6"><a href="https://www.engineeringtoolbox.com/ethylene-glycol-d_146.html" target="_blank" rel="noopener">Ethylene Glycol Heat-Transfer Fluid</a> &mdash; engineeringtoolbox.com (viscosity by vol% 30/50; density at mass fraction 0.3/0.5, used for the 30/50 vol% mixes).</li>
-      <li id="ref7"><a href="https://perma-tec.com/_Resources/Lubricants/Shell/Shell_Tellus_S2_M_32_TDS_de.pdf" target="_blank" rel="noopener">Shell Tellus S2 M 32 TDS</a> &mdash; perma-tec.com (VG 32: 32 / 5.4&nbsp;mm&sup2;/s at 40 / 100&nbsp;&deg;C, 338 at 0&nbsp;&deg;C, 875&nbsp;kg/m&sup3; at 15&nbsp;&deg;C).</li>
-      <li id="ref8"><a href="https://pdf4pro.com/view/shell-tellus-s2-m-46-shell-livedocs-com-5751db.html" target="_blank" rel="noopener">Shell Tellus S2 M 46 TDS</a> &mdash; pdf4pro.com mirror (VG 46: 46 / 6.8&nbsp;mm&sup2;/s at 40 / 100&nbsp;&deg;C, 580 at 0&nbsp;&deg;C, 879&nbsp;kg/m&sup3;).</li>
-      <li id="ref9"><a href="https://mobil.com/en-CA/Passenger-Vehicle-Lube/pds/io-ca-Mobil-DexronVI-ATF" target="_blank" rel="noopener">Mobil DEXRON-VI ATF</a> &mdash; mobil.com (29.5 / 5.83&nbsp;mm&sup2;/s at 40 / 100&nbsp;&deg;C, 829&nbsp;kg/m&sup3;).</li>
-      <li id="ref10"><a href="https://www.mobil.com/en-gb/commercial-vehicle-lube/pds/eu-xx-mobilube-hd-75w-90" target="_blank" rel="noopener">Mobilube HD 75W-90</a> &mdash; mobil.com (101 / 16&nbsp;mm&sup2;/s at 40 / 100&nbsp;&deg;C, 880&nbsp;kg/m&sup3;).</li>
-      <li id="ref11"><a href="https://www.engineeringtoolbox.com/cubical-expansion-coefficients-d_1262.html" target="_blank" rel="noopener">Volumetric (Cubical) Expansion Coefficients</a> &mdash; engineeringtoolbox.com (oil &beta; &asymp; 0.00070&nbsp;1/K, used for oil density vs temperature).</li>
-      <li id="ref12"><a href="https://en.wikipedia.org/wiki/Darcy_friction_factor_formulae" target="_blank" rel="noopener">Darcy friction factor formulae</a> &mdash; Wikipedia (f = 64/Re laminar; Swamee&ndash;Jain, valid 5000 &le; Re &le; 10<sup>8</sup>, 10<sup>&minus;6</sup> &le; &epsilon;/D &le; 0.05; transition Re 2300&ndash;4000).</li>
+      <li id="ref4"><a href="https://www.engineeringtoolbox.com/ethylene-glycol-d_146.html" target="_blank" rel="noopener">Ethylene Glycol Heat-Transfer Fluid</a> &mdash; engineeringtoolbox.com (viscosity by vol% 30/50; density at mass fraction 0.3/0.5, used for the 30/50 vol% mixes).</li>
+      <li id="ref5"><a href="https://www.engineeringtoolbox.com/water-dynamic-kinematic-viscosity-d_596.html" target="_blank" rel="noopener">Water &mdash; Dynamic and Kinematic Viscosity</a> &mdash; engineeringtoolbox.com (water viscosity 0&ndash;100&nbsp;°C).</li>
+      <li id="ref6"><a href="https://www.engineeringtoolbox.com/water-density-specific-weight-d_595.html" target="_blank" rel="noopener">Water &mdash; Density, Specific Weight</a> &mdash; engineeringtoolbox.com (water density 0&ndash;100&nbsp;°C).</li>
+      <li id="ref7"><a href="https://mobil.com/en-CA/Passenger-Vehicle-Lube/pds/io-ca-Mobil-DexronVI-ATF" target="_blank" rel="noopener">Mobil DEXRON-VI ATF</a> &mdash; mobil.com (29.5 / 5.83&nbsp;mm&sup2;/s at 40 / 100&nbsp;°C, 829&nbsp;kg/m&sup3;).</li>
+      <li id="ref8"><a href="https://www.mobil.com/en-gb/commercial-vehicle-lube/pds/eu-xx-mobilube-hd-75w-90" target="_blank" rel="noopener">Mobilube HD 75W-90</a> &mdash; mobil.com (101 / 16&nbsp;mm&sup2;/s at 40 / 100&nbsp;°C, 880&nbsp;kg/m&sup3;).</li>
+      <li id="ref9"><a href="https://perma-tec.com/_Resources/Lubricants/Shell/Shell_Tellus_S2_M_32_TDS_de.pdf" target="_blank" rel="noopener">Shell Tellus S2 M 32 TDS</a> &mdash; perma-tec.com (VG 32: 32 / 5.4&nbsp;mm&sup2;/s at 40 / 100&nbsp;°C, 338 at 0&nbsp;°C, 875&nbsp;kg/m&sup3; at 15&nbsp;°C).</li>
+      <li id="ref10"><a href="https://pdf4pro.com/view/shell-tellus-s2-m-46-shell-livedocs-com-5751db.html" target="_blank" rel="noopener">Shell Tellus S2 M 46 TDS</a> &mdash; pdf4pro.com mirror (VG 46: 46 / 6.8&nbsp;mm&sup2;/s at 40 / 100&nbsp;°C, 580 at 0&nbsp;°C, 879&nbsp;kg/m&sup3;).</li>
+      <li id="ref11"><a href="https://en.wikipedia.org/wiki/Darcy_friction_factor_formulae" target="_blank" rel="noopener">Darcy friction factor formulae</a> &mdash; Wikipedia (f = 64/Re laminar; Swamee&ndash;Jain, valid 5000 &le; Re &le; 10<sup>8</sup>, 10<sup>&minus;6</sup> &le; &epsilon;/D &le; 0.05; transition Re 2300&ndash;4000).</li>
+      <li id="ref12"><a href="https://www.engineeringtoolbox.com/cubical-expansion-coefficients-d_1262.html" target="_blank" rel="noopener">Volumetric (Cubical) Expansion Coefficients</a> &mdash; engineeringtoolbox.com (oil &beta; &asymp; 0.00070&nbsp;1/K, used for oil density vs temperature).</li>
     </ol>
-    <p class="note" style="margin-top:0.75rem;">Last updated: 2026-12-03 &middot; Rev 8</p>
+    <p>Last updated: 2026-12-17 &middot; Rev 9</p>
   </div>
 </main>
 
 <script src="../../data/fluids.js"></script>
 <script>
-  // Fluid data comes from the shared library (data/fluids.js). Page-sequential citation numbers per fluid:
-  var REF = { 'water': [4, 5], 'eg50': [6], 'eg30': [6], 'vg32': [7, 11], 'vg46': [8, 11], 'atf': [9, 11], 'gear-75w90': [10, 11] };
+  // Fluid data comes from the shared library (data/fluids.js). Citation numbers per fluid, in order of first appearance on the page (default fluid first; oil-only ref 12 last):
+  var REF = { 'water': [5, 6], 'eg50': [4], 'eg30': [4], 'vg32': [9, 12], 'vg46': [10, 12], 'atf': [7, 12], 'gear-75w90': [8, 12] };
   var CUSTOM = '__custom';
   var LIB = window.MDG_FLUIDS;
   var FLUIDS = LIB ? LIB.fluids : [];
@@ -350,7 +352,7 @@
   function el(id) { return document.getElementById(id); }
   function num(id) { var v = parseFloat(el(id).value); return isNaN(v) ? null : v; }
   function fmt(n, dp) { return Number(n).toLocaleString(undefined, { minimumFractionDigits: dp, maximumFractionDigits: dp }); }
-  function sig(n, s) { if (!isFinite(n)) return '—'; if (n === 0) return '0'; var dp = Math.max(0, s - 1 - Math.floor(Math.log10(Math.abs(n)))); return fmt(n, Math.min(dp, 6)); }
+  function sig(n, s) { if (!isFinite(n)) return '—'; if (n === 0) return '0'; n = Number(Number(n).toPrecision(s)); var dp = Math.max(0, s - 1 - Math.floor(Math.log10(Math.abs(n)))); return fmt(n, Math.min(dp, 6)); }
   function sups(arr) { return '<sup>' + arr.map(function (r) { return '<a href="#ref' + r + '">' + r + '</a>'; }).join(',') + '</sup>'; }
 
   // House rule: lists/drop-downs/items within a category are alphanumeric ascending (natural, case-insensitive).
@@ -382,17 +384,17 @@
     FLUIDS_SORTED.forEach(function (f) {
       if (f.model === 'table') {
         html += '<p style="margin:0.6rem 0 0.3rem; font-weight:600; font-size:0.85rem;">' + f.name + sups(REF[f.id] || []) + '</p>' +
-          '<div class="mdg-scroll"><table class="mdg-table"><thead><tr><th>Property</th>' + '<th>&deg;C: value</th></tr></thead><tbody>' +
-          '<tr><td>&rho; (kg/m&sup3;)</td><td>' + f.rho.map(function (p) { return p[0] + '&nbsp;&deg;C: ' + p[1]; }).join(' &middot; ') + '</td></tr>' +
-          '<tr><td>&mu; (cP)</td><td>' + f.mu.map(function (p) { return p[0] + '&nbsp;&deg;C: ' + p[1]; }).join(' &middot; ') + '</td></tr></tbody></table></div>';
+          '<div class="mdg-scroll"><table class="mdg-table"><thead><tr><th>Property</th><th>Unit</th><th>Values (temperature in °C: value)</th></tr></thead><tbody>' +
+          '<tr><td>&rho;</td><td>kg/m&sup3;</td><td>' + f.rho.map(function (p) { return p[0] + ': ' + p[1]; }).join(' &middot; ') + '</td></tr>' +
+          '<tr><td>&mu;</td><td>cP</td><td>' + f.mu.map(function (p) { return p[0] + ': ' + p[1]; }).join(' &middot; ') + '</td></tr></tbody></table></div>';
       }
     });
     html += '<p style="margin:0.9rem 0 0.3rem; font-weight:600; font-size:0.85rem;">Oils &mdash; datasheet points</p>' +
-      '<div class="mdg-scroll"><table class="mdg-table"><thead><tr><th>Fluid</th><th class="num">&nu; 40&nbsp;&deg;C (mm&sup2;/s)</th><th class="num">&nu; 100&nbsp;&deg;C (mm&sup2;/s)</th><th class="num">&rho; 15&nbsp;&deg;C (kg/m&sup3;)</th><th class="num">Range (&deg;C)</th></tr></thead><tbody>' +
+      '<div class="mdg-scroll"><table class="mdg-table"><thead><tr><th>Fluid</th><th class="num">&nu; 40&nbsp;°C (mm&sup2;/s)</th><th class="num">&nu; 100&nbsp;°C (mm&sup2;/s)</th><th class="num">&rho; 15&nbsp;°C (kg/m&sup3;)</th><th class="num">Range (°C)</th></tr></thead><tbody>' +
       FLUIDS_SORTED.filter(function (f) { return f.model === 'walther'; }).map(function (f) {
         return '<tr><td>' + f.name + sups([(REF[f.id] || [])[0]]) + '</td><td class="num">' + f.nu40 + '</td><td class="num">' + f.nu100 + '</td><td class="num">' + f.rho15 + '</td><td class="num">' + f.range_C[0] + '&ndash;' + f.range_C[1] + '</td></tr>';
       }).join('') + '</tbody></table></div>' +
-      '<p class="note">Walther fit reproduces the Tellus 0&nbsp;&deg;C datasheet values within 1&nbsp;%' + sups([7, 8]) + '. ATF and 75W-90 are multigrade, so their range starts at 20&nbsp;&deg;C.</p>';
+      '<p class="note">Walther fit reproduces the Tellus 0&nbsp;°C datasheet values within 1&nbsp;%' + sups([9, 10]) + '. ATF and 75W-90 are multigrade, so their range starts at 20&nbsp;°C.</p>';
     el('fluid-tables').innerHTML = html;
   }
 
@@ -419,7 +421,7 @@
       var rg = f.range_C;
       p = (T != null && T > -273.15) ? LIB.props(f.id, T) : null;
       el('range-warn').hidden = !(T != null && (T < rg[0] || T > rg[1]));
-      el('p-src').innerHTML = 'Reference range ' + fmt(rg[0], rg[0] % 1 ? 1 : 0) + ' to ' + fmt(rg[1], rg[1] % 1 ? 1 : 0) + '&nbsp;&deg;C' + sups(REF[f.id] || []) + '.';
+      el('p-src').innerHTML = 'Reference range ' + fmt(rg[0], rg[0] % 1 ? 1 : 0) + ' to ' + fmt(rg[1], rg[1] % 1 ? 1 : 0) + '&nbsp;°C' + sups(REF[f.id] || []) + '.';
     }
     if (p && p.mu > 0 && p.rho > 0) {
       setText('p-rho', sig(p.rho, 4)); setText('p-mu', sig(p.mu, 3)); setText('p-nu', sig(p.nu, 3));
@@ -437,14 +439,14 @@
     var ff = frictionFactor(Re, rr), q = p.rho * v * v / 2;
     var dpf = ff.f * (L / Dm) * q, dpm = K * q, dpt = dpf + dpm, h = dpt / (p.rho * 9.80665);
     if (Re > 4000 && (rr > 0.05 || (rr > 0 && rr < 1e-6) || Re > 1e8))
-      warn += '<div class="caution">&epsilon;/D or Re is outside the Swamee&ndash;Jain validity range' + sups([12]) + '.</div>';
+      warn += '<div class="caution">&epsilon;/D or Re is outside the Swamee&ndash;Jain validity range' + sups([11]) + '.</div>';
     el('input-warnings').innerHTML = warn;
 
     setText('r-v', sig(v, 3)); el('r-v-s').innerHTML = 'Dynamic pressure ½ρv² = ' + sig(q / 1000, 3) + ' kPa';
-    setText('r-re', Re >= 1e4 ? fmt(Re, 0) : sig(Re, 3));
-    var pill = Re < 2300 ? '<span class="pill lam">Laminar</span>' : Re <= 4000 ? '<span class="pill tra">Transitional</span>' : '<span class="pill tur">Turbulent</span>';
+    setText('r-re', sig(Re, 3));
+    var pill = Re < 2300 ? '<span class="badge lam">Laminar</span>' : Re <= 4000 ? '<span class="badge tra">Transitional</span>' : '<span class="badge tur">Turbulent</span>';
     el('r-re-s').innerHTML = pill;
-    setText('r-f', sig(ff.f, 4)); setText('r-f-s', ff.m + ' · ε/D = ' + sig(rr, 2));
+    setText('r-f', sig(ff.f, 3)); setText('r-f-s', ff.m + ' · ε/D = ' + sig(rr, 2));
     setText('r-pf', sig(dpf / 1000, 3)); setText('r-pf-s', sig(L > 0 ? dpf / 1000 / L : 0, 3) + ' kPa per metre');
     setText('r-pm', sig(dpm / 1000, 3)); setText('r-pm-s', 'ΣK = ' + sig(K, 3));
     setText('r-pt', sig(dpt / 1000, 3)); setText('r-pt-s', sig(dpt / 1e5, 3) + ' bar');

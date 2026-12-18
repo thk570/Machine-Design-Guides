@@ -226,7 +226,14 @@
     for (var i = 0; i < hs.length; i++) {
       if (hs[i].compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING || hs[i].contains(el)) best = hs[i];
     }
-    if (!best) return '';
+    if (!best) {
+      // collapsible band: the group is its summary text (without the "(optional)" marker)
+      var dt = el.closest('details'), sm = dt && dt.querySelector(':scope > summary');
+      if (!sm) return '';
+      var sc = sm.cloneNode(true);
+      sc.querySelectorAll('.opt, .hint, label').forEach(function (n) { n.remove(); });
+      return cleanText(sc);
+    }
     var bc = best.cloneNode(true);
     bc.querySelectorAll('label').forEach(function (n) { n.remove(); });
     return cleanText(bc);
@@ -332,7 +339,10 @@
       n = n.parentElement;
       if (n && n.matches('.mdg-card, section, details')) {
         var own = n.querySelector('h2, h3, summary');
-        return own ? cleanText(own) : '';
+        if (!own) return '';
+        var oc = own.cloneNode(true);
+        oc.querySelectorAll('.opt, .hint, label').forEach(function (x) { x.remove(); });
+        return cleanText(oc);
       }
     }
     return '';
@@ -733,4 +743,92 @@
   };
   window.__mdgEnterPdfMode = enterPdfMode;  // kept for existing tests/console use
   window.__mdgExitPdfMode = exitPdfMode;
+})();
+
+/* Citation numbering (shared). Superscript references are renumbered in order of first appearance among the
+   VISIBLE text (hidden panels and tabs are skipped; closed collapsible bands count as visible), so every state reads
+   1, 2, 3 … without gaps. Sources cited only in hidden states follow, then uncited sources, each in original order.
+   Pages keep their own stable "original" numbers in the markup (href="#refN", id="refN"); this script remembers them in
+   data-r and rewrites the visible numbers, link targets, list ids and list order. Idempotent: it only writes when the
+   mapping changes, so its own edits never re-trigger it. */
+(function () {
+  'use strict';
+  var timer = null, observer = null;
+  function origOf(el, attr, prefixRe) {
+    if (el.dataset && el.dataset.r) return +el.dataset.r;
+    var m = prefixRe.exec(el.getAttribute(attr) || '');
+    if (!m) return null;
+    el.dataset.r = m[1];
+    return +m[1];
+  }
+  function isHidden(el) {
+    for (var n = el; n && n.nodeType === 1; n = n.parentElement) {
+      var cs = window.getComputedStyle(n);
+      if (cs.display === 'none') return true;
+      if (cs.visibility === 'hidden' && n === el) return true;
+    }
+    return false;
+  }
+  function run() {
+    var main = document.querySelector('main') || document.body;
+    var anchors = Array.prototype.slice.call(main.querySelectorAll('sup a[href^="#ref"]'));
+    var items = Array.prototype.slice.call(main.querySelectorAll('.ref-list li[id^="ref"]'));
+    if (!anchors.length || !items.length) return;
+    var info = anchors.map(function (a) { return { a: a, o: origOf(a, 'href', /^#ref(\d+)$/), hid: isHidden(a) }; })
+                      .filter(function (x) { return x.o != null; });
+    var itemOrig = items.map(function (li) { return { li: li, o: origOf(li, 'id', /^ref(\d+)$/) }; })
+                        .filter(function (x) { return x.o != null; });
+    var map = {}, next = 1, o;
+    info.forEach(function (x) { if (!x.hid && !(x.o in map)) map[x.o] = next++; });
+    info.forEach(function (x) { if (!(x.o in map)) map[x.o] = next++; });
+    itemOrig.slice().sort(function (a, b) { return a.o - b.o; })
+            .forEach(function (x) { if (!(x.o in map)) map[x.o] = next++; });
+    // compare with the current state; do nothing if already in place
+    var changed = info.some(function (x) { return x.a.textContent !== String(map[x.o]) || x.a.getAttribute('href') !== '#ref' + map[x.o]; }) ||
+                  itemOrig.some(function (x) { return x.li.id !== 'ref' + map[x.o]; });
+    var sups = [];
+    info.forEach(function (x) { var s = x.a.parentElement; if (sups.indexOf(s) < 0) sups.push(s); });
+    if (!changed) {
+      // also verify multi-ref sups are ascending and list order is right
+      var okOrder = sups.every(function (s) {
+        var ns = Array.prototype.map.call(s.querySelectorAll('a[href^="#ref"]'), function (a) { return +a.textContent; });
+        return ns.every(function (v, i) { return i === 0 || ns[i - 1] <= v; });
+      });
+      var okList = itemOrig.every(function (x, i, arr) {
+        return i === 0 || arr[i - 1].li.parentElement !== x.li.parentElement || +arr[i - 1].li.id.slice(3) <= +x.li.id.slice(3);
+      });
+      if (okOrder && okList) return;
+    }
+    if (observer) observer.disconnect();
+    info.forEach(function (x) { x.a.textContent = String(map[x.o]); x.a.setAttribute('href', '#ref' + map[x.o]); });
+    sups.forEach(function (s) {   // ascending, comma separated
+      var as = Array.prototype.slice.call(s.querySelectorAll(':scope > a[href^="#ref"]'));
+      if (as.length < 2) return;
+      as.sort(function (a, b) { return +a.textContent - +b.textContent; });
+      while (s.firstChild) s.removeChild(s.firstChild);
+      as.forEach(function (a, i) { if (i) s.appendChild(document.createTextNode(',')); s.appendChild(a); });
+    });
+    itemOrig.forEach(function (x) { x.li.id = 'ref' + map[x.o]; });
+    var parents = [];
+    itemOrig.forEach(function (x) { if (parents.indexOf(x.li.parentElement) < 0) parents.push(x.li.parentElement); });
+    parents.forEach(function (p) {
+      itemOrig.filter(function (x) { return x.li.parentElement === p; })
+              .sort(function (a, b) { return map[a.o] - map[b.o]; })
+              .forEach(function (x) { p.appendChild(x.li); });
+    });
+    Array.prototype.forEach.call(main.querySelectorAll('[data-rn]'), function (el) {
+      var k = +el.getAttribute('data-rn'); if (k in map) el.textContent = String(map[k]);
+    });
+    arm();
+  }
+  function schedule() { if (timer) return; timer = setTimeout(function () { timer = null; run(); }, 30); }
+  function arm() {
+    if (!observer) observer = new MutationObserver(schedule);
+    observer.takeRecords();
+    observer.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['style', 'class', 'hidden'] });
+  }
+  function start() { run(); arm(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  window.addEventListener('load', schedule);
+  window.mdgRenumberRefs = run;
 })();

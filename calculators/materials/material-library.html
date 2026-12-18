@@ -39,48 +39,73 @@
     font-size: 0.75rem; font-weight: 600; color: #fff; background: var(--mdg-accent); }
   .mdg-theme-toggle { border: 1px solid var(--mdg-border); border-radius: 999px; padding: 0.3rem 0.75rem;
     font-size: 0.78rem; cursor: pointer; background: var(--mdg-surface); color: var(--mdg-text-muted);
-    font-family: var(--mdg-font); }
+    font-family: var(--mdg-font); min-height: 24px; }
   .mdg-theme-toggle:hover { border-color: var(--mdg-accent); color: var(--mdg-text); }
-  main { max-width: 1100px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
+  /* 1100 px (not the 900 px default): wide property tables */
+  main { max-width: 1100px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }  /* wider main: dense data tables (intended difference) */
   .mdg-card { background: var(--mdg-surface); border: 1px solid var(--mdg-border);
     border-radius: var(--mdg-radius); padding: 1rem 1.25rem; margin-bottom: 1rem; }
   .mdg-card p { margin: 0 0 0.6rem; font-size: 0.9rem; line-height: 1.5; }
   .mdg-footer { margin-top: 2rem; padding-top: 0.75rem; border-top: 1px solid var(--mdg-border);
-    font-size: 0.8rem; color: var(--mdg-text-muted); }
+    font-size: 0.8rem; line-height: 1.5; color: var(--mdg-text-muted); }
   .mdg-footer p { font-size: 0.8rem; }
   sup a, .ref-list a { color: var(--mdg-accent); text-decoration: none; }
   sup a:hover, .ref-list a:hover { text-decoration: underline; }
-  .ref-list { margin: 0 0 0.6rem; padding-left: 1.25rem; font-size: 0.8rem; color: var(--mdg-text-muted); }
-  .ref-list li { margin-bottom: 0.3rem; }
-  .note { font-size: 0.82rem; color: var(--mdg-text-muted); margin: 0.5rem 0 0; line-height: 1.45; }
+  .ref-list { margin: 0; padding-left: 1.25rem; font-size: 0.8rem; color: var(--mdg-text-muted); }
+  .ref-list li { margin-bottom: 0.35rem; }
   .typical { font-style: italic; }
 
+  /* Shared controls and tiles — see structure-and-conventions.md ("Buttons and controls", "Result tiles",
+     "Tickboxes and collapsible bands", "Numeric table columns"). One definition each; pages use no other style. */
+  :root { --mdg-grey: #e9e9e4; --mdg-grey-active: #5b5b5b; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --mdg-grey: #2e2e32; --mdg-grey-active: #6b6b70; } }
+  :root[data-theme="dark"] { --mdg-grey: #2e2e32; --mdg-grey-active: #6b6b70; }
+  .note { font-size: 0.8rem; color: var(--mdg-text-muted); margin: 0.5rem 0 0; }
+  table.mdg-table .num, .num { text-align: right; font-family: var(--mdg-font); font-variant-numeric: tabular-nums; }
+  .check { min-height: 24px; display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; font-weight: 400; color: var(--mdg-text); cursor: pointer; }
+  .check input { width: 13px; height: 13px; margin: 0; flex: none; }
+  /* Status boxes — one look each (red warning, amber caution, blue ok-note); translucent fill works in light and dark. */
+  .btn { border: 1px solid var(--mdg-border); border-radius: 6px; padding: 6px 11.2px; font-size: 13.12px; font-family: var(--mdg-font);
+    background: var(--mdg-surface); color: var(--mdg-text-muted); cursor: pointer; min-height: 24px; }
+  .btn:hover { color: var(--mdg-text); border-color: var(--mdg-accent); }
+  .btn.primary { background: var(--mdg-accent); border-color: var(--mdg-accent); color: #fff; }
+  .btn-sm { border: 1px solid var(--mdg-border); border-radius: 999px; padding: 2px 10px; font-size: 11.52px; font-family: var(--mdg-font);
+    background: var(--mdg-surface); color: var(--mdg-text-muted); cursor: pointer; min-height: 24px; }
+  .btn-sm:hover { color: var(--mdg-text); border-color: var(--mdg-accent); }
+  .link-btn { border: 0; background: none; padding: 0; font-size: 12.5px; font-family: var(--mdg-font); color: var(--mdg-accent); cursor: pointer; min-height: 24px; }
+  .link-btn:hover { text-decoration: underline; }
+  .sort-btn { padding: 7.2px 10.4px; font-size: 12.48px; }
+  select { font-size: 14.4px; padding: 6.4px 8.8px; border-radius: 6px; border: 1px solid var(--mdg-border); font-family: var(--mdg-font); }
+  :is(button, select, input, summary, a.btn, .check):focus-visible { outline: 2px solid var(--mdg-accent); outline-offset: 2px; }
+  :is(button, select, input):disabled { opacity: 0.5; cursor: not-allowed; }
+
+
   .filters { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: end; }
-  .filters label { display: block; font-size: 0.78rem; color: var(--mdg-text-muted); margin-bottom: 0.25rem; }
-  select, input[type=search] { padding: 0.4rem 0.55rem; border: 1px solid var(--input-border); border-radius: 6px; background: var(--input-bg);
-    color: var(--mdg-text); font-size: 0.9rem; font-family: var(--mdg-font); }
-  select:focus, input[type=search]:focus { outline: none; border-color: var(--mdg-accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--mdg-accent) 35%, transparent); }
+  .filters div > label { display: block; font-size: 0.78rem; color: var(--mdg-text-muted); margin-bottom: 0.25rem; }
+  input[type=search] { padding: 0.4rem 0.55rem; border-radius: 6px; font-size: 0.9rem; font-family: var(--mdg-font); }
+  /* Libraries grey input tint on top of the shared select style */
+  select, input[type=search] { border: 1px solid var(--input-border); background: var(--input-bg); color: var(--mdg-text); }
+  select:focus, input[type=search]:focus { border-color: var(--mdg-accent); }
   input[type=search] { width: min(22rem, 100%); }
   .count { font-size: 0.8rem; color: var(--mdg-text-muted); margin-left: auto; align-self: center; }
 
   .type-group { margin-bottom: 1.5rem; }
   .type-group h3 { font-size: 0.92rem; margin: 0 0 0.5rem; display: flex; gap: 0.5rem; align-items: baseline; }
   .type-group h3 span { font-size: 0.78rem; font-weight: 400; color: var(--mdg-text-muted); }
-  .tbl-wrap { overflow-x: auto; border: 1px solid var(--mdg-border); border-radius: var(--mdg-radius); background: var(--mdg-surface); }
-  table.mdg-table { border-collapse: collapse; width: 100%; min-width: 760px; table-layout: fixed; font-variant-numeric: tabular-nums; }
+  .mdg-scroll { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }  /* wide tables side-scroll on narrow screens (REQ-0019) */
+  /* library tables: bordered card look on the shared scroll wrapper; dense 0.85 rem cells, fixed layout, row rules only (page-specific) */
+  .type-group .mdg-scroll, #cmpTable { border: 1px solid var(--mdg-border); border-radius: var(--mdg-radius); background: var(--mdg-surface); }
+  table.mdg-table { border-collapse: collapse; width: 100%; min-width: 760px; table-layout: fixed; }
   table.mdg-table.cti { min-width: 1000px; }
-  table.mdg-table th, table.mdg-table td { padding: 0.45rem 0.65rem; text-align: left; font-size: 0.85rem; border-bottom: 1px solid var(--mdg-border); }
+  table.mdg-table th, table.mdg-table td { padding: 0.45rem 0.65rem; text-align: left; font-size: 0.85rem; border-bottom: 1px solid var(--mdg-border); }  /* dense table: smaller font and padding (intended difference) */
   table.mdg-table thead th { background: var(--mdg-bg); font-weight: 600; font-size: 0.78rem; white-space: nowrap; }
-  table.mdg-table td.num, table.mdg-table th.num { text-align: right; }
   table.mdg-table tr:last-child > td { border-bottom: none; }
   th.sortable { padding: 0 !important; }
-  .sort-btn { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 0.3rem; width: 100%; padding: 0.45rem 0.65rem; cursor: pointer; font: inherit; }
+  .sort-btn { box-sizing: border-box; display: flex; align-items: center; gap: 0.3rem; width: 100%; border: 0; background: none; color: inherit; font-family: inherit; font-weight: inherit; text-align: left; cursor: pointer; }  /* padding and size from the shared .sort-btn */
   th.num .sort-btn { justify-content: flex-end; }
   .sort-btn:hover { color: var(--mdg-accent); }
-  .sort-btn:focus-visible { outline: 2px solid var(--mdg-accent); outline-offset: -2px; }
   .sort-ind { font-size: 0.68rem; color: var(--mdg-accent); white-space: nowrap; }
-  .sort-clear { all: unset; cursor: pointer; font-size: 0.74rem; color: var(--mdg-accent); margin-left: auto; }
-  .sort-clear:hover { text-decoration: underline; }
+  .type-group h3 .sort-clear { margin-left: auto; }
   tr.grade-row { cursor: pointer; }
   tr.grade-row:hover { background: var(--row-hover); }
   tr.grade-row:focus-visible { outline: 2px solid var(--mdg-accent); outline-offset: -2px; }
@@ -94,14 +119,15 @@
   tr.detail-row > td { background: var(--detail-bg); padding: 0.9rem 1rem 1rem 2.1rem; }
   .detail { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1.25rem; position: sticky; left: 0; width: min(100%, calc(100vw - 4.5rem)); }
   @media (max-width: 760px) { .detail { grid-template-columns: minmax(0, 1fr); } tr.detail-row > td { padding-left: 1rem; } }
-  .props { width: 100%; border-collapse: collapse; }
-  .props th, .props td { padding: 0.3rem 0.5rem; font-size: 0.82rem; border: 1px solid var(--mdg-border); text-align: left; background: var(--mdg-surface); }
-  .props th { width: 52%; background: var(--mdg-bg); font-weight: 600; }
+  .props { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .props th, .props td { padding: 0.3rem 0.5rem; font-size: 0.82rem; border: 1px solid var(--mdg-border); background: var(--mdg-surface); }
+  .props th { background: var(--mdg-bg); font-weight: 600; }
+  .props th:first-child { width: 52%; }
+  .props tbody th, .props thead th:not(.num) { text-align: left; }  /* the .props tables are not mdg-table, so the shared .num rule is not out-ranked here */
   .alias h4 { margin: 0 0 0.15rem; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--mdg-text-muted); font-weight: 600; }
   .alias p { margin: 0 0 0.7rem; font-size: 0.84rem; line-height: 1.4; }
   .empty { padding: 1.5rem; text-align: center; color: var(--mdg-text-muted); font-size: 0.88rem; }
-  .cmp-toggle { display: flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; cursor: pointer; align-self: center; }
-  .cmp-toggle input { accent-color: var(--mdg-accent); width: 1rem; height: 1rem; }
+  .filters > .check { align-self: center; }  /* layout only */
   .cmp-pickers { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: end; margin-bottom: 0.8rem; }
   .cmp-pickers > div { flex: 1 1 16rem; min-width: 0; }
   .cmp-pickers label { display: block; font-size: 0.78rem; color: var(--mdg-text-muted); margin-bottom: 0.25rem; }
@@ -115,19 +141,13 @@
   .combo li .via { display: inline; margin-left: 0.4rem; }
   .cmp-panel { margin-top: 0.9rem; padding-top: 0.9rem; border-top: 1px solid var(--mdg-border); }
   .cost-cmp { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
-  .add-cmp { border: 1px solid var(--mdg-border); border-radius: 999px; padding: 0.05rem 0.5rem; margin-right: auto; background: var(--mdg-surface);
-    color: var(--mdg-text-muted); font-size: 0.7rem; cursor: pointer; font-family: var(--mdg-font); white-space: nowrap; vertical-align: 1px; }
-  .add-cmp:hover { border-color: var(--mdg-accent); color: var(--mdg-text); }
-  .add-cmp:focus-visible { outline: 2px solid var(--mdg-accent); outline-offset: 1px; }
-  .add-cmp.in { border-color: var(--mdg-accent); color: var(--mdg-text); font-weight: 600; }
-  .cmp-swap { border: 1px solid var(--mdg-border); border-radius: 6px; padding: 0.4rem 0.7rem; background: var(--mdg-surface); color: var(--mdg-text);
-    font-size: 0.85rem; cursor: pointer; font-family: var(--mdg-font); }
-  .cmp-swap:hover { border-color: var(--mdg-accent); }
-  .cmp-swap:focus-visible { outline: 2px solid var(--mdg-accent); outline-offset: 1px; }
-  .props.cmp { min-width: 520px; table-layout: fixed; font-variant-numeric: tabular-nums; }
-  .props.cmp th { width: 32%; }
+  .btn-sm.add-cmp { margin-right: auto; white-space: nowrap; }  /* layout only */
+  .btn-sm.add-cmp.in { border-color: var(--mdg-accent); color: var(--mdg-text); font-weight: 600; }
+  .props.cmp { min-width: 560px; table-layout: fixed; }
+  .props.cmp th:first-child { width: 28%; }
   .props.cmp thead th { background: var(--mdg-bg); font-size: 0.78rem; }
-  .props.cmp td { width: 30%; }
+  .props.cmp td { width: 27%; }
+  .props.cmp th.u, .props.cmp td.u { width: 10%; }
   .props.cmp th.dir, .props.cmp td.dir { width: 8%; text-align: center; }
   .props.cmp td.dir { font-size: 1rem; line-height: 1; color: var(--mdg-accent); font-weight: 700; }
   .props.cmp td.dir .arr { width: 1rem; height: 1.15rem; fill: var(--mdg-text-muted); vertical-align: middle; }
@@ -182,16 +202,16 @@
         <label for="basisFilter">Basis</label>
         <select id="basisFilter"><option value="">All</option></select>
       </div>
-      <label class="cmp-toggle mdg-no-print" for="cmpOn"><input type="checkbox" id="cmpOn"> Compare</label>
+      <label class="check mdg-no-print" for="cmpOn"><input type="checkbox" id="cmpOn"> Compare</label>
       <div class="count" id="count"></div>
     </div>
     <div class="cmp-panel" id="compare" hidden>
       <div class="cmp-pickers">
         <div><label for="cmpAq">Material A</label><div class="combo"><input type="search" id="cmpAq" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="cmpAlist" autocomplete="off" placeholder="Search grade, designation or alias"><ul id="cmpAlist" role="listbox" hidden></ul></div></div>
         <div><label for="cmpBq">Material B</label><div class="combo"><input type="search" id="cmpBq" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="cmpBlist" autocomplete="off" placeholder="Search grade, designation or alias"><ul id="cmpBlist" role="listbox" hidden></ul></div></div>
-        <button type="button" class="cmp-swap mdg-no-print" id="cmpSwap">Swap A and B</button>
+        <button type="button" class="btn cmp-swap mdg-no-print" id="cmpSwap">Swap A and B</button>
       </div>
-      <div class="tbl-wrap" id="cmpTable"></div>
+      <div class="mdg-scroll" id="cmpTable"></div>
       <p class="note">Add to Compare on a row fills A first, then B. Arrows show B against A: <span class="cmp-key"><svg class="arr" viewBox="0 0 14 16" aria-hidden="true" style="fill:var(--cmp-better)"><path d="M7 1 L13 8 H9.2 V15 H4.8 V8 H1 Z"/></svg>green = better</span>, <span class="cmp-key"><svg class="arr" viewBox="0 0 14 16" aria-hidden="true" style="fill:var(--cmp-worse)"><path d="M7 1 L13 8 H9.2 V15 H4.8 V8 H1 Z"/></svg>red = worse</span>, grey = depends on the application (ν, CTE, conductivity, specific heat, permittivity). Better means higher strength, stiffness, temperature and insulation limits, lower density and cost.</p>
     </div>
     <div class="key"><span>Italic value = typical, not from the grade's own data</span><span>≈ hardness = converted from UTS (estimate)</span><span>N/A = no value published</span><span>&gt; = source prints a minimum</span><span>– = not entered</span><span>Click a column header to sort (ascending, descending, off); click more headers to add tie-break sorts</span><span>Cost band = approximate £/kg of a small-lot stock piece, ex VAT: £ under 6, ££ 6 to 12, £££ 12 to 30, ££££ 30 to 70, £££££ over 70. ~ italic = estimate. Not live</span></div>
@@ -207,12 +227,18 @@
     <p>Cost bands are approximate, small-lot UK stock prices from shop listings where one was found, otherwise estimates (shown with ~). They are a relative guide to material and form, not quotes, and are not live.</p>
     <p><strong>Applicable design standards</strong></p>
     <ul class="ref-list">
-      <li id="ref3"><a href="https://webstore.ansi.org/standards/astm/astme14012b" target="_blank" rel="noopener">ASTM E140</a> — Standard Hardness Conversion Tables for Metals: Relationship Among Brinell, Vickers, Rockwell, Superficial, Knoop, Scleroscope and Leeb Hardness.</li>
-      <li id="ref2"><a href="https://webstore.iec.ch/publication/1191" target="_blank" rel="noopener">IEC 60112</a> — Method for the determination of the proof and the comparative tracking indices of solid insulating materials.</li>
-      <li id="ref1"><a href="https://www.mmpds.org/" target="_blank" rel="noopener">MMPDS-14</a> — Metallic Materials Properties Development and Standardization.</li>
+      <li><a href="https://webstore.ansi.org/standards/astm/astme14012b" target="_blank" rel="noopener">ASTM E140</a> — Standard Hardness Conversion Tables for Metals: Relationship Among Brinell, Vickers, Rockwell, Superficial, Knoop, Scleroscope and Leeb Hardness.</li>
+      <li><a href="https://webstore.iec.ch/publication/1191" target="_blank" rel="noopener">IEC 60112</a> — Method for the determination of the proof and the comparative tracking indices of solid insulating materials.</li>
+      <li><a href="https://www.mmpds.org/" target="_blank" rel="noopener">MMPDS-14</a> — Metallic Materials Properties Development and Standardization.</li>
     </ul>
+    <p><strong>References</strong></p>
+    <ol class="ref-list">
+      <li id="ref1"><a href="https://www.mmpds.org/" target="_blank" rel="noopener">MMPDS-14</a> — mmpds.org (L-direction design minimums re-keyed by hand).</li>
+      <li id="ref2"><a href="https://webstore.iec.ch/publication/1191" target="_blank" rel="noopener">IEC 60112</a> — webstore.iec.ch (comparative tracking index method behind the CTI values).</li>
+      <li id="ref3"><a href="https://webstore.ansi.org/standards/astm/astme14012b" target="_blank" rel="noopener">ASTM E140</a> — webstore.ansi.org (hardness conversion for the ≈ values).</li>
+    </ol>
     <p>Per-grade sources are listed in each row's detail view.</p>
-    <p>Last updated: 2026-12-14 &middot; Rev 17</p>
+    <p>Last updated: 2026-12-17 &middot; Rev 18</p>
   </div>
 
 </main>
@@ -288,7 +314,7 @@
   function melt(g) {
     if (!g.melting_C) return '–';
     var a = g.melting_C[0], b = g.melting_C[1];
-    return ital(g, 'melting_C', (a === b ? a : a + '–' + b) + ' °C');
+    return ital(g, 'melting_C', (a === b ? a : a + '–' + b));
   }
 
   var TYPES = DATA.types.slice().sort(function (a, b) { return cmp(a.title, b.title); });
@@ -327,66 +353,69 @@
   }
 
   function aliasBlock(g) {
-    return '<h4>Also known as</h4><p>' + (g.aka ? esc(g.aka) : '<span class="na">–</span>') + '</p>' +
-      '<h4>Similar, not interchangeable</h4><p>' + (g.similar ? esc(g.similar) : '<span class="na">–</span>') + '</p>' +
+    return '<h4>Also Known As</h4><p>' + (g.aka ? esc(g.aka) : '<span class="na">–</span>') + '</p>' +
+      '<h4>Similar, Not Interchangeable</h4><p>' + (g.similar ? esc(g.similar) : '<span class="na">–</span>') + '</p>' +
       (g.notes ? '<p class="note" style="margin-top:0;">' + esc(g.notes) + '</p>' : '') +
       (g.props_note ? '<p class="note"><strong>Properties:</strong> ' + esc(g.props_note) + '</p>' : '') +
       (g.cost_note ? '<p class="note"><strong>Cost:</strong> ' + esc(g.cost_note) + '</p>' : '') + sources(g);
   }
 
   function propsTable(rows) {
-    return '<table class="props"><tbody>' + rows.map(function (r) { return '<tr><th>' + r[0] + '</th><td>' + r[1] + '</td></tr>'; }).join('') + '</tbody></table>';
+    return '<table class="props"><thead><tr><th>Property</th><th class="num">Value</th><th>Unit</th></tr></thead><tbody>' +
+      rows.map(function (r) { return '<tr><th>' + r[0] + '</th><td class="num">' + r[1] + '</td><td>' + (r[2] || '') + '</td></tr>'; }).join('') + '</tbody></table>';
   }
 
+  // Each row is [label, value, unit]; the unit sits in its own column, never inside the value cell.
   function detailRows(g) {
     var rows;
     if (isCti(g)) {
       rows = [
-        ['Designation', esc(g.designation)],
-        ['Comparative Tracking Index (CTI)', num(g.cti_V, 0) + ' V (typical)'],
-        ['CTI range for group', esc(g.cti_range || '–')],
-        ['IEC 60664-1 material group', esc(g.cti_group)],
-        ['Density', nc(g, 'density_kg_m3', 0) + ' kg/m³'],
-        ['Elastic modulus, E', ng(g, 'E_GPa') + ' GPa'],
-        ['Shear modulus, G', ng(g, 'G_GPa') + ' GPa'],
-        ["Poisson's ratio, ν", nc(g, 'poisson', 3)],
-        ['Yield strength', g.yield_MPa === null ? '<span class="na">N/A</span>' : lbd(g, 'yield_MPa') + ital(g, 'yield_MPa', num(g.yield_MPa, 0)) + ' MPa'],
-        ['Ultimate tensile strength', lbd(g, 'ultimate_MPa') + ital(g, 'ultimate_MPa', num(g.ultimate_MPa, 0)) + ' MPa'],
-        ['CTE', nc(g, 'cte_um_per_mK', 1) + ' µm/m·K'],
-        ['Thermal conductivity', nc(g, 'k_W_per_mK', 2) + ' W/m·K'],
-        ['Specific heat', ital(g, 'specific_heat_J_per_kgK', num(g.specific_heat_J_per_kgK, 0)) + ' J/kg·K'],
-        ['Melting point / range', melt(g)],
-        ['Glass transition, Tg', has(g, 'tg_C') ? ital(g, 'tg_C', num(g.tg_C, 0)) + ' °C' : '–'],
-        ['Max continuous service temperature', has(g, 'max_service_C') ? ital(g, 'max_service_C', num(g.max_service_C, 0)) + ' °C' : '–'],
-        ['Dielectric strength', has(g, 'dielectric_strength_kV_per_mm') ? lbd(g, 'dielectric_strength_kV_per_mm') + ital(g, 'dielectric_strength_kV_per_mm', num(g.dielectric_strength_kV_per_mm, 1)) + ' kV/mm' + cond(g.dielectric_cond) : '–'],
-        ['Volume resistivity', has(g, 'volume_resistivity_ohm_m') ? lbd(g, 'volume_resistivity_ohm_m') + ital(g, 'volume_resistivity_ohm_m', sci(g.volume_resistivity_ohm_m)) + ' Ω·m' : '–'],
-        ['Relative permittivity', has(g, 'permittivity_rel') ? ital(g, 'permittivity_rel', num(g.permittivity_rel, 2)) + cond(g.permittivity_cond) : '–'],
-        ['Cost band', typeof g.cost_band === 'number' ? g.cost_band + ' of 5, ' + BANDS[g.cost_band - 1] + (g.cost_est ? ' (estimate)' : '') : '–']
+        ['Designation', esc(g.designation), ''],
+        ['Comparative Tracking Index (CTI)', num(g.cti_V, 0) + ' (typical)', 'V'],
+        ['CTI range for group', esc(g.cti_range || '–'), ''],
+        ['IEC 60664-1 material group', esc(g.cti_group), ''],
+        ['Density', nc(g, 'density_kg_m3', 0), 'kg/m³'],
+        ['Elastic modulus, E', ng(g, 'E_GPa'), 'GPa'],
+        ['Shear modulus, G', ng(g, 'G_GPa'), 'GPa'],
+        ["Poisson's ratio, ν", nc(g, 'poisson', 3), ''],
+        ['Yield strength', g.yield_MPa === null ? '<span class="na">N/A</span>' : lbd(g, 'yield_MPa') + ital(g, 'yield_MPa', num(g.yield_MPa, 0)), 'MPa'],
+        ['Ultimate tensile strength', lbd(g, 'ultimate_MPa') + ital(g, 'ultimate_MPa', num(g.ultimate_MPa, 0)), 'MPa'],
+        ['CTE', nc(g, 'cte_um_per_mK', 1), 'µm/m·K'],
+        ['Thermal conductivity', nc(g, 'k_W_per_mK', 2), 'W/m·K'],
+        ['Specific heat', ital(g, 'specific_heat_J_per_kgK', num(g.specific_heat_J_per_kgK, 0)), 'J/kg·K'],
+        ['Melting point / range', melt(g), '°C'],
+        ['Glass transition, Tg', has(g, 'tg_C') ? ital(g, 'tg_C', num(g.tg_C, 0)) : '–', '°C'],
+        ['Max continuous service temperature', has(g, 'max_service_C') ? ital(g, 'max_service_C', num(g.max_service_C, 0)) : '–', '°C'],
+        ['Dielectric strength', has(g, 'dielectric_strength_kV_per_mm') ? lbd(g, 'dielectric_strength_kV_per_mm') + ital(g, 'dielectric_strength_kV_per_mm', num(g.dielectric_strength_kV_per_mm, 1)) + cond(g.dielectric_cond) : '–', 'kV/mm'],
+        ['Volume resistivity', has(g, 'volume_resistivity_ohm_m') ? lbd(g, 'volume_resistivity_ohm_m') + ital(g, 'volume_resistivity_ohm_m', sci(g.volume_resistivity_ohm_m)) : '–', 'Ω·m'],
+        ['Relative permittivity', has(g, 'permittivity_rel') ? ital(g, 'permittivity_rel', num(g.permittivity_rel, 2)) + cond(g.permittivity_cond) : '–', ''],
+        ['Cost band', typeof g.cost_band === 'number' ? g.cost_band + ' of 5, ' + BANDS[g.cost_band - 1] + (g.cost_est ? ' (estimate)' : '') : '–', '']
       ];
     } else {
       rows = [
-        ['Designation', esc(g.designation)],
-        ['Density', nc(g, 'density_kg_m3', 0) + ' kg/m³'],
-        ['Elastic modulus, E', nc(g, 'E_GPa', 1) + ' GPa'],
-        ['Shear modulus, G', nc(g, 'G_GPa', 1) + ' GPa'],
-        ["Poisson's ratio, ν", nc(g, 'poisson', 3)],
-        ['Yield strength', g.yield_MPa === null ? '<span class="na">N/A</span>' : ital(g, 'yield_MPa', num(g.yield_MPa, 0)) + ' MPa'],
-        ['Ultimate tensile strength', ital(g, 'ultimate_MPa', num(g.ultimate_MPa, 0)) + ' MPa'],
-        ['Hardness', hardAll(g)],
-        ['CTE', nc(g, 'cte_um_per_mK', 1) + ' µm/m·K' + (g.cte_range_um_per_mK ? cond('range across sources ' + g.cte_range_um_per_mK.join('–')) : '')],
-        ['Thermal conductivity', nc(g, 'k_W_per_mK', 1) + ' W/m·K'],
-        ['Melting range', g.melting_C ? ital(g, 'melting_C', g.melting_C[0] + '–' + g.melting_C[1] + ' °C') : '–']
+        ['Designation', esc(g.designation), ''],
+        ['Density', nc(g, 'density_kg_m3', 0), 'kg/m³'],
+        ['Elastic modulus, E', nc(g, 'E_GPa', 1), 'GPa'],
+        ['Shear modulus, G', nc(g, 'G_GPa', 1), 'GPa'],
+        ["Poisson's ratio, ν", nc(g, 'poisson', 3), ''],
+        ['Yield strength', g.yield_MPa === null ? '<span class="na">N/A</span>' : ital(g, 'yield_MPa', num(g.yield_MPa, 0)), 'MPa'],
+        ['Ultimate tensile strength', ital(g, 'ultimate_MPa', num(g.ultimate_MPa, 0)), 'MPa'],
+        ['Hardness', hardAll(g), ''],   // scales (HB, HRC, HV, Shore A) vary by row, so they stay with the value
+        ['CTE', nc(g, 'cte_um_per_mK', 1) + (g.cte_range_um_per_mK ? cond('range across sources ' + g.cte_range_um_per_mK.join('–')) : ''), 'µm/m·K'],
+        ['Thermal conductivity', nc(g, 'k_W_per_mK', 1), 'W/m·K'],
+        ['Melting range', g.melting_C ? ital(g, 'melting_C', g.melting_C[0] + '–' + g.melting_C[1]) : '–', '°C']
       ];
-      if (g.core_hardness_HB) rows.splice(8, 0, ['Core hardness', rng(g.core_hardness_HB, 'HB')]);
-      if (g.case_depth_mm) rows.splice(g.core_hardness_HB ? 9 : 8, 0, ['Case depth', ital(g, 'case_depth_mm', rng(g.case_depth_mm, 'mm')) + cond('process-dependent')]);
-      if (typeof g.specific_heat_J_per_kgK === 'number') rows.push(['Specific heat', g.specific_heat_J_per_kgK + ' J/kg·K']);
-      if (typeof g.max_temp_C === 'number') rows.push(['Max temperature, mechanical', g.max_temp_C + ' °C' + cond(g.max_temp_basis || '')]);
-      if (typeof g.max_temp_corrosion_C === 'number') rows.push(['Max temperature, corrosion', g.max_temp_corrosion_C + ' °C']);
-      if (typeof g.min_temp_C === 'number') rows.push(['Min temperature', (g.min_temp_C < 0 ? '−' : '') + Math.abs(g.min_temp_C) + ' °C' + cond(g.min_temp_basis || g.temp_basis || '')]);
-      if (typeof g.max_service_C === 'number') rows.push(['Max continuous service temperature', g.max_service_C + ' °C' + cond(g.temp_basis || '')]);
-      if (typeof g.conductivity_pct_IACS === 'number') rows.push(['Electrical conductivity', g.conductivity_pct_IACS + '% IACS']);
-      rows.push(['Cost band', typeof g.cost_band === 'number' ? g.cost_band + ' of 5, ' + BANDS[g.cost_band - 1] + (g.cost_est ? ' (estimate)' : '') : '–']);
+      if (g.core_hardness_HB) rows.splice(8, 0, ['Core hardness', rng(g.core_hardness_HB, 'HB'), '']);
+      if (g.case_depth_mm) rows.splice(g.core_hardness_HB ? 9 : 8, 0, ['Case depth', ital(g, 'case_depth_mm', rng(g.case_depth_mm, '').trim()) + cond('process-dependent'), 'mm']);
+      if (typeof g.specific_heat_J_per_kgK === 'number') rows.push(['Specific heat', g.specific_heat_J_per_kgK, 'J/kg·K']);
+      if (typeof g.max_temp_C === 'number') rows.push(['Max temperature, mechanical', g.max_temp_C + cond(g.max_temp_basis || ''), '°C']);
+      if (typeof g.max_temp_corrosion_C === 'number') rows.push(['Max temperature, corrosion', g.max_temp_corrosion_C, '°C']);
+      if (typeof g.min_temp_C === 'number') rows.push(['Min temperature', (g.min_temp_C < 0 ? '−' : '') + Math.abs(g.min_temp_C) + cond(g.min_temp_basis || g.temp_basis || ''), '°C']);
+      if (typeof g.max_service_C === 'number') rows.push(['Max continuous service temperature', g.max_service_C + cond(g.temp_basis || ''), '°C']);
+      if (typeof g.conductivity_pct_IACS === 'number') rows.push(['Electrical conductivity', g.conductivity_pct_IACS, '% IACS']);
+      rows.push(['Cost band', typeof g.cost_band === 'number' ? g.cost_band + ' of 5, ' + BANDS[g.cost_band - 1] + (g.cost_est ? ' (estimate)' : '') : '–', '']);
     }
+    rows.forEach(function (r) { if (/^(<span class="na">)?(–|N\/A)(<\/span>)?$/.test(r[1])) r[2] = ''; });   // no unit beside an empty value
     return rows;
   }
 
@@ -411,7 +440,7 @@
 
   function costCmpCell(g) {
     var slot = sel.A === g.id ? 'A' : (sel.B === g.id ? 'B' : '');
-    return '<td class="num"><span class="cost-cmp"><button type="button" class="add-cmp mdg-no-print' + (slot ? ' in' : '') + '" data-id="' + esc(g.id) + '">' +
+    return '<td class="num"><span class="cost-cmp"><button type="button" class="btn-sm add-cmp mdg-no-print' + (slot ? ' in' : '') + '" data-id="' + esc(g.id) + '">' +
       (slot ? 'In Compare: ' + slot : 'Add to Compare') + '</button>' + costCell(g) + '</span></td>';
   }
 
@@ -586,14 +615,14 @@
   function renderCompare() {
     var a = BYID[sel.A], b = BYID[sel.B], out = document.getElementById('cmpTable');
     if (!a && !b) { out.innerHTML = '<div class="empty">Search for two grades, or use Add to Compare on a row.</div>'; return; }
-    var ra = a ? detailRows(a) : [], rb = b ? detailRows(b) : [], order = [], va = {}, vb = {};
-    function add(rows, into) { rows.forEach(function (r) { var l = CMP_ALIAS[r[0]] || r[0]; if (order.indexOf(l) < 0) order.push(l); into[l] = r[1]; }); }
+    var ra = a ? detailRows(a) : [], rb = b ? detailRows(b) : [], order = [], va = {}, vb = {}, un = {};
+    function add(rows, into) { rows.forEach(function (r) { var l = CMP_ALIAS[r[0]] || r[0]; if (order.indexOf(l) < 0) order.push(l); into[l] = r[1]; if (r[2] && !un[l]) un[l] = r[2]; }); }
     add(ra, va); add(rb, vb);
     function cell(g, v, lbl) { return g ? (v[lbl] !== undefined ? v[lbl] : '<span class="na">–</span>') : ''; }
-    out.innerHTML = '<table class="props cmp"><thead><tr><th>Property</th><th>A' + (a ? ': ' + esc(gLabel(a)) : '') + '</th><th>B' + (b ? ': ' + esc(gLabel(b)) : '') + '</th><th class="dir" title="B relative to A">B vs A</th></tr></thead><tbody>' +
-      '<tr><th>Material type</th><td>' + (a ? esc(typeOf(a)) : '') + '</td><td>' + (b ? esc(typeOf(b)) : '') + '</td><td class="dir"></td></tr>' +
-      '<tr><th>Basis</th><td>' + (a ? '<span class="basis">' + esc(basisOf(a)) + '</span>' : '') + '</td><td>' + (b ? '<span class="basis">' + esc(basisOf(b)) + '</span>' : '') + '</td><td class="dir"></td></tr>' +
-      order.map(function (lbl) { return '<tr><th>' + lbl + '</th><td>' + cell(a, va, lbl) + '</td><td>' + cell(b, vb, lbl) + '</td>' + dirCell(a, b, lbl) + '</tr>'; }).join('') +
+    out.innerHTML = '<table class="props cmp"><thead><tr><th>Property</th><th class="u">Unit</th><th class="num">A' + (a ? ': ' + esc(gLabel(a)) : '') + '</th><th class="num">B' + (b ? ': ' + esc(gLabel(b)) : '') + '</th><th class="dir" title="B relative to A">B vs A</th></tr></thead><tbody>' +
+      '<tr><th>Material type</th><td class="u"></td><td class="num">' + (a ? esc(typeOf(a)) : '') + '</td><td class="num">' + (b ? esc(typeOf(b)) : '') + '</td><td class="dir"></td></tr>' +
+      '<tr><th>Basis</th><td class="u"></td><td class="num">' + (a ? '<span class="basis">' + esc(basisOf(a)) + '</span>' : '') + '</td><td class="num">' + (b ? '<span class="basis">' + esc(basisOf(b)) + '</span>' : '') + '</td><td class="dir"></td></tr>' +
+      order.map(function (lbl) { return '<tr><th>' + lbl + '</th><td class="u">' + (un[lbl] || '') + '</td><td class="num">' + cell(a, va, lbl) + '</td><td class="num">' + cell(b, vb, lbl) + '</td>' + dirCell(a, b, lbl) + '</tr>'; }).join('') +
       '</tbody></table>';
   }
   function addToCompare(id) {
@@ -619,8 +648,8 @@
       var cti = isCti(list[0]);
       var sorted = sorts[t.slug] && sorts[t.slug].length;
       var html = '<div class="type-group"><h3>' + esc(t.title) + '<span>' + list.length + ' shown</span>' +
-        (sorted ? '<button type="button" class="sort-clear mdg-no-print" data-type="' + esc(t.slug) + '">Clear sort</button>' : '') +
-        '</h3><div class="tbl-wrap"><table class="mdg-table' + (cti ? ' cti' : '') + '">' +
+        (sorted ? '<button type="button" class="link-btn sort-clear mdg-no-print" data-type="' + esc(t.slug) + '">Clear sort</button>' : '') +
+        '</h3><div class="mdg-scroll"><table class="mdg-table' + (cti ? ' cti' : '') + '">' +
         (cti ? CTI_COLS + head(CTI_FIELDS, t.slug) : MECH_COLS + head(MECH_FIELDS, t.slug)) + '<tbody>' + list.map(function (g) { return rowHtml(g, q, cti ? 10 : 9); }).join('') + '</tbody></table></div></div>';
       lib.insertAdjacentHTML('beforeend', html);
     });

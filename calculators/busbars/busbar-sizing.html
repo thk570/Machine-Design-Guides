@@ -32,29 +32,28 @@
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--mdg-bg); color: var(--mdg-text); font-family: var(--mdg-font); }
-  .mdg-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-    padding: 0.9rem 1.25rem; border-bottom: 1px solid var(--mdg-border); flex-wrap: wrap; }
+  .mdg-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+    padding: 0.9rem 1.25rem; border-bottom: 1px solid var(--mdg-border); }
   .mdg-header a.mdg-home { color: var(--mdg-text-muted); text-decoration: none; font-size: 0.9rem; }
   .mdg-header a.mdg-home:hover { color: var(--mdg-text); }
   .mdg-tag { display: inline-block; padding: 0.15rem 0.55rem; border-radius: 999px;
     font-size: 0.75rem; font-weight: 600; color: #fff; background: var(--mdg-accent); }
   .mdg-theme-toggle { border: 1px solid var(--mdg-border); border-radius: 999px; padding: 0.3rem 0.75rem;
     font-size: 0.78rem; cursor: pointer; background: var(--mdg-surface); color: var(--mdg-text-muted);
-    font-family: var(--mdg-font); }
+    font-family: var(--mdg-font); min-height: 24px; }
   .mdg-theme-toggle:hover { border-color: var(--mdg-accent); color: var(--mdg-text); }
-  main { max-width: 980px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
+  main { max-width: 980px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }  /* intentionally wider than 900 px: aspect-ratio cards beside the diagram */
   h2 { font-size: 1.05rem; margin: 0 0 0.75rem; }
   .mdg-card { background: var(--mdg-surface); border: 1px solid var(--mdg-border);
-    border-radius: var(--mdg-radius); padding: 1rem 1.25rem; margin-bottom: 1.1rem; }
+    border-radius: var(--mdg-radius); padding: 1rem 1.25rem; margin-bottom: 1rem; }
   .mdg-footer { margin-top: 2rem; padding-top: 0.75rem; border-top: 1px solid var(--mdg-border);
-    font-size: 0.8rem; color: var(--mdg-text-muted); line-height: 1.5; }
+    font-size: 0.8rem; line-height: 1.5; color: var(--mdg-text-muted); }
   table.mdg-table { border-collapse: collapse; width: 100%; }
   table.mdg-table th, table.mdg-table td { border: 1px solid var(--mdg-border);
-    padding: 0.4rem 0.6rem; text-align: left; font-size: 0.85rem; }
+    padding: 0.4rem 0.6rem; text-align: left; font-size: 0.85rem; }  /* intentional: 0.85 rem (shared 0.9) for the 5-column defaults table */
   table.mdg-table th { background: var(--mdg-bg); font-weight: 600; }
   .mdg-scroll { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }  /* wide tables side-scroll on narrow screens (REQ-0019) */
   table.mdg-table tr.current td { font-weight: 600; background: rgba(165,59,143,0.12); }
-  .note { font-size: 0.82rem; color: var(--mdg-text-muted); margin: 0.5rem 0 0; line-height: 1.45; }
   label { font-size: 0.85rem; font-weight: 600; display: block; margin-bottom: 0.3rem; }
   label .sub { font-weight: 400; color: var(--mdg-text-muted); }
   select, input[type=number] {
@@ -68,30 +67,43 @@
   .input-row { display: flex; align-items: center; gap: 0.4rem; }
   .input-row input, .input-row select { flex: 1 1 auto; min-width: 0; }
   .input-row .unit { font-size: 0.85rem; color: var(--mdg-text-muted); white-space: nowrap; }
-  .pill-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
-  .pill { border: 1px solid var(--mdg-border); border-radius: 999px; padding: 0.35rem 0.85rem;
-    font-size: 0.85rem; cursor: pointer; background: var(--mdg-surface); color: var(--mdg-text); }
-  .pill.active { background: var(--mdg-accent); border-color: var(--mdg-accent); color: #fff; }
   .divider { border: none; border-top: 1px solid var(--mdg-border); margin: 0.9rem 0; }
-  .lib-note { font-size: 0.78rem; color: var(--mdg-text-muted); font-style: italic; margin: -0.4rem 0 0.75rem; }
+  /* --- shared controls and tiles (copy of assets/css/style.css) --- */
+  :root { --mdg-grey: #e9e9e4; --mdg-grey-active: #5b5b5b; }
+  .note { font-size: 0.8rem; color: var(--mdg-text-muted); margin: 0.5rem 0 0; }
+  .lib-note { font-size: 0.8rem; color: var(--mdg-text-muted); margin: 0.5rem 0 0.75rem; }
+  table.mdg-table .num, .num { text-align: right; font-family: var(--mdg-font); font-variant-numeric: tabular-nums; }
+  .unit-sm { font-size: 0.7rem; color: var(--mdg-text-muted); font-family: var(--mdg-font); margin-left: 0.25rem; }
+  /* Status boxes — one look each (red warning, amber caution, blue ok-note); translucent fill works in light and dark. */
+  .warn { border-radius: 6px; padding: 0.55rem 0.8rem; font-size: 0.85rem; margin-top: 0.6rem; }
+  .warn { background: rgba(181,72,77,0.12); border: 1px solid #b5484d; }
+  .pill-row { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.9rem; }
+  .field > .pill-row { margin-bottom: 0; }  /* page: pills sit inside a .field */
+  .pill { border: 1px solid var(--mdg-border); border-radius: 999px; padding: 5.6px 13.6px; font-size: 13.6px; font-family: var(--mdg-font);
+    background: var(--mdg-surface); color: var(--mdg-text); cursor: pointer; min-height: 24px; }
+  .pill.active { background: var(--mdg-accent); border-color: var(--mdg-accent); color: #fff; }
+  .btn { border: 1px solid var(--mdg-border); border-radius: 6px; padding: 6px 11.2px; font-size: 13.12px; font-family: var(--mdg-font);
+    background: var(--mdg-surface); color: var(--mdg-text-muted); cursor: pointer; min-height: 24px; }
+  .btn:hover { color: var(--mdg-text); border-color: var(--mdg-accent); }
+  :is(button, select, input, summary, a.btn, .check):focus-visible { outline: 2px solid var(--mdg-accent); outline-offset: 2px; }
+  :is(button, select, input):disabled { opacity: 0.5; cursor: not-allowed; }
   .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.6rem; margin-top: 0.75rem; }
-  .result { background: var(--mdg-bg); border: 1px solid var(--mdg-border); border-radius: 6px; padding: 0.55rem 0.7rem; }
-  .result.headline { border-color: var(--mdg-accent); grid-column: span 2; }
+  .result { background: var(--mdg-bg); border: 1px solid var(--mdg-accent); border-left: 4px solid var(--mdg-accent); border-radius: 6px; padding: 0.55rem 0.7rem; }
   .result .k { font-size: 0.72rem; color: var(--mdg-text-muted); }
-  .result .v { font-family: var(--mdg-font-mono); font-size: 1.05rem; margin-top: 0.15rem; }
-  .result.headline .v { font-size: 1.5rem; color: var(--mdg-accent); }
-  .result .v .unit-sm { font-size: 0.7rem; color: var(--mdg-text-muted); font-family: var(--mdg-font); margin-left: 0.15rem; }
-  .result.warn-state { border-color: var(--warn); }
-  .result.warn-state .v { color: var(--warn); }
+  .result .v { font-family: var(--mdg-font-mono, ui-monospace, Consolas, monospace); font-size: 1.05rem; font-weight: 400; color: var(--mdg-text); margin-top: 0.15rem; }
+  .result.warn-state { border-color: var(--warn); background: rgba(181,72,77,0.12); }  /* box-only modifier: border, stripe and tint; the value keeps the text colour */
   .aspect-layout { display: flex; gap: 1.5rem; flex-wrap: wrap; align-items: flex-start; margin-top: 0.9rem; }
   .aspect-options { flex: 1 1 240px; min-width: 240px; display: flex; flex-direction: column; gap: 0.5rem; }
   .aspect-card { border: 1px solid var(--mdg-border); border-radius: 6px; padding: 0.55rem 0.75rem; cursor: pointer; }
+  button.aspect-card { display: block; width: 100%; text-align: left; font: inherit; color: inherit; background: transparent; min-height: 24px; }
+  .aspect-head { display: block; width: 100%; text-align: left; font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; min-height: 24px; }
+  .aspect-card span { display: block; }
   .aspect-card.active { border-color: var(--mdg-accent); background: rgba(165,59,143,0.07); }
   .aspect-card .name { font-size: 0.88rem; font-weight: 600; }
   .aspect-card .dims { font-family: var(--mdg-font-mono); font-size: 0.85rem; color: var(--mdg-text); margin-top: 0.15rem; }
   .aspect-card .ratio-note { font-size: 0.74rem; color: var(--mdg-text-muted); margin-top: 0.1rem; }
   .aspect-card .skin-note { font-size: 0.74rem; margin-top: 0.3rem; padding-top: 0.3rem; border-top: 1px dashed var(--mdg-border); }
-  .aspect-card input[type=range] { width: 100%; margin-top: 0.4rem; accent-color: var(--mdg-accent); }
+  .aspect-card input[type=range] { width: 100%; height: 24px; margin: 0.4rem 0 0; accent-color: var(--mdg-accent); }
   .skin-ok { color: var(--mdg-text-muted); }
   .skin-mild { color: #b5842a; }
   .skin-poor { color: var(--warn); font-weight: 600; }
@@ -99,14 +111,12 @@
     border-radius: 6px; padding: 0.75rem; width: 300px; }
   .diagram-wrap svg { display: block; width: 100%; height: auto; }
   .diagram-wrap figcaption { font-size: 0.72rem; color: var(--mdg-text-muted); text-align: center; margin-top: 0.5rem; }
-  .warn { background: rgba(181,72,77,0.12); border: 1px solid var(--warn); border-radius: 6px;
-    padding: 0.6rem 0.8rem; font-size: 0.85rem; margin-top: 0.75rem; color: var(--mdg-text); }
   sup a, .ref-list a { color: var(--mdg-accent); text-decoration: none; }
   sup a:hover, .ref-list a:hover { text-decoration: underline; }
   .ref-list { margin: 0; padding-left: 1.25rem; font-size: 0.8rem; color: var(--mdg-text-muted); }
   .ref-list li { margin-bottom: 0.35rem; }
   .mdg-collapsible { border: 1px solid var(--mdg-border); border-radius: var(--mdg-radius);
-    background: var(--mdg-surface); margin: 0 0 1.1rem; }
+    background: var(--mdg-surface); margin: 1rem 0; }
   .mdg-collapsible > summary { cursor: pointer; list-style: none; display: flex; align-items: center;
     gap: 0.5rem; padding: 0.65rem 0.9rem; font-size: 0.92rem; font-weight: 600; user-select: none; }
   .mdg-collapsible > summary::-webkit-details-marker { display: none; }
@@ -116,7 +126,6 @@
   .mdg-collapsible[open] > summary::before { transform: rotate(90deg); }
   .mdg-collapsible > summary .hint { font-weight: 400; font-size: 0.78rem; color: var(--mdg-text-muted); }
   .mdg-collapsible-body { padding: 0 0.9rem 0.9rem; }
-  @media (max-width: 560px) { .result.headline { grid-column: span 1; } }
 
 
   /* Save PDF / compact PDF / window.mdg: assets/js/mdg-pdf.js (adds the shared print CSS). Only page-specific
@@ -129,12 +138,12 @@
 <div class="mdg-header">
   <div>
     <a class="mdg-home" href="../../index.html">&larr; Machine Design Guides</a>
-    <div style="margin-top:0.25rem; display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+    <div style="margin-top:0.25rem; display:flex; align-items:center; gap:0.5rem;">
       <strong>Busbar Sizing</strong>
       <span class="mdg-tag">Electrical</span>
     </div>
   </div>
-  <div style="display:flex; align-items:center; gap:0.75rem;">
+  <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
     <div style="font-size:0.85rem; color:var(--mdg-text-muted);">Current-density method</div>
     <button type="button" id="mdg-save-pdf" class="mdg-theme-toggle mdg-no-print" aria-label="Save this page as a one-page PDF">Save PDF</button>
     <button type="button" id="mdg-theme-toggle" class="mdg-theme-toggle" aria-label="Toggle color theme">Auto</button>
@@ -152,7 +161,7 @@
   <div class="mdg-card">
     <p>Bare rectangular busbar cross-section from a target current density, plus a suggested width/thickness
       (X/Y) split with a skin-effect check for AC, and a transient-overload check for a brief current above the
-      continuous rating. Materials come from the shared library<sup><a href="#ref6">6</a></sup>; the
+      continuous rating. Materials come from the shared library<sup><a href="#ref1">1</a></sup>; the
       current-density defaults and aspect-ratio presets are this page's own rules of thumb, not a reproduction
       of a standard's sizing tables.</p>
   </div>
@@ -192,8 +201,8 @@
       </div>
     </div>
     <p class="lib-note">Materials from the shared library (data/materials.js) — filtered to conductor grades
-      (those with a documented %IACS conductivity). Default is C101 electrolytic tough pitch copper<sup><a href="#ref6">6</a></sup>.</p>
-    <p class="note" id="ac-note" style="margin-top:-0.4rem;">For AC, I is <strong>RMS</strong> — heating follows
+      (those with a documented %IACS conductivity). Default is C101 electrolytic tough pitch copper<sup><a href="#ref1">1</a></sup>.</p>
+    <p class="note" id="ac-note">For AC, I is <strong>RMS</strong> — heating follows
       I&sup2;R. Peak current isn't used here; it only matters for a separate short-circuit-force check.</p>
 
     <hr class="divider">
@@ -212,22 +221,22 @@
       </div>
       <div class="field" style="flex: 0 0 auto;">
         <label>&nbsp;</label>
-        <button type="button" id="reset-density" style="padding:0.42rem 0.75rem; border-radius:6px; border:1px solid var(--mdg-border); background:var(--mdg-surface); color:var(--mdg-text-muted); cursor:pointer; font-size:0.82rem;">Reset to default</button>
+        <button type="button" id="reset-density" class="btn">Reset to default</button>
       </div>
     </div>
     <p class="note" id="density-note" style="margin-top:0;"></p>
 
-    <details class="mdg-collapsible" style="margin-top:0.75rem;">
-      <summary>Current-density defaults used above <span class="hint">base density &times; environment factor, by material family</span></summary>
+    <details class="mdg-collapsible" style="margin: 0.75rem 0 0;">
+      <summary>Current-Density Defaults Used Above <span class="hint">base density &times; environment factor, by material family</span></summary>
       <div class="mdg-collapsible-body">
         <div class="mdg-scroll"><table class="mdg-table">
-          <thead><tr><th>Material family</th><th>Base J, open air</th><th>Enclosed / poor vent.<sup><a href="#ref3">3</a></sup></th><th>Open air (reference)</th><th>Outdoor / forced-air<sup><a href="#ref4">4</a></sup></th></tr></thead>
+          <thead><tr><th>Material family</th><th class="num">Base J, open air (A/mm&sup2;)</th><th class="num">Enclosed / poor vent. (A/mm&sup2;)<sup><a href="#ref2">2</a></sup></th><th class="num">Open air (reference) (A/mm&sup2;)</th><th class="num">Outdoor / forced-air (A/mm&sup2;)<sup><a href="#ref3">3</a></sup></th></tr></thead>
           <tbody>
-            <tr><td>Aluminium</td><td>1.04 A/mm&sup2;<sup><a href="#ref1">1</a>,<a href="#ref2">2</a></sup></td><td>0.73 A/mm&sup2; (&times;0.70)</td><td>1.04 A/mm&sup2; (&times;1.00)</td><td>1.14 A/mm&sup2; (&times;1.10)</td></tr>
-            <tr><td>Copper</td><td>3.00 A/mm&sup2;</td><td>2.10 A/mm&sup2; (&times;0.70)</td><td>3.00 A/mm&sup2; (&times;1.00)</td><td>3.30 A/mm&sup2; (&times;1.10)</td></tr>
+            <tr><td>Aluminium</td><td class="num">1.04<sup><a href="#ref4">4</a>,<a href="#ref5">5</a></sup></td><td class="num">0.73 (&times;0.70)</td><td class="num">1.04 (&times;1.00)</td><td class="num">1.14 (&times;1.10)</td></tr>
+            <tr><td>Copper</td><td class="num">3.00</td><td class="num">2.10 (&times;0.70)</td><td class="num">3.00 (&times;1.00)</td><td class="num">3.30 (&times;1.10)</td></tr>
           </tbody>
         </table></div>
-        <p class="note">Aluminium's base follows the cited literature range, at ~65% of a "typical" copper value<sup><a href="#ref1">1</a></sup>.
+        <p class="note">Aluminium's base follows the cited literature range, at ~65% of a "typical" copper value<sup><a href="#ref4">4</a></sup>.
           Knockdown factors aren't a substitute for a full IEC&nbsp;61439-1 calculation.</p>
       </div>
     </details>
@@ -237,12 +246,12 @@
   <div class="mdg-card">
     <h2>2. Required Cross-Section</h2>
     <div class="result-grid">
-      <div class="result headline">
+      <div class="result">
         <div class="k">Required cross-section, A</div>
         <div class="v" id="out-area">–</div>
       </div>
       <div class="result" id="skin-depth-result" style="display:none;">
-        <div class="k">Skin depth, &delta;, at f<sup><a href="#ref5">5</a></sup></div>
+        <div class="k">Skin depth, &delta;, at f<sup><a href="#ref6">6</a></sup></div>
         <div class="v" id="out-skin-depth">–</div>
       </div>
     </div>
@@ -275,7 +284,7 @@
       </figure>
     </div>
     <p class="note">X&thinsp;&ge;&thinsp;Y by convention — wider and thinner sheds heat better and, for AC,
-      stays closer to a skin depth<sup><a href="#ref4">4</a></sup>. Above ~20&ndash;25&nbsp;mm thickness, prefer
+      stays closer to a skin depth<sup><a href="#ref3">3</a></sup>. Above ~20&ndash;25&nbsp;mm thickness, prefer
       laminated bars.</p>
   </div>
 
@@ -307,7 +316,7 @@
         <label for="preTransientTemp">Pre-transient temperature, &theta;<sub>0</sub></label>
         <div class="input-row">
           <input type="number" id="preTransientTemp" value="90" step="1">
-          <span class="unit">&deg;C</span>
+          <span class="unit">°C</span>
         </div>
       </div>
       <div class="field">
@@ -327,7 +336,7 @@
         <div class="k">Adiabatic temperature rise, &Delta;T</div>
         <div class="v" id="out-transient-rise">–</div>
       </div>
-      <div class="result headline" id="out-transient-temp-result">
+      <div class="result" id="out-transient-temp-result">
         <div class="k">Peak transient temperature, &theta;<sub>t</sub></div>
         <div class="v" id="out-transient-temp">–</div>
       </div>
@@ -352,24 +361,24 @@
 
     <p><strong>References</strong></p>
     <ol class="ref-list">
-      <li id="ref1"><a href="https://payapress.com/busbar-sizing/" target="_blank" rel="noopener">Busbar Sizing by Current and Temperature Rise: A Complete Engineering Guide</a> — payapress.com (copper current-density range in LV switchgear practice; aluminium as ~65% of copper's rating for the same rise).</li>
-      <li id="ref2"><a href="https://www.grlcopper.com/blogs/copper-busbar-size-and-current-rating/" target="_blank" rel="noopener">Copper Busbar Size And Current Rating</a> — grlcopper.com (typical copper current density; "prefer wider over thicker" guidance; practical thickness ceiling; qualitative skin-effect/lamination guidance).</li>
-      <li id="ref3"><a href="https://www.grlcopper.com/blogs/copper-busbar-size-and-current-rating/" target="_blank" rel="noopener">Copper Busbar Size And Current Rating</a> — grlcopper.com (mounting/enclosure derating factors — enclosed switchgear/cubicle factor).</li>
-      <li id="ref4"><a href="https://filipinoengineer.com/blog/2026/06/bus-bar-sizing-for-low-voltage-switchgear-a-complete-engineering-guide.html" target="_blank" rel="noopener">Bus Bar Sizing for Low-Voltage Switchgear: A Complete Engineering Guide</a> — filipinoengineer.com (ventilated/forced-air enclosure derating factors; IEC 60287-style skin/proximity factor form).</li>
-      <li id="ref5"><a href="https://en.wikipedia.org/wiki/Skin_effect" target="_blank" rel="noopener">Skin effect</a> — Wikipedia (skin-depth formula &delta;&nbsp;=&nbsp;&radic;(&rho;/(&pi;f&mu;)), used with each material's resistivity derived from its %IACS conductivity in the shared library).</li>
-      <li id="ref6">Shared material library, <a href="../materials/material-library.html">data/materials.js</a> — C101/C11000 copper and 1350/6101 aluminium conductor-grade entries (including specific heat) used by this page.</li>
+      <li id="ref1">Shared material library, <a href="../materials/material-library.html">data/materials.js</a> — C101/C11000 copper and 1350/6101 aluminium conductor-grade entries (including specific heat) used by this page.</li>
+      <li id="ref2"><a href="https://www.grlcopper.com/blogs/copper-busbar-size-and-current-rating/" target="_blank" rel="noopener">Copper Busbar Size And Current Rating</a> — grlcopper.com (mounting/enclosure derating factors — enclosed switchgear/cubicle factor).</li>
+      <li id="ref3"><a href="https://filipinoengineer.com/blog/2026/06/bus-bar-sizing-for-low-voltage-switchgear-a-complete-engineering-guide.html" target="_blank" rel="noopener">Bus Bar Sizing for Low-Voltage Switchgear: A Complete Engineering Guide</a> — filipinoengineer.com (ventilated/forced-air enclosure derating factors; IEC 60287-style skin/proximity factor form).</li>
+      <li id="ref4"><a href="https://payapress.com/busbar-sizing/" target="_blank" rel="noopener">Busbar Sizing by Current and Temperature Rise: A Complete Engineering Guide</a> — payapress.com (copper current-density range in LV switchgear practice; aluminium as ~65% of copper's rating for the same rise).</li>
+      <li id="ref5"><a href="https://www.grlcopper.com/blogs/copper-busbar-size-and-current-rating/" target="_blank" rel="noopener">Copper Busbar Size And Current Rating</a> — grlcopper.com (typical copper current density; "prefer wider over thicker" guidance; practical thickness ceiling; qualitative skin-effect/lamination guidance).</li>
+      <li id="ref6"><a href="https://en.wikipedia.org/wiki/Skin_effect" target="_blank" rel="noopener">Skin effect</a> — Wikipedia (skin-depth formula &delta;&nbsp;=&nbsp;&radic;(&rho;/(&pi;f&mu;)), used with each material's resistivity derived from its %IACS conductivity in the shared library).</li>
       <li id="ref7"><a href="https://electrical-engineering-portal.com/calculating-the-short-circuit-heating-of-busbars" target="_blank" rel="noopener">Calculating The Short-Circuit Heating Of Busbars</a> — electrical-engineering-portal.com (adiabatic heating formula; ~200&nbsp;°C short-time temperature limit for bare copper).</li>
       <li id="ref8"><a href="https://industrialmonitordirect.com/blogs/knowledgebase/calculating-copper-busbar-cross-section-for-7000a-peak-and-1600a-continuous" target="_blank" rel="noopener">Copper Busbar Sizing: 7000A Peak and 1600A Continuous Current</a> — industrialmonitordirect.com (worked example: continuous current governs cross-section, peak current checked separately via adiabatic heating since a short pulse doesn't reach thermal equilibrium).</li>
     </ol>
-    <p class="note" style="margin-top:0.75rem;">Last updated: 2026-12-03 &middot; Rev 12.</p>
+    <p>Last updated: 2026-12-17 &middot; Rev 13</p>
   </div>
 
 </main>
 
 <script src="../../data/materials.js"></script>
 <script>
-  // ---------- current-density model (this page's own rule of thumb — see refs 1-4) ----------
-  var BASE_DENSITY = { 'copper-alloy': 3, 'aluminum': 1.04 }; // A/mm^2, open air / horizontal reference — copper is this page's own default, aluminium follows ref 1/2
+  // ---------- current-density model (this page's own rule of thumb — see refs 2-5) ----------
+  var BASE_DENSITY = { 'copper-alloy': 3, 'aluminum': 1.04 }; // A/mm^2, open air / horizontal reference — copper is this page's own default, aluminium follows ref 4/5
   var ENV_FACTOR = {
     enclosed: { label: 'Enclosed / poor ventilation', factor: 0.70 },
     open:     { label: 'Open air / naturally ventilated', factor: 1.00 },
@@ -378,12 +387,20 @@
   var ASPECTS = [
     { id: 'compact', name: 'Compact', ratio: 3, note: 'X:Y ≈ 3:1 — more material-efficient footprint, less surface area' },
     { id: 'standard', name: 'Standard', ratio: 6, note: 'X:Y ≈ 6:1 — typical flat-bar proportion for busbar' },
-    { id: 'wide', name: 'Wide / finned', ratio: 10, note: 'X:Y ≈ 10:1 — maximises convective surface and minimises skin-effect penalty' }
+    { id: 'wide', name: 'Wide / Finned', ratio: 10, note: 'X:Y ≈ 10:1 — maximises convective surface and minimises skin-effect penalty' }
   ];
   var IACS_REF_RESISTIVITY = 1.7241e-8; // Ω·m at 100% IACS, 20°C — International Annealed Copper Standard
   var MU0 = 4 * Math.PI * 1e-7; // H/m, non-magnetic conductors (Cu, Al)
   var TRANSIENT_LIMIT_C = 200; // bare copper short-time temperature limit (ref 7)
   var TRANSIENT_WARN_C = 180; // "approaching" threshold shown as an amber caution
+
+  // 3 significant figures, trailing zeros kept (3.30); a value that rounds across a decade (9.996) shows 10.0, never 10.00
+  function sig(n) {
+    n = Number(n);
+    if (!isFinite(n) || n === 0) return '0';
+    var r = Number(n.toPrecision(3)), dp = Math.max(0, 2 - Math.floor(Math.log10(Math.abs(r))));
+    return r.toLocaleString(undefined, { minimumFractionDigits: dp, maximumFractionDigits: dp });
+  }
 
   var supply = 'ac';
   var aspectId = 'standard';
@@ -430,7 +447,7 @@
     var wrap = document.getElementById('supply-pills');
     wrap.innerHTML = '';
     [{ id: 'ac', label: 'AC' }, { id: 'dc', label: 'DC' }].forEach(function (s) {
-      var b = document.createElement('div');
+      var b = document.createElement('button'); b.type = 'button';
       b.className = 'pill' + (s.id === supply ? ' active' : '');
       b.textContent = s.label;
       b.addEventListener('click', function () { supply = s.id; onSupplyChange(); });
@@ -471,49 +488,67 @@
   function skinAssessment(y, delta) {
     if (delta == null) return null;
     var ratio = y / delta;
-    if (ratio <= 1.5) return { cls: 'skin-ok', text: fmt(ratio, 1) + '&times; skin depth — current stays close to uniform.' };
-    if (ratio <= 3) return { cls: 'skin-mild', text: fmt(ratio, 1) + '&times; skin depth — some crowding; AC resistance is modestly above DC.' };
-    return { cls: 'skin-poor', text: fmt(ratio, 1) + '&times; skin depth — significant crowding; prefer wider/thinner or laminated bars.' };
+    if (ratio <= 1.5) return { cls: 'skin-ok', text: sig(ratio) + '&times; skin depth — current stays close to uniform.' };
+    if (ratio <= 3) return { cls: 'skin-mild', text: sig(ratio) + '&times; skin depth — some crowding; AC resistance is modestly above DC.' };
+    return { cls: 'skin-poor', text: sig(ratio) + '&times; skin depth — significant crowding; prefer wider/thinner or laminated bars.' };
   }
 
   function renderAspectOptions(area, material, freqHz) {
     var isAC = supply === 'ac';
     var delta = isAC ? skinDepthMm(material, freqHz) : null;
     var wrap = document.getElementById('aspect-options');
-    wrap.innerHTML = '';
-
     function cardFor(ratio, isCustom) {
       var x = area ? Math.sqrt(area * ratio) : 0;
       var y = area ? Math.sqrt(area / ratio) : 0;
       var skin = isAC ? skinAssessment(y, delta) : null;
-      var thickWarn = y > 25 ? '<div class="skin-note skin-poor">Y exceeds ~25&nbsp;mm — unusual for a solid bar; consider laminated bars instead.</div>' : '';
-      var skinHtml = skin ? '<div class="skin-note ' + skin.cls + '">' + skin.text + '</div>' : '';
-      return '<div class="dims">' + (area ? ('X = ' + fmt(x, 1) + ' mm &times; Y = ' + fmt(y, 1) + ' mm') : '–') + '</div>' +
+      var thickWarn = y > 25 ? '<span class="skin-note skin-poor">Y exceeds ~25&nbsp;mm — unusual for a solid bar; consider laminated bars instead.</span>' : '';
+      var skinHtml = skin ? '<span class="skin-note ' + skin.cls + '">' + skin.text + '</span>' : '';
+      return '<span class="dims">' + (area ? ('X = ' + sig(x) + ' mm &times; Y = ' + sig(y) + ' mm') : '–') + '</span>' +
         skinHtml + thickWarn;
     }
 
-    ASPECTS.forEach(function (a) {
-      var card = document.createElement('div');
+    // Build the cards once and update them in place, so keyboard focus and a slider drag survive each recalculation.
+    var st = wrap._st;
+    if (!st) {
+      st = wrap._st = { cards: [], custom: null, head: null, slider: null };
+      ASPECTS.forEach(function (a) {
+        var card = document.createElement('button');
+        card.type = 'button';
+        card.addEventListener('click', function () { aspectId = a.id; updateAll(); });
+        wrap.appendChild(card);
+        st.cards.push(card);
+      });
+      var custom = document.createElement('div');
+      custom.setAttribute('role', 'group');
+      custom.setAttribute('aria-label', 'Custom ratio');
+      st.head = document.createElement('button');
+      st.head.type = 'button';
+      st.head.className = 'aspect-head';
+      st.head.addEventListener('click', function () { aspectId = 'custom'; updateAll(); });
+      st.slider = document.createElement('input');
+      st.slider.type = 'range'; st.slider.min = '1'; st.slider.max = '15'; st.slider.step = '0.5';
+      st.slider.id = 'custom-slider';
+      st.slider.setAttribute('aria-label', 'Custom X to Y ratio');
+      st.slider.addEventListener('input', function () {
+        customRatio = Number(this.value); aspectId = 'custom'; updateAll();
+      });
+      custom.appendChild(st.head);
+      custom.appendChild(st.slider);
+      wrap.appendChild(custom);
+      st.custom = custom;
+    }
+    ASPECTS.forEach(function (a, n) {
+      var card = st.cards[n];
       card.className = 'aspect-card' + (a.id === aspectId ? ' active' : '');
-      card.innerHTML = '<div class="name">' + a.name + '</div>' + cardFor(a.ratio, false) +
-        '<div class="ratio-note">' + a.note + '</div>';
-      card.addEventListener('click', function () { aspectId = a.id; updateAll(); });
-      wrap.appendChild(card);
+      card.setAttribute('aria-pressed', a.id === aspectId ? 'true' : 'false');
+      card.innerHTML = '<span class="name">' + a.name + '</span>' + cardFor(a.ratio, false) +
+        '<span class="ratio-note">' + a.note + '</span>';
     });
-
-    var custom = document.createElement('div');
-    custom.className = 'aspect-card' + (aspectId === 'custom' ? ' active' : '');
-    custom.innerHTML = '<div class="name">Custom ratio</div>' + cardFor(customRatio, true) +
-      '<div class="ratio-note">X:Y = ' + fmt(customRatio, 1) + ':1</div>' +
-      '<input type="range" min="1" max="15" step="0.5" value="' + customRatio + '" id="custom-slider">';
-    custom.addEventListener('click', function (ev) {
-      if (ev.target.id === 'custom-slider') return;
-      aspectId = 'custom'; updateAll();
-    });
-    wrap.appendChild(custom);
-    document.getElementById('custom-slider').addEventListener('input', function () {
-      customRatio = Number(this.value); aspectId = 'custom'; updateAll();
-    });
+    st.custom.className = 'aspect-card' + (aspectId === 'custom' ? ' active' : '');
+    st.head.setAttribute('aria-pressed', String(aspectId === 'custom'));
+    st.head.innerHTML = '<span class="name">Custom Ratio</span>' + cardFor(customRatio, true) +
+      '<span class="ratio-note">X:Y = ' + fmt(customRatio, 1) + ':1</span>';
+    if (Number(st.slider.value) !== customRatio) st.slider.value = customRatio;
   }
 
   function currentXY(area) {
@@ -536,11 +571,11 @@
       '<line x1="' + rx + '" y1="' + ry + '" x2="' + rx + '" y2="' + (xDimY - 6) + '" class="bb-ext"/>' +
       '<line x1="' + (rx + rw) + '" y1="' + ry + '" x2="' + (rx + rw) + '" y2="' + (xDimY - 6) + '" class="bb-ext"/>' +
       '<line x1="' + rx + '" y1="' + xDimY + '" x2="' + (rx + rw) + '" y2="' + xDimY + '" class="bb-dim"/>' +
-      '<text x="' + (rx + rw / 2) + '" y="' + (xDimY - 8) + '" class="bb-label" text-anchor="middle">X = ' + fmt(x, 1) + ' mm</text>' +
+      '<text x="' + (rx + rw / 2) + '" y="' + (xDimY - 8) + '" class="bb-label" text-anchor="middle">X = ' + sig(x) + ' mm</text>' +
       '<line x1="' + (rx + rw) + '" y1="' + ry + '" x2="' + (yDimX + 6) + '" y2="' + ry + '" class="bb-ext"/>' +
       '<line x1="' + (rx + rw) + '" y1="' + (ry + rh) + '" x2="' + (yDimX + 6) + '" y2="' + (ry + rh) + '" class="bb-ext"/>' +
       '<line x1="' + yDimX + '" y1="' + ry + '" x2="' + yDimX + '" y2="' + (ry + rh) + '" class="bb-dim"/>' +
-      '<text x="' + (yDimX + 10) + '" y="' + (ry + rh / 2) + '" class="bb-label" text-anchor="middle" transform="rotate(90 ' + (yDimX + 10) + ' ' + (ry + rh / 2) + ')">Y = ' + fmt(y, 1) + ' mm</text>';
+      '<text x="' + (yDimX + 10) + '" y="' + (ry + rh / 2) + '" class="bb-label" text-anchor="middle" transform="rotate(90 ' + (yDimX + 10) + ' ' + (ry + rh / 2) + ')">Y = ' + sig(y) + ' mm</text>';
   }
 
   function updateTransient(area, material) {
@@ -576,8 +611,8 @@
     var deltaT = (It * It * rho * t) / (density * c * A_m2 * A_m2); // K
     var thetaT = theta0 + deltaT;
 
-    document.getElementById('out-transient-rise').innerHTML = fmt(deltaT, 1) + ' <span class="unit-sm">K</span>';
-    document.getElementById('out-transient-temp').innerHTML = fmt(thetaT, 1) + ' <span class="unit-sm">&deg;C</span>';
+    document.getElementById('out-transient-rise').innerHTML = sig(deltaT) + '<span class="unit-sm">K</span>';
+    document.getElementById('out-transient-temp').innerHTML = sig(thetaT) + '<span class="unit-sm">°C</span>';
 
     if (thetaT >= TRANSIENT_LIMIT_C) {
       headline.classList.add('warn-state');
@@ -591,7 +626,7 @@
 
     if (occursPerHr > 0) {
       var intervalS = 3600 / occursPerHr;
-      warnEl.innerHTML += '<p class="note" style="margin-top:0.5rem;">Repeats roughly every ' + fmt(intervalS, 0) +
+      warnEl.innerHTML += '<p class="note" style="margin-top:0.5rem;">Repeats roughly every ' + sig(intervalS) +
         ' s. This check only models a single isolated pulse starting from &theta;<sub>0</sub> — if that\'s not ' +
         'enough time for the bar to fully cool back to &theta;<sub>0</sub> between events, actual temperatures ' +
         'will run higher than shown here; consider an RMS-equivalent duty-cycle current instead.</p>';
@@ -606,11 +641,11 @@
     var isAC = supply === 'ac';
 
     var area = I / J;
-    document.getElementById('out-area').innerHTML = fmt(area, 1) + ' <span class="unit-sm">mm&sup2;</span>';
+    document.getElementById('out-area').innerHTML = sig(area) + '<span class="unit-sm">mm&sup2;</span>';
 
     if (isAC && material) {
       var delta = skinDepthMm(material, f);
-      document.getElementById('out-skin-depth').innerHTML = delta != null ? (fmt(delta, 2) + ' <span class="unit-sm">mm</span>') : '–';
+      document.getElementById('out-skin-depth').innerHTML = delta != null ? (sig(delta) + '<span class="unit-sm">mm</span>') : '–';
     }
 
     renderAspectOptions(area, material, f);

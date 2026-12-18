@@ -33,54 +33,113 @@
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--mdg-bg); color: var(--mdg-text); font-family: var(--mdg-font); }
-  .mdg-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-    padding: 0.9rem 1.25rem; border-bottom: 1px solid var(--mdg-border); flex-wrap: wrap; }
+  .mdg-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+    padding: 0.9rem 1.25rem; border-bottom: 1px solid var(--mdg-border); }
   .mdg-header a.mdg-home { color: var(--mdg-text-muted); text-decoration: none; font-size: 0.9rem; }
   .mdg-header a.mdg-home:hover { color: var(--mdg-text); }
   .mdg-tag { display: inline-block; padding: 0.15rem 0.55rem; border-radius: 999px;
     font-size: 0.75rem; font-weight: 600; color: #fff; background: var(--mdg-accent); }
   .mdg-theme-toggle { border: 1px solid var(--mdg-border); border-radius: 999px; padding: 0.3rem 0.75rem;
     font-size: 0.78rem; cursor: pointer; background: var(--mdg-surface); color: var(--mdg-text-muted);
-    font-family: var(--mdg-font); }
+    font-family: var(--mdg-font); min-height: 24px; }
   .mdg-theme-toggle:hover { border-color: var(--mdg-accent); color: var(--mdg-text); }
-  main { max-width: 1100px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
+  main { max-width: 1100px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }  /* intentional: 1100 px (wide library tables) vs 900 px template default */
   .mdg-card { background: var(--mdg-surface); border: 1px solid var(--mdg-border);
     border-radius: var(--mdg-radius); padding: 1rem 1.25rem; margin-bottom: 1rem; }
   .mdg-card h2 { margin: 0 0 0.75rem; font-size: 1.05rem; }
   .mdg-card h3 { margin: 0.9rem 0 0.4rem; font-size: 0.92rem; }
   .mdg-footer { margin-top: 2rem; padding-top: 0.75rem; border-top: 1px solid var(--mdg-border);
-    font-size: 0.8rem; color: var(--mdg-text-muted); line-height: 1.5; }
+    font-size: 0.8rem; line-height: 1.5; color: var(--mdg-text-muted); }
   table.mdg-table { border-collapse: collapse; width: 100%; }
-  table.mdg-table th, table.mdg-table td { border: 1px solid var(--mdg-border);
-    padding: 0.35rem 0.55rem; text-align: left; font-size: 0.84rem; }
+  table.mdg-table th, table.mdg-table td {
+    border: 1px solid var(--mdg-border);
+    padding: 0.4rem 0.6rem;
+    text-align: left;
+    font-size: 0.9rem;
+  }
   table.mdg-table th { background: var(--mdg-bg); font-weight: 600; }
   .mdg-scroll { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }  /* wide tables side-scroll on narrow screens (REQ-0019) */
-  table.mdg-table td.num, table.mdg-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
-  table.mdg-table tr.current td { font-weight: 600; background: var(--mdg-accent-soft); }
-  table.pick tbody tr { cursor: pointer; }
-  table.pick tbody tr:hover td { background: var(--mdg-accent-soft); }
-  table.mdg-table thead th { position: sticky; top: 0; z-index: 1; }
   .mdg-scroll-capped { max-height: 420px; overflow: auto; border: 1px solid var(--mdg-border); border-radius: 6px; }  /* long lists; prints in full */
   .mdg-scroll-capped table.mdg-table th { position: sticky; top: 0; }
   .mdg-scroll-capped table.mdg-table th, .mdg-scroll-capped table.mdg-table td { border-top: 0; }
-  td.sym { font-style: italic; color: var(--mdg-text-muted); width: 4.2rem; white-space: nowrap; }
-  .note { font-size: 0.8rem; color: var(--mdg-text-muted); margin: 0.6rem 0 0; }
-  .lbl { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.35rem; }
-  select, input[type=number], input[type=text] { font-family: var(--mdg-font); font-size: 0.9rem; padding: 0.4rem 0.55rem;
-    border: 1px solid var(--input-border); border-radius: 6px; background: var(--input-bg); color: var(--mdg-text); }
-  input[type=number] { width: 6.5rem; }
-  .field { display: flex; flex-direction: column; }
+  sup a, .ref-list a { color: var(--mdg-accent); text-decoration: none; }
+  sup a:hover, .ref-list a:hover { text-decoration: underline; }
+  .ref-list { margin: 0; padding-left: 1.25rem; font-size: 0.8rem; color: var(--mdg-text-muted); }
+  .ref-list li { margin-bottom: 0.35rem; }
   .input-row { display: flex; align-items: center; gap: 0.4rem; }
-  .input-row input { flex: 0 1 auto; min-width: 0; }
+  .input-row input { flex: 1 1 auto; min-width: 0; }
   .input-row .unit { font-size: 0.85rem; color: var(--mdg-text-muted); white-space: nowrap; }
+  /* Result tiles — shared component (assets/css/style.css). Grey tile, accent border + 4 px accent stripe; no emphasis modifier. */
+  .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.6rem; margin-top: 0.75rem; }
+  .result { background: var(--mdg-bg); border: 1px solid var(--mdg-accent); border-left: 4px solid var(--mdg-accent); border-radius: 6px; padding: 0.55rem 0.7rem; }
+  .result .k { font-size: 0.72rem; color: var(--mdg-text-muted); }  /* no uppercase: labels carry case-sensitive symbols and units */
+  .result .v { font-family: var(--mdg-font-mono, ui-monospace, Consolas, monospace); font-size: 1.05rem; font-weight: 400; color: var(--mdg-text); margin-top: 0.15rem; }
+  /* Shared controls and tiles — see structure-and-conventions.md ("Buttons and controls", "Result tiles",
+     "Tickboxes and collapsible bands", "Numeric table columns"). One definition each; pages use no other style. */
+  :root { --mdg-grey: #e9e9e4; --mdg-grey-active: #5b5b5b; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --mdg-grey: #2e2e32; --mdg-grey-active: #6b6b70; } }
+  :root[data-theme="dark"] { --mdg-grey: #2e2e32; --mdg-grey-active: #6b6b70; }
+  .note { font-size: 0.8rem; color: var(--mdg-text-muted); margin: 0.5rem 0 0; }
+  table.mdg-table .num, .num { text-align: right; font-family: var(--mdg-font); font-variant-numeric: tabular-nums; }
+  .unit-sm { font-size: 0.7rem; color: var(--mdg-text-muted); font-family: var(--mdg-font); margin-left: 0.25rem; }
+  /* Status boxes — one look each (red warning, amber caution, blue ok-note); translucent fill works in light and dark. */
+  .warn { border-radius: 6px; padding: 0.55rem 0.8rem; font-size: 0.85rem; margin-top: 0.6rem; }
+  .warn { background: rgba(181,72,77,0.12); border: 1px solid #b5484d; }
+  .tab { border: 0; border-radius: 0; padding: 6.4px 11.2px; font-size: 13.44px; font-family: var(--mdg-font);
+    background: var(--mdg-grey); color: var(--mdg-text); cursor: pointer; min-height: 24px; }
+  .tab.active { background: var(--mdg-grey-active); color: #fff; }
+  select { font-size: 14.4px; padding: 6.4px 8.8px; border-radius: 6px; border: 1px solid var(--mdg-border); font-family: var(--mdg-font); }
+  :is(button, select, input, summary, a.btn, .check):focus-visible { outline: 2px solid var(--mdg-accent); outline-offset: 2px; }
+  :is(button, select, input):disabled { opacity: 0.5; cursor: not-allowed; }
+  .mdg-collapsible {
+    border: 1px solid var(--mdg-border);
+    border-radius: var(--mdg-radius);
+    background: var(--mdg-surface);
+    margin: 1rem 0;
+  }
+  .mdg-collapsible > summary {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.65rem 0.9rem;
+    font-size: 0.92rem;
+    font-weight: 600;
+    user-select: none;
+  }
+  .mdg-collapsible > summary::-webkit-details-marker { display: none; }
+  .mdg-collapsible > summary::before {
+    content: '';
+    flex: none;
+    width: 0;
+    height: 0;
+    border-top: 5px solid transparent;
+    border-bottom: 5px solid transparent;
+    border-left: 6px solid var(--mdg-text-muted);
+    transition: transform 0.18s ease;
+  }
+  .mdg-collapsible[open] > summary::before { transform: rotate(90deg); }
+  .mdg-collapsible > summary .hint { font-weight: 400; font-size: 0.78rem; color: var(--mdg-text-muted); }
+  .mdg-collapsible-body { padding: 0 0.9rem 0.9rem; }
+  table.mdg-table th, table.mdg-table td { padding: 0.35rem 0.55rem; font-size: 0.84rem; }  /* intentional: denser library tables (many columns) than the 0.9 rem / 0.4 rem 0.6 rem shared default */
+  .mdg-card > h2 + .mdg-collapsible { margin-top: 0; }
+  :root[data-theme="dark"] sup a, :root[data-theme="dark"] .ref-list a, :root[data-theme="dark"] .designation a { color: #b9b9b4; }  /* intentional: grey library accent is too dark for links on the dark surface */
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) sup a, :root:not([data-theme="light"]) .ref-list a, :root:not([data-theme="light"]) .designation a { color: #b9b9b4; } }
+  .ref-list li:target { color: var(--mdg-text); }
+  table.mdg-table tr.current td { font-weight: 600; background: var(--mdg-accent-soft); }
+  table.pick tbody tr { cursor: pointer; }
+  table.pick tbody tr:hover td { background: var(--mdg-accent-soft); }
+  td.sym { font-style: italic; color: var(--mdg-text-muted); width: 4.2rem; white-space: nowrap; }
+  .lbl { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.35rem; }
+  select, input[type=number], input[type=text] { border-color: var(--input-border); background: var(--input-bg); color: var(--mdg-text); }  /* neutral library tint on user inputs */
+  input[type=number], input[type=text] { font-family: var(--mdg-font); font-size: 0.9rem; padding: 0.4rem 0.55rem; border: 1px solid var(--input-border); border-radius: 6px; }
+  input[type=number] { width: 6.5rem; }
+  .field { display: flex; flex-direction: column; min-width: 0; max-width: 100%; }
+  .input-row input { flex: 0 1 auto; }
   .row { display: flex; gap: 1.1rem; flex-wrap: wrap; align-items: flex-end; margin-top: 0.8rem; }
   .row:first-of-type { margin-top: 0; }
-  .seg { display: inline-flex; border: 1px solid var(--mdg-border); border-radius: 6px; overflow: hidden; flex-wrap: wrap; }
-  .seg button { padding: 0.4rem 0.7rem; font-size: 0.84rem; border: 0; border-right: 1px solid var(--mdg-border);
-    background: var(--mdg-bg); color: var(--mdg-text); cursor: pointer; font-family: var(--mdg-font); }
-  .seg button:last-child { border-right: 0; }
-  .seg button.on { background: var(--mdg-accent); color: #fff; }
-  .chk { font-size: 0.85rem; display: inline-flex; gap: 0.35rem; align-items: center; }
+  .seg { display: inline-flex; gap: 2px; flex-wrap: wrap; }
   .count { font-size: 0.82rem; color: var(--mdg-text-muted); margin: 0 0 0.5rem; }
   .designation { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
     border-left: 4px solid var(--mdg-accent); padding-left: 0.9rem; }
@@ -88,23 +147,12 @@
   .designation .sub { font-size: 0.85rem; color: var(--mdg-text-muted); margin-top: 0.2rem; }
   .designation .result-grid { flex: 1 1 420px; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); margin-top: 0; }
   .designation a { color: var(--mdg-accent); font-size: 0.82rem; }
-  /* Result tiles — shared component (assets/css/style.css) */
-  .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.6rem; margin-top: 0.75rem; }
-  .result { background: var(--mdg-bg); border: 1px solid var(--mdg-border); border-radius: 6px; padding: 0.55rem 0.7rem; }
-  .result .k { font-size: 0.72rem; color: var(--mdg-text-muted); }  /* no uppercase: labels carry case-sensitive symbols and units */
-  .result .v { font-family: var(--mdg-font-mono, ui-monospace, Consolas, monospace); font-size: 1.05rem; margin-top: 0.15rem; }
-  .warn { background: rgba(181,72,77,0.10); border: 1px solid var(--poor); border-radius: 6px;
-    padding: 0.5rem 0.75rem; font-size: 0.83rem; margin-top: 0.6rem; }
   .info { background: var(--mdg-accent-soft); border: 1px solid var(--mdg-border); border-radius: 6px;
     padding: 0.5rem 0.75rem; font-size: 0.83rem; margin-top: 0.6rem; }
-  .ok { color: var(--good); font-weight: 600; } .bad { color: var(--poor); font-weight: 600; }
+  .bad { color: var(--poor); font-weight: 600; }
   .muted { color: var(--mdg-text-muted); }
-  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
-  .grid-2 > .mdg-card { margin-bottom: 0; }
-  @media (max-width: 820px) { .grid-2 { grid-template-columns: 1fr; } }
   .diagram svg { width: 100%; height: auto; display: block; max-height: 320px; }
   #design-sel { max-width: 100%; }
-  .field { min-width: 0; max-width: 100%; }
   .diag-row { display: grid; grid-template-columns: 3fr 2fr; gap: 1rem; align-items: center; }
   @media (max-width: 820px) { .diag-row { grid-template-columns: 1fr; } }
   .diagram text { font-family: var(--mdg-font); font-size: 12px; fill: var(--mdg-text); }
@@ -112,27 +160,10 @@
   .diagram .dimtxt { fill: var(--mdg-accent); font-weight: 600; font-style: italic; }
   .diagram .part { fill: var(--mdg-accent-soft); stroke: var(--mdg-text); stroke-width: 1.4; }
   .diagram .solid { fill: var(--mdg-text-muted); stroke: var(--mdg-text); stroke-width: 1; opacity: 0.55; }
-  .diagram .env { fill: none; stroke: var(--mdg-text-muted); stroke-width: 1; }
   .diagram .hatch { fill: url(#hatch); stroke: var(--mdg-text-muted); stroke-width: 1; }
   .diagram .cl { stroke: var(--mdg-text-muted); stroke-width: 0.8; stroke-dasharray: 8 3 2 3; fill: none; }
   .diagram .thin { stroke: var(--mdg-text-muted); stroke-width: 0.8; fill: none; }
   .diagram .cap { fill: var(--mdg-text-muted); font-size: 11px; }
-  .mdg-collapsible { border: 1px solid var(--mdg-border); border-radius: var(--mdg-radius);
-    background: var(--mdg-surface); margin: 0.75rem 0 0; }
-  .mdg-collapsible > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 0.5rem;
-    padding: 0.65rem 0.9rem; font-size: 0.92rem; font-weight: 600; user-select: none; }
-  .mdg-collapsible > summary::-webkit-details-marker { display: none; }
-  .mdg-collapsible > summary::before { content: ''; flex: none; width: 0; height: 0;
-    border-top: 5px solid transparent; border-bottom: 5px solid transparent;
-    border-left: 6px solid var(--mdg-text-muted); transition: transform 0.18s ease; }
-  .mdg-collapsible[open] > summary::before { transform: rotate(90deg); }
-  .mdg-collapsible > summary .hint { font-weight: 400; font-size: 0.78rem; color: var(--mdg-text-muted); }
-  .mdg-collapsible-body { padding: 0 0.9rem 0.9rem; overflow-x: auto; }
-  sup a, .ref-list a { color: var(--mdg-accent); text-decoration: none; }
-  sup a:hover, .ref-list a:hover { text-decoration: underline; }
-  .ref-list { margin: 0; padding-left: 1.25rem; font-size: 0.8rem; color: var(--mdg-text-muted); }
-  .ref-list li { margin-bottom: 0.35rem; }
-  .ref-list li:target { color: var(--mdg-text); }
   /* Save PDF / compact PDF / window.mdg: assets/js/mdg-pdf.js (adds the shared print CSS). Only page-specific
      PDF-mode rules stay here; the print header is hidden inline so it never flashes before the script loads. */
   .mdg-print-header { display: none; }
@@ -143,7 +174,7 @@
 <div class="mdg-header">
   <div>
     <a class="mdg-home" href="../../index.html">&larr; Machine Design Guides</a>
-    <div style="margin-top:0.25rem; display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+    <div style="margin-top:0.25rem; display:flex; align-items:center; gap:0.5rem;">
       <strong>Driveshaft Library</strong>
       <span class="mdg-tag">Libraries</span>
     </div>
@@ -200,7 +231,7 @@
 
   <!-- ============ 3. RESULTS ============ -->
   <div class="mdg-card">
-    <h2>3. Matching shafts</h2>
+    <h2>3. Matching Shafts</h2>
     <p class="count" id="count"></p>
     <div class="mdg-scroll mdg-scroll-capped"><table class="mdg-table pick" id="results"></table></div>
     <p class="note">G is the weight at L<sub>z</sub> (or L<sub>f</sub> for fixed-length designs); G<sub>R</sub> is added per 1000 mm of extra tube. Variants a–d are the manufacturer's flange/tube columns for one size.</p>
@@ -208,13 +239,13 @@
 
   <!-- ============ 4. SELECTED ============ -->
   <div class="mdg-card" id="sel-card">
-    <h2>4. Selected shaft</h2>
+    <h2>4. Selected Shaft</h2>
     <div class="designation">
       <div><div class="big" id="des-main">–</div><div class="sub" id="des-sub">–</div></div>
       <div class="result-grid" id="kpis"></div>
     </div>
     <div id="flags"></div>
-    <h3>At operating length</h3>
+    <h3>At Operating Length</h3>
     <div class="row">
       <div class="field"><label class="lbl" for="len">Length L (joint flange to flange)</label>
         <div class="input-row"><input type="number" id="len" min="0" step="10"><span class="unit">mm</span></div></div>
@@ -229,19 +260,19 @@
       <p class="note">Schematic, not to scale; defines the symbols in section 6. Design shown: tubular with length compensation.</p>
   </div>
   <div class="mdg-card">
-      <h2>6. Full record</h2>
+      <h2>6. Full Record</h2>
       <div id="record"></div>
   </div>
 
   <!-- ============ 7. TECHNICAL INSTRUCTIONS ============ -->
   <div class="mdg-card">
-    <h2>7. Manufacturer's technical instructions and data notes</h2>
+    <h2>7. Manufacturer's Technical Instructions and Data Notes</h2>
     <details class="mdg-collapsible">
       <summary>Formulas <span class="hint">bearing loads, axial (slip) force, life, length, speed</span></summary>
       <div class="mdg-collapsible-body" id="formulas"></div>
     </details>
     <details class="mdg-collapsible">
-      <summary>Data notes <span class="hint">extraction, omitted records, scope</span></summary>
+      <summary>Data Notes <span class="hint">extraction, omitted records, scope</span></summary>
       <div class="mdg-collapsible-body" id="datanotes"></div>
     </details>
     <p class="note">The manufacturer's own formulas, used by the Cardan Shaft Bearing Loads page. Check final designs with the manufacturer.</p>
@@ -261,7 +292,7 @@
     <p><strong>References</strong></p>
     <ol class="ref-list" id="ref-list"></ol>
 
-    <p>Last updated: 2026-12-03 &middot; Rev 5</p>
+    <p>Last updated: 2026-12-17 &middot; Rev 6</p>
   </div>
 
 </main>
@@ -318,12 +349,16 @@
       '" x="' + (x + side * 8) + '" y="' + ((y1 + y2) / 2 + 4) + '">' + label + '</text>';
   }
 
-  // ---------- references: page-sequential (catalogue data, series, then technical sections), per manufacturer ----------
+  // ---------- references: numbered in order of first citation on the page as laid out (default state):
+  // library note, series table, selected-shaft notes (axial, length), formulas table; anything else after that. ----------
   var ORDER = [], SRC = {};
-  LIBS.forEach(function (L) {
-    var keys = [L.refs[0]].concat(L.series.slice().sort(function (a, b) { return ncmp(a.id, b.id); }).map(function (s) { return s.src; }), L.refs.slice(1));
-    keys.forEach(function (k) { var id = L.id + ':' + k; if (ORDER.indexOf(id) < 0) { ORDER.push(id); SRC[id] = L.sources[k]; } });
-  });
+  function addRef(L, k) { var id = L.id + ':' + k; if (k && L.sources[k] && ORDER.indexOf(id) < 0) { ORDER.push(id); SRC[id] = L.sources[k]; } }
+  function sortedSeries(L) { return L.series.slice().sort(function (a, b) { return ncmp(a.id, b.id); }); }
+  LIBS.forEach(function (L) { addRef(L, L.refs[0]); });
+  LIBS.forEach(function (L) { sortedSeries(L).forEach(function (s) { addRef(L, s.src); }); });
+  LIBS.forEach(function (L) { addRef(L, 'cat_axial'); addRef(L, 'cat_length'); });
+  LIBS.forEach(function (L) { Object.keys(L.design).forEach(function (k) { if (L.design[k] && L.design[k].expr) addRef(L, L.design[k].ref); }); });
+  LIBS.forEach(function (L) { L.refs.forEach(function (k) { addRef(L, k); }); });
   function cite(L, keys) {
     return '<sup>' + keys.map(function (k) { var n = ORDER.indexOf(L.id + ':' + k) + 1; return '<a href="#ref' + n + '">' + n + '</a>'; }).join(',') + '</sup>';
   }
@@ -371,7 +406,7 @@
 
   // ---------- 2. filter ----------
   function seg(id, opts, key) {
-    $(id).innerHTML = opts.map(function (o) { return '<button type="button" data-v="' + o[0] + '"' + (state[key] === o[0] ? ' class="on"' : '') + '>' + o[1] + '</button>'; }).join('');
+    $(id).innerHTML = opts.map(function (o) { return '<button type="button" class="tab' + (state[key] === o[0] ? ' active' : '') + '" data-v="' + o[0] + '">' + o[1] + '</button>'; }).join('');
     Array.prototype.forEach.call($(id).querySelectorAll('button'), function (b) { b.onclick = function () { state[key] = b.dataset.v; renderAll(); }; });
   }
   function renderFilter() {
@@ -438,7 +473,7 @@
     $('des-sub').innerHTML = esc(s.name) + ', variant ' + r.var + (d ? ' · ' + esc(d.title) : ' · lengths on request') +
       ' · catalogue p. ' + r.p_dims + (r.p_len ? '–' + r.p_len : '') + cite(L, [s.src]);
     var k = [['TCS', 'kN·m'], ['TDW', 'kN·m'], ['beta', '°'], [r.Lz !== null && r.Lz !== undefined ? 'Lz' : 'Lf', 'mm'], ['G', 'kg']];
-    $('kpis').innerHTML = k.map(function (p) { return '<div class="result"><div class="k">' + sym(F[p[0]][1]) + ' (' + p[1] + ')</div><div class="v">' + fmt(r[p[0]]) + '</div></div>'; }).join('') +
+    $('kpis').innerHTML = k.map(function (p) { var v = fmt(r[p[0]]); return '<div class="result"><div class="k">' + sym(F[p[0]][1]) + '</div><div class="v">' + v + (v === '–' ? '' : '<span class="unit-sm">' + p[1] + '</span>') + '</div></div>'; }).join('') +
       '<div class="result"><div class="k">Length comp.</div><div class="v">' + (r.slip === null || r.slip === undefined ? '–' : r.slip ? 'Yes' : 'No') + '</div></div>';
     var fl = [];
     if (r.slip && s.mu) fl.push('Spline ' + esc(s.spline.toLowerCase()) + ', μ = ' + s.mu + '; slip force F<sub>RL</sub> = T·μ/r<sub>m</sub>·cos β' + cite(L, ['cat_axial']) + '.');
@@ -470,7 +505,7 @@
       rows = [['G', G, 'kg'], ['Jm', J, 'kg·m²'], ['Ct', C, 'N·m/rad']];
       if (r.slip && r.La) rows.push(['La', r.La, 'mm']);
       $('len-body').innerHTML = rows.map(function (p) {
-        return '<tr><td class="sym">' + sym(F[p[0]][1]) + '</td><td>' + esc(F[p[0]][0].replace(/ \(at L[^)]*\)/, '')) + ' at L (calculated)</td><td class="num">' + fmt(p[1] === null ? null : +p[1].toPrecision(4)) + '</td><td class="muted">' + p[2] + '</td></tr>';
+        return '<tr><td class="sym">' + sym(F[p[0]][1]) + '</td><td>' + esc(F[p[0]][0].replace(/ \(at L[^)]*\)/, '')) + ' at L (calculated)</td><td class="num">' + fmt(p[1] === null ? null : +p[1].toPrecision(3)) + '</td><td class="muted">' + p[2] + '</td></tr>';
       }).join('');
       var warn = [];
       if (Lmm < ref) warn.push('L is below the shortest length for this design.');

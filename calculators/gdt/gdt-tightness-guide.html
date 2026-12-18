@@ -36,53 +36,36 @@
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--mdg-bg); color: var(--mdg-text); font-family: var(--mdg-font); }
-  .mdg-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-    padding: 0.9rem 1.25rem; border-bottom: 1px solid var(--mdg-border); flex-wrap: wrap; }
+  .mdg-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+    padding: 0.9rem 1.25rem; border-bottom: 1px solid var(--mdg-border); }
   .mdg-header a.mdg-home { color: var(--mdg-text-muted); text-decoration: none; font-size: 0.9rem; }
   .mdg-header a.mdg-home:hover { color: var(--mdg-text); }
   .mdg-tag { display: inline-block; padding: 0.15rem 0.55rem; border-radius: 999px;
     font-size: 0.75rem; font-weight: 600; color: #fff; background: var(--mdg-accent); }
   .mdg-theme-toggle { border: 1px solid var(--mdg-border); border-radius: 999px; padding: 0.3rem 0.75rem;
     font-size: 0.78rem; cursor: pointer; background: var(--mdg-surface); color: var(--mdg-text-muted);
-    font-family: var(--mdg-font); }
+    font-family: var(--mdg-font); min-height: 24px; }
   .mdg-theme-toggle:hover { border-color: var(--mdg-accent); color: var(--mdg-text); }
-  main { max-width: 940px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
+  /* 940 px (not the 900 px default): the band-card grid and dictionary need the width */
+  main { max-width: 940px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }  /* wider main: dense data tables (intended difference) */
   h2 { font-size: 1.05rem; margin: 0 0 0.75rem; display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap; }
   .mdg-card { background: var(--mdg-surface); border: 1px solid var(--mdg-border);
-    border-radius: var(--mdg-radius); padding: 1rem 1.25rem; margin-bottom: 1.1rem; }
+    border-radius: var(--mdg-radius); padding: 1rem 1.25rem; margin-bottom: 1rem; }
   .mdg-footer { margin-top: 2rem; padding-top: 0.75rem; border-top: 1px solid var(--mdg-border);
     font-size: 0.8rem; color: var(--mdg-text-muted); line-height: 1.5; }
   table.mdg-table { border-collapse: collapse; width: 100%; }
-  table.mdg-table th, table.mdg-table td { border: 1px solid var(--mdg-border);
-    padding: 0.4rem 0.6rem; text-align: left; font-size: 0.85rem; }
-  table.mdg-table th { background: var(--mdg-bg); font-weight: 600; }
-  table.mdg-table tr.current td { font-weight: 600; background: rgba(59,110,165,0.14); }
-  .note { font-size: 0.8rem; color: var(--mdg-text-muted); margin-top: 0.5rem; }
-  label { font-size: 0.85rem; font-weight: 600; display: block; margin-bottom: 0.25rem; }
-  select, input[type=number], input[type=text], textarea {
-    font-family: var(--mdg-font); font-size: 0.9rem; padding: 0.4rem 0.55rem;
-    border: 1px solid var(--input-border); border-radius: 6px; background: var(--input-bg); color: var(--mdg-text);
+  table.mdg-table th, table.mdg-table td {
+    border: 1px solid var(--mdg-border);
+    padding: 0.4rem 0.6rem;
+    text-align: left;
+    font-size: 0.9rem;
   }
+  table.mdg-table th { background: var(--mdg-bg); font-weight: 600; }
+  label { font-size: 0.85rem; font-weight: 600; display: block; margin-bottom: 0.25rem; }
+  input[type=number], input[type=text], textarea { font-family: var(--mdg-font); font-size: 0.9rem; padding: 0.4rem 0.55rem; border-radius: 6px; }
   textarea { width: 100%; resize: vertical; font-size: 0.8rem; }
   .row { display: flex; gap: 1rem; flex-wrap: wrap; align-items: flex-end; margin-bottom: 0.75rem; }
   .field { display: flex; flex-direction: column; min-width: 170px; }
-  .unit-input { display: flex; align-items: center; gap: 0.4rem; }
-  .unit-input input { flex: 1; min-width: 0; }
-  .unit-input .unit { font-size: 0.85rem; color: var(--mdg-text-muted); white-space: nowrap; }
-  .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.6rem; margin-top: 0.75rem; }
-  .result { background: var(--mdg-bg); border: 1px solid var(--mdg-border); border-radius: 6px; padding: 0.55rem 0.7rem; }
-  .result.headline { border-color: var(--mdg-accent); }
-  .result .k { font-size: 0.72rem; color: var(--mdg-text-muted); }
-  .result .v { font-family: var(--mdg-font-mono); font-size: 1.05rem; margin-top: 0.15rem; }
-  .result.headline .v { font-size: 1.3rem; color: var(--mdg-accent); }
-  .warn { background: rgba(181,72,77,0.12); border: 1px solid var(--poor); border-radius: 6px;
-    padding: 0.6rem 0.8rem; font-size: 0.85rem; margin-top: 0.75rem; }
-  .toolbar-btn { border: 1px solid var(--mdg-border); border-radius: 6px; padding: 0.35rem 0.7rem;
-    font-size: 0.78rem; cursor: pointer; background: var(--mdg-surface); color: var(--mdg-text); font-family: var(--mdg-font); }
-  .toolbar-btn:hover { border-color: var(--mdg-accent); color: var(--mdg-accent); }
-  .toolbar-btn.primary { background: var(--mdg-accent); border-color: var(--mdg-accent); color: #fff; }
-  .toolbar-btn.primary:hover { opacity: 0.9; color: #fff; }
-  .toolbar-btn:disabled { opacity: 0.45; cursor: not-allowed; }
   .toolbar-row { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
   .save-status { font-size: 0.78rem; color: var(--mdg-text-muted); }
   .save-status.dirty { color: var(--poor); }
@@ -91,17 +74,84 @@
   sup a:hover, .ref-list a:hover { text-decoration: underline; }
   .ref-list { margin: 0; padding-left: 1.25rem; font-size: 0.8rem; color: var(--mdg-text-muted); }
   .ref-list li { margin-bottom: 0.35rem; }
-  .mdg-collapsible { border: 1px solid var(--mdg-border); border-radius: var(--mdg-radius);
-    background: var(--mdg-surface); margin: 0 0 0.75rem; }
-  .mdg-collapsible > summary { cursor: pointer; list-style: none; display: flex; align-items: center;
-    gap: 0.5rem; padding: 0.65rem 0.9rem; font-size: 0.92rem; font-weight: 600; user-select: none; }
+
+  /* Result tiles — shared component (assets/css/style.css). Grey tile, accent border + 4 px accent stripe; no emphasis modifier. */
+  .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.6rem; margin-top: 0.75rem; }
+  .result { background: var(--mdg-bg); border: 1px solid var(--mdg-accent); border-left: 4px solid var(--mdg-accent); border-radius: 6px; padding: 0.55rem 0.7rem; }
+  .result .k { font-size: 0.72rem; color: var(--mdg-text-muted); }  /* no uppercase: labels carry case-sensitive symbols and units */
+  .result .v { font-family: var(--mdg-font-mono, ui-monospace, Consolas, monospace); font-size: 1.05rem; font-weight: 400; color: var(--mdg-text); margin-top: 0.15rem; }
+
+  /* Shared controls and tiles — see structure-and-conventions.md ("Buttons and controls", "Result tiles",
+     "Tickboxes and collapsible bands", "Numeric table columns"). One definition each; pages use no other style. */
+  :root { --mdg-grey: #e9e9e4; --mdg-grey-active: #5b5b5b; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --mdg-grey: #2e2e32; --mdg-grey-active: #6b6b70; } }
+  :root[data-theme="dark"] { --mdg-grey: #2e2e32; --mdg-grey-active: #6b6b70; }
+  .note { font-size: 0.8rem; color: var(--mdg-text-muted); margin: 0.5rem 0 0; }
+  table.mdg-table .num, .num { text-align: right; font-family: var(--mdg-font); font-variant-numeric: tabular-nums; }
+  .unit-sm { font-size: 0.7rem; color: var(--mdg-text-muted); font-family: var(--mdg-font); margin-left: 0.25rem; }
+  /* Status boxes — one look each (red warning, amber caution, blue ok-note); translucent fill works in light and dark. */
+  .warn, .caution, .ok-note { border-radius: 6px; padding: 0.55rem 0.8rem; font-size: 0.85rem; margin-top: 0.6rem; }
+  .warn { background: rgba(181,72,77,0.12); border: 1px solid #b5484d; }
+  .tab { border: 0; border-radius: 0; padding: 6.4px 11.2px; font-size: 13.44px; font-family: var(--mdg-font);
+    background: var(--mdg-grey); color: var(--mdg-text); cursor: pointer; min-height: 24px; }
+  .tab.active { background: var(--mdg-grey-active); color: #fff; }
+  .btn { border: 1px solid var(--mdg-border); border-radius: 6px; padding: 6px 11.2px; font-size: 13.12px; font-family: var(--mdg-font);
+    background: var(--mdg-surface); color: var(--mdg-text-muted); cursor: pointer; min-height: 24px; }
+  .btn:hover { color: var(--mdg-text); border-color: var(--mdg-accent); }
+  .btn.primary { background: var(--mdg-accent); border-color: var(--mdg-accent); color: #fff; }
+  .btn-sm { border: 1px solid var(--mdg-border); border-radius: 999px; padding: 2px 10px; font-size: 11.52px; font-family: var(--mdg-font);
+    background: var(--mdg-surface); color: var(--mdg-text-muted); cursor: pointer; min-height: 24px; }
+  .btn-sm:hover { color: var(--mdg-text); border-color: var(--mdg-accent); }
+  select { font-size: 14.4px; padding: 6.4px 8.8px; border-radius: 6px; border: 1px solid var(--mdg-border); font-family: var(--mdg-font); }
+  :is(button, select, input, summary, a.btn, .check):focus-visible { outline: 2px solid var(--mdg-accent); outline-offset: 2px; }
+  :is(button, select, input):disabled { opacity: 0.5; cursor: not-allowed; }
+  .mdg-collapsible > summary .opt { font-weight: 400; font-size: 0.78rem; color: var(--mdg-text-muted); }  /* "(optional)" marker */
+
+  /* Unit-on-input rows — see structure-and-conventions.md ("Unit placement on inputs").
+     The unit always sits to the right of its input box, never wrapped below it. Wrap the <input>
+     and its unit span in .input-row inside the .field; don't leave a bare unit as trailing text
+     after the <input> — a flex-column .field wraps that text onto its own line underneath. */
+  .input-row { display: flex; align-items: center; gap: 0.4rem; }
+  .input-row input { flex: 1 1 auto; min-width: 0; }
+  .input-row .unit { font-size: 0.85rem; color: var(--mdg-text-muted); white-space: nowrap; }
+
+  /* Collapsible reference tables — see structure-and-conventions.md ("Collapsible reference
+     tables"). Native <details>/<summary>, default closed, for cluttered lookup/reference tables that
+     aren't the primary result. Standard icon: a single right-pointing triangle before the summary
+     text, rotating 90° open. Only the triangle animates (0.18s ease) — the content itself shows/hides
+     instantly via the native <details> toggle, so this needs no JS. */
+  .mdg-collapsible {
+    border: 1px solid var(--mdg-border);
+    border-radius: var(--mdg-radius);
+    background: var(--mdg-surface);
+    margin: 1rem 0;
+  }
+  .mdg-collapsible > summary {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.65rem 0.9rem;
+    font-size: 0.92rem;
+    font-weight: 600;
+    user-select: none;
+  }
   .mdg-collapsible > summary::-webkit-details-marker { display: none; }
-  .mdg-collapsible > summary::before { content: ''; flex: none; width: 0; height: 0;
-    border-top: 5px solid transparent; border-bottom: 5px solid transparent;
-    border-left: 6px solid var(--mdg-text-muted); transition: transform 0.18s ease; }
+  .mdg-collapsible > summary::before {
+    content: '';
+    flex: none;
+    width: 0;
+    height: 0;
+    border-top: 5px solid transparent;
+    border-bottom: 5px solid transparent;
+    border-left: 6px solid var(--mdg-text-muted);
+    transition: transform 0.18s ease;
+  }
   .mdg-collapsible[open] > summary::before { transform: rotate(90deg); }
   .mdg-collapsible > summary .hint { font-weight: 400; font-size: 0.78rem; color: var(--mdg-text-muted); }
   .mdg-collapsible-body { padding: 0 0.9rem 0.9rem; }
+  table.mdg-table tr.current td { font-weight: 600; background: rgba(59,110,165,0.14); }
 
   /* ---- tightness scale ---- */
   .scale-wrap { margin: 1rem 0 0.35rem; }
@@ -116,7 +166,7 @@
     transition: left 0.15s ease; }
   .scale-ticks { display: flex; justify-content: space-between; font-size: 0.68rem; color: var(--mdg-text-muted);
     margin-top: 0.3rem; font-family: var(--mdg-font-mono); }
-  .verdict-band { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 700; font-size: 1.05rem; }
+  .verdict-band { display: inline-flex; align-items: center; gap: 0.4rem; }
   .verdict-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
   .cost-dots { display: inline-flex; gap: 2px; vertical-align: middle; }
   .cost-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--mdg-border); }
@@ -148,10 +198,6 @@
   .type-intro .def-link { font-size: 0.78rem; color: var(--mdg-accent); text-decoration: none; margin-left: auto; }
   .type-intro .def-link:hover { text-decoration: underline; }
   .dict-chips { display: flex; gap: 0.35rem; flex-wrap: wrap; margin: 0.25rem 0 0.75rem; }
-  .dict-chip { border: 1px solid var(--mdg-border); border-radius: 999px; padding: 0.25rem 0.75rem; font-size: 0.78rem;
-    cursor: pointer; background: var(--mdg-surface); color: var(--mdg-text); font-family: var(--mdg-font); }
-  .dict-chip[aria-pressed="true"] { background: var(--mdg-accent); border-color: var(--mdg-accent); color: #fff; }
-  .dict-chip:focus-visible, .dict-check:focus-visible { outline: 2px solid var(--mdg-accent); outline-offset: 2px; }
   .dict-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 0.7rem; }
   .dict-card { border: 1px solid var(--mdg-border); border-radius: 6px; background: var(--mdg-bg);
     padding: 0.7rem 0.8rem; display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; scroll-margin-top: 1rem; }
@@ -182,15 +228,15 @@
   .dict-dl dd { margin: 0; }
   .dict-note { font-size: 0.74rem; color: var(--mdg-text-muted); margin: 0; }
   .dict-note.warn-note { color: var(--poor); }
-  .dict-check { align-self: flex-start; margin-top: auto; border: 1px solid var(--mdg-border); border-radius: 6px; padding: 0.25rem 0.6rem;
-    font-size: 0.74rem; cursor: pointer; background: var(--mdg-surface); color: var(--mdg-accent); font-family: var(--mdg-font); }
-  .dict-check:hover { border-color: var(--mdg-accent); }
+  .dict-card .btn-sm { align-self: flex-start; margin-top: auto; }  /* layout only: pin the row action to the card foot */
 
 
   /* Save PDF / compact PDF / window.mdg: assets/js/mdg-pdf.js (adds the shared print CSS). Only page-specific
      PDF-mode rules stay here; the print header is hidden inline so it never flashes before the script loads. */
   .mdg-print-header { display: none; }
   .mdg-scroll { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }  /* wide tables side-scroll on narrow screens (REQ-0019) */
+  /* category input tint (Fits blue) (after the shared select rule) */
+  select, input[type=number], input[type=text], textarea { border: 1px solid var(--input-border); background: var(--input-bg); color: var(--mdg-text); }
 </style>
 </head>
 <body>
@@ -198,12 +244,12 @@
 <div class="mdg-header">
   <div>
     <a class="mdg-home" href="../../index.html">&larr; Machine Design Guides</a>
-    <div style="margin-top:0.25rem; display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+    <div style="margin-top:0.25rem; display:flex; align-items:center; gap:0.5rem;">
       <strong>GD&amp;T Tightness Guide</strong>
       <span class="mdg-tag">Fits</span>
     </div>
   </div>
-  <div style="display:flex; align-items:center; gap:0.75rem;">
+  <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
     <div style="font-size:0.85rem; color:var(--mdg-text-muted);">ASME Y14.5-2018 &middot; ISO 1101:2017</div>
     <button type="button" id="mdg-save-pdf" class="mdg-theme-toggle mdg-no-print" aria-label="Save this page as a one-page PDF">Save PDF</button>
     <button type="button" id="mdg-theme-toggle" class="mdg-theme-toggle" aria-label="Toggle color theme">Auto</button>
@@ -223,14 +269,14 @@
       hold it and a rough sense of the cost step-up. Covers the 12 ASME Y14.5-2018 characteristics, plus
       concentricity and symmetry (deleted in 2018, still in ISO 1101). Band
       boundaries have been checked against real process-capability figures where they exist<sup><a href="#ref1">1</a>,<a href="#ref2">2</a>,<a href="#ref3">3</a></sup> —
-      see "Where these numbers came from" at the bottom for exactly which ones, and which are still engineering-judgement
+      see the first note in the footer for exactly which ones, and which are still engineering-judgement
       placeholders. This is a first-pass guide for sizing tolerances on an initial drawing draft, not a detailed
       costing tool — get a real quote once a design is close to final.</p>
   </div>
 
   <!-- ============ 1. CHARACTERISTIC ============ -->
   <div class="mdg-card">
-    <h2>1. Geometric characteristic</h2>
+    <h2>1. Geometric Characteristic</h2>
     <div class="row">
       <div class="field" style="min-width:280px;">
         <label for="type-select">Characteristic</label>
@@ -247,11 +293,11 @@
 
   <!-- ============ 2. HOW TIGHT IS MY TOLERANCE ============ -->
   <div class="mdg-card">
-    <h2>2. How tight is my tolerance?</h2>
+    <h2>2. How Tight Is My Tolerance?</h2>
     <div class="row">
       <div class="field">
         <label for="tol-value" id="tol-label">Tolerance value</label>
-        <div class="unit-input">
+        <div class="input-row">
           <input type="number" id="tol-value" value="0.2" min="0.0001" step="0.001">
           <span class="unit" id="tol-unit">mm</span>
         </div>
@@ -264,7 +310,7 @@
     </div>
 
     <div class="result-grid">
-      <div class="result headline">
+      <div class="result">
         <div class="k">Band</div>
         <div class="v" id="out-band"></div>
       </div>
@@ -285,11 +331,11 @@
 
   <!-- ============ 3. FULL BAND REFERENCE + EDIT ============ -->
   <div class="mdg-card">
-    <h2>3. All bands for this characteristic
+    <h2>3. All Bands for This Characteristic
       <span class="toolbar-row">
-        <button type="button" class="toolbar-btn" id="edit-toggle">Edit bands</button>
-        <button type="button" class="toolbar-btn" id="reset-btn" title="Reset this characteristic to the researched defaults">Reset to default</button>
-        <button type="button" class="toolbar-btn primary" id="save-btn" style="display:none;">Save changes</button>
+        <button type="button" class="btn" id="edit-toggle">Edit bands</button>
+        <button type="button" class="btn" id="reset-btn" title="Reset this characteristic to the researched defaults">Reset to default</button>
+        <button type="button" class="btn primary" id="save-btn" style="display:none;">Save changes</button>
         <span class="save-status" id="save-status"></span>
       </span>
     </h2>
@@ -298,10 +344,10 @@
       it won't sync to another computer or update this page for anyone else viewing it. Use "Reset to default"
       to return to the researched values for this characteristic.</p>
     <details class="mdg-collapsible mdg-no-print" style="margin-top:0.85rem;">
-      <summary>Compare across all characteristics <span class="hint">same tier names, every GD&amp;T type at once</span></summary>
+      <summary>Compare Across All Characteristics <span class="hint">same tier names, every GD&amp;T type at once</span></summary>
       <div class="mdg-collapsible-body mdg-scroll">
         <table class="mdg-table">
-          <thead><tr><th>Characteristic</th><th>Commercial</th><th>General</th><th>Precision</th><th>High precision</th><th>Ultra / metrology</th></tr></thead>
+          <thead><tr><th>Characteristic</th><th>Unit</th><th class="num">Commercial</th><th class="num">General</th><th class="num">Precision</th><th class="num">High Precision</th><th class="num">Ultra / Metrology</th></tr></thead>
           <tbody id="compare-body"></tbody>
         </table>
       </div>
@@ -310,9 +356,9 @@
 
   <!-- ============ 4. GD&T DICTIONARY ============ -->
   <div class="mdg-card" id="gdt-dictionary">
-    <h2>4. GD&amp;T dictionary</h2>
+    <h2>4. GD&amp;T Dictionary</h2>
     <details class="mdg-collapsible" id="dict-details">
-      <summary>What each characteristic controls <span class="hint">zone, datum and modifier rules, with a schematic</span></summary>
+      <summary>What Each Characteristic Controls <span class="hint">zone, datum and modifier rules, with a schematic</span></summary>
       <div class="mdg-collapsible-body">
         <div class="dict-chips" id="dict-chips" role="group" aria-label="Filter by group"></div>
         <div class="dict-grid" id="dict-grid"></div>
@@ -323,7 +369,6 @@
   </div>
 
   <div class="mdg-card mdg-footer">
-    <p><strong>Where these numbers came from</strong></p>
     <p>Directly grounded in the sources below: the Position bands' four boundaries (0.25&nbsp;mm, 0.1&nbsp;mm, 0.0127&nbsp;mm)
       come straight from published "reasonable vs. too tight" hole-location figures<sup><a href="#ref2">2</a></sup>; the
       General-tier default used across most form/orientation characteristics (≈0.13–0.4&nbsp;mm for a
@@ -332,7 +377,7 @@
       Perpendicularity and Straightness (roughly 5&nbsp;µm down to 1–2&nbsp;µm) comes from a jig-boring
       shop's stated capability<sup><a href="#ref3">3</a></sup>. Concentricity and Symmetry are set equal to Total Runout
       and Parallelism respectively, per the common practitioner view that they're rarely toleranced or measured on
-      their own<sup><a href="#ref4">4</a></sup>. Everything else — Flatness, Straightness, Profile of a Line/Surface,
+      their own<sup><a href="#ref8">8</a></sup>. Everything else — Flatness, Straightness, Profile of a Line/Surface,
       Cylindricity and Circular Runout's exact numbers, and every Commercial-tier floor — is this page's own
       engineering-judgement estimate scaled from the cited anchors, not yet independently sourced per number. Treat the
       whole scale as indicative until it's checked against your own shop's capability data.</p>
@@ -351,13 +396,13 @@
       <li id="ref1"><a href="https://www.xometry.com/manufacturing-standards/" target="_blank" rel="noopener">Manufacturing Standards</a> — xometry.com (standard-shop geometric tolerance of ±0.005″/≈0.13&nbsp;mm for parallelism, perpendicularity, cylindricity, concentricity, flatness, circularity and straightness on parts up to 12″, scaling with part length; angularity ±0.5°/±1°).</li>
       <li id="ref2"><a href="https://www.eng-tips.com/threads/lets-have-a-discussion-on-position-tolerance-of-dowel-pins.331679/" target="_blank" rel="noopener">Let's have a discussion on position tolerance of dowel pins</a> — eng-tips.com (Ø0.010″ called a reasonable machining tolerance for hole location; Ø0.001″ reasonable for standard machining; Ø0.0005″ "way too tight" for conventional/CNC milling; Ø0.00025″ impractical).</li>
       <li id="ref3"><a href="https://www.criterionprecision.com/feeds/blog/tight-tolerance-jig-bore-machining" target="_blank" rel="noopener">Tight-Tolerance Jig Bore Machining</a> — criterionprecision.com (jig-boring hole location within 1–5&nbsp;µm of datum, ultra-precision work to 1–2&nbsp;µm; bore diameter ±0.0002″; roundness/perpendicularity/straightness under 5&nbsp;µm for mold-base work).</li>
-      <li id="ref4"><a href="https://fractory.com/concentricity-gdt-explained/" target="_blank" rel="noopener">Concentricity (GD&amp;T) Explained</a> — fractory.com (concentricity described as difficult to achieve and measure; runout ≈ circularity + concentricity when a part is round; recommends runout, position or profile as the practical substitute).</li>
+      <li id="ref4"><a href="https://gdtseminars.com/2019/05/24/the-new-asme-y14-5-2018-standard/" target="_blank" rel="noopener">The New ASME Y14.5-2018 Standard</a> — gdtseminars.com (concentricity and symmetry deleted; position, profile or runout used instead).</li>
       <li id="ref5"><a href="https://www.wevolver.com/article/gdt-explained-symbols-datums-and-tolerances" target="_blank" rel="noopener">GD&amp;T Explained: Symbols, Datums and Tolerances</a> — wevolver.com (characteristic groups; datum required for orientation, location and runout, optional for profile, none for form; equal-bilateral profile default).</li>
       <li id="ref6"><a href="https://download.gdandtbasics.com/hubfs/Charts/GD%26T_Reference_Chart.pdf" target="_blank" rel="noopener">GD&amp;T Reference Chart</a> — gdandtbasics.com (tolerance zone shapes: parallel planes, concentric circles, coaxial cylinders, 2D/3D profile boundaries, cylindrical axis zones).</li>
       <li id="ref7"><a href="https://www.inspectionxpert.com/gdt/geometric-dimensioning-and-tolerancing" target="_blank" rel="noopener">Geometric Dimensioning and Tolerancing</a> — inspectionxpert.com (MMC/LMC applies to straightness, angularity, perpendicularity, parallelism and position on a feature of size only).</li>
-      <li id="ref8"><a href="https://gdtseminars.com/2019/05/24/the-new-asme-y14-5-2018-standard/" target="_blank" rel="noopener">The New ASME Y14.5-2018 Standard</a> — gdtseminars.com (concentricity and symmetry deleted; position, profile or runout used instead).</li>
+      <li id="ref8"><a href="https://fractory.com/concentricity-gdt-explained/" target="_blank" rel="noopener">Concentricity (GD&amp;T) Explained</a> — fractory.com (concentricity described as difficult to achieve and measure; runout ≈ circularity + concentricity when a part is round; recommends runout, position or profile as the practical substitute).</li>
     </ol>
-    <p>Last updated: 2026-12-03 &middot; Rev 9</p>
+    <p>Last updated: 2026-12-17 &middot; Rev 10</p>
   </div>
 
 </main>
@@ -366,7 +411,7 @@
 // ---------------------------------------------------------------------------
 // Default (researched) GD&T achievability data. Bands are contiguous, ordered
 // loose -> tight, each { max, min } in the type's stated unit. See the page's
-// "Where these numbers came from" footer for what's cited vs. estimated.
+// footer for what's cited vs. estimated.
 // This DEFAULT_TYPES object never changes at runtime — it's what "Reset to
 // default" restores. The live, possibly user-edited copy lives in TYPES,
 // optionally seeded from this browser's local storage (see LS_KEY below).
@@ -750,8 +795,8 @@ function renderCompareTable() {
   body.innerHTML = '';
   TYPES.slice().sort((a, b) => mdgCmp(a.label, b.label)).forEach(t => {
     const tr = document.createElement('tr');
-    const cells = t.bands.map(b => `${fmtVal(b.max)}&ndash;${fmtVal(b.min)}`).join('</td><td>');
-    tr.innerHTML = `<td><span class="gdt-icon-cell">${iconSVG(t.id)} ${t.label}</span></td><td>${cells}</td>`;
+    const cells = t.bands.map(b => `${fmtVal(b.max)}&ndash;${fmtVal(b.min)}`).join('</td><td class="num">');
+    tr.innerHTML = `<td><span class="gdt-icon-cell">${iconSVG(t.id)} ${t.label}</span></td><td>${t.unit}</td><td class="num">${cells}</td>`;
     body.appendChild(tr);
   });
 }
@@ -787,7 +832,7 @@ function updateAll() {
   const meta = BAND_META[idx];
 
   document.getElementById('out-band').innerHTML = `<span class="verdict-band"><span class="verdict-dot" style="background:${meta.color}"></span>${meta.name}</span>`;
-  document.getElementById('out-range').textContent = `${fmtVal(band.min)}–${fmtVal(band.max)} ${currentType.unit}`;
+  document.getElementById('out-range').innerHTML = `${fmtVal(band.min)}–${fmtVal(band.max)}<span class="unit-sm">${currentType.unit}</span>`;
   const dots = Array.from({length: 5}, (_, i) => `<span class="cost-dot${i < meta.cost ? ' on' : ''}"></span>`).join('');
   document.getElementById('out-cost').innerHTML = `<span class="cost-dots">${dots}</span>`;
   document.getElementById('out-processes').innerHTML = `<strong>Typical processes:</strong> ${band.processes}`;
@@ -1004,7 +1049,7 @@ const DICT = {
                         zone: 'Two parallel planes at the basic angle; a cylinder if Ø is used', datum: 'Required', mod: 'MMC / LMC on a feature of size' },
   'concentricity':    { controls: 'Median points of a round feature lie within a cylinder about the datum axis.',
                         zone: 'Cylinder Ø t, coaxial with the datum axis', datum: 'Required', mod: 'No', iso: 'Concentricity (points) / coaxiality (axis)',
-                        warn: 'Deleted from ASME Y14.5-2018<sup><a href="#ref8">8</a></sup> — use position, runout or profile. Still in ISO 1101.' },
+                        warn: 'Deleted from ASME Y14.5-2018<sup><a href="#ref4">4</a></sup> — use position, runout or profile. Still in ISO 1101.' },
   'cylindricity':     { controls: 'Whole cylindrical surface — roundness, straightness and taper in one control.',
                         zone: 'Two coaxial cylinders, radially t apart', datum: 'None', mod: 'No' },
   'circularity':      { controls: 'Each cross-section of a round feature is round, independent of any datum.',
@@ -1029,7 +1074,7 @@ const DICT = {
                         zone: 'Two parallel lines t apart; a cylinder Ø t for an axis', datum: 'None', mod: 'MMC / LMC when applied to an axis' },
   'symmetry':         { controls: 'Median points of a feature lie between two planes about a datum centre plane.',
                         zone: 'Two parallel planes t apart, centred on the datum plane', datum: 'Required', mod: 'No',
-                        warn: 'Deleted from ASME Y14.5-2018<sup><a href="#ref8">8</a></sup> — use position or profile. Still in ISO 1101.' },
+                        warn: 'Deleted from ASME Y14.5-2018<sup><a href="#ref4">4</a></sup> — use position or profile. Still in ISO 1101.' },
 };
 
 let dictFilter = 'All';
@@ -1037,8 +1082,8 @@ let dictFilter = 'All';
 function renderDict() {
   const chips = document.getElementById('dict-chips');
   const groups = ['All'].concat(groupsInOrder());
-  chips.innerHTML = groups.map(g => `<button type="button" class="dict-chip" data-g="${g}" aria-pressed="${g === dictFilter}">${g}</button>`).join('');
-  chips.querySelectorAll('.dict-chip').forEach(b => b.addEventListener('click', () => { dictFilter = b.dataset.g; renderDict(); highlightDict(); }));
+  chips.innerHTML = groups.map(g => `<button type="button" class="tab${g === dictFilter ? ' active' : ''}" data-g="${g}" aria-pressed="${g === dictFilter}">${g}</button>`).join('');
+  chips.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => { dictFilter = b.dataset.g; renderDict(); highlightDict(); }));
 
   const grid = document.getElementById('dict-grid');
   grid.innerHTML = DEFAULT_TYPES.slice().sort((a, b) => mdgCmp(a.label, b.label))
@@ -1051,7 +1096,7 @@ function renderDict() {
         <p class="dict-controls">${d.controls}</p>
         <dl class="dict-dl"><dt>Zone</dt><dd>${d.zone}</dd><dt>Datum</dt><dd>${d.datum}</dd><dt>MMC / LMC</dt><dd>${d.mod}</dd>${d.iso ? `<dt>ISO 1101</dt><dd>${d.iso}</dd>` : ''}</dl>
         ${d.warn ? `<p class="dict-note warn-note">${d.warn}</p>` : ''}
-        <button type="button" class="dict-check mdg-no-print" data-id="${t.id}">Check tightness &uarr;</button>
+        <button type="button" class="btn-sm dict-check mdg-no-print" data-id="${t.id}">Check tightness &uarr;</button>
       </article>`;
     }).join('');
   grid.querySelectorAll('.dict-check').forEach(b => b.addEventListener('click', () => {

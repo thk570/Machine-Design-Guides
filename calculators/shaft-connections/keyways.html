@@ -32,54 +32,61 @@
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--mdg-bg); color: var(--mdg-text); font-family: var(--mdg-font); }
-  .mdg-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-    padding: 0.9rem 1.25rem; border-bottom: 1px solid var(--mdg-border); flex-wrap: wrap; }
+  .mdg-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+    padding: 0.9rem 1.25rem; border-bottom: 1px solid var(--mdg-border); }
   .mdg-header a.mdg-home { color: var(--mdg-text-muted); text-decoration: none; font-size: 0.9rem; }
   .mdg-header a.mdg-home:hover { color: var(--mdg-text); }
   .mdg-tag { display: inline-block; padding: 0.15rem 0.55rem; border-radius: 999px;
     font-size: 0.75rem; font-weight: 600; color: #fff; background: var(--mdg-accent); }
   .mdg-theme-toggle { border: 1px solid var(--mdg-border); border-radius: 999px; padding: 0.3rem 0.75rem;
     font-size: 0.78rem; cursor: pointer; background: var(--mdg-surface); color: var(--mdg-text-muted);
-    font-family: var(--mdg-font); }
+    font-family: var(--mdg-font); min-height: 24px; }
   .mdg-theme-toggle:hover { border-color: var(--mdg-accent); color: var(--mdg-text); }
   main { max-width: 900px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
   h2 { font-size: 1.05rem; margin: 0 0 0.75rem; }
   .mdg-card { background: var(--mdg-surface); border: 1px solid var(--mdg-border);
-    border-radius: var(--mdg-radius); padding: 1rem 1.25rem; margin-bottom: 1.1rem; }
+    border-radius: var(--mdg-radius); padding: 1rem 1.25rem; margin-bottom: 1rem; }
   .mdg-footer { margin-top: 2rem; padding-top: 0.75rem; border-top: 1px solid var(--mdg-border);
     font-size: 0.8rem; color: var(--mdg-text-muted); line-height: 1.5; }
   table.mdg-table { border-collapse: collapse; width: 100%; }
   table.mdg-table th, table.mdg-table td { border: 1px solid var(--mdg-border);
-    padding: 0.4rem 0.6rem; text-align: left; font-size: 0.85rem; }
+    padding: 0.4rem 0.6rem; text-align: left; font-size: 0.85rem; }  /* 0.85rem: compact tables (style.css uses 0.9rem) */
   table.mdg-table th { background: var(--mdg-bg); font-weight: 600; }
   .mdg-scroll { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }  /* wide tables side-scroll on narrow screens (REQ-0019) */
   table.mdg-table tr.current td { font-weight: 600; background: rgba(95,127,31,0.14); }
-  .note { font-size: 0.8rem; color: var(--mdg-text-muted); margin-top: 0.5rem; }
+  /* Shared controls and tiles — see structure-and-conventions.md ("Buttons and controls", "Result tiles",
+     "Tickboxes and collapsible bands", "Numeric table columns"). One definition each; pages use no other style. */
+  .note { font-size: 0.8rem; color: var(--mdg-text-muted); margin: 0.5rem 0 0; }
+  .lib-note { font-size: 0.8rem; color: var(--mdg-text-muted); margin: 0.5rem 0 0.75rem; }
+  table.mdg-table .num, .num { text-align: right; font-family: var(--mdg-font); font-variant-numeric: tabular-nums; }
+  .unit-sm { font-size: 0.7rem; color: var(--mdg-text-muted); font-family: var(--mdg-font); margin-left: 0.25rem; }
+  .badge { display: inline-block; padding: 0.2rem 0.65rem; border-radius: 999px; font-size: 0.82rem; font-weight: 600; color: #fff; background: var(--mdg-accent); }
+  /* Status boxes — one look each (red warning, amber caution, blue ok-note); translucent fill works in light and dark. */
+  .warn { border-radius: 6px; padding: 0.55rem 0.8rem; font-size: 0.85rem; margin-top: 0.6rem; }
+  .warn { background: rgba(181,72,77,0.12); border: 1px solid #b5484d; }
+  .pill-row { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.9rem; }
+  .pill { border: 1px solid var(--mdg-border); border-radius: 999px; padding: 5.6px 13.6px; font-size: 13.6px; font-family: var(--mdg-font);
+    background: var(--mdg-surface); color: var(--mdg-text); cursor: pointer; min-height: 24px; }
+  .pill.active { background: var(--mdg-accent); border-color: var(--mdg-accent); color: #fff; }
+  select { font-size: 14.4px; padding: 6.4px 8.8px; border-radius: 6px; border: 1px solid var(--mdg-border); font-family: var(--mdg-font); }
+  :is(button, select, input, summary, a.btn, .check):focus-visible { outline: 2px solid var(--mdg-accent); outline-offset: 2px; }
+  :is(button, select, input):disabled { opacity: 0.5; cursor: not-allowed; }
   label { font-size: 0.85rem; font-weight: 600; display: block; margin-bottom: 0.25rem; }
   select, input[type=number] {
     font-family: var(--mdg-font); font-size: 0.9rem; padding: 0.4rem 0.55rem;
     border: 1px solid var(--input-border); border-radius: 6px; background: var(--input-bg); color: var(--mdg-text);
   }
+  .input-row { display: flex; align-items: center; gap: 0.4rem; }
+  .input-row input { flex: 1 1 auto; min-width: 0; }
+  .input-row .unit { font-size: 0.85rem; color: var(--mdg-text-muted); white-space: nowrap; }
   .row { display: flex; gap: 1rem; flex-wrap: wrap; align-items: flex-end; margin-bottom: 0.75rem; }
   .field { display: flex; flex-direction: column; min-width: 170px; }
-  .unit-input { display: flex; align-items: center; gap: 0.4rem; }
-  .unit-input input { flex: 1; min-width: 0; }
-  .unit-input .unit { font-size: 0.85rem; color: var(--mdg-text-muted); white-space: nowrap; }
   .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.6rem; margin-top: 0.75rem; }
-  .result { background: var(--mdg-bg); border: 1px solid var(--mdg-border); border-radius: 6px; padding: 0.55rem 0.7rem; }
-  .result.headline { border-color: var(--mdg-accent); }
-  .result .k { font-size: 0.72rem; color: var(--mdg-text-muted); }
-  .result .v { font-family: var(--mdg-font-mono); font-size: 1.05rem; margin-top: 0.15rem; }
-  .result.headline .v { font-size: 1.3rem; color: var(--mdg-accent); }
-  .pill-row { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
-  .pill { border: 1px solid var(--mdg-border); border-radius: 999px; padding: 0.35rem 0.85rem;
-    font-size: 0.85rem; cursor: pointer; background: var(--mdg-surface); color: var(--mdg-text); }
-  .pill.active { background: var(--mdg-accent); border-color: var(--mdg-accent); color: #fff; }
-  .warn { background: rgba(181,72,77,0.12); border: 1px solid var(--poor); border-radius: 6px;
-    padding: 0.6rem 0.8rem; font-size: 0.85rem; margin-top: 0.75rem; }
-  .ok-badge { color: var(--mdg-accent); font-weight: 600; }
-  .poor-badge { color: var(--poor); font-weight: 600; }
-  .lib-note { font-size: 0.78rem; color: var(--mdg-text-muted); font-style: italic; margin: -0.4rem 0 0.75rem; }
+  .result { background: var(--mdg-bg); border: 1px solid var(--mdg-accent); border-left: 4px solid var(--mdg-accent); border-radius: 6px; padding: 0.55rem 0.7rem; }
+  .result .k { font-size: 0.72rem; color: var(--mdg-text-muted); }  /* no uppercase: labels carry case-sensitive symbols and units */
+  .result .v { font-family: var(--mdg-font-mono, ui-monospace, Consolas, monospace); font-size: 1.05rem; font-weight: 400; color: var(--mdg-text); margin-top: 0.15rem; }
+  .result.poor { border-color: var(--poor); background: rgba(181,72,77,0.12); }  /* state tile: red border, stripe and tint (utilisation over 100%); value stays in the text colour */
+  .badge.poor { background: var(--poor); }  /* red status label */
   sup a, .ref-list a { color: var(--mdg-accent); text-decoration: none; }
   sup a:hover, .ref-list a:hover { text-decoration: underline; }
   .ref-list { margin: 0; padding-left: 1.25rem; font-size: 0.8rem; color: var(--mdg-text-muted); }
@@ -95,7 +102,7 @@
      tables"). Native <details>/<summary>, default closed, for cluttered lookup/reference tables that
      aren't the primary result. */
   .mdg-collapsible { border: 1px solid var(--mdg-border); border-radius: var(--mdg-radius);
-    background: var(--mdg-surface); margin: 0 0 0.75rem; }
+    background: var(--mdg-surface); margin: 0 0 0.75rem; }  /* sits inside a card: tighter margin than style.css */
   .mdg-collapsible > summary { cursor: pointer; list-style: none; display: flex; align-items: center;
     gap: 0.5rem; padding: 0.65rem 0.9rem; font-size: 0.92rem; font-weight: 600; user-select: none; }
   .mdg-collapsible > summary::-webkit-details-marker { display: none; }
@@ -117,12 +124,12 @@
 <div class="mdg-header">
   <div>
     <a class="mdg-home" href="../../index.html">&larr; Machine Design Guides</a>
-    <div style="margin-top:0.25rem; display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+    <div style="margin-top:0.25rem; display:flex; align-items:center; gap:0.5rem;">
       <strong>Keyways &amp; Keys</strong>
       <span class="mdg-tag">Shafts &amp; Bearings</span>
     </div>
   </div>
-  <div style="display:flex; align-items:center; gap:0.75rem;">
+  <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
     <div style="font-size:0.85rem; color:var(--mdg-text-muted);">DIN 6885-1 &middot; parallel (feather) keys</div>
     <button type="button" id="mdg-save-pdf" class="mdg-theme-toggle mdg-no-print" aria-label="Save this page as a one-page PDF">Save PDF</button>
     <button type="button" id="mdg-theme-toggle" class="mdg-theme-toggle" aria-label="Toggle color theme">Auto</button>
@@ -217,7 +224,7 @@
         <div class="row">
           <div class="field">
             <label for="shaft-d">Shaft diameter, D</label>
-            <div class="unit-input">
+            <div class="input-row">
               <input type="number" id="shaft-d" value="25" min="6" max="500" step="0.5">
               <span class="unit">mm</span>
             </div>
@@ -230,7 +237,7 @@
     </div>
 
     <div class="result-grid">
-      <div class="result headline">
+      <div class="result">
         <div class="k">Key size, W &times; H</div>
         <div class="v" id="out-key-size">–</div>
       </div>
@@ -269,14 +276,14 @@
     <div class="row">
       <div class="field">
         <label for="torque">Design torque, T</label>
-        <div class="unit-input">
+        <div class="input-row">
           <input type="number" id="torque" value="150" min="0" step="1">
           <span class="unit">N&middot;m</span>
         </div>
       </div>
       <div class="field" id="length-field" style="display:none;">
         <label for="key-length">Key length, L</label>
-        <div class="unit-input">
+        <div class="input-row">
           <input type="number" id="key-length" value="40" min="1" step="1">
           <span class="unit">mm</span>
         </div>
@@ -316,7 +323,7 @@
         <div class="k">Min. length — bearing</div>
         <div class="v" id="out-lbearing">–</div>
       </div>
-      <div class="result headline" id="result-headline">
+      <div class="result" id="result-headline">
         <div class="k" id="out-headline-label">Required key length, L</div>
         <div class="v" id="out-headline">–</div>
       </div>
@@ -343,12 +350,12 @@
 
   <!-- ============ 3. QUICK REFERENCE TABLE ============ -->
   <div class="mdg-card">
-    <h2>3. Quick Reference — all sizes</h2>
+    <h2>3. Quick Reference — All Sizes</h2>
     <details class="mdg-collapsible" id="table-details">
-      <summary>All DIN 6885-1 shaft-diameter bands <span class="hint">current selection highlighted — click to expand</span></summary>
+      <summary>All DIN 6885-1 Shaft-Diameter Bands <span class="hint">current selection highlighted — click to expand</span></summary>
       <div class="mdg-collapsible-body">
         <div class="mdg-scroll"><table class="mdg-table">
-          <thead><tr><th>Shaft dia., D (mm)</th><th>Key W&times;H (mm)</th><th>Shaft keyway depth, T1 (mm)</th><th>Hub keyway depth, T2 (mm)</th></tr></thead>
+          <thead><tr><th>Shaft dia., D (mm)</th><th>Key W&times;H (mm)</th><th class="num">Shaft keyway depth, T1 (mm)</th><th class="num">Hub keyway depth, T2 (mm)</th></tr></thead>
           <tbody id="table-body"></tbody>
         </table></div>
       </div>
@@ -375,7 +382,7 @@
       <li id="ref5"><a href="https://www.roymech.co.uk/Useful_Tables/Keyways/key_strength.html" target="_blank" rel="noopener">Key and Spline Strength Calculations</a> — roymech.co.uk (allowable-stress/factor-of-safety approach to key design; long-key load-distribution caveat).</li>
     </ol>
 
-    <p>Last updated: 2026-12-03 &middot; Rev 13</p>
+    <p>Last updated: 2026-12-17 &middot; Rev 14</p>
   </div>
 
 </main>
@@ -425,6 +432,18 @@ function findRow(d) {
   return DIN_TABLE[DIN_TABLE.length - 1];
 }
 function fmt(n, dp) { return Number(n).toFixed(dp); }
+// computed results: 3 significant figures (house precision rule)
+function sig3(n, maxDp) {
+  const v = Number(n);
+  if (!isFinite(v) || v === 0) return '0';
+  const r = Number(v.toPrecision(3));
+  const dp = Math.max(0, 2 - Math.floor(Math.log10(Math.abs(r))));
+  return r.toFixed(maxDp === undefined ? dp : Math.min(dp, maxDp));   // lengths: never finer than 1 µm (maxDp = 3)
+}
+// result tile: value, then unit in .unit-sm
+function setTile(id, v, u) {
+  document.getElementById(id).innerHTML = u ? v + '<span class="unit-sm">' + u + '</span>' : v;
+}
 
 // ---------- fit types ----------
 const FIT_TYPES = {
@@ -440,7 +459,8 @@ function renderFitPills() {
   const wrap = document.getElementById('fit-pills');
   wrap.innerHTML = '';
   Object.entries(FIT_TYPES).sort((a, b) => mdgCmp(a[1].label, b[1].label)).forEach(([id, f]) => {
-    const b = document.createElement('div');
+    const b = document.createElement('button');
+    b.type = 'button';
     b.className = 'pill' + (id === fitType ? ' active' : '');
     b.textContent = f.label;
     b.addEventListener('click', () => { fitType = id; renderFitPills(); updateAll(); });
@@ -458,7 +478,8 @@ function renderModePills() {
   const wrap = document.getElementById('mode-pills');
   wrap.innerHTML = '';
   MODES.slice().sort((a, b) => mdgCmp(a.label, b.label)).forEach(m => {
-    const b = document.createElement('div');
+    const b = document.createElement('button');
+    b.type = 'button';
     b.className = 'pill' + (m.id === mode ? ' active' : '');
     b.textContent = m.label;
     b.addEventListener('click', () => { mode = m.id; onModeChange(); });
@@ -527,9 +548,9 @@ function updateAll() {
     rangeWarnEl.innerHTML = '';
   }
 
-  document.getElementById('out-key-size').textContent = `${row.b} × ${row.h} mm`;
-  document.getElementById('out-t1').textContent = `${fmt(row.t1, 1)} mm`;
-  document.getElementById('out-t2').textContent = `${fmt(row.t2, 1)} mm`;
+  setTile('out-key-size', `${row.b} × ${row.h}`, 'mm');
+  setTile('out-t1', fmt(row.t1, 1), 'mm');
+  setTile('out-t2', fmt(row.t2, 1), 'mm');
 
   const fit = FIT_TYPES[fitType];
   document.getElementById('out-shaft-tol').textContent = fit.shaftTol;
@@ -543,15 +564,15 @@ function updateAll() {
   const Sy = material ? material.yield_MPa : null;
 
   const F = 2 * T / d; // N
-  document.getElementById('out-force').textContent = material ? `${fmt(F / 1000, 2)} kN` : '–';
+  if (material) setTile('out-force', sig3(F / 1000), 'kN'); else setTile('out-force', '–');
 
   let allowShear = null, allowBearing = null;
   if (Sy !== null) {
     allowShear = 0.577 * Sy / FS;
     allowBearing = Sy / FS;
   }
-  document.getElementById('out-allow-shear').textContent = allowShear !== null ? `${fmt(allowShear, 1)} MPa` : '–';
-  document.getElementById('out-allow-bearing').textContent = allowBearing !== null ? `${fmt(allowBearing, 1)} MPa` : '–';
+  if (allowShear !== null) setTile('out-allow-shear', sig3(allowShear), 'MPa'); else setTile('out-allow-shear', '–');
+  if (allowBearing !== null) setTile('out-allow-bearing', sig3(allowBearing), 'MPa'); else setTile('out-allow-bearing', '–');
 
   const isCheck = mode === 'check';
   document.getElementById('result-lshear').style.display = isCheck ? 'none' : '';
@@ -570,17 +591,18 @@ function updateAll() {
 
   const Lshear = F / (row.b * allowShear);
   const Lbearing = F / ((row.h / 2) * allowBearing);
-  document.getElementById('out-lshear').textContent = `${fmt(Lshear, 1)} mm`;
-  document.getElementById('out-lbearing').textContent = `${fmt(Lbearing, 1)} mm`;
+  setTile('out-lshear', sig3(Lshear, 3), 'mm');
+  setTile('out-lbearing', sig3(Lbearing, 3), 'mm');
 
   const hubMax = 2 * d; // caution threshold, not a hard limit
 
   if (!isCheck) {
     const Lreq = Math.max(Lshear, Lbearing);
     const governedBy = Lbearing >= Lshear ? 'bearing' : 'shear';
-    document.getElementById('out-headline').textContent = `${fmt(Lreq, 1)} mm`;
+    setTile('out-headline', sig3(Lreq, 3), 'mm');
+    document.getElementById('result-headline').classList.remove('poor');
     warnEl.innerHTML = `<p class="note">Governed by ${governedBy}.` +
-      (Lreq > hubMax ? ` <span class="poor-badge">Exceeds ~2&times;d (${fmt(hubMax, 0)} mm)</span> — consider a bigger shaft/key size, a spline, or two keys instead.` : '') +
+      (Lreq > hubMax ? ` <span class="badge poor">Exceeds ~2&times;d (${fmt(hubMax, 0)} mm)</span> — consider a bigger shaft/key size, a spline, or two keys instead.` : '') +
       ` Round up to a length that fits within the hub.</p>`;
     document.getElementById('out-actual-shear').textContent = '–';
     document.getElementById('out-actual-bearing').textContent = '–';
@@ -588,19 +610,18 @@ function updateAll() {
     const L = Math.max(0.1, parseFloat(lengthInput.value) || 0);
     const actualShear = F / (row.b * L);
     const actualBearing = F / ((row.h / 2) * L);
-    document.getElementById('out-actual-shear').textContent = `${fmt(actualShear, 1)} MPa`;
-    document.getElementById('out-actual-bearing').textContent = `${fmt(actualBearing, 1)} MPa`;
+    setTile('out-actual-shear', sig3(actualShear), 'MPa');
+    setTile('out-actual-bearing', sig3(actualBearing), 'MPa');
     const utilShear = (actualShear / allowShear) * 100;
     const utilBearing = (actualBearing / allowBearing) * 100;
     const util = Math.max(utilShear, utilBearing);
     const governedBy = utilBearing >= utilShear ? 'bearing' : 'shear';
-    document.getElementById('out-headline').innerHTML = util <= 100
-      ? `<span class="ok-badge">${fmt(util, 0)}%</span>`
-      : `<span class="poor-badge">${fmt(util, 0)}%</span>`;
+    setTile('out-headline', sig3(util), '%');
+    document.getElementById('result-headline').classList.toggle('poor', util > 100);
     warnEl.innerHTML = (util > 100
-      ? `<div class="warn">Undersized — ${governedBy} utilisation is ${fmt(util, 0)}% of allowable at FS&nbsp;${fmt(FS, 1)}. Lengthen the key, raise FS, or use a stronger material.</div>`
-      : `<p class="note">Governed by ${governedBy}, at ${fmt(util, 0)}% of allowable.` +
-        (L > hubMax ? ` <span class="poor-badge">Exceeds ~2&times;d (${fmt(hubMax, 0)} mm)</span>.` : '') +
+      ? `<div class="warn">Undersized — ${governedBy} utilisation is ${sig3(util)}% of allowable at FS&nbsp;${fmt(FS, 1)}. Lengthen the key, raise FS, or use a stronger material.</div>`
+      : `<p class="note">Governed by ${governedBy}, at ${sig3(util)}% of allowable.` +
+        (L > hubMax ? ` <span class="badge poor">Exceeds ~2&times;d (${fmt(hubMax, 0)} mm)</span>.` : '') +
         `</p>`);
   }
 
@@ -610,7 +631,7 @@ function updateAll() {
   DIN_TABLE.forEach(r => {
     const tr = document.createElement('tr');
     if (r === row) tr.className = 'current';
-    tr.innerHTML = `<td>over ${r.dMin} up to ${r.dMax}</td><td>${r.b} × ${r.h}</td><td>${fmt(r.t1, 1)}</td><td>${fmt(r.t2, 1)}</td>`;
+    tr.innerHTML = `<td>over ${r.dMin} up to ${r.dMax}</td><td>${r.b} × ${r.h}</td><td class="num">${fmt(r.t1, 1)}</td><td class="num">${fmt(r.t2, 1)}</td>`;
     body.appendChild(tr);
   });
 }

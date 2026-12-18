@@ -13,22 +13,25 @@
     --mdg-radius: 8px;
     --mdg-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     --input-bg: #fbeef8; --input-border: #d9a0cc;
+    --warn-c: #b23b3b;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       --mdg-bg: #17181a; --mdg-surface: #201f22; --mdg-border: #35353a;
       --mdg-text: #e9e9e6; --mdg-text-muted: #9c9c96;
       --input-bg: #352432; --input-border: #7a4a70;
+      --warn-c: #e0696d;
     }
   }
   :root[data-theme="dark"] {
     --mdg-bg: #17181a; --mdg-surface: #201f22; --mdg-border: #35353a;
     --mdg-text: #e9e9e6; --mdg-text-muted: #9c9c96;
     --input-bg: #352432; --input-border: #7a4a70;
+    --warn-c: #e0696d;
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--mdg-bg); color: var(--mdg-text); font-family: var(--mdg-font); }
-  .mdg-header { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; flex-wrap: wrap;
+  .mdg-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
     padding: 0.9rem 1.25rem; border-bottom: 1px solid var(--mdg-border); }
   .mdg-header a.mdg-home { color: var(--mdg-text-muted); text-decoration: none; font-size: 0.9rem; }
   .mdg-header a.mdg-home:hover { color: var(--mdg-text); }
@@ -36,49 +39,53 @@
     font-size: 0.75rem; font-weight: 600; color: #fff; background: var(--mdg-accent); }
   .mdg-theme-toggle { border: 1px solid var(--mdg-border); border-radius: 999px; padding: 0.3rem 0.75rem;
     font-size: 0.78rem; cursor: pointer; background: var(--mdg-surface); color: var(--mdg-text-muted);
-    font-family: var(--mdg-font); }
+    font-family: var(--mdg-font); min-height: 24px; }
   .mdg-theme-toggle:hover { border-color: var(--mdg-accent); color: var(--mdg-text); }
-  main { max-width: 980px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
+  main { max-width: 980px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }  /* intentional: 980 px (wide dimension table) vs 900 px template default */
   .mdg-card { background: var(--mdg-surface); border: 1px solid var(--mdg-border);
     border-radius: var(--mdg-radius); padding: 1rem 1.25rem; margin-bottom: 1rem; }
   .mdg-card h2 { margin: 0 0 0.75rem; font-size: 1rem; }
   .mdg-footer { margin-top: 2rem; padding-top: 0.75rem; border-top: 1px solid var(--mdg-border);
-    font-size: 0.8rem; color: var(--mdg-text-muted); }
+    font-size: 0.8rem; line-height: 1.5; color: var(--mdg-text-muted); }
   table.mdg-table { border-collapse: collapse; width: 100%; }
-  table.mdg-table th, table.mdg-table td { border: 1px solid var(--mdg-border);
-    padding: 0.4rem 0.6rem; text-align: left; font-size: 0.9rem; }
+  table.mdg-table th, table.mdg-table td {
+    border: 1px solid var(--mdg-border);
+    padding: 0.4rem 0.6rem;
+    text-align: left;
+    font-size: 0.9rem;
+  }
   table.mdg-table th { background: var(--mdg-bg); font-weight: 600; }
+  .mdg-scroll { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }  /* wide tables side-scroll on narrow screens (REQ-0019) */
   sup a, .ref-list a { color: var(--mdg-accent); text-decoration: none; }
   sup a:hover, .ref-list a:hover { text-decoration: underline; }
   .ref-list { margin: 0; padding-left: 1.25rem; font-size: 0.8rem; color: var(--mdg-text-muted); }
   .ref-list li { margin-bottom: 0.35rem; }
-  .note { font-size: 0.82rem; color: var(--mdg-text-muted); margin: 0.5rem 0 0; overflow-wrap: anywhere; }
-  .warn { font-size: 0.8rem; background: color-mix(in srgb, #b23b3b 12%, transparent);
-    border: 1px solid #b23b3b; color: #b23b3b; border-radius: var(--mdg-radius);
-    padding: 0.5rem 0.75rem; margin: 0.75rem 0 0; }
+  /* Result tiles — shared component (assets/css/style.css). Grey tile, accent border + 4 px accent stripe; no emphasis modifier. */
+  .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.6rem; margin-top: 0.75rem; }
+  .result { background: var(--mdg-bg); border: 1px solid var(--mdg-accent); border-left: 4px solid var(--mdg-accent); border-radius: 6px; padding: 0.55rem 0.7rem; }
+  .result .k { font-size: 0.72rem; color: var(--mdg-text-muted); }  /* no uppercase: labels carry case-sensitive symbols and units */
+  .result .v { font-family: var(--mdg-font-mono, ui-monospace, Consolas, monospace); font-size: 1.05rem; font-weight: 400; color: var(--mdg-text); margin-top: 0.15rem; }
+  /* Shared controls and tiles — see structure-and-conventions.md ("Buttons and controls", "Result tiles",
+     "Tickboxes and collapsible bands", "Numeric table columns"). One definition each; pages use no other style. */
+  .note { font-size: 0.8rem; color: var(--mdg-text-muted); margin: 0.5rem 0 0; }
+  table.mdg-table .num, .num { text-align: right; font-family: var(--mdg-font); font-variant-numeric: tabular-nums; }
+  .unit-sm { font-size: 0.7rem; color: var(--mdg-text-muted); font-family: var(--mdg-font); margin-left: 0.25rem; }
+  /* Status boxes — one look each (red warning, amber caution, blue ok-note); translucent fill works in light and dark. */
+  .warn, .caution { border-radius: 6px; padding: 0.55rem 0.8rem; font-size: 0.85rem; margin-top: 0.6rem; }
+  .warn { background: rgba(181,72,77,0.12); border: 1px solid #b5484d; }
+  .caution { background: rgba(181,132,42,0.13); border: 1px solid #b5842a; }
+  select { font-size: 14.4px; padding: 6.4px 8.8px; border-radius: 6px; border: 1px solid var(--mdg-border); font-family: var(--mdg-font); }
+  :is(button, select, input, summary, a.btn, .check):focus-visible { outline: 2px solid var(--mdg-accent); outline-offset: 2px; }
+  :is(button, select, input):disabled { opacity: 0.5; cursor: not-allowed; }
 
   /* --- page-specific --- */
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.85rem; }
   label { display: block; font-size: 0.82rem; color: var(--mdg-text-muted); margin-bottom: 0.25rem; }
-  input, select { width: 100%; padding: 0.4rem 0.55rem; border: 1px solid var(--input-border);
-    border-radius: 6px; background: var(--input-bg); color: var(--mdg-text); font-size: 0.92rem;
+  input, select { width: 100%; border-color: var(--input-border); background: var(--input-bg); color: var(--mdg-text); }  /* category tint (electrical) */
+  input { padding: 0.4rem 0.55rem; border: 1px solid var(--input-border); border-radius: 6px; font-size: 0.92rem;
     font-family: var(--mdg-font); }
-  .field { margin-bottom: 0; }
-  /* Result tiles — shared component (assets/css/style.css) */
-  .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.6rem; margin-top: 0.75rem; }
-  .result { background: var(--mdg-bg); border: 1px solid var(--mdg-border); border-radius: 6px; padding: 0.55rem 0.7rem; }
-  .result .k { font-size: 0.72rem; color: var(--mdg-text-muted); }  /* no uppercase: labels carry case-sensitive symbols and units */
-  .result .v { font-family: var(--mdg-font-mono, ui-monospace, Consolas, monospace); font-size: 1.05rem; margin-top: 0.15rem; }
-  .result .unit { font-size: 0.75rem; color: var(--mdg-text-muted); font-weight: 400; }
-  .pass { color: #2f8f4e; }
-  .fail { color: #b23b3b; }
   .dim-cell.na { color: var(--mdg-text-muted); }
-  .result.headline { border-color: var(--mdg-accent); }
-  .result.headline .v { color: var(--mdg-accent); }
-  .result.warn-state { border-color: #b23b3b; }
-  .result.warn-state .v { color: #b23b3b; }
-  .caution { font-size: 0.8rem; background: color-mix(in srgb, #b5842a 12%, transparent);
-    border: 1px solid #b5842a; border-radius: var(--mdg-radius); padding: 0.5rem 0.75rem; margin: 0.75rem 0 0; }
+  .result.warn-state { border-color: var(--warn-c); background: color-mix(in srgb, var(--warn-c) 12%, var(--mdg-bg)); }  /* state modifier: box colours only, value stays the text colour */
   label .sub { color: var(--mdg-text-muted); font-weight: 400; }
   /* Save PDF / compact PDF / window.mdg: assets/js/mdg-pdf.js (adds the shared print CSS). Only page-specific
      PDF-mode rules stay here; the print header is hidden inline so it never flashes before the script loads. */
@@ -95,7 +102,7 @@
       <span class="mdg-tag">Electrical</span>
     </div>
   </div>
-  <div style="display:flex; align-items:center; gap:0.5rem 0.75rem; flex-wrap:wrap;">
+  <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
     <div style="font-size:0.85rem; color:var(--mdg-text-muted);">Internal method (IEC 60287-style)</div>
     <button type="button" id="mdg-save-pdf" class="mdg-theme-toggle mdg-no-print" aria-label="Save this page as a one-page PDF">Save PDF</button>
     <button type="button" id="mdg-theme-toggle" class="mdg-theme-toggle" aria-label="Toggle color theme">Auto</button>
@@ -111,7 +118,7 @@
 
 
   <div class="mdg-card">
-    <h2>Inputs</h2>
+    <h2>1. Inputs</h2>
     <div class="grid">
       <div class="field">
         <label for="size">Cable cross-section</label>
@@ -148,7 +155,7 @@
   </div>
 
   <div class="mdg-card">
-    <h2>Current rating &amp; safety factor</h2>
+    <h2>2. Current Rating &amp; Safety Factor</h2>
     <div class="result-grid">
       <div class="result">
         <div class="k">Base rating (std. conditions)<sup><a href="#ref1">1</a></sup></div>
@@ -170,7 +177,7 @@
         <div class="k">Rating (service conditions)</div>
         <div class="v" id="outService">–</div>
       </div>
-      <div class="result">
+      <div class="result" id="outSafetyTile">
         <div class="k">Safety factor</div>
         <div class="v" id="outSafety">–</div>
       </div>
@@ -182,7 +189,7 @@
   </div>
 
   <div class="mdg-card">
-    <h2>Expected conductor life</h2>
+    <h2>3. Expected Conductor Life</h2>
     <div class="result-grid">
       <div class="result">
         <div class="k">Expected life at θ<sub>c</sub><sup><a href="#ref4">4</a></sup></div>
@@ -199,7 +206,7 @@
   </div>
 
   <div class="mdg-card">
-    <h2>Transient overload check</h2>
+    <h2>4. Transient Overload Check</h2>
     <p class="note" style="margin-top:0;">The rating above is for continuous current; a brief overload doesn't
       last long enough to reach that steady state. This checks whether the conductor's thermal mass can absorb it
       without exceeding the insulation's short-time temperature limit<sup><a href="#ref5">5</a></sup>.</p>
@@ -234,7 +241,7 @@
         <div class="k">Adiabatic temperature rise, ΔT</div>
         <div class="v" id="outTransientRise">–</div>
       </div>
-      <div class="result headline" id="outTransientTempTile">
+      <div class="result" id="outTransientTempTile">
         <div class="k">Peak transient temperature, θ<sub>t</sub></div>
         <div class="v" id="outTransientTemp">–</div>
       </div>
@@ -248,16 +255,16 @@
   </div>
 
   <div class="mdg-card">
-    <h2>Cable dimensions at selected size</h2>
-    <div style="overflow-x:auto;">
+    <h2>5. Cable Dimensions at Selected Size</h2>
+    <div class="mdg-scroll">
       <table class="mdg-table" id="dimTable">
         <thead>
           <tr>
             <th>Cable family</th>
-            <th>Conductor max. Ø (mm)</th>
-            <th>Insulation Ø (mm)</th>
-            <th>Screen (mm)</th>
-            <th>Overall Ø (mm)</th>
+            <th class="num">Conductor max. Ø (mm)</th>
+            <th class="num">Insulation Ø (mm)</th>
+            <th class="num">Screen (mm)</th>
+            <th class="num">Overall Ø (mm)</th>
           </tr>
         </thead>
         <tbody></tbody>
@@ -269,7 +276,6 @@
   </div>
 
   <div class="mdg-card mdg-footer">
-    <p><strong>Source &amp; method</strong></p>
     <p>This page reproduces the calculation logic of an internal HV cable sizing spreadsheet (a traction/pump HV
       cable sizing tool), not a single published standard. The pieces of that method:</p>
     <ul class="ref-list">
@@ -316,7 +322,7 @@
         short-circuit temperatures: 160&nbsp;°C PVC, 250&nbsp;°C XLPE/EPR).</li>
     </ol>
 
-    <p>Last updated: 2026-12-03 &middot; Rev 10</p>
+    <p>Last updated: 2026-12-17 &middot; Rev 11</p>
   </div>
 
 </main>
@@ -403,6 +409,13 @@
 
 
 
+  function fmt3(n) {   // 3 significant figures (house rule for computed results)
+    if (n === null || n === undefined || isNaN(n)) return '–';
+    if (n === 0) return '0';
+    var r = Number(n.toPrecision(3)), dp = Math.max(0, 2 - Math.floor(Math.log10(Math.abs(r))));   // exponent of the rounded value: 9.996 -> 10.0
+    return r.toLocaleString(undefined, { minimumFractionDigits: dp, maximumFractionDigits: dp });
+  }
+
   function fmt(n, dp) {
     if (n === null || n === undefined || isNaN(n)) return '–';
     return n.toLocaleString(undefined, { minimumFractionDigits: dp, maximumFractionDigits: dp });
@@ -433,8 +446,8 @@
     if (!dims) {
       return '<tr><td>' + family + '</td><td class="dim-cell na" colspan="4">— not offered in this size —</td></tr>';
     }
-    return '<tr><td>' + family + '</td><td>' + dims[0] + '</td><td>' + dims[1] + '</td>' +
-      '<td>' + dims[2] + '</td><td>' + dims[3] + '</td></tr>';
+    return '<tr><td>' + family + '</td><td class="num">' + dims[0] + '</td><td class="num">' + dims[1] + '</td>' +
+      '<td class="num">' + dims[2] + '</td><td class="num">' + dims[3] + '</td></tr>';
   }
 
   function recalc() {
@@ -466,21 +479,21 @@
     var service = isNaN(tempFactor) ? NaN : base * tempFactor * freqFactor * installFactor;
     var safety = isNaN(service) ? NaN : service / iDes;
 
-    document.getElementById('outBase').innerHTML = fmt(base, 0) + ' <span class="unit">A</span>';
+    document.getElementById('outBase').innerHTML = fmt(base, 0) + '<span class="unit-sm">A</span>';
     document.getElementById('outTempFactor').textContent = isNaN(tempFactor) ? '–' : fmt(tempFactor, 2);
     document.getElementById('outFreqFactor').textContent = fmt(freqFactor, 2);
     document.getElementById('outInstallFactor').textContent = fmt(installFactor, 2);
-    document.getElementById('outService').innerHTML = fmt(service, 1) + ' <span class="unit">A</span>';
+    document.getElementById('outService').innerHTML = fmt3(service) + '<span class="unit-sm">A</span>';
     var safetyEl = document.getElementById('outSafety');
-    safetyEl.textContent = isNaN(safety) ? '–' : fmt(safety, 2) + '×';
-    safetyEl.className = 'value ' + (isNaN(safety) ? '' : (safety >= 1 ? 'pass' : 'fail'));
+    safetyEl.innerHTML = isNaN(safety) ? '–' : fmt3(safety) + '<span class="unit-sm">×</span>';
+    document.getElementById('outSafetyTile').classList.toggle('warn-state', !isNaN(safety) && safety < 1);
     if (!isNaN(safety) && safety < 1) {
       warnBox.innerHTML += '<div class="warn">Cable is undersized: rating (service) is below the desired current for these conditions.</div>';
     }
 
     var life = tc <= TEMP_REF_C || true ? LIFE_REF_HOURS * Math.pow(0.5, (tc - TEMP_REF_C) / 10) : NaN;
-    document.getElementById('outLife').innerHTML = fmt(life, 0) + ' <span class="unit">h</span>';
-    document.getElementById('outLifeYears').innerHTML = fmt(life / 8760, 1) + ' <span class="unit">years</span>';
+    document.getElementById('outLife').innerHTML = fmt3(life) + '<span class="unit-sm">h</span>';
+    document.getElementById('outLifeYears').innerHTML = fmt3(life / 8760) + '<span class="unit-sm">years</span>';
 
     var tbody = document.querySelector('#dimTable tbody');
     tbody.innerHTML =
@@ -515,8 +528,8 @@
     var thetaT = (theta0 + BETA_COPPER) * Math.exp(x * x) - BETA_COPPER;
     var rise = thetaT - theta0;
 
-    document.getElementById('outTransientRise').innerHTML = fmt(rise, 1) + ' <span class="unit">K</span>';
-    document.getElementById('outTransientTemp').innerHTML = fmt(thetaT, 1) + ' <span class="unit">°C</span>';
+    document.getElementById('outTransientRise').innerHTML = fmt3(rise) + '<span class="unit-sm">K</span>';
+    document.getElementById('outTransientTemp').innerHTML = fmt3(thetaT) + '<span class="unit-sm">°C</span>';
 
     if (!isNaN(thetaMax)) {
       if (thetaT >= thetaMax) {
@@ -533,7 +546,7 @@
 
     if (occursPerHr > 0) {
       var intervalS = 3600 / occursPerHr;
-      warnEl.innerHTML += '<p class="note">Repeats roughly every ' + fmt(intervalS, 0) + '&nbsp;s. This check ' +
+      warnEl.innerHTML += '<p class="note">Repeats roughly every ' + fmt3(intervalS) + '&nbsp;s. This check ' +
         'models a single isolated pulse starting from θ<sub>0</sub> — if the conductor can\'t cool back to ' +
         'θ<sub>0</sub> between events, actual temperatures will run higher; if the duty is repetitive, check an ' +
         'RMS-equivalent current against the continuous rating above instead.</p>';

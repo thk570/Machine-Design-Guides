@@ -32,26 +32,26 @@
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--mdg-bg); color: var(--mdg-text); font-family: var(--mdg-font); }
-  .mdg-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-    padding: 0.9rem 1.25rem; border-bottom: 1px solid var(--mdg-border); flex-wrap: wrap; }
+  .mdg-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+    padding: 0.9rem 1.25rem; border-bottom: 1px solid var(--mdg-border); }
   .mdg-header a.mdg-home { color: var(--mdg-text-muted); text-decoration: none; font-size: 0.9rem; }
   .mdg-header a.mdg-home:hover { color: var(--mdg-text); }
   .mdg-tag { display: inline-block; padding: 0.15rem 0.55rem; border-radius: 999px;
     font-size: 0.75rem; font-weight: 600; color: #fff; background: var(--mdg-accent); }
   .mdg-theme-toggle { border: 1px solid var(--mdg-border); border-radius: 999px; padding: 0.3rem 0.75rem;
     font-size: 0.78rem; cursor: pointer; background: var(--mdg-surface); color: var(--mdg-text-muted);
-    font-family: var(--mdg-font); }
+    font-family: var(--mdg-font); min-height: 24px; }
   .mdg-theme-toggle:hover { border-color: var(--mdg-accent); color: var(--mdg-text); }
   main { max-width: 900px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
   h2 { font-size: 1.05rem; margin: 0 0 0.75rem; }
   h3 { font-size: 0.92rem; margin: 1rem 0 0.4rem; }
   .mdg-card { background: var(--mdg-surface); border: 1px solid var(--mdg-border);
-    border-radius: var(--mdg-radius); padding: 1rem 1.25rem; margin-bottom: 1.1rem; }
+    border-radius: var(--mdg-radius); padding: 1rem 1.25rem; margin-bottom: 1rem; }
   .mdg-footer { margin-top: 2rem; padding-top: 0.75rem; border-top: 1px solid var(--mdg-border);
     font-size: 0.8rem; color: var(--mdg-text-muted); line-height: 1.5; }
   table.mdg-table { border-collapse: collapse; width: 100%; }
   table.mdg-table th, table.mdg-table td { border: 1px solid var(--mdg-border);
-    padding: 0.4rem 0.6rem; text-align: left; font-size: 0.85rem; }
+    padding: 0.4rem 0.6rem; text-align: left; font-size: 0.9rem; }
   table.mdg-table th { background: var(--mdg-bg); font-weight: 600; }
   .mdg-scroll { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }  /* wide tables side-scroll on narrow screens (REQ-0019) */
   table.mdg-table tr.boundary td { font-weight: 600; }
@@ -66,33 +66,42 @@
   .mdg-collapsible[open] > summary::before { transform: rotate(90deg); }
   .mdg-collapsible > summary .hint { font-weight: 400; font-size: 0.78rem; color: var(--mdg-text-muted); }
   .mdg-collapsible-body { padding: 0 0.9rem 0.9rem; }
-  .note { font-size: 0.8rem; color: var(--mdg-text-muted); margin-top: 0.5rem; }
-  label { font-size: 0.85rem; font-weight: 600; display: block; margin-bottom: 0.25rem; }
-  select, input[type=text], input[type=number] {
-    font-family: var(--mdg-font); font-size: 0.9rem; padding: 0.4rem 0.55rem;
-    border: 1px solid var(--input-border); border-radius: 6px; background: var(--input-bg); color: var(--mdg-text);
-  }
+  /* Shared controls and tiles — copied from assets/css/style.css (structure-and-conventions.md: "Buttons and controls", "Result tiles", "Numeric table columns") */
+  .note { font-size: 0.8rem; color: var(--mdg-text-muted); margin: 0.5rem 0 0; }
+  table.mdg-table .num, .num { text-align: right; font-family: var(--mdg-font); font-variant-numeric: tabular-nums; }
+  .unit-sm { font-size: 0.7rem; color: var(--mdg-text-muted); font-family: var(--mdg-font); margin-left: 0.25rem; }
+  .badge { display: inline-block; padding: 0.2rem 0.65rem; border-radius: 999px; font-size: 0.82rem; font-weight: 600; color: #fff; background: var(--mdg-accent); }
+  .check { min-height: 24px; display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; font-weight: 400; color: var(--mdg-text); cursor: pointer; }
+  .check input { width: 13px; height: 13px; margin: 0; flex: none; }
+  /* Status box — shared .warn look (assets/css/style.css; the caution and ok-note variants are not used on this page) */
+  .warn { border-radius: 6px; padding: 0.55rem 0.8rem; font-size: 0.85rem; margin-top: 0.6rem; background: rgba(181,72,77,0.12); border: 1px solid #b5484d; }
+  .pill-row { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.9rem; }
+  .pill { border: 1px solid var(--mdg-border); border-radius: 999px; padding: 5.6px 13.6px; font-size: 13.6px; font-family: var(--mdg-font);
+    background: var(--mdg-surface); color: var(--mdg-text); cursor: pointer; min-height: 24px; }
+  .pill.active { background: var(--mdg-accent); border-color: var(--mdg-accent); color: #fff; }
+  select { font-size: 14.4px; padding: 6.4px 8.8px; border-radius: 6px; border: 1px solid var(--mdg-border); font-family: var(--mdg-font); }
+  :is(button, select, input, summary, a.btn, .check):focus-visible { outline: 2px solid var(--mdg-accent); outline-offset: 2px; }
+  :is(button, select, input):disabled { opacity: 0.5; cursor: not-allowed; }
+  label, .lbl { font-size: 0.85rem; font-weight: 600; display: block; margin-bottom: 0.25rem; }
+  /* Input tint: editable controls take the page input colours; size and padding of select come from the shared rule above */
+  select, input[type=text], input[type=number] { border-color: var(--input-border); background: var(--input-bg); color: var(--mdg-text); }
+  input[type=text], input[type=number] { font-family: var(--mdg-font); font-size: 14.4px; padding: 6.4px 8.8px; border: 1px solid var(--input-border); border-radius: 6px; }
   .input-row { display: flex; align-items: center; gap: 0.4rem; }
   .input-row input { flex: 1 1 auto; min-width: 0; }
   .input-row .unit { font-size: 0.85rem; color: var(--mdg-text-muted); white-space: nowrap; }
   [hidden] { display: none !important; }
   .row { display: flex; gap: 1rem; flex-wrap: wrap; align-items: flex-end; margin-bottom: 0.75rem; }
   .field { display: flex; flex-direction: column; min-width: 160px; }
-  .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.6rem; margin-top: 0.75rem; }
-  .result { background: var(--mdg-bg); border: 1px solid var(--mdg-border); border-radius: 6px; padding: 0.55rem 0.7rem; }
-  .result .k { font-size: 0.72rem; color: var(--mdg-text-muted); }
-  .result .v { font-family: var(--mdg-font-mono); font-size: 1.05rem; margin-top: 0.15rem; }
-  .pill-row { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
-  .pill { border: 1px solid var(--mdg-border); border-radius: 999px; padding: 0.35rem 0.85rem;
-    font-size: 0.85rem; cursor: pointer; background: var(--mdg-surface); color: var(--mdg-text); }
-  .pill.active { background: var(--mdg-accent); border-color: var(--mdg-accent); color: #fff; }
-  .badge { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600; color: #fff; }
+  /* Result tiles — shared component (assets/css/style.css). Grey tile, accent border + 4 px accent stripe; no emphasis modifier. */
+  .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.6rem; margin-top: 0.75rem; }
+  .result { background: var(--mdg-bg); border: 1px solid var(--mdg-accent); border-left: 4px solid var(--mdg-accent); border-radius: 6px; padding: 0.55rem 0.7rem; }
+  .result .k { font-size: 0.72rem; color: var(--mdg-text-muted); }  /* no uppercase: labels carry case-sensitive symbols and units */
+  .result .v { font-family: var(--mdg-font-mono, ui-monospace, Consolas, monospace); font-size: 1.05rem; font-weight: 400; color: var(--mdg-text); margin-top: 0.15rem; }
+  /* Status colours for the shared .badge (fit ratings, pass/fail) */
   .badge.good { background: var(--good); }
   .badge.fair { background: var(--fair); }
   .badge.poor { background: var(--poor); }
   .badge.none { background: var(--mdg-text-muted); }
-  .warn { background: rgba(181,72,77,0.12); border: 1px solid var(--poor); border-radius: 6px;
-    padding: 0.6rem 0.8rem; font-size: 0.85rem; margin-top: 0.75rem; }
   .diagram-wrap { margin-bottom: 0.5rem; }
   .seal-diagram { display: none; margin: 0; padding: 0.75rem; background: var(--mdg-bg);
     border: 1px solid var(--mdg-border); border-radius: 6px; }
@@ -103,7 +112,7 @@
   sup a:hover, .ref-list a:hover { text-decoration: underline; }
   .ref-list { margin: 0; padding-left: 1.25rem; font-size: 0.8rem; color: var(--mdg-text-muted); }
   .ref-list li { margin-bottom: 0.35rem; }
-  .ref-list li:target { color: var(--mdg-text); }
+  .ref-list li:target { color: var(--mdg-text); }  /* highlights the reference a superscript jumps to */
 
 
   /* Save PDF / condensed / window.mdg: assets/js/mdg-pdf.js (adds its own print CSS). Hidden here so the
@@ -116,12 +125,12 @@
 <div class="mdg-header">
   <div>
     <a class="mdg-home" href="../../index.html">&larr; Machine Design Guides</a>
-    <div style="margin-top:0.25rem; display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+    <div style="margin-top:0.25rem; display:flex; align-items:center; gap:0.5rem;">
       <strong>O-Ring Design</strong>
       <span class="mdg-tag">Seals &amp; O-Rings</span>
     </div>
   </div>
-  <div style="display:flex; align-items:center; gap:0.75rem;">
+  <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
     <div style="font-size:0.85rem; color:var(--mdg-text-muted);">Metric</div>
     <button type="button" id="mdg-save-pdf" class="mdg-theme-toggle mdg-no-print" aria-label="Save this page as a one-page PDF">Save PDF</button>
     <button type="button" id="mdg-theme-toggle" class="mdg-theme-toggle" aria-label="Toggle color theme">Auto</button>
@@ -155,18 +164,18 @@
       </div>
     </div>
     <div class="mdg-scroll" data-mdg-condensed="drop"><table class="mdg-table">
-      <thead><tr><th>Use</th><th>Material</th><th>Temp range</th><th>Hardness</th><th>CTE band (×10⁻⁶/°C)</th><th>Relative cost</th><th>Fit for selected medium</th><th>Typical use</th></tr></thead>
+      <thead><tr><th>Use</th><th>Material</th><th class="num">Temp range (°C)</th><th class="num">Hardness (Shore A)</th><th class="num">CTE band (×10⁻⁶/°C)</th><th class="num">Relative cost (× NBR)</th><th>Fit for selected medium</th><th>Typical use</th></tr></thead>
       <tbody id="material-body"></tbody>
     </table></div>
     <p class="note">Typical values and cost index (NBR&nbsp;=&nbsp;1.0×) per elastomer family<sup><a href="#ref1">1</a></sup>; actual limits vary by compound and cure.
-      CTE band from the Material Library<sup><a href="#ref2">2</a></sup>; tick <em>Use</em> to set the elastomer for section 4. The fit badge is general guidance — check chemical compatibility against the datasheet.</p>
+      CTE band from the Material Library<sup><a href="#ref2">2</a></sup>; select <em>Use</em> to set the elastomer for section 4. The fit badge is general guidance — check chemical compatibility against the datasheet.</p>
   </div>
 
   <!-- ============ 2. CROSS-SECTION ============ -->
   <div class="mdg-card">
     <h2>2. Cross-Section</h2>
-    <label>Standard sizes</label>
-    <div class="pill-row" id="cs-pills"></div>
+    <div class="lbl" id="cs-pills-label">Standard sizes</div>
+    <div class="pill-row" id="cs-pills" role="group" aria-labelledby="cs-pills-label"></div>
     <div class="row">
       <div class="field">
         <label for="csInput">Cross-section, CS (custom, 1.5–5.3 mm)</label>
@@ -1412,7 +1421,7 @@ m64 -18 c30 -29 10 -94 -28 -94 -21 0 -36 23 -36 55 0 50 33 71 64 39z M4110
       band instead<sup><a href="#ref4">4</a></sup>. Section 4 checks a specific ring, including extrusion.</p>
 
     <details class="mdg-collapsible">
-      <summary>Parameter definitions <span class="hint">every symbol used in the Parker diagrams and tables above — click to expand</span></summary>
+      <summary>Parameter Definitions <span class="hint">every symbol used in the Parker diagrams and tables above — click to expand</span></summary>
       <div class="mdg-collapsible-body">
         <p class="note" style="margin-top:0;">As used in the Parker diagrams and tables above<sup><a href="#ref3">3</a></sup>
           — not every symbol applies to every seal type.</p>
@@ -1444,14 +1453,14 @@ m64 -18 c30 -29 10 -94 -28 -94 -21 0 -36 23 -36 55 0 50 33 71 64 39z M4110
       </div>
     </details>
 
-    <h3 data-mdg-condensed="drop">Stretch and compression limits (typical)</h3>
+    <h3 data-mdg-condensed="drop">Stretch and Compression Limits (Typical)</h3>
     <div class="mdg-scroll" data-mdg-condensed="drop"><table class="mdg-table">
-      <thead><tr><th>Gland type</th><th>Ring seats on</th><th>Definition</th><th>Limits</th></tr></thead>
+      <thead><tr><th>Gland type</th><th>Ring seats on</th><th>Definition</th><th class="num">Limits (%)</th></tr></thead>
       <tbody>
-        <tr><td>Face seal, external pressure</td><td>Inner wall, d8 (ring ID)</td><td>Stretch (D − ID)/ID</td><td>0–6%<sup><a href="#ref3">3</a></sup></td></tr>
-        <tr><td>Face seal, internal pressure</td><td>Outer wall, d7 (ring OD)</td><td>Compression (OD − D)/OD</td><td>1–3%<sup><a href="#ref3">3</a></sup></td></tr>
-        <tr><td>Piston (bore) gland</td><td>Groove bottom, d3 (ring ID)</td><td>Stretch (D − ID)/ID</td><td>1–5%<sup><a href="#ref4">4</a>,<a href="#ref5">5</a></sup></td></tr>
-        <tr><td>Rod gland</td><td>Housing groove bottom (ring OD)</td><td>Compression (OD − D)/OD</td><td>0–2%<sup><a href="#ref4">4</a></sup></td></tr>
+        <tr><td>Face seal, external pressure</td><td>Inner wall, d8 (ring ID)</td><td>Stretch (D − ID)/ID</td><td class="num">0–6<sup><a href="#ref3">3</a></sup></td></tr>
+        <tr><td>Face seal, internal pressure</td><td>Outer wall, d7 (ring OD)</td><td>Compression (OD − D)/OD</td><td class="num">1–3<sup><a href="#ref3">3</a></sup></td></tr>
+        <tr><td>Piston (bore) gland</td><td>Groove bottom, d3 (ring ID)</td><td>Stretch (D − ID)/ID</td><td class="num">1–5<sup><a href="#ref4">4</a>,<a href="#ref5">5</a></sup></td></tr>
+        <tr><td>Rod gland</td><td>Housing groove bottom (ring OD)</td><td>Compression (OD − D)/OD</td><td class="num">0–2<sup><a href="#ref4">4</a></sup></td></tr>
       </tbody>
     </table></div>
     <p class="note">D is the wall diameter the ring seats on. The lower limits stop the ring going loose when hot; all limits are editable in section 4.</p>
@@ -1517,7 +1526,7 @@ m64 -18 c30 -29 10 -94 -28 -94 -21 0 -36 23 -36 55 0 50 33 71 64 39z M4110
         </div>
       </div>
       <div class="result-grid">
-        <div class="result"><div class="k">Free ID range (exact)</div><div class="v" id="out-id-range">–</div></div>
+        <div class="result"><div class="k" id="out-id-range-label">Free ID range (exact)</div><div class="v" id="out-id-range">–</div></div>
         <div class="result"><div class="k">Nominal ID range, ISO 3601-1 tolerance</div><div class="v" id="out-id-nom">–</div></div>
       </div>
       <div id="out-warning"></div>
@@ -1541,7 +1550,7 @@ m64 -18 c30 -29 10 -94 -28 -94 -21 0 -36 23 -36 55 0 50 33 71 64 39z M4110
           <div class="input-row"><input type="number" id="chkCs" value="2.5" step="0.01" min="0.5"><span class="unit">mm</span></div>
         </div>
         <div class="field" style="min-width:220px;">
-          <label for="chkTol"><input type="checkbox" id="chkTol" checked> ISO 3601-1 ID tolerance</label>
+          <label class="check" for="chkTol"><input type="checkbox" id="chkTol" checked> ISO 3601-1 ID tolerance</label>
           <div class="note" style="margin-top:0;" id="out-tol">–</div>
         </div>
       </div>
@@ -1630,12 +1639,12 @@ m64 -18 c30 -29 10 -94 -28 -94 -21 0 -36 23 -36 55 0 50 33 71 64 39z M4110
     </div>
   </div>
 
-  <div class="mdg-card mdg-footer" style="margin-bottom:0;">
+  <div class="mdg-card mdg-footer">
     <p><strong>Applicable design standards</strong></p>
     <ul class="ref-list">
       <li><a href="https://store.astm.org/d2000-18.html" target="_blank" rel="noopener">ASTM D2000</a> — Standard Classification System for Rubber Products in Automotive Applications (elastomer compound classification)</li>
       <li><a href="https://store.astm.org/d2240-15r21.html" target="_blank" rel="noopener">ASTM D2240</a> — Standard Test Method for Rubber Property — Durometer Hardness (the Shore A scale used in section 1)</li>
-      <li><a href="https://www.iso.org/standard/80702.html" target="_blank" rel="noopener">ISO 1</a> — Geometrical product specifications (GPS) — Standard reference temperature for the specification of geometrical and dimensional properties (the 20°C basis used in section 4)</li>
+      <li><a href="https://www.iso.org/standard/80702.html" target="_blank" rel="noopener">ISO 1</a> — Geometrical product specifications (GPS) — Standard reference temperature for the specification of geometrical and dimensional properties (the 20&nbsp;°C basis used in section 4)</li>
       <li><a href="https://www.iso.org/standard/58043.html" target="_blank" rel="noopener">ISO 3601-1</a> — Fluid power systems — O-rings — Part 1: Inside diameters, cross-sections, tolerances and designation codes</li>
       <li><a href="https://www.iso.org/standard/85921.html" target="_blank" rel="noopener">ISO 3601-2</a> — Fluid power systems — O-rings — Part 2: Housing dimensions for general applications (groove/gland design)</li>
       <li><a href="https://www.iso.org/standard/40409.html" target="_blank" rel="noopener">ISO 3601-3</a> — Fluid power systems — O-rings — Part 3: Quality acceptance criteria</li>
@@ -1654,8 +1663,9 @@ m64 -18 c30 -29 10 -94 -28 -94 -21 0 -36 23 -36 55 0 50 33 71 64 39z M4110
       <li id="ref6"><a href="https://cdn.standards.iteh.ai/samples/22127/900618a74a2e4630b493b9cb8859a750/ISO-3601-1-2002.pdf" target="_blank" rel="noopener">ISO 3601-1:2002 sample pages</a> — standards.iteh.ai (inside-diameter tolerance ±[(d1<sup>0.95</sup>&nbsp;×&nbsp;0.009)&nbsp;+&nbsp;0.11], general series G)</li>
     </ol>
     <p class="note" style="margin-top:0.75rem;">Third-party technical/supplier sources, not the standards
-      themselves — verify against the governing standard or datasheet for a specific design.<br>
-      Last updated: 2026-12-07 &middot; Rev 18</p>
+      themselves — verify against the governing standard or datasheet for a specific design.</p>
+
+    <p>Last updated: 2026-12-17 &middot; Rev 19</p>
   </div>
 
 </main>
@@ -1664,6 +1674,12 @@ m64 -18 c30 -29 10 -94 -28 -94 -21 0 -36 23 -36 55 0 50 33 71 64 39z M4110
 <script>
 function fmt(n, d) { return n.toFixed(d); }
 function round2(x) { return Math.round(x * 100) / 100; }
+// 3 significant figures for computed percentages (trailing zeros kept, e.g. 5.00)
+function sg3(x) { const t = (+x).toPrecision(3); return t.includes('e') ? String(+t) : t; }
+// Result-tile value with its unit in .unit-sm after the value (never inside the value text)
+function setV(id, val, unit, tail) {
+  document.getElementById(id).innerHTML = val + (unit ? `<span class="unit-sm">${unit}</span>` : '') + (tail || '');
+}
 // Alphanumeric ascending (natural / numeric-aware, case-insensitive) — house rule for lists and drop-downs.
 function cmpAlnum(a, b) { return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' }); }
 
@@ -1752,7 +1768,7 @@ function cornerRadii(cs, family) {
   for (const g of groups) if (cs <= g.max) return g;
   return groups[groups.length - 1];
 }
-function fmtRange(range) { return `${fmt(range[0],1)}–${fmt(range[1],1)} mm`; }
+function fmtRange(range) { return `${fmt(range[0],1)}–${fmt(range[1],1)}`; }
 
 const SEAL_DIAGRAMS = ['axial-internal', 'axial-external', 'radial-piston', 'radial-rod'];
 function showDiagram(value) {
@@ -1767,7 +1783,7 @@ function updateGroove() {
   const sel = document.getElementById('sealType');
   const opt = sel.options[sel.selectedIndex];
   const family = opt.dataset.family;
-  document.getElementById('out-cs').textContent = cs ? `${fmt(cs,2)} mm` : '–';
+  if (cs) setV('out-cs', fmt(cs,2), 'mm'); else document.getElementById('out-cs').textContent = '–';
   showDiagram(opt.value);
 
   const noteEl = document.getElementById('groove-table-note');
@@ -1779,11 +1795,11 @@ function updateGroove() {
   if (family === 'dynamic') {
     depthLabelEl.textContent = 'Groove depth';
     const lo = parseFloat(opt.dataset.lo), hi = parseFloat(opt.dataset.hi);
-    document.getElementById('out-squeeze').textContent = `${lo}–${hi}%`;
+    setV('out-squeeze', `${lo}–${hi}`, '%');
     const depthHi = cs * (1 - lo / 100); // less squeeze -> deeper groove
     const depthLo = cs * (1 - hi / 100); // more squeeze -> shallower groove
-    document.getElementById('out-depth').textContent = cs ? `${fmt(depthLo,2)}–${fmt(depthHi,2)} mm` : '–';
-    document.getElementById('out-width').textContent = cs ? `${fmt(cs*1.5,2)}–${fmt(cs*2,2)} mm` : '–';
+    if (cs) setV('out-depth', `${fmt(depthLo,2)}–${fmt(depthHi,2)}`, 'mm'); else document.getElementById('out-depth').textContent = '–';
+    if (cs) setV('out-width', `${fmt(cs*1.5,2)}–${fmt(cs*2,2)}`, 'mm'); else document.getElementById('out-width').textContent = '–';
     document.getElementById('out-radii').textContent = '–';
     noteEl.textContent = '';
     fitEl.textContent = '';
@@ -1809,15 +1825,15 @@ function updateGroove() {
   const widthTol = g.b + 0.20;
   const squeezeMax = (cs - depth) / cs * 100;     // at nominal depth (shallower -> more squeeze)
   const squeezeMin = (cs - depthTol) / cs * 100;  // at depth + tolerance (deeper -> less squeeze)
-  document.getElementById('out-squeeze').textContent = `${fmt(squeezeMin,1)}–${fmt(squeezeMax,1)}%`;
-  document.getElementById('out-depth').textContent = `${fmt(depth,2)}–${fmt(depthTol,2)} mm`;
-  document.getElementById('out-width').textContent = `${fmt(g.b,2)}–${fmt(widthTol,2)} mm`;
+  setV('out-squeeze', `${sg3(squeezeMin)}–${sg3(squeezeMax)}`, '%');
+  setV('out-depth', `${fmt(depth,2)}–${fmt(depthTol,2)}`, 'mm');
+  setV('out-width', `${fmt(g.b,2)}–${fmt(widthTol,2)}`, 'mm');
 
   const radii = cornerRadii(cs, family);
-  document.getElementById('out-radii').textContent = radii.r2
+  setV('out-radii', radii.r2
     ? `r1 ${fmtRange(radii.r1)} / r2 ${fmtRange(radii.r2)}`
-    : `r1 ${fmtRange(radii.r1)}`;
-  document.getElementById('out-z').textContent = family === 'radial' ? `${fmt(g.z,2)} mm` : '–';
+    : `r1 ${fmtRange(radii.r1)}`, 'mm');
+  if (family === 'radial') setV('out-z', fmt(g.z,2), 'mm'); else document.getElementById('out-z').textContent = '–';
 
   noteEl.textContent = g.exact
     ? `Matches catalog cross-section ⌀d2 = ${fmt(g.exactD2,2)} mm exactly.`
@@ -1836,22 +1852,22 @@ document.getElementById('sealType').addEventListener('change', updateGroove);
 // ---------- 1. Material selection ----------
 // Listed alphanumerically by name (house rule). `lib` = id in the Material Library `elastomers` array (CTE band).
 const MATERIALS = [
-  { name: 'EPDM', lib: 'elast-epdm', tmin: -50, tmax: 150, temp: '−50 to 150°C', hardness: '40–90 Sh A', cost: '1.2×',
+  { name: 'EPDM', lib: 'elast-epdm', tmin: -50, tmax: 150, temp: '−50 to 150', hardness: '40–90', cost: '1.2',
     use: 'Water/steam systems, brake systems, outdoor weather exposure',
     compat: { 'mineral-oil':'poor', 'fuel':'poor', 'water-steam':'good', 'glycol-brake':'good', 'air-gas':'good', 'chemical':'fair', 'food-pharma':'good' } },
-  { name: 'FFKM', lib: 'elast-ffkm', tmin: -20, tmax: 320, temp: '−20 to 320°C', hardness: '65–90 Sh A', cost: '20×+',
+  { name: 'FFKM', lib: 'elast-ffkm', tmin: -20, tmax: 320, temp: '−20 to 320', hardness: '65–90', cost: '20+',
     use: 'Critical/aggressive-chemical duty only — semiconductor, process, subsea',
     compat: { 'mineral-oil':'good', 'fuel':'good', 'water-steam':'good', 'glycol-brake':'good', 'air-gas':'good', 'chemical':'good', 'food-pharma':'good' } },
-  { name: 'FKM (Viton®-type)', lib: 'elast-fkm', tmin: -20, tmax: 200, temp: '−20 to 200°C', hardness: '60–90 Sh A', cost: '4×',
+  { name: 'FKM (Viton®-type)', lib: 'elast-fkm', tmin: -20, tmax: 200, temp: '−20 to 200', hardness: '60–90', cost: '4',
     use: 'High-temperature and chemically demanding hydraulic/fuel applications',
     compat: { 'mineral-oil':'good', 'fuel':'good', 'water-steam':'poor', 'glycol-brake':'poor', 'air-gas':'good', 'chemical':'good', 'food-pharma':'fair' } },
-  { name: 'HNBR', lib: 'elast-hnbr', tmin: -40, tmax: 150, temp: '−40 to 150°C', hardness: '70–90 Sh A', cost: '2.5×',
+  { name: 'HNBR', lib: 'elast-hnbr', tmin: -40, tmax: 150, temp: '−40 to 150', hardness: '70–90', cost: '2.5',
     use: 'Higher-temp or higher-wear duty than NBR justifies',
     compat: { 'mineral-oil':'good', 'fuel':'good', 'water-steam':'fair', 'glycol-brake':'poor', 'air-gas':'good', 'chemical':'fair', 'food-pharma':'fair' } },
-  { name: 'NBR (Nitrile)', lib: 'elast-nbr', tmin: -40, tmax: 120, temp: '−40 to 120°C', hardness: '50–90 Sh A', cost: '1.0×',
+  { name: 'NBR (Nitrile)', lib: 'elast-nbr', tmin: -40, tmax: 120, temp: '−40 to 120', hardness: '50–90', cost: '1.0',
     use: 'General-purpose hydraulic/pneumatic seals — default choice absent a reason otherwise',
     compat: { 'mineral-oil':'good', 'fuel':'good', 'water-steam':'poor', 'glycol-brake':'poor', 'air-gas':'good', 'chemical':'poor', 'food-pharma':'fair' } },
-  { name: 'Silicone (VMQ)', lib: 'elast-vmq', tmin: -60, tmax: 200, temp: '−60 to 200°C', hardness: '30–80 Sh A', cost: '1.5×', silicone: true,
+  { name: 'Silicone (VMQ)', lib: 'elast-vmq', tmin: -60, tmax: 200, temp: '−60 to 200', hardness: '30–80', cost: '1.5', silicone: true,
     use: 'Static seals across temperature extremes; food-contact/medical',
     compat: { 'mineral-oil':'poor', 'fuel':'poor', 'water-steam':'fair', 'glycol-brake':'poor', 'air-gas':'good', 'chemical':'poor', 'food-pharma':'good' } },
 ];
@@ -1887,8 +1903,8 @@ function renderMaterials() {
       fitCell = `<span class="badge ${rating}">${label}</span>`;
     }
     const checked = m.lib === selectedElastomer ? ' checked' : '';
-    tr.innerHTML = `<td style="text-align:center;"><input type="radio" name="elastomer" value="${m.lib}" aria-label="Use ${m.name}"${checked}></td>` +
-      `<td>${m.name}</td><td>${m.temp}</td><td>${m.hardness}</td><td>${cteBandText(m)}</td><td>${m.cost}</td><td>${fitCell}</td><td>${m.use}</td>`;
+    tr.innerHTML = `<td><label class="check" style="justify-content:center; margin:0;"><input type="radio" name="elastomer" value="${m.lib}" aria-label="Use ${m.name}"${checked}></label></td>` +
+      `<td>${m.name}</td><td class="num">${m.temp}</td><td class="num">${m.hardness}</td><td class="num">${cteBandText(m)}</td><td class="num">${m.cost}</td><td>${fitCell}</td><td>${m.use}</td>`;
     body.appendChild(tr);
   }
 }
@@ -1969,9 +1985,8 @@ function partCte(selId, customId) {
 
 // ISO 3601-1 inside-diameter tolerance (general series), ± mm.
 function isoTol(id) { return 0.009 * Math.pow(id, 0.95) + 0.11; }
-function pct(x, d = 1) { return `${fmt(x * 100, d)}%`; }
 function span(a, b, d, unit = '') { return Math.abs(a - b) < Math.pow(10, -d) / 2 ? `${fmt(a, d)}${unit}` : `${fmt(a, d)}–${fmt(b, d)}${unit}`; }
-function spanPct(a, b, d = 1) { return Math.abs(a - b) < 0.0005 ? pct(a, d) : `${fmt(a * 100, d)}–${fmt(b * 100, d)}%`; }
+function spanPct(a, b) { return Math.abs(a - b) < 0.0005 ? sg3(a * 100) : `${sg3(a * 100)}–${sg3(b * 100)}`; }   // % values: unit sits in the column header / Unit column
 function badge(ok, okText = 'Pass', badText = 'Fail', cls = 'poor') {
   return ok === null ? '' : ` <span class="badge ${ok ? 'good' : cls}">${ok ? okText : badText}</span>`;
 }
@@ -2073,10 +2088,11 @@ function updateSizeRange() {
   const word = c.fit.mode === 'compression' ? 'Compression' : 'Stretch';
   const tl = ['T&nbsp;min', 'assembly', 'T&nbsp;max'];
   document.getElementById('size-table-head').innerHTML =
-    `<tr><th>Free ID (mm)</th>${c.temps.map((t, i) => `<th>${word} at ${tl[i]} (${isNaN(t) ? '–' : t}&nbsp;°C)</th>`).join('')}</tr>`;
+    `<tr><th class="num">Free ID (mm)</th>${c.temps.map((t, i) => `<th class="num">${word} (%) at ${tl[i]} (${isNaN(t) ? '–' : t}&nbsp;°C)</th>`).join('')}</tr>`;
   const warn = document.getElementById('out-warning'), body = document.getElementById('size-table-body');
   const outR = document.getElementById('out-id-range'), outN = document.getElementById('out-id-nom');
   warn.innerHTML = ''; body.innerHTML = ''; outR.textContent = '–'; outN.textContent = '–';
+  document.getElementById('out-id-range-label').textContent = 'Free ID range (exact)';
   const D = num('refDia'), cs = parseFloat(csInput.value) || 0;
   if (!c.el.band || !D || c.temps.some(isNaN) || isNaN(c.lim[0]) || isNaN(c.lim[1])) return;
   if (!(c.temps[0] <= c.temps[1] && c.temps[1] <= c.temps[2]) || c.temps[0] === c.temps[2]) {
@@ -2098,18 +2114,19 @@ function updateSizeRange() {
     const mid = round2((lo + hi) / 2);
     warn.innerHTML = `<div class="warn">No single free ID keeps ${word.toLowerCase()} within ${fmt(c.lim[0]*100,1)}–${fmt(c.lim[1]*100,1)}% at every temperature with this elastomer and groove material. ` +
       'Showing the best compromise; narrow the temperature range or pick a groove material closer in CTE to the elastomer.</div>';
-    outR.textContent = `${fmt(mid, 2)} mm (best compromise)`;
+    setV('out-id-range', fmt(mid, 2), 'mm');
+    document.getElementById('out-id-range-label').textContent = 'Free ID range (best compromise)';
     const tr = document.createElement('tr'); tr.className = 'boundary';
-    tr.innerHTML = `<td>${fmt(mid, 2)} (compromise)</td>` + c.temps.map(T => { const r = fitRange(c, D, mid, cs, T); return `<td>${spanPct(r[0], r[1], 2)}</td>`; }).join('');
+    tr.innerHTML = `<td class="num">${fmt(mid, 2)} (compromise)</td>` + c.temps.map(T => { const r = fitRange(c, D, mid, cs, T); return `<td class="num">${spanPct(r[0], r[1])}</td>`; }).join('');
     body.appendChild(tr);
     return;
   }
   const a = round2(lo), b = round2(hi);
-  outR.textContent = `${fmt(a, 2)}–${fmt(b, 2)} mm`;
+  setV('out-id-range', `${fmt(a, 2)}–${fmt(b, 2)}`, 'mm');
   // Nominal range with ISO 3601-1 tolerance: N + tol(N) ≤ hi and N − tol(N) ≥ lo.
   let nMax = hi, nMin = lo;
   for (let i = 0; i < 20; i++) { nMax = hi - isoTol(nMax); nMin = lo + isoTol(nMin); }
-  if (nMin <= nMax) outN.textContent = `${fmt(nMin, 2)}–${fmt(nMax, 2)} mm`;
+  if (nMin <= nMax) setV('out-id-nom', `${fmt(nMin, 2)}–${fmt(nMax, 2)}`, 'mm');
   else {
     // No nominal fits: the ISO 3601-1 ID spread is wider than the free-ID window.
     outN.textContent = 'None';
@@ -2126,7 +2143,7 @@ function updateSizeRange() {
     const edge = i === 0 || i === all.length - 1;
     if (edge) tr.className = 'boundary';
     const label = i === 0 ? ' (lower limit)' : (i === all.length - 1 ? ' (upper limit)' : '');
-    tr.innerHTML = `<td>${fmt(X, 2)}${label}</td>` + c.temps.map(T => { const r = fitRange(c, D, X, cs, T); return `<td>${spanPct(r[0], r[1], 2)}</td>`; }).join('');
+    tr.innerHTML = `<td class="num">${fmt(X, 2)}${label}</td>` + c.temps.map(T => { const r = fitRange(c, D, X, cs, T); return `<td class="num">${spanPct(r[0], r[1])}</td>`; }).join('');
     body.appendChild(tr);
   });
 }
@@ -2211,26 +2228,26 @@ function updateCheck() {
   });
   const word = c.fit.mode === 'compression' ? 'Compression' : 'Stretch';
   const tl = ['T min', 'Assembly', 'T max'];
-  head.innerHTML = `<tr><th>Result</th>${cols.map((k, i) => `<th>${tl[i]} (${k.T}&nbsp;°C${i === 2 && swellLin > 1 ? ', with swell' : ''})</th>`).join('')}</tr>`;
+  head.innerHTML = `<tr><th>Result</th><th>Unit</th>${cols.map((k, i) => `<th class="num">${tl[i]} (${k.T}&nbsp;°C${i === 2 && swellLin > 1 ? ', with swell' : ''})</th>`).join('')}</tr>`;
   let fails = 0;
-  const row = (label, cells) => { const tr = document.createElement('tr'); tr.innerHTML = `<td>${label}</td>${cells.join('')}`; body.appendChild(tr); };
+  const row = (label, unit, cells) => { const tr = document.createElement('tr'); tr.innerHTML = `<td>${label}</td><td>${unit}</td>${cells.join('')}`; body.appendChild(tr); };
   const judge = ok => { if (ok === false) fails++; return badge(ok); };
-  row(`${c.fit.fam === 'axial' ? (c.fit.mode === 'compression' ? 'Outer wall' : 'Inner wall') : 'Groove bottom'} diameter (mm)`, cols.map(k => `<td>${fmt(k.wall, 3)}</td>`));
-  row(`${word} (${fmt(c.lim[0]*100,1)}–${fmt(c.lim[1]*100,1)}%)`, cols.map(k => `<td>${spanPct(k.s[0], k.s[1], 2)}${judge(k.s[0] >= c.lim[0] - 1e-9 && k.s[1] <= c.lim[1] + 1e-9)}</td>`));
-  row('Cross-section after stretch (mm)', cols.map(k => `<td>${span(k.cs[0], k.cs[1], 3)}</td>`));
-  row('Gland depth (mm)', cols.map(k => `<td>${span(k.gland[0], k.gland[1], 3)}</td>`));
-  row(`Squeeze (${fmt(sq[0]*100,0)}–${fmt(sq[1]*100,0)}%)`, cols.map(k => `<td>${spanPct(k.sq[0], k.sq[1])}${judge(k.sq[0] >= sq[0] - 1e-9 && k.sq[1] <= sq[1] + 1e-9)}</td>`));
-  row(`Groove fill (≤ ${fmt(fillMax*100,0)}%)`, cols.map(k => `<td>${spanPct(k.fill[0], k.fill[1])}${judge(k.fill[1] <= fillMax + 1e-9)}</td>`));
+  row(`${c.fit.fam === 'axial' ? (c.fit.mode === 'compression' ? 'Outer wall' : 'Inner wall') : 'Groove bottom'} diameter`, 'mm', cols.map(k => `<td class="num">${fmt(k.wall, 3)}</td>`));
+  row(`${word}, limit ${fmt(c.lim[0]*100,1)}–${fmt(c.lim[1]*100,1)}`, '%', cols.map(k => `<td class="num">${spanPct(k.s[0], k.s[1])}${judge(k.s[0] >= c.lim[0] - 1e-9 && k.s[1] <= c.lim[1] + 1e-9)}</td>`));
+  row('Cross-section after stretch', 'mm', cols.map(k => `<td class="num">${span(k.cs[0], k.cs[1], 3)}</td>`));
+  row('Gland depth', 'mm', cols.map(k => `<td class="num">${span(k.gland[0], k.gland[1], 3)}</td>`));
+  row(`Squeeze, limit ${fmt(sq[0]*100,0)}–${fmt(sq[1]*100,0)}`, '%', cols.map(k => `<td class="num">${spanPct(k.sq[0], k.sq[1])}${judge(k.sq[0] >= sq[0] - 1e-9 && k.sq[1] <= sq[1] + 1e-9)}</td>`));
+  row(`Groove fill, limit ≤ ${fmt(fillMax*100,0)}`, '%', cols.map(k => `<td class="num">${spanPct(k.fill[0], k.fill[1])}${judge(k.fill[1] <= fillMax + 1e-9)}</td>`));
   if (c.fit.fam === 'radial' && p > 0) {
-    row(`Diametral clearance (mm)${gap === null ? '' : `, limit ${fmt(gap, 2)}`}`, cols.map(k => {
+    row(`Diametral clearance${gap === null ? '' : `, limit ${fmt(gap, 2)}`}`, 'mm', cols.map(k => {
       const ok = gap === null ? false : k.clr <= gap + 1e-9;
       if (!ok) fails++;
-      return `<td>${fmt(k.clr, 3)}${badge(ok, 'Pass', 'Backup ring')}</td>`;
+      return `<td class="num">${fmt(k.clr, 3)}${badge(ok, 'Pass', 'Backup ring')}</td>`;
     }));
   }
   const w = [];
   const m = c.el.m;
-  if (c.temps[0] < m.tmin || c.temps[2] > m.tmax) { fails++; w.push(`${m.name} is rated ${m.temp}<sup><a href="#ref1">1</a></sup>; the temperature range runs outside it.`); }
+  if (c.temps[0] < m.tmin || c.temps[2] > m.tmax) { fails++; w.push(`${m.name} is rated ${m.temp}\u00a0°C<sup><a href="#ref1">1</a></sup>; the temperature range runs outside it.`); }
   if (g.fit.fam === 'axial') {
     const wrong = cols.some(k => k.other[1] > 0);
     if (wrong) {
@@ -2242,7 +2259,7 @@ function updateCheck() {
   }
   if (c.fit.fam === 'radial' && p > 0) {
     if (gap === null) w.push(`${p} bar is beyond the guide table for ${hard} Shore A; fit a backup ring (ISO 3601-4) or use 90 Shore A.`);
-    if (c.temps[2] > 71) w.push('Above 71 °C the extrusion limits are not covered by the test basis; allow extra margin.');
+    if (c.temps[2] > 71) w.push('Above 71\u00a0°C the extrusion limits are not covered by the test basis; allow extra margin.');
   }
   if (c.fit.fam === 'radial' && p > 0 && (cols[1].clr <= 0 || cols[1].clr >= 2 * cols[1].gland[0])) w.push('The land diameter gives a clearance outside 0 to twice the gland depth; check the land input.');
   if (cols.some(k => k.s[0] < 0) && c.fit.mode === 'stretch' && c.fit.fam === 'radial') w.push('At some temperature the ring is loose on the groove bottom (negative stretch).');

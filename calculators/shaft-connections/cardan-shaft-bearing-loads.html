@@ -38,38 +38,100 @@
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--mdg-bg); color: var(--mdg-text); font-family: var(--mdg-font); }
-  .mdg-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-    padding: 0.9rem 1.25rem; border-bottom: 1px solid var(--mdg-border); flex-wrap: wrap; }
+  .mdg-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+    padding: 0.9rem 1.25rem; border-bottom: 1px solid var(--mdg-border); }
   .mdg-header a.mdg-home { color: var(--mdg-text-muted); text-decoration: none; font-size: 0.9rem; }
   .mdg-header a.mdg-home:hover { color: var(--mdg-text); }
   .mdg-tag { display: inline-block; padding: 0.15rem 0.55rem; border-radius: 999px;
-    font-size: 0.75rem; font-weight: 600; color: #fff; background: #5f7f1f; }
+    font-size: 0.75rem; font-weight: 600; color: #fff; background: #5f7f1f; }  /* intentional: fixed dark olive keeps white text legible against the lighter dark-mode accent */
   .mdg-theme-toggle { border: 1px solid var(--mdg-border); border-radius: 999px; padding: 0.3rem 0.75rem;
     font-size: 0.78rem; cursor: pointer; background: var(--mdg-surface); color: var(--mdg-text-muted);
-    font-family: var(--mdg-font); }
+    font-family: var(--mdg-font); min-height: 24px; }
   .mdg-theme-toggle:hover { border-color: var(--mdg-accent); color: var(--mdg-text); }
-  main { max-width: 960px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
+  main { max-width: 960px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }  /* intentional: 960 px (wide case tables) vs 900 px template default */
   .mdg-card { background: var(--mdg-surface); border: 1px solid var(--mdg-border);
     border-radius: var(--mdg-radius); padding: 1rem 1.25rem; margin-bottom: 1rem; }
   .mdg-card h2 { font-size: 1.05rem; margin: 0 0 0.75rem; }
   .mdg-footer { margin-top: 2rem; padding-top: 0.75rem; border-top: 1px solid var(--mdg-border);
-    font-size: 0.8rem; color: var(--mdg-text-muted); }
+    font-size: 0.8rem; line-height: 1.5; color: var(--mdg-text-muted); }
   table.mdg-table { border-collapse: collapse; width: 100%; }
-  table.mdg-table th, table.mdg-table td { border: 1px solid var(--mdg-border);
-    padding: 0.4rem 0.6rem; text-align: left; font-size: 0.9rem; }
+  table.mdg-table th, table.mdg-table td {
+    border: 1px solid var(--mdg-border);
+    padding: 0.4rem 0.6rem;
+    text-align: left;
+    font-size: 0.9rem;
+  }
   table.mdg-table th { background: var(--mdg-bg); font-weight: 600; }
-  table.mdg-table td.num, table.mdg-table th.num { text-align: right; white-space: nowrap; }
   .mdg-scroll { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }  /* wide tables side-scroll on narrow screens (REQ-0019) */
   .input-row { display: flex; align-items: center; gap: 0.4rem; }
-  .input-row input, .input-row select { flex: 1 1 auto; min-width: 0; }
+  .input-row input { flex: 1 1 auto; min-width: 0; }
   .input-row .unit { font-size: 0.85rem; color: var(--mdg-text-muted); white-space: nowrap; }
-  input[type=number], input[type=text], select { padding: 0.35rem 0.5rem; font: inherit; font-size: 0.9rem;
-    border: 1px solid var(--input-border); border-radius: 6px; background: var(--input-bg); color: var(--mdg-text); }
-  input:focus, select:focus { outline: none; border-color: var(--mdg-accent); box-shadow: 0 0 0 2px rgba(95,127,31,0.25); }
+  /* Result tiles — shared component (assets/css/style.css). Grey tile, accent border + 4 px accent stripe; no emphasis modifier. */
+  .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.6rem; margin-top: 0.75rem; }
+  .result { background: var(--mdg-bg); border: 1px solid var(--mdg-accent); border-left: 4px solid var(--mdg-accent); border-radius: 6px; padding: 0.55rem 0.7rem; }
+  .result .k { font-size: 0.72rem; color: var(--mdg-text-muted); }  /* no uppercase: labels carry case-sensitive symbols and units */
+  .result .v { font-family: var(--mdg-font-mono, ui-monospace, Consolas, monospace); font-size: 1.05rem; font-weight: 400; color: var(--mdg-text); margin-top: 0.15rem; }
+  /* Shared controls and tiles — see structure-and-conventions.md ("Buttons and controls", "Result tiles",
+     "Tickboxes and collapsible bands", "Numeric table columns"). One definition each; pages use no other style. */
+  .note { font-size: 0.8rem; color: var(--mdg-text-muted); margin: 0.5rem 0 0; }
+  table.mdg-table .num, .num { text-align: right; font-family: var(--mdg-font); font-variant-numeric: tabular-nums; }
+  .unit-sm { font-size: 0.7rem; color: var(--mdg-text-muted); font-family: var(--mdg-font); margin-left: 0.25rem; }
+  .badge { display: inline-block; padding: 0.2rem 0.65rem; border-radius: 999px; font-size: 0.82rem; font-weight: 600; color: #fff; background: var(--mdg-accent); }
+  /* Status boxes — one look each (red warning, amber caution, blue ok-note); translucent fill works in light and dark. */
+  .warn { border-radius: 6px; padding: 0.55rem 0.8rem; font-size: 0.85rem; margin-top: 0.6rem; }
+  .warn { background: rgba(181,72,77,0.12); border: 1px solid #b5484d; }
+  .btn { border: 1px solid var(--mdg-border); border-radius: 6px; padding: 6px 11.2px; font-size: 13.12px; font-family: var(--mdg-font);
+    background: var(--mdg-surface); color: var(--mdg-text-muted); cursor: pointer; min-height: 24px; }
+  .btn:hover { color: var(--mdg-text); border-color: var(--mdg-accent); }
+  .btn-sm { border: 1px solid var(--mdg-border); border-radius: 999px; padding: 2px 10px; font-size: 11.52px; font-family: var(--mdg-font);
+    background: var(--mdg-surface); color: var(--mdg-text-muted); cursor: pointer; min-height: 24px; }
+  .btn-sm:hover { color: var(--mdg-text); border-color: var(--mdg-accent); }
+  select { font-size: 14.4px; padding: 6.4px 8.8px; border-radius: 6px; border: 1px solid var(--mdg-border); font-family: var(--mdg-font); }
+  :is(button, select, input, summary, a.btn, .check):focus-visible { outline: 2px solid var(--mdg-accent); outline-offset: 2px; }
+  :is(button, select, input):disabled { opacity: 0.5; cursor: not-allowed; }
+  .mdg-collapsible {
+    border: 1px solid var(--mdg-border);
+    border-radius: var(--mdg-radius);
+    background: var(--mdg-surface);
+    margin: 1rem 0;
+  }
+  .mdg-collapsible > summary {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.65rem 0.9rem;
+    font-size: 0.92rem;
+    font-weight: 600;
+    user-select: none;
+  }
+  .mdg-collapsible > summary::-webkit-details-marker { display: none; }
+  .mdg-collapsible > summary::before {
+    content: '';
+    flex: none;
+    width: 0;
+    height: 0;
+    border-top: 5px solid transparent;
+    border-bottom: 5px solid transparent;
+    border-left: 6px solid var(--mdg-text-muted);
+    transition: transform 0.18s ease;
+  }
+  .mdg-collapsible[open] > summary::before { transform: rotate(90deg); }
+  .mdg-collapsible > summary .hint { font-weight: 400; font-size: 0.78rem; color: var(--mdg-text-muted); }
+  .mdg-collapsible-body { padding: 0 0.9rem 0.9rem; }
+  sup a, .ref-list a { color: var(--mdg-accent); text-decoration: none; }
+  sup a:hover, .ref-list a:hover { text-decoration: underline; }
+  .ref-list { margin: 0; padding-left: 1.25rem; font-size: 0.8rem; color: var(--mdg-text-muted); }
+  .ref-list li { margin-bottom: 0.35rem; }
+  .input-row select { flex: 1 1 auto; min-width: 0; }
+  select, input[type=number], input[type=text] { border-color: var(--input-border); background: var(--input-bg); color: var(--mdg-text); }  /* category tint (shafts) on user inputs */
+  input[type=number], input[type=text] { padding: 0.35rem 0.5rem; font: inherit; font-size: 0.9rem; border: 1px solid var(--input-border); border-radius: 6px; }
+  input:focus, select:focus { border-color: var(--mdg-accent); }
   input[readonly] { background: transparent; border-style: dotted; }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0.75rem 1rem; }
   .field { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.85rem; min-width: 0; }
-  .field > label, .field > .lbl { color: var(--mdg-text-muted); }
+  .field > label { color: var(--mdg-text-muted); }
   .field.manual input { background: var(--manual-bg); border: 1.5px dashed var(--manual-border); }
   .field.manual > label { color: var(--manual-text); font-weight: 600; }
   .mtag { display: none; margin-left: 0.3rem; padding: 0 0.4rem; border-radius: 999px; font-size: 0.7rem; font-weight: 700;
@@ -78,33 +140,20 @@
   .src { font-size: 0.72rem; color: var(--mdg-text-muted); }
   .sub { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
     color: var(--mdg-text-muted); margin: 1rem 0 0.5rem; }
-  .note { font-size: 0.8rem; color: var(--mdg-text-muted); margin: 0.6rem 0 0; line-height: 1.45; }
   .legend { display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.8rem; color: var(--mdg-text-muted); margin: 0 0 0.75rem; }
   .sw { display: inline-block; width: 1.6rem; height: 0.85rem; border-radius: 4px; vertical-align: middle; margin-right: 0.35rem; }
   .arr { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 0.75rem; }
   .opt { border: 1px solid var(--mdg-border); border-radius: var(--mdg-radius); padding: 0.6rem 0.75rem; background: var(--mdg-surface);
-    font: inherit; text-align: left; color: var(--mdg-text); display: flex; flex-direction: column; gap: 0.3rem; cursor: pointer; }
+    font: inherit; text-align: left; color: var(--mdg-text); display: flex; flex-direction: column; gap: 0.3rem; cursor: pointer; min-height: 24px; }  /* card picker (documented exception): arrangement cards carry a drawing, so they are not a .pill; focus ring comes from the shared :is(button…) rule */
   .opt.on { border: 2px solid var(--mdg-accent); }
   .opt span { font-size: 0.8rem; color: var(--mdg-text-muted); }
   .opt svg { max-height: 76px; }
-  /* Result tiles — shared component (assets/css/style.css) */
-  .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.6rem; margin-top: 0.75rem; }
-  .result { background: var(--mdg-bg); border: 1px solid var(--mdg-border); border-radius: 6px; padding: 0.55rem 0.7rem; }
-  .result .k { font-size: 0.72rem; color: var(--mdg-text-muted); }  /* no uppercase: labels carry case-sensitive symbols and units */
-  .result .v { font-family: var(--mdg-font-mono, ui-monospace, Consolas, monospace); font-size: 1.05rem; margin-top: 0.15rem; }
-  .ro { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.5rem; }
-  .ro div { border: 1px solid var(--mdg-border); border-radius: 6px; padding: 0.35rem 0.6rem; font-size: 0.75rem; color: var(--mdg-text-muted); }
-  .ro b { display: block; font-size: 0.95rem; color: var(--mdg-text); }
+  .result.is-input { background: var(--input-bg); border-color: var(--input-border); border-left-color: var(--mdg-accent); }  /* catalogue read-outs: input tint, colours only */
   .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr)); gap: 1rem; }
   .two > div { min-width: 0; }
-  .badge { display: inline-block; padding: 0.1rem 0.45rem; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
-  .badge.pass { background: var(--pass-bg); color: var(--pass-text); }
+  .badge.pass { background: var(--pass-bg); color: var(--pass-text); }  /* status colour modifiers on the shared .badge */
   .badge.fail { background: var(--fail-bg); color: var(--fail-text); }
   .badge.info { background: var(--info-bg); color: var(--info-text); }
-  .pill { border: 1px solid var(--mdg-border); border-radius: 999px; padding: 0.25rem 0.7rem; font: inherit; font-size: 0.78rem;
-    background: var(--mdg-surface); color: var(--mdg-text-muted); cursor: pointer; }
-  .pill:hover { border-color: var(--mdg-accent); color: var(--mdg-text); }
-  .warn { border: 1px solid var(--fail-text); background: var(--fail-bg); color: var(--fail-text); border-radius: 6px; padding: 0.5rem 0.75rem; font-size: 0.85rem; margin-bottom: 1rem; }
   #duty td input[type=number] { width: 5.5rem; }
   #duty td input[type=text] { width: 9rem; }
   svg.diag { width: 100%; height: auto; display: block; }
@@ -119,22 +168,9 @@
   svg text.mut { fill: var(--mdg-text-muted); }
   svg text.ac { fill: var(--mdg-accent); font-size: 13px; }
   code { font-size: 0.82rem; }
-  /* Collapsible sections — see MDG/structure-and-conventions.md ("Collapsible reference tables"). */
-  .mdg-collapsible { border: 1px solid var(--mdg-border); border-radius: var(--mdg-radius); background: var(--mdg-surface); margin: 0; }
-  .mdg-collapsible > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 0.5rem;
-    padding: 0.65rem 0.9rem; font-size: 0.92rem; font-weight: 600; user-select: none; flex-wrap: wrap; }
-  .mdg-collapsible > summary::-webkit-details-marker { display: none; }
-  .mdg-collapsible > summary::before { content: ''; flex: none; width: 0; height: 0; border-top: 5px solid transparent;
-    border-bottom: 5px solid transparent; border-left: 6px solid var(--mdg-text-muted); transition: transform 0.18s ease; }
-  .mdg-collapsible[open] > summary::before { transform: rotate(90deg); }
-  .mdg-collapsible > summary .hint { font-weight: 400; font-size: 0.78rem; color: var(--mdg-text-muted); }
-  .mdg-collapsible-body { padding: 0 0.9rem 0.9rem; }
+  .mdg-card > h2 + .mdg-collapsible { margin-top: 0; }
+  .mdg-collapsible > summary { flex-wrap: wrap; }
   .mdg-collapsible-body h3 { font-size: 0.95rem; margin: 1rem 0 0.5rem; }
-  /* Citations & references — see MDG/structure-and-conventions.md. */
-  sup a, .ref-list a { color: var(--mdg-accent); text-decoration: none; }
-  sup a:hover, .ref-list a:hover { text-decoration: underline; }
-  .ref-list { margin: 0; padding-left: 1.25rem; font-size: 0.8rem; color: var(--mdg-text-muted); }
-  .ref-list li { margin-bottom: 0.35rem; }
 
   /* Save PDF / compact PDF / window.mdg: assets/js/mdg-pdf.js (adds the shared print CSS). Only page-specific
      PDF-mode rules stay here; the print header is hidden inline so it never flashes before the script loads. */
@@ -172,11 +208,11 @@
     <div class="arr">
       <button type="button" class="opt" id="arr-Z" aria-pressed="true">
         <svg viewBox="0 8 200 44" width="100%" preserveAspectRatio="xMinYMid meet" aria-hidden="true"><path class="ln" stroke-width="4" d="M10 18 H60 L140 42 H190"/><circle class="joint" stroke-width="2" cx="60" cy="18" r="5"/><circle class="joint" stroke-width="2" cx="140" cy="42" r="5"/></svg>
-        <strong>Z arrangement</strong><span>Parallel offset shafts. β1 = β2 cancels speed ripple.</span>
+        <strong>Z Arrangement</strong><span>Parallel offset shafts. β1 = β2 cancels speed ripple.</span>
       </button>
       <button type="button" class="opt" id="arr-W" aria-pressed="false">
         <svg viewBox="0 8 200 44" width="100%" preserveAspectRatio="xMinYMid meet" aria-hidden="true"><path class="ln" stroke-width="4" d="M10 42 L60 30 H140 L190 42"/><circle class="joint" stroke-width="2" cx="60" cy="30" r="5"/><circle class="joint" stroke-width="2" cx="140" cy="30" r="5"/></svg>
-        <strong>W arrangement</strong><span>Intersecting shafts. β1 = β2 cancels speed ripple.</span>
+        <strong>W Arrangement</strong><span>Intersecting shafts. β1 = β2 cancels speed ripple.</span>
       </button>
     </div>
     <p class="note">Only Z also cancels the α = 0° torque bearing load at β1 = β2; in W the two joint terms add<sup><a href="#ref1">1</a></sup>.</p>
@@ -184,7 +220,7 @@
 
   <!-- ============ 2. LAYOUT ============ -->
   <div class="mdg-card">
-    <h2>2. Layout — <span id="arr-name">Z arrangement</span></h2>
+    <h2>2. Layout — <span id="arr-name">Z Arrangement</span></h2>
     <figure style="margin:0" id="layout"></figure>
     <p class="note">Schematic, not to scale; symbols as GWB<sup><a href="#ref1">1</a></sup>. α = 0°: flange yoke at right angles to the drawing plane; α = 90°: in the plane.</p>
   </div>
@@ -204,9 +240,9 @@
       <div class="field"><label for="ds-design">Design</label><div class="input-row"><select id="ds-design"></select></div></div>
       <div class="field" id="ds-opt-f"><label for="ds-opt">Length option</label><div class="input-row"><select id="ds-opt"></select></div></div>
     </div>
-    <div class="sub">Catalogue values<sup><a href="#ref2">2</a></sup></div>
-    <div class="ro" id="ds-ro"></div>
-    <div class="sub">Shaft at operating length</div>
+    <div class="sub">Catalogue Values<sup><a href="#ref2">2</a></sup></div>
+    <div class="result-grid" id="ds-ro"></div>
+    <div class="sub">Shaft at Operating Length</div>
     <div class="grid">
       <div class="field"><label for="ds-LB">Operating length L<sub>B</sub> = L + 2M</label><div class="input-row"><input id="ds-LB" type="number" readonly><span class="unit">mm</span></div></div>
       <div class="field"><label for="ds-Lz" id="ds-Lz-l">Compressed length L<sub>z</sub> = L<sub>B</sub> − L<sub>a</sub>/3<sup><a href="#ref3">3</a></sup></label><div class="input-row"><input id="ds-Lz" type="number" readonly><span class="unit">mm</span></div></div>
@@ -221,7 +257,7 @@
   <!-- ============ 4. INPUTS ============ -->
   <div class="mdg-card">
     <h2>4. Inputs</h2>
-    <div class="sub" style="margin-top:0">Drive (rated case)</div>
+    <div class="sub" style="margin-top:0">Drive (Rated Case)</div>
     <div class="grid">
       <div class="field"><label for="in-T">Torque T</label><div class="input-row"><input id="in-T" type="number" value="500" step="10"><span class="unit">N·m</span></div></div>
       <div class="field"><label for="in-n">Speed n</label><div class="input-row"><input id="in-n" type="number" value="1500" step="10"><span class="unit">r/min</span></div></div>
@@ -231,7 +267,7 @@
       <div class="field"><label for="in-b2">Angle β<sub>2</sub> (driven end)</label><div class="input-row"><input id="in-b2" type="number" value="6" step="0.5" min="0"><span class="unit">°</span></div></div>
       <div class="field"><label for="in-L">Joint centre distance L</label><div class="input-row"><input id="in-L" type="number" value="800" step="10" min="1"><span class="unit">mm</span></div></div>
     </div>
-    <div class="sub">Motor bearings</div>
+    <div class="sub">Motor Bearings</div>
     <div class="grid">
       <div class="field"><label for="in-a">Bearing spacing a (A–B)</label><div class="input-row"><input id="in-a" type="number" value="300" step="5" min="1"><span class="unit">mm</span></div></div>
       <div class="field"><label for="in-b">Distance b (B → joint 1)</label><div class="input-row"><input id="in-b" type="number" value="120" step="5" min="0"><span class="unit">mm</span></div></div>
@@ -243,22 +279,22 @@
 
   <!-- ============ 5. PEAK LOADS ============ -->
   <div class="mdg-card">
-    <h2>5. Peak bearing loads (rated case)</h2>
+    <h2>5. Peak Bearing Loads (Rated Case)</h2>
     <div class="result-grid">
       <div class="result"><div class="k">B (DE) radial</div><div class="v" id="k-B">–</div></div>
       <div class="result"><div class="k">A (NDE) radial</div><div class="v" id="k-A">–</div></div>
       <div class="result"><div class="k" id="k-Fa-l">Axial F<sub>RL</sub> on located bearing, spline sliding under torque</div><div class="v" id="k-Fa">–</div></div>
     </div>
-    <div class="sub">Radial breakdown (N)</div>
+    <div class="sub">Radial Breakdown (N)</div>
     <div class="mdg-scroll"><table class="mdg-table" id="t-break"></table></div>
     <p class="note">GWB give torque loads at α = 0° and 90° only<sup><a href="#ref1">1</a></sup>, so the larger is taken and weight and unbalance<sup><a href="#ref8">8</a></sup> are added in phase. F<sub>RL</sub> = T·μ·cos β / r<sub>m</sub><sup><a href="#ref5">5</a></sup>; lubrication-pressure force F<sub>p</sub> is not included.</p>
   </div>
 
   <!-- ============ 6. SHAFT CHECKS ============ -->
   <div class="mdg-card">
-    <h2>6. Shaft checks</h2>
+    <h2>6. Shaft Checks</h2>
     <details class="mdg-collapsible" data-mdg-condensed="keep">
-      <summary>Torque, joint life, length and angle <span class="hint">against the selected shaft</span></summary>
+      <summary>Torque, Joint Life, Length and Angle <span class="hint">against the selected shaft</span></summary>
       <div class="mdg-collapsible-body">
         <div class="mdg-scroll"><table class="mdg-table" id="t-checks"></table></div>
         <p class="note">T<sub>DW</sub> applies when the torque reverses, otherwise T<sub>DSch</sub> = 1.4·T<sub>DW</sub><sup><a href="#ref6">6</a></sup>. n·β limits and n<sub>crit</sub> are read from the catalogue charts<sup><a href="#ref9">9</a></sup> (±3 %), or the steel-tube formula<sup><a href="#ref10">10</a></sup> for tubes not charted; both assume rigid supports near the flanges. Near ½ n<sub>crit</sub> the joint's twice-per-revolution excitation can cause vibration<sup><a href="#ref11">11</a></sup>.</p>
@@ -268,9 +304,9 @@
 
   <!-- ============ 7. YOKE POSITIONS ============ -->
   <div class="mdg-card">
-    <h2>7. Load at the two yoke positions</h2>
+    <h2>7. Load at the Two Yoke Positions</h2>
     <details class="mdg-collapsible">
-      <summary>Torque-induced bearing loads, α = 0° and 90° <span class="hint">plus speed non-uniformity</span></summary>
+      <summary>Torque-Induced Bearing Loads, α = 0° and 90° <span class="hint">plus speed non-uniformity</span></summary>
       <div class="mdg-collapsible-body">
         <div id="bars"></div>
         <div class="result-grid" style="margin-top:0.75rem">
@@ -284,20 +320,20 @@
 
   <!-- ============ 8. LIFE & DAMAGE ============ -->
   <div class="mdg-card">
-    <h2>8. Life &amp; damage</h2>
+    <h2>8. Life &amp; Damage</h2>
     <details class="mdg-collapsible">
-      <summary>Duty cycle, motor bearings and joint life <span class="hint">ISO 281 and GWB L<sub>C</sub>, damage share per case</span></summary>
+      <summary>Duty Cycle, Motor Bearings and Joint Life <span class="hint">ISO 281 and GWB L<sub>C</sub>, damage share per case</span></summary>
       <div class="mdg-collapsible-body">
-        <h3>Duty cycle</h3>
+        <h3>Duty Cycle</h3>
         <div class="grid" style="margin-bottom:0.6rem">
           <div class="field" id="f-slide"><label for="in-slide">Spline sliding (all cases)</label><div class="input-row"><select id="in-slide"><option value="no">No</option><option value="yes" selected>Yes</option></select></div></div>
         </div>
         <div class="mdg-scroll"><table class="mdg-table" id="duty"></table></div>
-        <div class="mdg-no-print" style="margin-top:0.5rem"><button type="button" class="pill" id="add-case">+ Add case</button></div>
+        <div class="mdg-no-print" style="margin-top:0.5rem"><button type="button" class="btn" id="add-case">+ Add case</button></div>
         <p class="note">Case names are free text; results only calculate when the time shares total 100 %. Sliding applies the full F<sub>RL</sub> to every case; hidden for shafts without length compensation.</p>
         <div class="two">
           <div>
-            <h3>Motor bearings<sup><a href="#ref13">13</a></sup></h3>
+            <h3>Motor Bearings<sup><a href="#ref13">13</a></sup></h3>
             <div class="grid">
               <div class="field"><label for="brgB-type">B (DE) type</label><div class="input-row"><select id="brgB-type"></select></div></div>
               <div class="field"><label for="brgB">B (DE) bearing</label><div class="input-row"><select id="brgB"></select></div></div>
@@ -316,7 +352,7 @@
             <p class="note" id="life-note"></p>
           </div>
         </div>
-        <h3>Per-case breakdown</h3>
+        <h3>Per-Case Breakdown</h3>
         <div class="mdg-scroll"><table class="mdg-table" id="t-cases"></table></div>
         <p class="note">P = X·F<sub>r</sub> + Y·F<sub>a</sub> with the deep-groove factors<sup><a href="#ref15">15</a></sup>; L<sub>10</sub> = (C/P)<sup>p</sup>, p = 3 ball, 10/3 roller<sup><a href="#ref14">14</a></sup>. Joint: L<sub>h</sub> = L<sub>C</sub>·10¹⁰ / (n·β·T<sup>10/3</sup>·K<sub>1</sub>), T in kN·m<sup><a href="#ref6">6</a></sup>. Combined life = 1 / Σ(t<sub>i</sub> / L<sub>i</sub>).</p>
       </div>
@@ -325,9 +361,9 @@
 
   <!-- ============ 9. EQUATIONS ============ -->
   <div class="mdg-card">
-    <h2>9. Equations used</h2>
+    <h2>9. Equations Used</h2>
     <details class="mdg-collapsible">
-      <summary>Formulas and sources <span class="hint">catalogue page for each manufacturer formula</span></summary>
+      <summary>Formulas and Sources <span class="hint">catalogue page for each manufacturer formula</span></summary>
       <div class="mdg-collapsible-body">
         <div class="mdg-scroll"><table class="mdg-table">
           <thead><tr><th>Quantity</th><th>Formula</th><th>Source</th></tr></thead>
@@ -382,7 +418,7 @@
       <li id="ref15"><a href="https://help.bdsbearing.com/hubfs/Knowledge%20Base/SKF/SKF%20Deep%20Groove%20Ball%20Bearings.pdf" target="_blank" rel="noopener">SKF General Catalogue, Single row deep groove ball bearings, p. 299</a> — bdsbearing.com (e, X, Y factors, Normal clearance; P<sub>0</sub>).</li>
     </ol>
 
-    <p>Last updated: 2026-12-03 &middot; Rev 5</p>
+    <p>Last updated: 2026-12-17 &middot; Rev 6</p>
   </div>
 
 </main>
@@ -418,7 +454,13 @@
   function ncmp(a, b) { return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' }); }
   function num(id) { var v = parseFloat($(id).value); return isFinite(v) ? v : null; }
   function f(v, dp) { if (v === null || v === undefined || !isFinite(v)) return '–'; return v.toLocaleString('en-GB', { minimumFractionDigits: dp || 0, maximumFractionDigits: dp || 0 }); }
-  function life(h) { if (h === null || h === undefined || isNaN(h)) return '–'; if (!isFinite(h) || h > 1e6) return '&gt; 1,000,000'; return f(Math.round(h / 10) * 10); }
+  function f3(v) {   // 3 significant figures (house rule for computed results)
+    if (v === null || v === undefined || !isFinite(v)) return '–'; if (v === 0) return '0';
+    var e = Math.floor(Math.log10(Math.abs(v))), q = Math.pow(10, e - 2), r = Math.round(v / q) * q, dp = Math.max(0, 2 - Math.floor(Math.log10(Math.abs(r))));
+    return r.toLocaleString('en-GB', { minimumFractionDigits: dp, maximumFractionDigits: dp });
+  }
+  function life(h) { if (h === null || h === undefined || isNaN(h)) return '–'; if (!isFinite(h) || h > 1e6) return '&gt; 1,000,000'; return f3(h); }
+  function us(u) { return '<span class="unit-sm">' + u + '</span>'; }
   function sym(s) { var p = String(s).split('_'); return esc(p[0]) + (p[1] ? '<sub>' + esc(p.slice(1).join(' ')) + '</sub>' : ''); }
   function badge(kind, txt) { return '<span class="badge ' + kind + '">' + txt + '</span>'; }
   var RAD = Math.PI / 180, g = 9.81;
@@ -490,10 +532,10 @@
       }
       o.La = La; o.Lz = o.LB - La / 3; o.base = r.Lz;
       o.ok = r.Lz_max ? (o.Lz >= r.Lz - 1e-9 && o.Lz <= r.Lz_max + 1e-9) : (o.Lz >= r.Lz - 1e-9);
-      o.limit = r.Lz_max ? ('L_z ' + r.Lz + '–' + r.Lz_max + ' mm') : ('≥ L_z min ' + r.Lz + ' mm');
+      o.limit = r.Lz_max ? ('L_z ' + r.Lz + '–' + r.Lz_max) : ('≥ L_z min ' + r.Lz);
       o.len = o.Lz;
     } else {
-      o.base = r.Lf; o.len = o.LB; o.ok = r.Lf ? o.LB >= r.Lf : null; o.limit = r.Lf ? '≥ L_f ' + r.Lf + ' mm' : '–';
+      o.base = r.Lf; o.len = o.LB; o.ok = r.Lf ? o.LB >= r.Lf : null; o.limit = r.Lf ? '≥ L_f ' + r.Lf : '–';
     }
     var ext = (o.len - (o.base || 0)) / 1000;
     o.m = (r.G !== null && r.G !== undefined) ? r.G + (r.GR ? r.GR * ext : 0) : null;
@@ -578,7 +620,7 @@
     cases.forEach(function (c, i) {
       h += '<tr><td>' + (i + 1) + '</td><td><input type="text" data-i="' + i + '" data-k="name" value="' + esc(c.name) + '" aria-label="Case ' + (i + 1) + ' name"></td>' +
         ['t', 'T', 'n', 'b1', 'b2'].map(function (k) { return '<td class="num"><input type="number" data-i="' + i + '" data-k="' + k + '" value="' + c[k] + '" aria-label="Case ' + (i + 1) + ' ' + k + '"></td>'; }).join('') +
-        '<td class="mdg-no-print"><button type="button" class="pill" data-del="' + i + '" aria-label="Remove case ' + (i + 1) + '">Remove</button></td></tr>';
+        '<td class="mdg-no-print"><button type="button" class="btn-sm" data-del="' + i + '" aria-label="Remove case ' + (i + 1) + '">Remove</button></td></tr>';
     });
     h += '</tbody><tfoot><tr><th></th><th>Total</th><th class="num" id="t-total"></th><th colspan="5" id="t-total-msg"></th></tr></tfoot>';
     $('duty').innerHTML = h;
@@ -614,9 +656,9 @@
   }
   function barsSVG(t) {
     var max = Math.max(t.A0, t.A90, t.B0, t.B90, 1), top = niceMax(max), sc = 140 / top;
-    function bar(x, v, cls) { var h = Math.max(v * sc, 1); return '<rect x="' + x + '" y="' + (170 - h) + '" width="34" height="' + h + '" style="fill:var(' + cls + ')"/><text x="' + (x + 17) + '" y="' + (165 - h) + '" text-anchor="middle" style="font-size:10px">' + f(v) + '</text>'; }
+    function bar(x, v, cls) { var h = Math.max(v * sc, 1); return '<rect x="' + x + '" y="' + (170 - h) + '" width="34" height="' + h + '" style="fill:var(' + cls + ')"/><text x="' + (x + 17) + '" y="' + (165 - h) + '" text-anchor="middle" style="font-size:10px">' + f3(v) + '</text>'; }
     var grid = [0, 0.5, 1].map(function (q) { var y = 170 - q * 140; return '<path class="thin" style="stroke:var(--mdg-border)" d="M40 ' + y + ' H300"/><text class="mut" x="34" y="' + (y + 4) + '" text-anchor="end" style="font-size:10px">' + f(q * top) + '</text>'; }).join('');
-    return '<svg class="diag" style="max-width:440px" viewBox="0 0 320 215" role="img" aria-label="Torque loads: A ' + f(t.A0) + ' N at 0°, ' + f(t.A90) + ' N at 90°; B ' + f(t.B0) + ' N at 0°, ' + f(t.B90) + ' N at 90°">' + grid +
+    return '<svg class="diag" style="max-width:440px" viewBox="0 0 320 215" role="img" aria-label="Torque loads: A ' + f3(t.A0) + ' N at 0°, ' + f3(t.A90) + ' N at 90°; B ' + f3(t.B0) + ' N at 0°, ' + f3(t.B90) + ' N at 90°">' + grid +
       bar(80, t.A0, '--alpha0') + bar(118, t.A90, '--alpha90') + bar(200, t.B0, '--alpha0') + bar(238, t.B90, '--alpha90') +
       '<text x="116" y="188" text-anchor="middle">A (NDE)</text><text x="236" y="188" text-anchor="middle">B (DE)</text>' +
       '<rect x="90" y="200" width="12" height="10" style="fill:var(--alpha0)"/><text class="mut" x="106" y="209" style="font-size:11px">α = 0°</text>' +
@@ -628,7 +670,7 @@
   var arr = 'Z';
   function setArr(a) {
     arr = a; ['Z', 'W'].forEach(function (k) { $('arr-' + k).classList.toggle('on', k === a); $('arr-' + k).setAttribute('aria-pressed', String(k === a)); });
-    $('arr-name').textContent = a + ' arrangement'; $('layout').innerHTML = layoutSVG(a); calc();
+    $('arr-name').textContent = a + ' Arrangement'; $('layout').innerHTML = layoutSVG(a); calc();
   }
   $('arr-Z').addEventListener('click', function () { setArr('Z'); });
   $('arr-W').addEventListener('click', function () { setArr('W'); });
@@ -642,7 +684,7 @@
     if (r.slip) ro.push(['Compressed length L_z' + (r.Lz_max ? ' range' : ' min'), r.Lz_max ? r.Lz + '–' + r.Lz_max : r.Lz, 'mm'], ['Length compensation L_a', r.La_max ? r.La + '–' + r.La_max : r.La, 'mm']);
     else ro.push(['Shortest fixed length L_f', r.Lf, 'mm']);
     ro.push(['Spline (DIN 5480)', r.W ? r.W.replace(' x ', ' × ') : null, ''], ['Spline coating', S.spline || null, '']);
-    $('ds-ro').innerHTML = ro.map(function (x) { return '<div>' + sym(x[0]) + '<b>' + (x[1] === null || x[1] === undefined ? '–' : esc(x[1]) + (x[2] === '°' ? '°' : x[2] ? ' ' + x[2] : '')) + '</b></div>'; }).join('');
+    $('ds-ro').innerHTML = ro.map(function (x) { return '<div class="result is-input"><div class="k">' + sym(x[0]) + '</div><div class="v">' + (x[1] === null || x[1] === undefined ? '–' : esc(x[1]) + (x[2] ? '<span class="unit-sm">' + x[2] + '</span>' : '')) + '</div></div>'; }).join('');
     var sh = shaftAt(r, Lmm);
     $('ds-LB').value = Math.round(sh.LB);
     $('ds-Lz').value = r.slip ? Math.round(sh.Lz) : '';
@@ -660,27 +702,27 @@
 
     // section 5
     var R = okGeo ? bearingLoads(T, n, b1, b2, ctx) : null, slipKnown = !r.slip || (ctx.rm && ctx.mu !== null);
-    $('k-B').textContent = R ? f(R.B) + ' N' : '–';
-    $('k-A').textContent = R ? f(R.A) + ' N' : '–';
-    $('k-Fa').textContent = !r.slip ? 'None' : (R && slipKnown ? (R.Fax / 1000).toLocaleString('en-GB', { maximumFractionDigits: 2, minimumFractionDigits: 2 }) + ' kN' : 'Enter r_m, μ');
+    $('k-B').innerHTML = R ? f3(R.B) + us('N') : '–';
+    $('k-A').innerHTML = R ? f3(R.A) + us('N') : '–';
+    $('k-Fa').innerHTML = !r.slip ? 'None' : (R && slipKnown ? f3(R.Fax / 1000) + us('kN') : 'Enter r_m, μ');
     $('k-Fa-l').innerHTML = r.slip ? 'Axial F<sub>RL</sub> on located bearing ' + $('in-loc').value + ', spline sliding under torque' : 'Axial: shaft has no length compensation';
     if (R) {
-      var mTxt = ctx.m === null ? ' (enter shaft mass)' : ' (' + f(R.W, 1) + ' N each end)';
-      $('t-break').innerHTML = '<thead><tr><th>Source</th><th class="num">A (NDE)</th><th class="num">B (DE)</th></tr></thead><tbody>' +
-        '<tr><td>Torque, α = 0°</td><td class="num">' + f(R.t.A0) + '</td><td class="num">' + f(R.t.B0) + '</td></tr>' +
-        '<tr><td>Torque, α = 90°</td><td class="num">' + f(R.t.A90) + '</td><td class="num">' + f(R.t.B90) + '</td></tr>' +
-        '<tr><td>Shaft weight' + mTxt + '</td><td class="num">' + f(R.wA) + '</td><td class="num">' + f(R.wB) + '</td></tr>' +
-        '<tr><td>Residual unbalance, G ' + $('in-G').value + ' (' + f(R.U, 1) + ' N each end)</td><td class="num">' + f(R.uA) + '</td><td class="num">' + f(R.uB) + '</td></tr>' +
-        '<tr><th>Peak = larger torque position + weight + unbalance</th><th class="num">' + f(R.A) + '</th><th class="num">' + f(R.B) + '</th></tr></tbody>';
+      var mTxt = ctx.m === null ? ' (enter shaft mass)' : ' (' + f3(R.W) + ' N each end)';
+      $('t-break').innerHTML = '<thead><tr><th>Source</th><th class="num">A (NDE) (N)</th><th class="num">B (DE) (N)</th></tr></thead><tbody>' +
+        '<tr><td>Torque, α = 0°</td><td class="num">' + f3(R.t.A0) + '</td><td class="num">' + f3(R.t.B0) + '</td></tr>' +
+        '<tr><td>Torque, α = 90°</td><td class="num">' + f3(R.t.A90) + '</td><td class="num">' + f3(R.t.B90) + '</td></tr>' +
+        '<tr><td>Shaft weight' + mTxt + '</td><td class="num">' + f3(R.wA) + '</td><td class="num">' + f3(R.wB) + '</td></tr>' +
+        '<tr><td>Residual unbalance, G ' + $('in-G').value + ' (' + f3(R.U) + ' N each end)</td><td class="num">' + f3(R.uA) + '</td><td class="num">' + f3(R.uB) + '</td></tr>' +
+        '<tr><th>Peak = larger torque position + weight + unbalance</th><th class="num">' + f3(R.A) + '</th><th class="num">' + f3(R.B) + '</th></tr></tbody>';
       $('bars').innerHTML = barsSVG(R.t);
     }
     var U = Math.tan(b1 * RAD) * Math.sin(b1 * RAD), cb = Math.cos(b1 * RAD);
-    $('k-U').textContent = (U * 100).toFixed(2) + ' %';
-    $('k-phi').textContent = Math.abs(Math.atan((cb - 1) / (2 * Math.sqrt(cb))) / RAD).toFixed(3) + '°';
+    $('k-U').innerHTML = f3(U * 100) + us('%');
+    $('k-phi').innerHTML = f3(Math.abs(Math.atan((cb - 1) / (2 * Math.sqrt(cb))) / RAD)) + us('°');
 
     // section 8: duty cycle
     var total = cases.reduce(function (s, c) { return s + (isFinite(c.t) ? c.t : 0); }, 0), dutyOK = Math.abs(total - 100) < 1e-6 && cases.length > 0;
-    $('t-total').textContent = f(total, total % 1 ? 1 : 0) + ' %';
+    $('t-total').textContent = f(total, total % 1 ? 1 : 0);
     $('t-total-msg').innerHTML = dutyOK ? badge('pass', 'OK') : badge('fail', 'Must total 100 % — results not calculated');
     var sliding = r.slip && $('in-slide').value === 'yes';
     var loc = $('in-loc').value, bA = brg('A'), bB = brg('B'), f0 = { A: num('f0A'), B: num('f0B') }, a1 = parseFloat($('in-rel').value), Lreq = num('in-Lreq');
@@ -718,19 +760,19 @@
     var jl = dutyOK ? comb('J') : null;
     function lifeKpi(k, label) {
       var v = dutyOK && !missing ? comb(k) : null, okv = v !== null && Lreq !== null ? v >= Lreq : null;
-      return '<div class="result"><div class="k">' + label + ' ' + (okv === null ? '' : badge(okv ? 'pass' : 'fail', okv ? 'PASS' : 'FAIL')) + '</div><div class="v">' + (v === null ? '–' : life(v) + ' h') + '</div></div>';
+      return '<div class="result"><div class="k">' + label + ' ' + (okv === null ? '' : badge(okv ? 'pass' : 'fail', okv ? 'PASS' : 'FAIL')) + '</div><div class="v">' + (v === null ? '–' : life(v) + us('h')) + '</div></div>';
     }
     $('life-kpis').innerHTML = lifeKpi('B', 'B (DE) combined L<sub>nh</sub>') + lifeKpi('A', 'A (NDE) combined L<sub>nh</sub>') +
-      '<div class="result"><div class="k">Joint bearing life L<sub>h</sub> (GWB) ' + (jl === null || Lreq === null ? '' : badge(jl >= Lreq ? 'pass' : 'fail', jl >= Lreq ? 'PASS' : 'FAIL')) + '</div><div class="v">' + (jl === null ? '–' : life(jl) + ' h') + '</div></div>' +
-      '<div class="result"><div class="k">Static safety s<sub>0</sub> = C<sub>0</sub>/P<sub>0</sub> at T<sub>SP</sub>, B / A</div><div class="v">' + (sp0.B ? sp0.B.toFixed(1) : '–') + ' / ' + (sp0.A ? sp0.A.toFixed(1) : '–') + '</div></div>';
+      '<div class="result"><div class="k">Joint bearing life L<sub>h</sub> (GWB) ' + (jl === null || Lreq === null ? '' : badge(jl >= Lreq ? 'pass' : 'fail', jl >= Lreq ? 'PASS' : 'FAIL')) + '</div><div class="v">' + (jl === null ? '–' : life(jl) + us('h')) + '</div></div>' +
+      '<div class="result"><div class="k">Static safety s<sub>0</sub> = C<sub>0</sub>/P<sub>0</sub> at T<sub>SP</sub>, B / A</div><div class="v">' + (sp0.B ? f3(sp0.B) : '–') + ' / ' + (sp0.A ? f3(sp0.A) : '–') + '</div></div>';
     var worst = null; rows.forEach(function (o) { if (o.LJ && sum.J > 0) { var d = (o.c.t / 100) / o.LJ / sum.J; if (!worst || d > worst.d) worst = { d: d, n: o.c.name, t: o.c.t }; } });
     $('life-note').innerHTML = !dutyOK ? 'Results need the time shares to total 100 %.' : missing ? 'Enter f<sub>0</sub> for the shaded bearing to calculate its life.' :
       (worst ? 'Joint life is set mostly by "' + esc(worst.n) + '" (' + (worst.d * 100).toFixed(0) + ' % of joint damage in ' + f(worst.t) + ' % of the time). Compare s<sub>0</sub> with the bearing maker\'s guideline.' : '');
     var h = '<thead><tr><th>#</th><th>Case</th><th class="num">B F<sub>r</sub> (N)</th><th class="num">B F<sub>a</sub> (N)</th><th class="num">B P (N)</th><th class="num">B L<sub>nh</sub> (h)</th><th class="num">B damage (%)</th>' +
       '<th class="num">A F<sub>r</sub> (N)</th><th class="num">A F<sub>a</sub> (N)</th><th class="num">A L<sub>nh</sub> (h)</th><th class="num">A damage (%)</th><th class="num">Joint L<sub>h</sub> (h)</th><th class="num">Joint damage (%)</th></tr></thead><tbody>';
     if (rows.length) rows.forEach(function (o, i) {
-      h += '<tr><td>' + (i + 1) + '</td><td>' + esc(o.c.name) + '</td><td class="num">' + f(o.Fr.B) + '</td><td class="num">' + f(o.Fa.B) + '</td><td class="num">' + f(o.PB) + '</td><td class="num">' + life(o.LB) + '</td><td class="num">' + dmg(o, 'B') + '</td>' +
-        '<td class="num">' + f(o.Fr.A) + '</td><td class="num">' + f(o.Fa.A) + '</td><td class="num">' + life(o.LA) + '</td><td class="num">' + dmg(o, 'A') + '</td><td class="num">' + life(o.LJ) + '</td><td class="num">' + dmg(o, 'J') + '</td></tr>';
+      h += '<tr><td>' + (i + 1) + '</td><td>' + esc(o.c.name) + '</td><td class="num">' + f3(o.Fr.B) + '</td><td class="num">' + f3(o.Fa.B) + '</td><td class="num">' + f3(o.PB) + '</td><td class="num">' + life(o.LB) + '</td><td class="num">' + dmg(o, 'B') + '</td>' +
+        '<td class="num">' + f3(o.Fr.A) + '</td><td class="num">' + f3(o.Fa.A) + '</td><td class="num">' + life(o.LA) + '</td><td class="num">' + dmg(o, 'A') + '</td><td class="num">' + life(o.LJ) + '</td><td class="num">' + dmg(o, 'J') + '</td></tr>';
     });
     else h += '<tr><td colspan="13">–</td></tr>';
     $('t-cases').innerHTML = h + '</tbody>';
@@ -750,19 +792,19 @@
     var Kc = LIB.ncrit && LIB.ncrit.K ? LIB.ncrit.K[r.S] || null : null, nc = null, ncSrc = '';
     if (Kc && sh.LB > 0) { nc = Kc / (sh.LB * sh.LB); ncSrc = 'catalogue chart'; }
     else if (r.S_D && r.S_t && sh.LB > 0) { var di = r.S_D - 2 * r.S_t; nc = 1.211e8 * Math.sqrt(r.S_D * r.S_D + di * di) / (sh.LB * sh.LB); ncSrc = 'steel-tube formula, tube not charted'; }
-    function row(name, val, lim, res) { return '<tr><td>' + name + '</td><td>' + val + '</td><td>' + lim + '</td><td>' + res + '</td></tr>'; }
+    function row(name, val, lim, unit, res) { return '<tr><td>' + name + '</td><td class="num">' + val + '</td><td>' + lim + '</td><td>' + unit + '</td><td>' + res + '</td></tr>'; }
     function pf(ok) { return ok === null ? badge('info', 'NO DATA') : badge(ok ? 'pass' : 'fail', ok ? 'PASS' : 'FAIL'); }
     var bmax = Math.max(b1, b2);
-    var ch = '<thead><tr><th>Check</th><th>Value</th><th>Limit</th><th>Result</th></tr></thead><tbody>' +
-      row('Joint angles β<sub>1</sub>, β<sub>2</sub>', f(b1, 1) + '°, ' + f(b2, 1) + '°', r.beta ? '≤ ' + r.beta + '°' : '–', pf(r.beta ? bmax <= r.beta : null)) +
-      row('Angle difference |β<sub>1</sub> − β<sub>2</sub>|', f(dB, 1) + '°', '≤ 1–1.5° high torque/speed; 3–5° low speed', dB <= 1.5 ? badge('pass', 'PASS') : dB <= 5 ? badge('info', 'LOW SPEED ONLY') : badge('fail', 'FAIL')) +
-      row('Operating torque, max |T|·K<sub>1</sub>' + (dutyOK ? ' (duty cycle)' : ' (rated)'), (Tmax / 1000).toFixed(2) + ' kN·m', r.TDW ? (rev ? 'T<sub>DW</sub> ' : 'T<sub>DSch</sub> = 1.4·T<sub>DW</sub> ') + (Tlim / 1000).toFixed(2) + ' kN·m' + (rev ? ' (reversing)' : '') : '–', pf(Tlim ? Tmax <= Tlim : null)) +
-      row('Max. peak torque T<sub>SP</sub>', Tsp === null ? '–' : (Tsp / 1000).toFixed(2) + ' kN·m', r.TCS ? 'T<sub>CS</sub> ' + r.TCS + ' kN·m' : '–', pf(r.TCS && Tsp !== null ? Tsp <= r.TCS * 1000 : null)) +
-      row(r.slip ? 'Compressed length L<sub>z</sub>' : 'Operating length L<sub>B</sub>', f(r.slip ? sh.Lz : sh.LB) + ' mm', esc(sh.limit).replace(/L_(\w+)/g, 'L<sub>$1</sub>'), pf(sh.ok)) +
-      row('Joint bearing life' + (dutyOK ? ' (duty cycle)' : ''), jl === null ? '–' : life(jl) + ' h', Lreq === null ? '–' : '≥ ' + f(Lreq) + ' h', jl === null || Lreq === null ? badge('info', dutyOK ? 'NO DATA' : 'DUTY ≠ 100 %') : pf(jl >= Lreq)) +
-      row('Speed × angle n·β' + (dutyOK ? ' (duty cycle, max)' : ' (rated)'), nb ? f(nb.v) + ' r/min·° (' + f(nb.n) + ' r/min at ' + f(nb.b, 1) + '°)' : '–',
-        Dlim ? '≤ ' + f(Dlim) + ' r/min·°; β max ' + (nb && nb.n ? f(Math.min(Dlim / nb.n, r.beta || 90), 1) + '° at this speed' : '') : 'Not on catalogue chart', pf(Dlim && nb ? nb.v <= Dlim : null)) +
-      row('Critical bending speed, max |n|' + (dutyOK ? ' (duty cycle)' : ''), f(nMax) + ' r/min', nc ? '≤ 0.7·n<sub>crit</sub> = ' + f(0.7 * nc) + ' r/min (n<sub>crit</sub> ' + f(nc) + ', ' + ncSrc + ')' : '–',
+    var ch = '<thead><tr><th>Check</th><th class="num">Value</th><th>Limit</th><th>Unit</th><th>Result</th></tr></thead><tbody>' +
+      row('Joint angles β<sub>1</sub>, β<sub>2</sub>', f(b1, 1) + ', ' + f(b2, 1), r.beta ? '≤ ' + r.beta : '–', '°', pf(r.beta ? bmax <= r.beta : null)) +
+      row('Angle difference |β<sub>1</sub> − β<sub>2</sub>|', f(dB, 1), '≤ 1–1.5 high torque/speed; 3–5 low speed', '°', dB <= 1.5 ? badge('pass', 'PASS') : dB <= 5 ? badge('info', 'LOW SPEED ONLY') : badge('fail', 'FAIL')) +
+      row('Operating torque, max |T|·K<sub>1</sub>' + (dutyOK ? ' (duty cycle)' : ' (rated)'), f3(Tmax / 1000), r.TDW ? (rev ? 'T<sub>DW</sub> ' : 'T<sub>DSch</sub> = 1.4·T<sub>DW</sub> ') + f3(Tlim / 1000) + (rev ? ' (reversing)' : '') : '–', 'kN·m', pf(Tlim ? Tmax <= Tlim : null)) +
+      row('Max. peak torque T<sub>SP</sub>', Tsp === null ? '–' : (Tsp / 1000).toFixed(2), r.TCS ? 'T<sub>CS</sub> ' + r.TCS : '–', 'kN·m', pf(r.TCS && Tsp !== null ? Tsp <= r.TCS * 1000 : null)) +
+      row(r.slip ? 'Compressed length L<sub>z</sub>' : 'Operating length L<sub>B</sub>', f(r.slip ? sh.Lz : sh.LB), esc(sh.limit).replace(/L_(\w+)/g, 'L<sub>$1</sub>'), 'mm', pf(sh.ok)) +
+      row('Joint bearing life' + (dutyOK ? ' (duty cycle)' : ''), jl === null ? '–' : life(jl), Lreq === null ? '–' : '≥ ' + f(Lreq), 'h', jl === null || Lreq === null ? badge('info', dutyOK ? 'NO DATA' : 'DUTY ≠ 100 %') : pf(jl >= Lreq)) +
+      row('Speed × angle n·β' + (dutyOK ? ' (duty cycle, max)' : ' (rated)') + (nb ? ' at ' + f(nb.n) + ' r/min, ' + f(nb.b, 1) + '°' : ''), nb ? f(nb.v) : '–',
+        Dlim ? '≤ ' + f(Dlim) + '; β max ' + (nb && nb.n ? f3(Math.min(Dlim / nb.n, r.beta || 90)) + '° at this speed' : '') : 'Not on catalogue chart', 'r/min·°', pf(Dlim && nb ? nb.v <= Dlim : null)) +
+      row('Critical bending speed, max |n|' + (dutyOK ? ' (duty cycle)' : ''), f(nMax), nc ? '≤ 0.7·n<sub>crit</sub> = ' + f3(0.7 * nc) + ' (n<sub>crit</sub> ' + f3(nc) + ', ' + ncSrc + ')' : '–', 'r/min',
         !nc ? badge('info', 'NO DATA') : nMax > 0.7 * nc ? badge('fail', 'FAIL') : Math.abs(nMax - nc / 2) <= 0.1 * nc / 2 ? badge('pass', 'PASS') + ' ' + badge('info', 'NEAR ½ n<sub>crit</sub>') : badge('pass', 'PASS')) + '</tbody>';
     $('t-checks').innerHTML = ch;
   }

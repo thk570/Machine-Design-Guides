@@ -33,69 +33,121 @@
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--mdg-bg); color: var(--mdg-text); font-family: var(--mdg-font); }
-  .mdg-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-    padding: 0.9rem 1.25rem; border-bottom: 1px solid var(--mdg-border); flex-wrap: wrap; }
+  .mdg-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+    padding: 0.9rem 1.25rem; border-bottom: 1px solid var(--mdg-border); }
   .mdg-header a.mdg-home { color: var(--mdg-text-muted); text-decoration: none; font-size: 0.9rem; }
   .mdg-header a.mdg-home:hover { color: var(--mdg-text); }
   .mdg-tag { display: inline-block; padding: 0.15rem 0.55rem; border-radius: 999px;
     font-size: 0.75rem; font-weight: 600; color: #fff; background: var(--mdg-accent); }
   .mdg-theme-toggle { border: 1px solid var(--mdg-border); border-radius: 999px; padding: 0.3rem 0.75rem;
     font-size: 0.78rem; cursor: pointer; background: var(--mdg-surface); color: var(--mdg-text-muted);
-    font-family: var(--mdg-font); }
+    font-family: var(--mdg-font); min-height: 24px; }
   .mdg-theme-toggle:hover { border-color: var(--mdg-accent); color: var(--mdg-text); }
-  main { max-width: 1100px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
+  /* 1100 px (not the 900 px default): wide reference tables */
+  main { max-width: 1100px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }  /* wider main: dense data tables (intended difference) */
   .mdg-card { background: var(--mdg-surface); border: 1px solid var(--mdg-border);
     border-radius: var(--mdg-radius); padding: 1rem 1.25rem; margin-bottom: 1rem; }
   .mdg-card h2 { margin: 0 0 0.75rem; font-size: 1.05rem; }
   .mdg-footer { margin-top: 2rem; padding-top: 0.75rem; border-top: 1px solid var(--mdg-border);
     font-size: 0.8rem; color: var(--mdg-text-muted); line-height: 1.5; }
   table.mdg-table { border-collapse: collapse; width: 100%; }
-  table.mdg-table th, table.mdg-table td { border: 1px solid var(--mdg-border);
-    padding: 0.4rem 0.6rem; text-align: left; font-size: 0.85rem; }
+  table.mdg-table th, table.mdg-table td {
+    border: 1px solid var(--mdg-border);
+    padding: 0.4rem 0.6rem;
+    text-align: left;
+    font-size: 0.9rem;
+  }
   table.mdg-table th { background: var(--mdg-bg); font-weight: 600; }
   .mdg-scroll { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }  /* wide tables side-scroll on narrow screens (REQ-0019) */
-  table.mdg-table td.num, table.mdg-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
   table.mdg-table tr.current td { font-weight: 600; background: var(--mdg-accent-soft); }
   td.sym { font-style: italic; color: var(--mdg-text-muted); width: 3.2rem; }
-  .note { font-size: 0.8rem; color: var(--mdg-text-muted); margin: 0.6rem 0 0; }
   .lbl { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.35rem; }
-  select { font-family: var(--mdg-font); font-size: 0.9rem; padding: 0.4rem 0.55rem; border: 1px solid var(--input-border);
-    border-radius: 6px; background: var(--input-bg); color: var(--mdg-text); }
+  /* Result tiles — shared component (assets/css/style.css). Grey tile, accent border + 4 px accent stripe; no emphasis modifier. */
+  .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.6rem; margin-top: 0.75rem; }
+  .result { background: var(--mdg-bg); border: 1px solid var(--mdg-accent); border-left: 4px solid var(--mdg-accent); border-radius: 6px; padding: 0.55rem 0.7rem; }
+  .result .k { font-size: 0.72rem; color: var(--mdg-text-muted); }  /* no uppercase: labels carry case-sensitive symbols and units */
+  .result .v { font-family: var(--mdg-font-mono, ui-monospace, Consolas, monospace); font-size: 1.05rem; font-weight: 400; color: var(--mdg-text); margin-top: 0.15rem; }
+
+  /* Shared controls and tiles — see structure-and-conventions.md ("Buttons and controls", "Result tiles",
+     "Tickboxes and collapsible bands", "Numeric table columns"). One definition each; pages use no other style. */
+  :root { --mdg-grey: #e9e9e4; --mdg-grey-active: #5b5b5b; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --mdg-grey: #2e2e32; --mdg-grey-active: #6b6b70; } }
+  :root[data-theme="dark"] { --mdg-grey: #2e2e32; --mdg-grey-active: #6b6b70; }
+  .note { font-size: 0.8rem; color: var(--mdg-text-muted); margin: 0.5rem 0 0; }
+  table.mdg-table .num, .num { text-align: right; font-family: var(--mdg-font); font-variant-numeric: tabular-nums; }
+  .unit-sm { font-size: 0.7rem; color: var(--mdg-text-muted); font-family: var(--mdg-font); margin-left: 0.25rem; }
+  .check { min-height: 24px; display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; font-weight: 400; color: var(--mdg-text); cursor: pointer; }
+  .check input { width: 13px; height: 13px; margin: 0; flex: none; }
+  /* Status boxes — one look each (red warning, amber caution, blue ok-note); translucent fill works in light and dark. */
+  .warn, .caution, .ok-note { border-radius: 6px; padding: 0.55rem 0.8rem; font-size: 0.85rem; margin-top: 0.6rem; }
+  .warn { background: rgba(181,72,77,0.12); border: 1px solid #b5484d; }
+  .ok-note { background: rgba(46,109,165,0.10); border: 1px solid #2e6da5; }
+  .tab { border: 0; border-radius: 0; padding: 6.4px 11.2px; font-size: 13.44px; font-family: var(--mdg-font);
+    background: var(--mdg-grey); color: var(--mdg-text); cursor: pointer; min-height: 24px; }
+  .tab.active { background: var(--mdg-grey-active); color: #fff; }
+  .btn { border: 1px solid var(--mdg-border); border-radius: 6px; padding: 6px 11.2px; font-size: 13.12px; font-family: var(--mdg-font);
+    background: var(--mdg-surface); color: var(--mdg-text-muted); cursor: pointer; min-height: 24px; }
+  .btn:hover { color: var(--mdg-text); border-color: var(--mdg-accent); }
+  select { font-size: 14.4px; padding: 6.4px 8.8px; border-radius: 6px; border: 1px solid var(--mdg-border); font-family: var(--mdg-font); }
+  :is(button, select, input, summary, a.btn, .check):focus-visible { outline: 2px solid var(--mdg-accent); outline-offset: 2px; }
+  :is(button, select, input):disabled { opacity: 0.5; cursor: not-allowed; }
+
+
+  /* Collapsible reference tables — see structure-and-conventions.md ("Collapsible reference
+     tables"). Native <details>/<summary>, default closed, for cluttered lookup/reference tables that
+     aren't the primary result. Standard icon: a single right-pointing triangle before the summary
+     text, rotating 90° open. Only the triangle animates (0.18s ease) — the content itself shows/hides
+     instantly via the native <details> toggle, so this needs no JS. */
+  .mdg-collapsible {
+    border: 1px solid var(--mdg-border);
+    border-radius: var(--mdg-radius);
+    background: var(--mdg-surface);
+    margin: 1rem 0;
+  }
+  .mdg-collapsible > summary {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.65rem 0.9rem;
+    font-size: 0.92rem;
+    font-weight: 600;
+    user-select: none;
+  }
+  .mdg-collapsible > summary::-webkit-details-marker { display: none; }
+  .mdg-collapsible > summary::before {
+    content: '';
+    flex: none;
+    width: 0;
+    height: 0;
+    border-top: 5px solid transparent;
+    border-bottom: 5px solid transparent;
+    border-left: 6px solid var(--mdg-text-muted);
+    transition: transform 0.18s ease;
+  }
+  .mdg-collapsible[open] > summary::before { transform: rotate(90deg); }
+  .mdg-collapsible > summary .hint { font-weight: 400; font-size: 0.78rem; color: var(--mdg-text-muted); }
+  .mdg-collapsible-body { padding: 0 0.9rem 0.9rem; }
   .flag { color: var(--mdg-text-muted); font-size: 0.75rem; margin-left: 0.3rem; }
   .calc { font-style: italic; }
 
   /* selector */
   .heads { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 0.5rem; }
-  .head-chip { border: 1px solid var(--mdg-border); border-radius: 8px; padding: 0.5rem 0.4rem 0.45rem;
-    text-align: center; background: var(--mdg-bg); font-size: 0.8rem; line-height: 1.25; cursor: pointer;
-    color: var(--mdg-text); font-family: var(--mdg-font); }
-  .head-chip:hover { border-color: var(--mdg-accent); }
-  .head-chip svg { display: block; margin: 0 auto 0.3rem; height: 34px; width: 60px; }
-  .head-chip small { display: block; color: var(--mdg-text-muted); font-size: 0.7rem; }
-  .head-chip.on { border-color: var(--mdg-accent); background: var(--mdg-accent-soft); box-shadow: inset 0 0 0 1px var(--mdg-accent); }
+  /* head-type selector: the shared .tab with the icon stacked above the label (layout only) */
+  .tab.head-tab { display: flex; flex-direction: column; align-items: center; text-align: center; line-height: 1.25; padding: 0.5rem 0.4rem 0.45rem; }
+  .head-tab svg { display: block; margin: 0 auto 0.3rem; height: 34px; width: 60px; }
+  .head-tab small { display: block; font-size: 0.7rem; opacity: 0.75; }
   .row { display: flex; gap: 1.25rem; flex-wrap: wrap; align-items: flex-end; margin-top: 0.9rem; }
-  .seg { display: inline-flex; border: 1px solid var(--mdg-border); border-radius: 6px; overflow: hidden; flex-wrap: wrap; }
-  .seg button { padding: 0.4rem 0.75rem; font-size: 0.85rem; border: 0; border-right: 1px solid var(--mdg-border);
-    background: var(--mdg-bg); color: var(--mdg-text); cursor: pointer; font-family: var(--mdg-font); }
-  .seg button:last-child { border-right: 0; }
-  .seg button.on { background: var(--mdg-accent); color: #fff; }
-  .seg button:disabled { color: var(--mdg-text-muted); opacity: 0.45; cursor: not-allowed; text-decoration: line-through; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  .tab:disabled { text-decoration: line-through; }
 
   /* summary strip */
   .designation { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
     border-left: 4px solid var(--mdg-accent); }
   .designation .big { font-size: 1.3rem; font-weight: 700; }
   .designation .sub { font-size: 0.85rem; color: var(--mdg-text-muted); margin-top: 0.2rem; }
-  .designation .result-grid { flex: 1 1 420px; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); margin-top: 0; }
-  /* Result tiles — shared component (assets/css/style.css) */
-  .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.6rem; margin-top: 0.75rem; }
-  .result { background: var(--mdg-bg); border: 1px solid var(--mdg-border); border-radius: 6px; padding: 0.55rem 0.7rem; }
-  .result .k { font-size: 0.72rem; color: var(--mdg-text-muted); }  /* no uppercase: labels carry case-sensitive symbols and units */
-  .result .v { font-family: var(--mdg-font-mono, ui-monospace, Consolas, monospace); font-size: 1.05rem; margin-top: 0.15rem; }
-  .warn { background: rgba(181,72,77,0.10); border: 1px solid var(--poor); border-radius: 6px;
-    padding: 0.5rem 0.75rem; font-size: 0.83rem; margin-top: 0.6rem; }
-  .info { background: var(--mdg-accent-soft); border: 1px solid var(--mdg-border); border-radius: 6px;
-    padding: 0.5rem 0.75rem; font-size: 0.83rem; margin-top: 0.6rem; }
+  .designation .result-grid { flex: 1 1 420px; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); margin-top: 0; }  /* narrower tiles beside the designation */
   #flags:empty { display: none; }
 
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
@@ -118,23 +170,8 @@
   .tool .k { font-size: 0.72rem; color: var(--mdg-text-muted); text-transform: uppercase; letter-spacing: 0.02em; }
   .tool b { font-size: 1.05rem; }
   .tool .sub { color: var(--mdg-text-muted); }
-  .btn-link { display: inline-block; margin-top: 0.75rem; font-size: 0.82rem; color: var(--mdg-accent); text-decoration: none;
-    border: 1px solid var(--mdg-accent); border-radius: 6px; padding: 0.35rem 0.7rem; }
-  .btn-link:hover { background: var(--mdg-accent-soft); }
-  .btn-link.disabled { color: var(--mdg-text-muted); border-color: var(--mdg-border); pointer-events: none; }
-
-  /* collapsible reference tables — standard component, see conventions doc */
-  .mdg-collapsible { border: 1px solid var(--mdg-border); border-radius: var(--mdg-radius);
-    background: var(--mdg-surface); margin: 0.75rem 0 0; }
-  .mdg-collapsible > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 0.5rem;
-    padding: 0.65rem 0.9rem; font-size: 0.92rem; font-weight: 600; user-select: none; }
-  .mdg-collapsible > summary::-webkit-details-marker { display: none; }
-  .mdg-collapsible > summary::before { content: ''; flex: none; width: 0; height: 0;
-    border-top: 5px solid transparent; border-bottom: 5px solid transparent;
-    border-left: 6px solid var(--mdg-text-muted); transition: transform 0.18s ease; }
-  .mdg-collapsible[open] > summary::before { transform: rotate(90deg); }
-  .mdg-collapsible > summary .hint { font-weight: 400; font-size: 0.78rem; color: var(--mdg-text-muted); }
-  .mdg-collapsible-body { padding: 0 0.9rem 0.9rem; overflow-x: auto; }
+  a.btn { display: inline-block; margin-top: 0.75rem; text-decoration: none; }  /* anchor styled as the shared .btn */
+  a.btn.disabled { opacity: 0.5; pointer-events: none; }
 
   sup a, .ref-list a { color: var(--mdg-accent); text-decoration: none; }
   sup a:hover, .ref-list a:hover { text-decoration: underline; }
@@ -145,6 +182,8 @@
   /* Save PDF / compact PDF / window.mdg: assets/js/mdg-pdf.js (adds the shared print CSS). Only page-specific
      PDF-mode rules stay here; the print header is hidden inline so it never flashes before the script loads. */
   .mdg-print-header { display: none; }
+  /* Libraries grey input tint (after the shared select rule) */
+  select { border: 1px solid var(--input-border); background: var(--input-bg); color: var(--mdg-text); }
 </style>
 </head>
 <body>
@@ -152,7 +191,7 @@
 <div class="mdg-header">
   <div>
     <a class="mdg-home" href="../../index.html">&larr; Machine Design Guides</a>
-    <div style="margin-top:0.25rem; display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+    <div style="margin-top:0.25rem; display:flex; align-items:center; gap:0.5rem;">
       <strong>Fastener Library</strong>
       <span class="mdg-tag">Libraries</span>
     </div>
@@ -182,12 +221,12 @@
   <div class="mdg-card mdg-no-print">
     <h2>1. Fastener Selection</h2>
     <span class="lbl">Head type</span>
-    <div class="heads" id="head-chips"></div>
+    <div class="heads" id="head-chips" role="group" aria-label="Head type"></div>
     <div class="row">
-      <div><span class="lbl">Drive</span><div class="seg" id="drive-seg"></div></div>
+      <div><span class="lbl">Drive</span><div class="tabs" id="drive-seg" role="group" aria-label="Drive"></div></div>
       <div><label class="lbl" for="size-sel">Thread size</label><select id="size-sel"></select></div>
       <div><label class="lbl" for="pitch-sel">Pitch</label><select id="pitch-sel"></select></div>
-      <div><span class="lbl">Property class</span><div class="seg" id="class-seg"></div></div>
+      <div><span class="lbl">Property class</span><div class="tabs" id="class-seg" role="group" aria-label="Property class"></div></div>
     </div>
     <p class="note" id="scope-note"></p>
   </div>
@@ -217,7 +256,7 @@
     <div class="mdg-card">
       <h2>4. Head &amp; Drive Dimensions</h2>
       <div class="tool" id="tool"></div>
-      <div class="mdg-scroll"><table class="mdg-table"><thead><tr><th></th><th>Dimension</th><th class="num">Value (mm)</th></tr></thead>
+      <div class="mdg-scroll"><table class="mdg-table"><thead><tr><th>Symbol</th><th>Dimension</th><th class="num">Value</th><th>Unit</th></tr></thead>
         <tbody id="dim-body"></tbody></table></div>
       <p class="note" id="dim-note"></p>
     </div>
@@ -227,7 +266,7 @@
     <!-- ============ 5. THREAD & HOLES ============ -->
     <div class="mdg-card">
       <h2>5. Thread &amp; Mating Holes</h2>
-      <div class="mdg-scroll"><table class="mdg-table"><tbody id="thread-body"></tbody></table></div>
+      <div class="mdg-scroll"><table class="mdg-table"><thead><tr><th>Property</th><th class="num">Value</th><th>Unit</th></tr></thead><tbody id="thread-body"></tbody></table></div>
       <p class="note" id="thread-note"></p>
     </div>
 
@@ -235,11 +274,11 @@
     <div class="mdg-card">
       <h2 id="class-title">6. Property Class</h2>
       <div class="mdg-scroll"><table class="mdg-table">
-        <thead><tr><th>Property</th><th class="num">Stress</th><th class="num">Load at A<sub>s</sub></th></tr></thead>
+        <thead><tr><th>Property</th><th class="num">Stress (MPa)</th><th class="num">Load at A<sub>s</sub> (kN)</th></tr></thead>
         <tbody id="class-body"></tbody>
       </table></div>
       <p class="note" id="class-note"></p>
-      <a class="btn-link mdg-no-print" id="torque-link" href="screw-torque.html">Open Screw Torques</a>
+      <a class="btn mdg-no-print" id="torque-link" href="screw-torque.html">Open Screw Torques</a>
       <p class="note mdg-no-print" id="torque-link-note" style="display:none;"></p>
     </div>
   </div>
@@ -248,25 +287,25 @@
   <div class="mdg-card">
     <h2>7. Reference Tables</h2>
     <details class="mdg-collapsible">
-      <summary><span id="all-sizes-title">All sizes</span> <span class="hint">every size of the selected head and drive; your size highlighted</span></summary>
-      <div class="mdg-collapsible-body"><table class="mdg-table" id="all-sizes"></table></div>
+      <summary><span id="all-sizes-title">All Sizes</span> <span class="hint">every size of the selected head and drive; your size highlighted</span></summary>
+      <div class="mdg-collapsible-body"><div class="mdg-scroll"><table class="mdg-table" id="all-sizes"></table></div></div>
     </details>
     <details class="mdg-collapsible">
-      <summary>Thread data <span class="hint">M3–M30, coarse and fine pitches — d<sub>2</sub>, d<sub>3</sub>, A<sub>s</sub>, tap drill</span></summary>
-      <div class="mdg-collapsible-body"><table class="mdg-table" id="thread-table"></table>
+      <summary>Thread Data <span class="hint">M3–M30, coarse and fine pitches — d<sub>2</sub>, d<sub>3</sub>, A<sub>s</sub>, tap drill</span></summary>
+      <div class="mdg-collapsible-body"><div class="mdg-scroll"><table class="mdg-table" id="thread-table"></table></div>
         <p class="note">Values in italics are calculated as d&nbsp;&minus;&nbsp;P because no published tap-drill table covering that pitch was found.</p></div>
     </details>
     <details class="mdg-collapsible">
-      <summary>Mating holes <span class="hint">ISO 273 clearance, DIN 974-1 counterbores, countersinks</span></summary>
-      <div class="mdg-collapsible-body"><table class="mdg-table" id="holes-table"></table></div>
+      <summary>Mating Holes <span class="hint">ISO 273 clearance, DIN 974-1 counterbores, countersinks</span></summary>
+      <div class="mdg-collapsible-body"><div class="mdg-scroll"><table class="mdg-table" id="holes-table"></table></div></div>
     </details>
     <details class="mdg-collapsible">
-      <summary>Property classes <span class="hint">8.8 / 10.9 / 12.9 / A2-70 / A4-80 — minimum strengths, elongation, hardness</span></summary>
-      <div class="mdg-collapsible-body"><table class="mdg-table" id="class-table"></table></div>
+      <summary>Property Classes <span class="hint">8.8 / 10.9 / 12.9 / A2-70 / A4-80 — minimum strengths, elongation, hardness</span></summary>
+      <div class="mdg-collapsible-body"><div class="mdg-scroll"><table class="mdg-table" id="class-table"></table></div></div>
     </details>
     <details class="mdg-collapsible">
-      <summary>Torx drive reference <span class="hint">ISO 10664 T-sizes — point-to-point A and across-lobes B</span></summary>
-      <div class="mdg-collapsible-body"><table class="mdg-table" id="torx-table"></table></div>
+      <summary>Torx Drive Reference <span class="hint">ISO 10664 T-sizes — point-to-point A and across-lobes B</span></summary>
+      <div class="mdg-collapsible-body"><div class="mdg-scroll"><table class="mdg-table" id="torx-table"></table></div></div>
     </details>
   </div>
 
@@ -301,7 +340,7 @@
     <p><strong>References</strong></p>
     <ol class="ref-list" id="ref-list"></ol>
 
-    <p>Last updated: 2026-12-10 &middot; Rev 13</p>
+    <p>Last updated: 2026-12-17 &middot; Rev 14</p>
   </div>
 
 </main>
@@ -313,7 +352,7 @@
   if (!F) { document.querySelector('main').insertAdjacentHTML('afterbegin',
     '<div class="warn">data/fasteners.js could not be loaded — this page needs the shared fastener library.</div>'); return; }
 
-  // ---------- citations: fixed, layout-ordered numbering ----------
+  // ---------- citations: stable numbering (REF_ORDER); assets/js/mdg-pdf.js renumbers by first visible appearance ----------
   var REF_ORDER = ['iso262','bbest','modulus','iso898abs','iso3506abs',
     'iso4762_2004','iso4762_1997','fuller912','boltport912','iso14579','inoxmare14579',
     'iso7380','fuller7380','accu7380tx','westfield7380_2','iso10642','fuller10642','iso14581','fasteners_eu14581',
@@ -356,12 +395,19 @@
   function classRow(c, d) { for (var i = 0; i < c.bySize.length; i++) if (d <= c.bySize[i].maxD) return c.bySize[i]; return null; }
   function sizesOf(variant) { return SIZE_ORDER.filter(function (s) { return variant.sizes[s]; }); }
   function kN(stress, area) { return stress === null || stress === undefined ? null : stress * area / 1000; }
-  function fmtLoad(v) { return v === null ? '–' : fx(v, v < 100 ? 1 : 0) + ' kN'; }
+  function fmtLoad(v) { return v === null ? '–' : fx(v, v < 100 ? 1 : 0); }   // kN: the unit goes in the header or the tile's unit-sm
+  // Elongation: split any unit (% or × d) from the value so it can sit in a header or label.
+  function elong(r, c) {
+    var a = String(r.A), m = /^\s*(.*?)\s*(%|×\s*d|d)\s*$/.exec(a);
+    if (m && m[1] !== '') return { v: m[1], u: m[2] === '%' ? '%' : '× d' };
+    if (/^[\d.,\s–-]+$/.test(a)) return { v: a.trim(), u: c.group === 'stainless' ? '× d' : '%' };
+    return { v: a, u: '' };
+  }
 
   var DRIVES = [
-    { id: 'hex', label: 'Hex socket' },
+    { id: 'hex', label: 'Hex Socket' },
     { id: 'torx', label: 'Torx' },
-    { id: 'ext', label: 'External hex' }
+    { id: 'ext', label: 'External Hex' }
   ].sort(function (a, b) { return NAT(a.label, b.label); });
   var CLASS_IDS = F.classes.map(function (c) { return c.id; }).sort(NAT);
 
@@ -382,14 +428,14 @@
     var sortedHeads = F.heads.slice().sort(function (a, b) { return a.title.localeCompare(b.title); });  // alphabetical
     $('head-chips').innerHTML = sortedHeads.map(function (h) {
       var stds = Object.keys(h.variants).map(function (k) { return h.variants[k].std; }).join(' / ');
-      return '<button type="button" class="head-chip' + (h.id === state.head ? ' on' : '') + '" data-head="' + h.id + '">' +
+      return '<button type="button" class="tab head-tab' + (h.id === state.head ? ' active' : '') + '" data-head="' + h.id + '">' +
         '<svg viewBox="0 0 60 34" aria-hidden="true">' + ICONS[h.id] + '</svg>' + h.title + '<small>' + stds + '</small></button>';
     }).join('');
     var h = head(state.head);
     $('drive-seg').innerHTML = DRIVES.map(function (d) {
       var ok = !!h.variants[d.id];
       return '<button type="button" data-drive="' + d.id + '"' + (ok ? '' : ' disabled') +
-        (d.id === state.drive ? ' class="on"' : '') + '>' + d.label + '</button>';
+        ' class="tab' + (d.id === state.drive ? ' active' : '') + '">' + d.label + '</button>';
     }).join('');
     var v = h.variants[state.drive];
     $('size-sel').innerHTML = sizesOf(v).map(function (s) {
@@ -405,7 +451,7 @@
       return '<option value="' + o.p + '"' + (o.p === state.pitch ? ' selected' : '') + '>' + o.l + '</option>';
     }).join('');
     $('class-seg').innerHTML = CLASS_IDS.map(function (c) {
-      return '<button type="button" data-cls="' + c + '"' + (c === state.cls ? ' class="on"' : '') + '>' + c + '</button>';
+      return '<button type="button" data-cls="' + c + '" class="tab' + (c === state.cls ? ' active' : '') + '">' + c + '</button>';
     }).join('');
     var sizes = sizesOf(v);
     $('scope-note').innerHTML = v.std + ' covers ' + sizes[0] + '–' + sizes[sizes.length - 1] +
@@ -551,7 +597,7 @@
     var v = head(state.head).variants[state.drive], e = {}, src = v.sizes[state.size];
     for (var k in src) e[k] = src[k];
     if (e.T) { var tx = F.torx.values[e.T]; e.A = tx[0]; e.B = tx[1]; }
-    if (state.head === 'countersunk') e.angle = '90°';
+    if (state.head === 'countersunk') e.angle = 90;
     return e;
   }
   function toolText(e) {
@@ -570,9 +616,10 @@
       if (r[0] === 'dk_act' && state.drive === 'torx') label = 'Head diameter, actual (max)';
       if (r[0] === 'dk_act' && state.drive === 'hex') label = 'Head diameter, actual (min)';
       var val = typeof e[r[0]] === 'number' ? trim(e[r[0]]) : e[r[0]];
-      if (r[0] === 'T' || r[0] === 'angle') val = e[r[0]];
+      if (r[0] === 'T') val = e[r[0]];
       if (r[0] === 'dk' && e.din912) label = 'Head diameter, knurled (max)';
-      return '<tr><td class="sym">' + r[1] + '</td><td>' + label + '</td><td class="num">' + val + '</td></tr>';
+      var unit = r[0] === 'T' ? '' : r[0] === 'angle' ? '°' : 'mm';
+      return '<tr><td class="sym">' + r[1] + '</td><td>' + label + '</td><td class="num">' + val + '</td><td>' + unit + '</td></tr>';
     }).join('');
     var refs = v.refs.slice(); if (e.din912) refs = v.din912Refs; if (e.T) refs = refs.concat(['iso10664', 'willrich10664']);
     var note = v.std + ' — ' + v.name + cite(refs) + '.';
@@ -588,35 +635,35 @@
   function holesFor(size) {
     var h = head(state.head), v = h.variants[state.drive], out = [];
     var cl = F.clearance.values[size];
-    out.push(['Clearance hole — fine / medium / coarse', cl ? cl.map(trim).join(' / ') + ' mm' : '–', ['mechcodex273', 'ekinsun273']]);
+    out.push(['Clearance hole — fine / medium / coarse', cl ? cl.map(trim).join(' / ') : '–', ['mechcodex273', 'ekinsun273'], 'mm']);
     if (h.counterbore === 't_iso4762') {
       var d1 = F.counterbore.d1[size], t = F.counterbore.t_iso4762[size];
       var fl = F.counterbore.t_flag.indexOf(size) >= 0 ? ' <span class="flag">(check depth)</span>' : '';
-      out.push(['Counterbore Ø × depth (DIN 974-1)', d1 ? trim(d1) + ' × ' + trim(t) + ' mm' + fl : '–', ['schraube974', 'neuephysik']]);
+      out.push(['Counterbore Ø × depth (DIN 974-1)', d1 ? trim(d1) + ' × ' + trim(t) + fl : '–', ['schraube974', 'neuephysik'], 'mm']);
     } else if (h.counterbore === 'd1_only') {
       var d1b = F.counterbore.d1[size];
-      out.push(['Counterbore Ø (DIN 974-1)', d1b ? trim(d1b) + ' mm' : '–', ['schraube974', 'neuephysik']]);
+      out.push(['Counterbore Ø (DIN 974-1)', d1b ? trim(d1b) : '–', ['schraube974', 'neuephysik'], 'mm']);
     }
     if (v.countersink === 'iso10642') {
       var cs = F.countersink.iso10642.values[size];
-      out.push(['Countersink Ø at 90° (DIN 74)', cs ? trim(cs) + ' mm' : 'not tabulated', ['neuephysik', 'engbible_csk']]);
+      out.push(['Countersink Ø at 90° (DIN 74)', cs ? trim(cs) : 'not tabulated', ['neuephysik', 'engbible_csk'], cs ? 'mm' : '']);
     } else if (v.countersink === 'iso14581') {
       var c2 = F.countersink.iso14581.values[size];
-      out.push(['Countersink D<sub>c</sub> min–max (ISO 15065)', c2 ? trim(c2[0]) + '–' + trim(c2[1]) + ' mm' : '–', ['iso15065']]);
+      out.push(['Countersink D<sub>c</sub> min–max (ISO 15065)', c2 ? trim(c2[0]) + '–' + trim(c2[1]) : '–', ['iso15065'], c2 ? 'mm' : '']);
     }
     return out;
   }
   function renderThread() {
     var t = thread(state.size), P = state.pitch, d = t.d, td = tapDrill(d, P);
     var rows = [
-      ['Pitch, P', trim(P) + ' mm' + (P === t.coarse ? ' (coarse)' : ' (fine)'), null],
-      ['Pitch diameter, d<sub>2</sub>', fx(d2(d, P), 3) + ' mm', ['mechcalc']],
-      ['Minor diameter, d<sub>3</sub>', fx(d3(d, P), 3) + ' mm', ['mechcalc']],
-      ['Tensile stress area, A<sub>s</sub>', fx(As(d, P), 1) + ' mm²', ['machinemfg', 'mechcalc']],
-      ['Tapping drill', (td.calc ? '<span class="calc">Ø ' + trim(td.v) + ' mm (d − P)</span>' : 'Ø ' + trim(td.v) + ' mm'), ['amesweb_tap', 'fractory_tap']]
+      ['Pitch, P', trim(P) + (P === t.coarse ? ' (coarse)' : ' (fine)'), null, 'mm'],
+      ['Pitch diameter, d<sub>2</sub>', fx(d2(d, P), 3), ['mechcalc'], 'mm'],
+      ['Minor diameter, d<sub>3</sub>', fx(d3(d, P), 3), ['mechcalc'], 'mm'],
+      ['Tensile stress area, A<sub>s</sub>', fx(As(d, P), 1), ['machinemfg', 'mechcalc'], 'mm²'],
+      ['Tapping drill, Ø', (td.calc ? '<span class="calc">' + trim(td.v) + ' (d − P)</span>' : trim(td.v)), ['amesweb_tap', 'fractory_tap'], 'mm']
     ].concat(holesFor(state.size));
     $('thread-body').innerHTML = rows.map(function (r) {
-      return '<tr><td>' + r[0] + (r[2] ? cite(r[2]) : '') + '</td><td class="num">' + r[1] + '</td></tr>';
+      return '<tr><td>' + r[0] + (r[2] ? cite(r[2]) : '') + '</td><td class="num">' + r[1] + '</td><td>' + (r[3] || '') + '</td></tr>';
     }).join('');
     var h = head(state.head), note = 'd<sub>2</sub>, d<sub>3</sub> and A<sub>s</sub> are calculated from d and P using the ISO 724 / ISO 898-1 formulas; tap drills are from published tables.';
     if (h.counterbore === 'd1_only') note += ' Sources disagree on DIN 974-1 counterbore depths for low-head screws, so only the diameter is given.';
@@ -635,10 +682,11 @@
     rows.push([c.group === 'steel' ? 'Yield, R<sub>p0.2</sub> (min)' : 'Stress at 0.2 % elongation, R<sub>p0.2</sub> (min)', r.Rp]);
     rows.push(['Tensile, R<sub>m</sub> (min)', r.Rm]);
     var html = rows.map(function (x) {
-      return '<tr><td>' + x[0] + '</td><td class="num">' + x[1] + ' MPa</td><td class="num">' + fmtLoad(kN(x[1], A)) + '</td></tr>';
+      return '<tr><td>' + x[0] + '</td><td class="num">' + x[1] + '</td><td class="num">' + fmtLoad(kN(x[1], A)) + '</td></tr>';
     }).join('');
-    html += '<tr><td>Elongation after fracture (min)</td><td class="num" colspan="2">' + r.A + '</td></tr>';
-    if (r.HRC) html += '<tr><td>Hardness</td><td class="num" colspan="2">' + r.HV + ' HV &nbsp;·&nbsp; ' + r.HRC + ' HRC</td></tr>';
+    var el = elong(r, c);
+    html += '<tr><td>Elongation after fracture (min)' + (el.u ? ' (' + el.u + ')' : '') + '</td><td class="num" colspan="2">' + el.v + '</td></tr>';
+    if (r.HRC) html += '<tr><td>Hardness (HV · HRC)</td><td class="num" colspan="2">' + r.HV + ' &nbsp;·&nbsp; ' + r.HRC + '</td></tr>';
     $('class-body').innerHTML = html;
     var note = 'Minimum values per ' + c.std + cite(c.refs) + '; the load column is stress × A<sub>s</sub> for the selected size and pitch.';
     if (c.id === '8.8') note += ' 8.8 has higher minimums above M16.';
@@ -664,32 +712,33 @@
     $('des-main').textContent = thr + ' — ' + (e.din912 ? 'DIN 912' : v.std) + ' — ' + c.id;
     $('des-sub').textContent = v.name + ' · ' + (state.pitch === t.coarse ? 'coarse' : 'fine') + ' thread, P = ' + trim(state.pitch) + ' mm';
     var tt = toolText(e);
-    var headK = state.head === 'flange' ? ['Ø ' + trim(e.dc), 'Flange dia. d<sub>c</sub> (mm)'] :
-      state.drive === 'ext' ? [trim(e.s) + ' AF', 'Across flats s (mm)'] : ['Ø ' + trim(e.dk), 'Head dia. d<sub>k</sub> (mm)'];
-    var k = [[tt.b.replace(' / socket', ''), 'Tool'], headK, [trim(e.k), 'Head height k (mm)']];
-    if (r.Sp) k.push([fmtLoad(kN(r.Sp, A)), 'Proof load']); else k.push([fmtLoad(kN(r.Rp, A)), 'Load at R<sub>p0.2</sub>']);
-    k.push([fmtLoad(kN(r.Rm, A)), 'Min. breaking load']);
-    $('kpis').innerHTML = k.map(function (x) { return '<div class="result"><div class="k">' + x[1] + '</div><div class="v">' + x[0] + '</div></div>'; }).join('');
+    var headK = state.head === 'flange' ? ['Ø ' + trim(e.dc), 'Flange dia. d<sub>c</sub>', 'mm'] :
+      state.drive === 'ext' ? [trim(e.s), 'Across flats s', 'mm AF'] : ['Ø ' + trim(e.dk), 'Head dia. d<sub>k</sub>', 'mm'];
+    var toolK = state.drive === 'hex' ? [trim(e.s), 'Tool', 'mm hex key'] : state.drive === 'torx' ? [e.T + ' Torx', 'Tool', ''] : [trim(e.s), 'Tool', 'mm spanner'];
+    var k = [toolK, headK, [trim(e.k), 'Head height k', 'mm']];
+    if (r.Sp) k.push([fmtLoad(kN(r.Sp, A)), 'Proof load', 'kN']); else k.push([fmtLoad(kN(r.Rp, A)), 'Load at R<sub>p0.2</sub>', 'kN']);
+    k.push([fmtLoad(kN(r.Rm, A)), 'Min. breaking load', 'kN']);
+    $('kpis').innerHTML = k.map(function (x) { return '<div class="result"><div class="k">' + x[1] + '</div><div class="v">' + x[0] + (x[2] && x[0] !== '–' ? '<span class="unit-sm">' + x[2] + '</span>' : '') + '</div></div>'; }).join('');
 
     var flags = [];
     if (e.din912) flags.push('<div class="warn">' + state.size + ' is not an ISO 4762 size. Dimensions shown are for the withdrawn DIN 912; check availability before specifying.</div>');
-    if (e.avoid) flags.push('<div class="info">' + state.size + ' is a size to avoid where possible in ' + v.std + ' (bracketed in the standard).</div>');
+    if (e.avoid) flags.push('<div class="ok-note">' + state.size + ' is a size to avoid where possible in ' + v.std + ' (bracketed in the standard).</div>');
     if (state.pitch !== t.coarse && t.d < 8) flags.push('<div class="warn">ISO 898-1 and ISO 3506-1 only cover fine threads from M8 × 1' +
       cite(['iso898abs', 'iso3506abs']) + '. Treat property-class values for ' + thr + ' as indicative.</div>');
-    if (v.distributor) flags.push('<div class="info">Torx button head dimensions are from distributor catalogues, not the ISO standard.</div>');
+    if (v.distributor) flags.push('<div class="ok-note">Torx button head dimensions are from distributor catalogues, not the ISO standard.</div>');
     $('flags').innerHTML = flags.join('');
   }
 
   // ---------- section 7 ----------
   function renderAllSizes() {
     var h = head(state.head), v = h.variants[state.drive];
-    $('all-sizes-title').textContent = 'All sizes — ' + v.std + ', ' + DRIVES.filter(function (d) { return d.id === state.drive; })[0].label.toLowerCase();
+    $('all-sizes-title').textContent = 'All Sizes — ' + v.std + ', ' + DRIVES.filter(function (d) { return d.id === state.drive; })[0].label;
     var cols;
     if (state.drive === 'ext') cols = state.head === 'flange' ? ['s', 'e', 'k', 'dc', 'c'] : ['s', 'e', 'k', 'dw'];
     else if (state.drive === 'hex') cols = state.head === 'countersunk' ? ['dk', 'dk_act', 'k', 's', 't'] : ['dk', 'k', 's', 'e', 't'];
     else cols = state.head === 'countersunk' ? ['dk', 'dk_act', 'k', 'T', 't'] : ['dk', 'k', 'T', 't'];
     var HD = { dk: 'd<sub>k</sub>', dk_act: 'd<sub>k</sub> act.', k: 'k', s: 's', e: 'e', t: 't', T: 'Torx', dw: 'd<sub>w</sub>', dc: 'd<sub>c</sub>', c: 'c' };
-    var html = '<thead><tr><th>Size</th><th class="num">P coarse</th>' + cols.map(function (c) { return '<th class="num">' + HD[c] + '</th>'; }).join('') +
+    var html = '<thead><tr><th>Size</th><th class="num">P coarse (mm)</th>' + cols.map(function (c) { return '<th class="num">' + HD[c] + (c === 'T' ? '' : ' (mm)') + '</th>'; }).join('') +
       '<th>Tool</th></tr></thead><tbody>';
     sizesOf(v).forEach(function (s) {
       var e = v.sizes[s], t = thread(s);
@@ -703,7 +752,7 @@
   }
   function renderStatic() {
     // thread table (ascending by size, then pitch)
-    var th = '<thead><tr><th>Thread</th><th class="num">P</th><th class="num">d<sub>2</sub></th><th class="num">d<sub>3</sub></th><th class="num">A<sub>s</sub> (mm²)</th><th class="num">Tap drill</th></tr></thead><tbody>';
+    var th = '<thead><tr><th>Thread</th><th class="num">P (mm)</th><th class="num">d<sub>2</sub> (mm)</th><th class="num">d<sub>3</sub> (mm)</th><th class="num">A<sub>s</sub> (mm²)</th><th class="num">Tap drill (mm)</th></tr></thead><tbody>';
     THREADS.forEach(function (t) {
       pitchesOf(t).forEach(function (P) {
         var isCoarse = P === t.coarse;
@@ -715,7 +764,7 @@
     });
     $('thread-table').innerHTML = th + '</tbody>';
     // holes
-    var hh = '<thead><tr><th>Size</th><th class="num">Clearance fine</th><th class="num">medium</th><th class="num">coarse</th><th class="num">Counterbore Ø</th><th class="num">Depth, ISO 4762</th><th class="num">Countersink Ø, ISO 10642</th></tr></thead><tbody>';
+    var hh = '<thead><tr><th>Size</th><th class="num">Clearance fine (mm)</th><th class="num">Clearance medium (mm)</th><th class="num">Clearance coarse (mm)</th><th class="num">Counterbore Ø (mm)</th><th class="num">Depth, ISO 4762 (mm)</th><th class="num">Countersink Ø, ISO 10642 (mm)</th></tr></thead><tbody>';
     SIZE_ORDER.forEach(function (s) {
       var cl = F.clearance.values[s], cs = F.countersink.iso10642.values[s];
       hh += '<tr><td>' + s + '</td>' + cl.map(function (x) { return '<td class="num">' + trim(x) + '</td>'; }).join('') +
@@ -724,12 +773,12 @@
     });
     $('holes-table').innerHTML = hh + '</tbody>';
     // classes
-    var ch = '<thead><tr><th>Class</th><th>Standard</th><th>Size range</th><th class="num">R<sub>m</sub> min</th><th class="num">R<sub>p0.2</sub> min</th><th class="num">S<sub>p</sub></th><th class="num">Elong.</th><th>Hardness</th></tr></thead><tbody>';
+    var ch = '<thead><tr><th>Class</th><th>Standard</th><th>Size range</th><th class="num">R<sub>m</sub> min (MPa)</th><th class="num">R<sub>p0.2</sub> min (MPa)</th><th class="num">S<sub>p</sub> (MPa)</th><th class="num">Elong. (% or × d)</th><th class="num">Hardness (HV, HRC)</th></tr></thead><tbody>';
     F.classes.slice().sort(function (a, b) { return NAT(a.id, b.id); }).forEach(function (c) {
       c.bySize.forEach(function (r, i) {
         var range = c.bySize.length > 1 ? (i === 0 ? '≤ M' + r.maxD : '> M' + c.bySize[i - 1].maxD) : 'all';
         ch += '<tr><td>' + c.id + '</td><td>' + c.std + '</td><td>' + range + '</td><td class="num">' + r.Rm + '</td><td class="num">' + r.Rp +
-          '</td><td class="num">' + (r.Sp || '–') + '</td><td class="num">' + r.A + '</td><td>' + (r.HRC ? r.HV + ' HV, ' + r.HRC + ' HRC' : '–') + '</td></tr>';
+          '</td><td class="num">' + (r.Sp || '–') + '</td><td class="num">' + elong(r, c).v + '</td><td class="num">' + (r.HRC ? r.HV + ', ' + r.HRC : '–') + '</td></tr>';
       });
     });
     $('class-table').innerHTML = ch + '</tbody>';

@@ -22,6 +22,7 @@
     :root:not([data-theme="light"]) {
       --mdg-bg: #17181a; --mdg-surface: #201f22; --mdg-border: #35353a;
       --mdg-text: #e9e9e6; --mdg-text-muted: #9c9c96;
+      --mdg-accent: #9cbd57;   /* intentional: lighter olive accent for dark mode (contrast) */
       --poor: #e0696d; --ok: #5fbf88;
       --poor-bg: rgba(224,105,109,0.16); --ok-bg: rgba(95,191,136,0.16);
       --input-bg: #252b1c; --input-border: #46542f; color-scheme: dark;
@@ -31,54 +32,113 @@
   :root[data-theme="dark"] {
     --mdg-bg: #17181a; --mdg-surface: #201f22; --mdg-border: #35353a;
     --mdg-text: #e9e9e6; --mdg-text-muted: #9c9c96;
+    --mdg-accent: #9cbd57;   /* intentional: lighter olive accent for dark mode (contrast) */
     --poor: #e0696d; --ok: #5fbf88;
     --poor-bg: rgba(224,105,109,0.16); --ok-bg: rgba(95,191,136,0.16);
     --input-bg: #252b1c; --input-border: #46542f; color-scheme: dark;
     --hub-c: #eaa24f; --shaft-c: #6aa6e0;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--mdg-bg); color: var(--mdg-text); font-family: var(--mdg-font); font-size: 14px;
-    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-  .mdg-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-    padding: 0.9rem 0; border-bottom: 1px solid var(--mdg-border); flex-wrap: wrap; max-width: 960px; margin: 0 auto; }
+  body { margin: 0; background: var(--mdg-bg); color: var(--mdg-text); font-family: var(--mdg-font); }
+  .mdg-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+    padding: 0.9rem 1.25rem; border-bottom: 1px solid var(--mdg-border); }  /* intentional: header aligned to the 960 px main column */
   .mdg-home { color: var(--mdg-text-muted); text-decoration: none; font-size: 0.9rem; }
-  .mdg-tag { display: inline-block; padding: 0.15rem 0.55rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; color: #fff; background: var(--mdg-accent); }
+  .mdg-tag { display: inline-block; padding: 0.15rem 0.55rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; color: #fff; background: #5f7f1f; }  /* fixed dark olive keeps white text legible against the lighter dark-mode accent */
   .mdg-theme-toggle { border: 1px solid var(--mdg-border); border-radius: 999px; padding: 0.3rem 0.75rem; font-size: 0.78rem; cursor: pointer;
-    background: var(--mdg-surface); color: var(--mdg-text-muted); font-family: var(--mdg-font); }
+    background: var(--mdg-surface); color: var(--mdg-text-muted); font-family: var(--mdg-font); min-height: 24px; }
   .mdg-theme-toggle:hover { border-color: var(--mdg-accent); color: var(--mdg-text); }
-  main { max-width: 960px; margin: 0 auto; padding-block: 1.5rem 3rem; }
+  main { max-width: 960px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }  /* intentional: 960 px (wide spline tables) vs 900 px template default */
   h2 { font-size: 1.05rem; margin: 0 0 0.75rem; }
   h3 { font-size: 0.9rem; margin: 0 0 0.5rem; }
-  .mdg-card { background: var(--mdg-surface); border: 1px solid var(--mdg-border); border-radius: var(--mdg-radius); padding: 1rem 1.25rem; margin-bottom: 1.1rem; }
-  .mdg-footer { margin-top: 2rem; padding-top: 0.75rem; font-size: 0.8rem; color: var(--mdg-text-muted); line-height: 1.5; }
+  .mdg-card { background: var(--mdg-surface); border: 1px solid var(--mdg-border); border-radius: var(--mdg-radius); padding: 1rem 1.25rem; margin-bottom: 1rem; }
+  .mdg-footer { margin-top: 2rem; padding-top: 0.75rem; border-top: 1px solid var(--mdg-border);
+    font-size: 0.8rem; line-height: 1.5; color: var(--mdg-text-muted); }
+  table.mdg-table { border-collapse: collapse; width: 100%; }
+  table.mdg-table th, table.mdg-table td {
+    border: 1px solid var(--mdg-border);
+    padding: 0.4rem 0.6rem;
+    text-align: left;
+    font-size: 0.9rem;
+  }
+  table.mdg-table th { background: var(--mdg-bg); font-weight: 600; }
+  .mdg-scroll { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }  /* wide tables side-scroll on narrow screens (REQ-0019) */
+  /* Result tiles — shared component (assets/css/style.css). Grey tile, accent border + 4 px accent stripe; no emphasis modifier. */
+  .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.6rem; margin-top: 0.75rem; }
+  .result { background: var(--mdg-bg); border: 1px solid var(--mdg-accent); border-left: 4px solid var(--mdg-accent); border-radius: 6px; padding: 0.55rem 0.7rem; }
+  .result .k { font-size: 0.72rem; color: var(--mdg-text-muted); }  /* no uppercase: labels carry case-sensitive symbols and units */
+  .result .v { font-family: var(--mdg-font-mono, ui-monospace, Consolas, monospace); font-size: 1.05rem; font-weight: 400; color: var(--mdg-text); margin-top: 0.15rem; }
+  /* Shared controls and tiles — see structure-and-conventions.md ("Buttons and controls", "Result tiles",
+     "Tickboxes and collapsible bands", "Numeric table columns"). One definition each; pages use no other style. */
   .note { font-size: 0.8rem; color: var(--mdg-text-muted); margin: 0.5rem 0 0; }
+  .lib-note { font-size: 0.8rem; color: var(--mdg-text-muted); margin: 0.5rem 0 0.75rem; }
+  table.mdg-table .num, .num { text-align: right; font-family: var(--mdg-font); font-variant-numeric: tabular-nums; }
+  .unit-sm { font-size: 0.7rem; color: var(--mdg-text-muted); font-family: var(--mdg-font); margin-left: 0.25rem; }
+  .badge { display: inline-block; padding: 0.2rem 0.65rem; border-radius: 999px; font-size: 0.82rem; font-weight: 600; color: #fff; background: var(--mdg-accent); }
+  .check { min-height: 24px; display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; font-weight: 400; color: var(--mdg-text); cursor: pointer; }
+  .check input { width: 13px; height: 13px; margin: 0; flex: none; }
+  /* Status boxes — one look each (red warning, amber caution, blue ok-note); translucent fill works in light and dark. */
+  .warn { border-radius: 6px; padding: 0.55rem 0.8rem; font-size: 0.85rem; margin-top: 0.6rem; }
+  .warn { background: rgba(181,72,77,0.12); border: 1px solid #b5484d; }
+  .btn { border: 1px solid var(--mdg-border); border-radius: 6px; padding: 6px 11.2px; font-size: 13.12px; font-family: var(--mdg-font);
+    background: var(--mdg-surface); color: var(--mdg-text-muted); cursor: pointer; min-height: 24px; }
+  .btn:hover { color: var(--mdg-text); border-color: var(--mdg-accent); }
+  select { font-size: 14.4px; padding: 6.4px 8.8px; border-radius: 6px; border: 1px solid var(--mdg-border); font-family: var(--mdg-font); }
+  :is(button, select, input, summary, a.btn, .check):focus-visible { outline: 2px solid var(--mdg-accent); outline-offset: 2px; }
+  :is(button, select, input):disabled { opacity: 0.5; cursor: not-allowed; }
+  .mdg-collapsible > summary .opt { font-weight: 400; font-size: 0.78rem; color: var(--mdg-text-muted); }  /* "(optional)" marker */
+  sup a, .ref-list a { color: var(--mdg-accent); text-decoration: none; }
+  sup a:hover, .ref-list a:hover { text-decoration: underline; }
+  .ref-list { margin: 0; padding-left: 1.25rem; font-size: 0.8rem; color: var(--mdg-text-muted); }
+  .ref-list li { margin-bottom: 0.35rem; }
+  .input-row { display: flex; align-items: center; gap: 0.4rem; }
+  .input-row input { flex: 1 1 auto; min-width: 0; }
+  .input-row .unit { font-size: 0.85rem; color: var(--mdg-text-muted); white-space: nowrap; }
+  .mdg-collapsible {
+    border: 1px solid var(--mdg-border);
+    border-radius: var(--mdg-radius);
+    background: var(--mdg-surface);
+    margin: 1rem 0;
+  }
+  .mdg-collapsible > summary {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.65rem 0.9rem;
+    font-size: 0.92rem;
+    font-weight: 600;
+    user-select: none;
+  }
+  .mdg-collapsible > summary::-webkit-details-marker { display: none; }
+  .mdg-collapsible > summary::before {
+    content: '';
+    flex: none;
+    width: 0;
+    height: 0;
+    border-top: 5px solid transparent;
+    border-bottom: 5px solid transparent;
+    border-left: 6px solid var(--mdg-text-muted);
+    transition: transform 0.18s ease;
+  }
+  .mdg-collapsible[open] > summary::before { transform: rotate(90deg); }
+  .mdg-collapsible > summary .hint { font-weight: 400; font-size: 0.78rem; color: var(--mdg-text-muted); }
+  .mdg-collapsible-body { padding: 0 0.9rem 0.9rem; }
+  /* --- page-specific --- */
   label { font-size: 0.85rem; font-weight: 600; display: block; margin-bottom: 0.25rem; }
-  select, input[type=number], input[type=text] { font-family: var(--mdg-font); font-size: 0.9rem; padding: 0.4rem 0.55rem;
-    border: 1px solid var(--input-border); border-radius: 6px; background: var(--input-bg); color: var(--mdg-text); }
-  input:focus, select:focus { outline: none; border-color: var(--mdg-accent); box-shadow: 0 0 0 2px rgba(95,127,31,0.25); }
-  input:disabled { opacity: 0.55; cursor: not-allowed; }
+  input[type=number], input[type=text] { font-family: var(--mdg-font); font-size: 0.9rem; padding: 0.4rem 0.55rem; border-radius: 6px; border: 1px solid var(--input-border); }
+  select, input[type=number], input[type=text] { border-color: var(--input-border); background: var(--input-bg); color: var(--mdg-text); }  /* category tint (shafts) on user inputs */
+  input:focus, select:focus { border-color: var(--mdg-accent); }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 0.75rem 1rem; margin-bottom: 0.75rem; }
   .field { display: flex; flex-direction: column; min-width: 0; }
   .field.wide { grid-column: span 2; }
-  .input-row { display: flex; align-items: center; gap: 0.4rem; }
-  .input-row input { flex: 1; min-width: 0; width: 100%; }
-  .unit { font-size: 0.85rem; color: var(--mdg-text-muted); white-space: nowrap; }
   .sub { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--mdg-text-muted); margin: 0.9rem 0 0.4rem; font-weight: 600; }
   .layout { display: flex; gap: 1.25rem; flex-wrap: wrap; align-items: flex-start; }
   .layout .inputs { flex: 1 1 380px; min-width: 0; }
   .diagram { margin: 0; flex: none; background: var(--mdg-surface); border: 1px solid var(--mdg-border); border-radius: 6px; padding: 0.5rem; width: 100%; max-width: 330px; }
   .diagram svg { display: block; max-width: 100%; height: auto; }
   .diagram figcaption { font-size: 0.72rem; color: var(--mdg-text-muted); text-align: center; margin-top: 0.4rem; }
-  .pill-row { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
-  .pill { border: 1px solid var(--mdg-border); border-radius: 999px; padding: 0.35rem 0.85rem; font-size: 0.85rem; cursor: pointer; background: var(--mdg-surface); color: var(--mdg-text); font-family: var(--mdg-font); }
-  .pill:hover { border-color: var(--mdg-accent); }
-  .pill.active { background: var(--mdg-accent); border-color: var(--mdg-accent); color: #fff; }
   #finder table.mdg-table th:first-child, #finder table.mdg-table td:first-child { position: sticky; left: 0; z-index: 1; background: var(--mdg-surface, var(--mdg-bg)); box-shadow: 1px 0 0 var(--mdg-border); }
-  table.mdg-table { border-collapse: collapse; width: 100%; }
-  table.mdg-table th, table.mdg-table td { border: 1px solid var(--mdg-border); padding: 0.4rem 0.6rem; text-align: left; font-size: 0.85rem; vertical-align: top; }
-  table.mdg-table th { background: var(--mdg-bg); font-weight: 600; }
-  .mdg-scroll { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }  /* wide tables side-scroll on narrow screens (REQ-0019) */
-  td.num, th.num { text-align: right; font-family: var(--mdg-font-mono); white-space: nowrap; }
   td.sym { font-family: var(--mdg-font-mono); color: var(--mdg-text-muted); white-space: nowrap; }
   td.tol { color: var(--mdg-text-muted); font-size: 0.8rem; }
   tr.dim td { color: var(--mdg-text-muted); }
@@ -86,35 +146,17 @@
   .two > div { min-width: 0; }
   .desig-row { display: flex; gap: 0.5rem; align-items: flex-start; margin-bottom: 0.5rem; }
   .desig-row .desig { flex: 1; min-width: 0; margin-bottom: 0; }
-  .desig-row .pill { padding: 0.4rem 0.8rem; }
   .desig { font-family: var(--mdg-font-mono); font-size: 0.9rem; font-weight: 600; padding: 0.45rem 0.6rem; background: var(--mdg-bg); border: 1px solid var(--mdg-border); border-radius: 6px; margin-bottom: 0.5rem; overflow-x: auto; white-space: nowrap; }
   .banner { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; padding: 0.75rem 1rem; border-radius: 6px; border: 1px solid; margin-bottom: 0.9rem; }
   .banner.pass { background: var(--ok-bg); border-color: var(--ok); } .banner.fail { background: var(--poor-bg); border-color: var(--poor); }
   .banner .big { font-size: 1.15rem; font-weight: 700; } .banner.pass .big { color: var(--ok); } .banner.fail .big { color: var(--poor); }
-  .badge { display: inline-block; min-width: 3.4rem; text-align: center; padding: 0.12rem 0.5rem; border-radius: 4px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.03em; }
-  .badge.pass { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok); }
+  .badge.pass { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok); }  /* status colour modifiers on the shared .badge */
   .badge.fail { background: var(--poor-bg); color: var(--poor); border: 1px solid var(--poor); }
-  .badge.na { color: var(--mdg-text-muted); border: 1px solid var(--mdg-border); }
+  .badge.na { background: none; color: var(--mdg-text-muted); border: 1px solid var(--mdg-border); }
   .bar { position: relative; height: 8px; min-width: 90px; background: var(--mdg-bg); border: 1px solid var(--mdg-border); border-radius: 4px; overflow: hidden; }
   .bar > i { position: absolute; inset: 0 auto 0 0; background: var(--ok); }
   .bar.fail > i { background: var(--poor); }
-  .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.6rem; margin-top: 0.75rem; }
-  .result { background: var(--mdg-bg); border: 1px solid var(--mdg-border); border-radius: 6px; padding: 0.55rem 0.7rem; }
-  .result .k { font-size: 0.72rem; color: var(--mdg-text-muted); }
-  .result .v { font-family: var(--mdg-font-mono); font-size: 1.05rem; margin-top: 0.15rem; }
-  .warn { background: var(--poor-bg); border: 1px solid var(--poor); border-radius: 6px; padding: 0.55rem 0.8rem; font-size: 0.85rem; margin-top: 0.6rem; }
-  .linkrow { display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; margin: 0.25rem 0 0.75rem; }
-  .linkrow input { margin: 0; }
-  .lib-note { font-size: 0.78rem; color: var(--mdg-text-muted); font-style: italic; margin: 0 0 0.75rem; }
-  sup a, .ref-list a { color: var(--mdg-accent); text-decoration: none; } sup a:hover, .ref-list a:hover { text-decoration: underline; }
-  .ref-list { margin: 0; padding-left: 1.25rem; font-size: 0.8rem; color: var(--mdg-text-muted); } .ref-list li { margin-bottom: 0.35rem; }
-  .mdg-collapsible { border: 1px solid var(--mdg-border); border-radius: var(--mdg-radius); background: var(--mdg-surface); margin: 0.75rem 0 0; }
-  .mdg-collapsible > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 0.5rem; padding: 0.65rem 0.9rem; font-size: 0.92rem; font-weight: 600; user-select: none; }
-  .mdg-collapsible > summary::-webkit-details-marker { display: none; }
-  .mdg-collapsible > summary::before { content: ''; flex: none; width: 0; height: 0; border-top: 5px solid transparent; border-bottom: 5px solid transparent; border-left: 6px solid var(--mdg-text-muted); transition: transform 0.18s ease; }
-  .mdg-collapsible[open] > summary::before { transform: rotate(90deg); }
-  .mdg-collapsible > summary .hint { font-weight: 400; font-size: 0.78rem; color: var(--mdg-text-muted); }
-  .mdg-collapsible-body { padding: 0 0.9rem 0.9rem; }
+  .linkrow { margin: 0.25rem 0 0.75rem; }
   .mdg-collapsible-body table { margin-bottom: 0.9rem; }
   .svg-line { fill: none; stroke: var(--mdg-text); stroke-width: 1.4; }
   .svg-ext { stroke: var(--mdg-text-muted); stroke-width: 0.75; stroke-dasharray: 3,2; }
@@ -130,7 +172,7 @@
 <div class="mdg-header">
   <div>
     <a class="mdg-home" href="../../index.html">&larr; Machine Design Guides</a>
-    <div style="margin-top:0.25rem; display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+    <div style="margin-top:0.25rem; display:flex; align-items:center; gap:0.5rem;">
       <strong>Involute Splines</strong><span class="mdg-tag">Shafts &amp; Bearings</span>
     </div>
   </div>
@@ -149,7 +191,7 @@
   </div>
 
   <div class="mdg-card">
-    <p style="margin:0 0 0.6rem;">Pick a standard DIN 5480 spline (diameter, module, teeth) and fit to get the hub and shaft drawing data and a Pass/Fail stress check. Sizes, pin diameters and tolerances come from the DIN 5480 library<sup><a href="#ref3">3</a></sup>; geometry and measuring dimensions follow the in-house spreadsheet<sup><a href="#ref1">1</a></sup>; stresses follow the Machinery's Handbook method<sup><a href="#ref2">2</a></sup>.</p>
+    <p style="margin:0 0 0.6rem;">Pick a standard DIN 5480 spline (diameter, module, teeth) and fit to get the hub and shaft drawing data and a Pass/Fail stress check. Sizes, pin diameters and tolerances come from the DIN 5480 library<sup><a href="#ref1">1</a></sup>; geometry and measuring dimensions follow the in-house spreadsheet<sup><a href="#ref2">2</a></sup>; stresses follow the Machinery's Handbook method<sup><a href="#ref3">3</a></sup>.</p>
     <p class="note" style="margin-top:0.6rem;">Starting from the load instead? Go to <a href="#finder">5. Find a Size from Load</a>.</p>
   </div>
 
@@ -159,14 +201,14 @@
     <div class="layout">
       <div class="inputs">
         <div class="grid" id="f-size"></div>
-        <div class="linkrow" style="margin-top:0.9rem;"><input type="checkbox" id="ovr"><label for="ovr" style="margin:0; font-weight:400;">Override library values (non-standard spline or tolerance)</label></div>
-        <div class="sub">Hub (internal, N) — auto from library</div>
+        <div class="linkrow" style="margin-top:0.9rem;"><label class="check" for="ovr"><input type="checkbox" id="ovr">Override library values (non-standard spline or tolerance)</label></div>
+        <div class="sub">Hub (Internal, N) — Auto from Library</div>
         <div class="grid" id="f-hub"></div>
-        <div class="sub">Shaft (external, W) — auto from library</div>
+        <div class="sub">Shaft (External, W) — Auto from Library</div>
         <div class="grid" id="f-shaft"></div>
-        <div class="sub">Measuring data — auto from library</div>
+        <div class="sub">Measuring Data — Auto from Library</div>
         <div class="grid" id="f-meas"></div>
-        <p class="note" id="lib-note"></p>
+        <p class="note lib-note" id="lib-note"></p>
       </div>
       <figure class="diagram">
         <svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="spT"><title id="spT">Spline tooth schematic</title>
@@ -189,15 +231,15 @@
 
   <!-- ============ 2. DRAWING DATA ============ -->
   <div class="mdg-card">
-    <h2>2. Data to be Shown on Drawings</h2>
+    <h2>2. Data to Be Shown on Drawings</h2>
     <div class="two">
-      <div><div class="desig-row"><div class="desig" id="d-hub"></div><button type="button" class="pill copy-btn" data-d="d-hub" data-t="t-hub">Copy</button></div><div class="mdg-scroll"><table class="mdg-table"><thead><tr><th>Hub parameter</th><th>Sym.</th><th class="num">Value</th><th>Tol. / note</th></tr></thead><tbody id="t-hub"></tbody></table></div></div>
-      <div><div class="desig-row"><div class="desig" id="d-shaft"></div><button type="button" class="pill copy-btn" data-d="d-shaft" data-t="t-shaft">Copy</button></div><div class="mdg-scroll"><table class="mdg-table"><thead><tr><th>Shaft parameter</th><th>Sym.</th><th class="num">Value</th><th>Tol. / note</th></tr></thead><tbody id="t-shaft"></tbody></table></div></div>
+      <div><div class="desig-row"><div class="desig" id="d-hub"></div><button type="button" class="btn copy-btn" data-d="d-hub" data-t="t-hub">Copy</button></div><div class="mdg-scroll"><table class="mdg-table"><thead><tr><th>Hub Parameter</th><th>Sym.</th><th class="num">Value</th><th>Unit</th><th>Tol. / Note</th></tr></thead><tbody id="t-hub"></tbody></table></div></div>
+      <div><div class="desig-row"><div class="desig" id="d-shaft"></div><button type="button" class="btn copy-btn" data-d="d-shaft" data-t="t-shaft">Copy</button></div><div class="mdg-scroll"><table class="mdg-table"><thead><tr><th>Shaft Parameter</th><th>Sym.</th><th class="num">Value</th><th>Unit</th><th>Tol. / Note</th></tr></thead><tbody id="t-shaft"></tbody></table></div></div>
     </div>
     <div id="insp-warn"></div>
-    <p class="note">Lengths in mm. Tip-circle fits follow the recommended values in DIN 5480-1 Table 5. Shaft inspection by method A (over pins) or B (base tangent) — B only where the measurement is reliable.</p>
-    <details class="mdg-collapsible"><summary>Intermediate values <span class="hint">profile shift, base circle, effective gauge sizes</span></summary>
-      <div class="mdg-collapsible-body"><div class="mdg-scroll"><table class="mdg-table"><tbody id="t-inter"></tbody></table></div></div></details>
+    <p class="note">Tip-circle fits follow the recommended values in DIN 5480-1 Table 5. Shaft inspection by method A (over pins) or B (base tangent) — B only where the measurement is reliable.</p>
+    <details class="mdg-collapsible"><summary>Intermediate Values <span class="hint">profile shift, base circle, effective gauge sizes</span></summary>
+      <div class="mdg-collapsible-body"><div class="mdg-scroll"><table class="mdg-table"><thead><tr><th>Parameter</th><th class="num">Value</th><th>Unit</th></tr></thead><tbody id="t-inter"></tbody></table></div></div></details>
   </div>
 
   <!-- ============ 3. LOAD & STRESS INPUTS ============ -->
@@ -211,10 +253,10 @@
       <p class="note" id="mat-note" style="grid-column:1/-1;margin:0;"></p>
     </div>
     <div class="grid" id="f-crown"></div>
-    <div class="sub">Tooth &amp; wall geometry for the stress check</div>
-    <div class="linkrow"><input type="checkbox" id="link"><label for="link" style="margin:0; font-weight:400;">Use drawing data (t = smin; nominal tip and root diameters)</label></div>
+    <div class="sub">Tooth &amp; Wall Geometry for the Stress Check</div>
+    <div class="linkrow"><label class="check" for="link"><input type="checkbox" id="link">Use drawing data (t = smin; nominal tip and root diameters)</label></div>
     <div class="grid" id="f-geo"></div>
-    <p class="note">Ka/Km/Kf/Kw tables are in the reference section below. Fixed splines use Km&nbsp;=&nbsp;1 and ignore Kw<sup><a href="#ref2">2</a></sup>. Pitch dia., module, teeth, pressure angle and reference dia. come from section 1.</p>
+    <p class="note">Ka/Km/Kf/Kw tables are in the reference section below. Fixed splines use Km&nbsp;=&nbsp;1 and ignore Kw<sup><a href="#ref3">3</a></sup>. Pitch dia., module, teeth, pressure angle and reference dia. come from section 1.</p>
   </div>
 
   <!-- ============ 4. PASS / FAIL ============ -->
@@ -231,8 +273,8 @@
   </div>
 
   <!-- ============ 5. FIND A SIZE ============ -->
-  <div class="mdg-card">
-    <details class="mdg-collapsible" id="finder" style="margin-top:0"><summary><span style="font-size:1.05rem;font-weight:600;">5. Find a Size from Load</span> <span class="hint">torque in, capable library sizes out</span></summary>
+  <details class="mdg-collapsible" id="finder">
+    <summary>5. Find a Size from Load <span class="opt">(optional)</span> <span class="hint">torque in, capable library sizes out</span></summary>
     <div class="mdg-collapsible-body">
     <p class="note" style="margin:0 0 0.6rem;">Enter the load here. Lists every library size whose checks all pass. Factors, material, spline type and crowning come from section 3; fit and method from section 1.</p>
     <div class="grid" id="f-find"></div>
@@ -240,17 +282,16 @@
     <div class="mdg-scroll"><table class="mdg-table">
       <thead><tr><th></th><th>Spline (dB × m × z)</th><th class="num">Pitch dia. D (mm)</th><th class="num">Length used (mm)</th><th class="num">Min. safety factor</th><th>Governing check</th><th class="num">Capability (N·m)</th></tr></thead>
       <tbody id="t-find"></tbody></table></div>
-    <div style="margin-top:0.6rem;"><button type="button" class="pill" id="find-more" style="display:none;"></button></div>
+    <div style="margin-top:0.6rem;"><button type="button" class="btn" id="find-more" style="display:none;"></button></div>
     <p class="note">Sorted smallest first. Capability = highest torque at which every check still passes.</p>
     </div></details>
-  </div>
 
   <!-- ============ 6. CHARTS ============ -->
   <div class="mdg-card">
     <h2>6. Size Estimation &amp; Effective Length</h2>
     <div class="two">
-      <div><h3>Torque capability vs reference diameter</h3><div id="ch-cap"></div></div>
-      <div><h3>Effective length limit vs pitch diameter</h3><div id="ch-le"></div></div>
+      <div><h3>Torque Capability vs Reference Diameter</h3><div id="ch-cap"></div></div>
+      <div><h3>Effective Length Limit vs Pitch Diameter</h3><div id="ch-le"></div></div>
     </div>
     <p class="note">Calculated from this page's stress model, not read from the Handbook charts. Other sizes use the section 5 length, hub OD and bore assumptions; the ringed size uses section 3.</p>
   </div>
@@ -258,7 +299,7 @@
   <!-- ============ 7. REFERENCE ============ -->
   <div class="mdg-card">
     <h2>7. Reference Tables</h2>
-    <details class="mdg-collapsible" style="margin-top:0"><summary>Factors &amp; allowable stresses <span class="hint">Ka, Km, Kf, Kw, allowable stress by material</span></summary>
+    <details class="mdg-collapsible" style="margin-top:0"><summary>Factors &amp; Allowable Stresses <span class="hint">Ka, Km, Kf, Kw, allowable stress by material</span></summary>
       <div class="mdg-collapsible-body" id="ref-tables"></div></details>
   </div>
 
@@ -271,12 +312,12 @@
     <p>Library data (<code>data/splines_din5480.js</code>) was keyed from the standards on 2026-10-19: 721 preferred sizes, modules 0.5–10, 30° only. Cold-rolled shafts and diameter-centred fits are not included. Verify conformance-critical splines against the standard.</p>
     <p><strong>References</strong></p>
     <ol class="ref-list">
-      <li id="ref1">Spline Data — DIN 5480 (internal spreadsheet; 60&times;1.5&times;38, 85&times;1.5&times;55, 60&times;2.5&times;22 and 70&times;1.25&times;54 versions) — geometry, tolerances, measuring dimensions and drawing-data layout.</li>
-      <li id="ref2">Spline Stress Calculations — DIN 5480 (internal spreadsheet) — stress equations, factor and allowable tables. The sheet cites Machinery's Handbook 27th ed., Gears, Splines and Cams (pp. 2169–2174) and D. W. Dudley, <em>When Splines Need Stress Control</em>; neither opened for this page. The sheet applies Le even where the spline is shorter; this page uses the smaller of L and Le.</li>
-      <li id="ref3">DIN 5480-1:2006-03 (PDF supplied) — Tables 4, 7, 9; DIN 5480-2:2006-05 (English translation read via <a href="https://www.scribd.com/document/379274426/DIN-5480-2" target="_blank" rel="noopener">scribd.com</a>) — Tables 2–33 preferred sizes, pin diameters DM, teeth measured k and Wk reliability flags. Wk calculated, matching table values to 0.002 mm.</li>
+      <li id="ref1">DIN 5480-1:2006-03 (PDF supplied) — Tables 4, 7, 9; DIN 5480-2:2006-05 (English translation read via <a href="https://www.scribd.com/document/379274426/DIN-5480-2" target="_blank" rel="noopener">scribd.com</a>) — Tables 2–33 preferred sizes, pin diameters DM, teeth measured k and Wk reliability flags. Wk calculated, matching table values to 0.002 mm.</li>
+      <li id="ref2">Spline Data — DIN 5480 (internal spreadsheet; 60&times;1.5&times;38, 85&times;1.5&times;55, 60&times;2.5&times;22 and 70&times;1.25&times;54 versions) — geometry, tolerances, measuring dimensions and drawing-data layout.</li>
+      <li id="ref3">Spline Stress Calculations — DIN 5480 (internal spreadsheet) — stress equations, factor and allowable tables. The sheet cites Machinery's Handbook 27th ed., Gears, Splines and Cams (pp. 2169–2174) and D. W. Dudley, <em>When Splines Need Stress Control</em>; neither opened for this page. The sheet applies Le even where the spline is shorter; this page uses the smaller of L and Le.</li>
       <li id="ref4"><a href="https://help.autodesk.com/cloudhelp/2025/ENU/Inventor-Help/files/GUID-FE85E395-1D84-4501-9D74-319CAD51A8B0.htm" target="_blank" rel="noopener">Allowable Shear Stresses for Involute Splines</a>, <a href="https://help.autodesk.com/cloudhelp/2026/ENU/Inventor-Help/files/GUID-8CF3131F-5FF5-4CE1-AC20-1059DCF4C6AB.htm" target="_blank" rel="noopener">Compressive</a>, <a href="https://help.autodesk.com/cloudhelp/2025/ENU/Inventor-Help/files/GUID-7375A323-AC66-42D7-AB66-77A93035E459.htm" target="_blank" rel="noopener">Tensile</a> — help.autodesk.com (Table 11 allowables, used to check the internal sheet's values; held in <code>data/materials.js</code>).</li>
     </ol>
-    <p>Last updated: 2026-12-03 &middot; Rev 9</p>
+    <p>Last updated: 2026-12-17 &middot; Rev 10</p>
   </div>
 </main>
 
@@ -427,7 +468,7 @@ function renderFields() {
     <div class="field"><label for="dref">Reference diameter, dB (mm)</label><select id="dref"></select></div>
     <div class="field"><label for="m">Module, m (mm)</label><select id="m"></select></div>
     <div class="field"><label for="z">Number of teeth, z</label><select id="z"></select></div>
-    <div class="field"><label for="alpha">Pressure angle, α</label><input type="text" id="alpha" value="30°" readonly title="DIN 5480 uses 30° only"></div>
+    <div class="field"><label for="alpha">Pressure angle, α</label><div class="input-row"><input type="text" id="alpha" value="30" readonly title="DIN 5480 uses 30° only"><span class="unit">°</span></div></div>
     <div class="field wide"><label for="fit">Type of fit (DIN 5480-1 Table 9)</label><select id="fit"></select></div>
     <div class="field"><label for="tolH">Hub tolerance</label><select id="tolH"></select></div>
     <div class="field"><label for="tolS">Shaft tolerance</label><select id="tolS"></select></div>
@@ -469,6 +510,7 @@ function setValues(v) {
 }
 const num = id => parseFloat($(id).value) || 0;
 const f = (x, d) => Number(x).toFixed(d);
+const sig = x => { if (!isFinite(x) || x === 0) return '0'; const e = Math.floor(Math.log10(Math.abs(x))), q = Math.pow(10, e - 2), r = Math.round(x / q) * q; return r.toFixed(Math.max(0, 2 - Math.floor(Math.log10(Math.abs(r))))); };   // 3 significant figures (house rule for computed results)
 const sgn = (x, d) => (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(d);
 
 function updateMain() {
@@ -500,37 +542,37 @@ function updateMain() {
 
   // ---- drawing data ----
   $('d-hub').textContent = o.designHub; $('d-shaft').textContent = o.designShaft;
-  const row = (name, sym, val, tol, cls) => `<tr${cls ? ` class="${cls}"` : ''}><td>${name}</td><td class="sym">${sym}</td><td class="num">${val}</td><td class="tol">${tol || ''}</td></tr>`;
+  const row = (name, sym, val, unit, tol, cls) => `<tr${cls ? ` class="${cls}"` : ''}><td>${name}</td><td class="sym">${sym}</td><td class="num">${val}</td><td>${unit}</td><td class="tol">${tol || ''}</td></tr>`;
   const rel = $('reliable').value === 'Yes';
-  const common = [['Number of teeth','z',p.z,''],['Module','m',f(p.m,2).replace(/\.?0+$/,'') || p.m,'mm'],['Pressure angle','α',p.alpha + '°','']];
+  const common = [['Number of teeth','z',p.z,'—',''],['Module','m',f(p.m,2).replace(/\.?0+$/,'') || p.m,'mm',''],['Pressure angle','α',p.alpha,'°','']];
   $('t-hub').innerHTML = common.map(r => row(...r)).join('') +
-    row('Root circle diameter','df2',f(o.df2,2),`${sgn(o.df2tol,3)} / 0`) +
-    row('Root form circle diameter','dFf2',f(o.dFf2,2),'min.') +
-    row('Tip circle diameter','da2',f(o.da2,2),'H11') +
-    row('Actual max. space width','emax',f(o.emax,3),'') +
-    row('Actual min. ref. space width','emin',f(o.emin,3),'') +
-    row('Min. effective space width','evmin',f(o.evmin,3),'') +
-    row('Measuring circle diameter','DM',f(p.DMH,3),'') +
-    row('Max. dist. between measuring circles','M2max',f(o.M2max,3),'') +
-    row('Min. ref. dist. between measuring circles','M2minRef',f(o.M2minRef,3),'') +
-    row('Min. root fillet radius','R',f(o.rmin,2),'0.16·m');
+    row('Root circle diameter','df2',f(o.df2,2),'mm',`${sgn(o.df2tol,3)} / 0`) +
+    row('Root form circle diameter','dFf2',f(o.dFf2,2),'mm','min.') +
+    row('Tip circle diameter','da2',f(o.da2,2),'mm','H11') +
+    row('Actual max. space width','emax',f(o.emax,3),'mm','') +
+    row('Actual min. ref. space width','emin',f(o.emin,3),'mm','') +
+    row('Min. effective space width','evmin',f(o.evmin,3),'mm','') +
+    row('Measuring circle diameter','DM',f(p.DMH,3),'mm','') +
+    row('Max. dist. between measuring circles','M2max',f(o.M2max,3),'mm','') +
+    row('Min. ref. dist. between measuring circles','M2minRef',f(o.M2minRef,3),'mm','') +
+    row('Min. root fillet radius','R',f(o.rmin,2),'mm','0.16·m');
   $('t-shaft').innerHTML = common.map(r => row(...r)).join('') +
-    row('Tip circle diameter','da1',f(o.da1,2),'h11') +
-    row('Root form circle diameter','dFf1',f(o.dFf1,2),'max.') +
-    row('Root circle diameter','df1',f(o.df1,2),`0 / ${sgn(-o.df1tol,3)}`) +
-    row('Max. effective tooth thickness','svmax',f(o.svmax,3),'') +
-    row('Actual max. ref. tooth thickness','smax',f(o.smax,3),'') +
-    row('Actual min. tooth thickness','smin',f(o.smin,3),'') +
-    row('Measuring circle diameter','DM',f(p.DMS,3),'') +
-    row('A — max. ref. dist. over measuring circles','M1maxRef',f(o.M1maxRef,3),'') +
-    row('A — min. dist. over measuring circles','M1min',f(o.M1min,3),'') +
-    row('B — number of teeth measured','k',p.k,'', rel ? '' : 'dim') +
-    row('B — max. base tangent length over k teeth','Wkmax',f(o.Wkmax,3),'', rel ? '' : 'dim') +
-    row('B — min. base tangent length over k teeth','Wkmin',f(o.Wkmin,3),'', rel ? '' : 'dim');
+    row('Tip circle diameter','da1',f(o.da1,2),'mm','h11') +
+    row('Root form circle diameter','dFf1',f(o.dFf1,2),'mm','max.') +
+    row('Root circle diameter','df1',f(o.df1,2),'mm',`0 / ${sgn(-o.df1tol,3)}`) +
+    row('Max. effective tooth thickness','svmax',f(o.svmax,3),'mm','') +
+    row('Actual max. ref. tooth thickness','smax',f(o.smax,3),'mm','') +
+    row('Actual min. tooth thickness','smin',f(o.smin,3),'mm','') +
+    row('Measuring circle diameter','DM',f(p.DMS,3),'mm','') +
+    row('A — max. ref. dist. over measuring circles','M1maxRef',f(o.M1maxRef,3),'mm','') +
+    row('A — min. dist. over measuring circles','M1min',f(o.M1min,3),'mm','') +
+    row('B — number of teeth measured','k',p.k,'—','', rel ? '' : 'dim') +
+    row('B — max. base tangent length over k teeth','Wkmax',f(o.Wkmax,3),'mm','', rel ? '' : 'dim') +
+    row('B — min. base tangent length over k teeth','Wkmin',f(o.Wkmin,3),'mm','', rel ? '' : 'dim');
   $('insp-warn').innerHTML = rel ? '' : '<div class="warn" style="background:var(--mdg-bg);border-color:var(--mdg-border);">Method B is flagged unreliable for this size. Inspect the shaft by method A (over pins); B values are greyed for reference.</div>';
-  $('t-inter').innerHTML = [['Profile shift, x1 (shaft) / x2 (hub)', f(o.x1,4) + ' / ' + f(o.x2,4)],['Reference circle dia., d = m·z', f(o.d,3) + ' mm'],['Base circle dia., db', f(o.db,3) + ' mm'],
-    ['Tooth thickness / space width, s1 = e2', f(o.s1,4) + ' mm'],['Involute function, inv(α)', f(o.invA,6)],['Factor A', f(o.A,6)],
-    ['Min. effective M2 (hub)', f(o.M2minEff,3) + ' mm'],['Max. effective M1 (shaft)', f(o.M1maxEff,3) + ' mm']].map(r => `<tr><td>${r[0]}</td><td class="num">${r[1]}</td></tr>`).join('');
+  $('t-inter').innerHTML = [['Profile shift, x1 (shaft) / x2 (hub)', f(o.x1,4) + ' / ' + f(o.x2,4), '—'],['Reference circle dia., d = m·z', f(o.d,3), 'mm'],['Base circle dia., db', f(o.db,3), 'mm'],
+    ['Tooth thickness / space width, s1 = e2', f(o.s1,3), 'mm'],['Involute function, inv(α)', f(o.invA,6), '—'],['Factor A', f(o.A,6), '—'],
+    ['Min. effective M2 (hub)', f(o.M2minEff,3), 'mm'],['Max. effective M1 (shaft)', f(o.M1maxEff,3), 'mm']].map(r => `<tr><td>${r[0]}</td><td class="num">${r[1]}</td><td>${r[2]}</td></tr>`).join('');
 
   // ---- stress check ----
   const mat = matById($('mat').value);
@@ -543,19 +585,19 @@ function updateMain() {
     ? `<div class="banner pass"><span class="big">PASS</span><span>All ${r.rows.filter(x => x.pass !== null).length} checks within allowable at the stated factors.</span></div>`
     : `<div class="banner fail"><span class="big">FAIL</span><span>${r.nFail} of ${r.rows.filter(x => x.pass !== null).length} checks exceed allowable.</span></div>`;
   $('t-res').innerHTML = r.rows.map(x => {
-    if (x.pass === null) return `<tr><td>${x.name}</td><td>${x.sub}</td><td class="num">${f(x.stress,1)}</td><td class="num">n/a</td><td class="num">–</td><td></td><td><span class="badge na">N/A</span></td></tr>`;
+    if (x.pass === null) return `<tr><td>${x.name}</td><td>${x.sub}</td><td class="num">${sig(x.stress)}</td><td class="num">n/a</td><td class="num">–</td><td></td><td><span class="badge na">N/A</span></td></tr>`;
     const w = Math.min(100, 100 / x.sf);
-    return `<tr><td>${x.name}</td><td>${x.sub}</td><td class="num">${f(x.stress,1)}</td><td class="num">${f(x.allow,1)}</td><td class="num">${f(x.sf,2)}</td>
+    return `<tr><td>${x.name}</td><td>${x.sub}</td><td class="num">${sig(x.stress)}</td><td class="num">${f(x.allow,1)}</td><td class="num">${sig(x.sf)}</td>
       <td><div class="bar${x.pass ? '' : ' fail'}" title="Stress as % of allowable"><i style="width:${w}%"></i></div></td><td><span class="badge ${x.pass ? 'pass' : 'fail'}">${x.pass ? 'PASS' : 'FAIL'}</span></td></tr>`;
   }).join('');
   let warn = '';
-  if (q.L > r.Le) warn += `<div class="warn">Full length ${f(q.L,1)} mm exceeds the effective length limit ${f(r.Le,1)} mm — the check uses ${f(r.Lef,1)} mm (longer length adds no capacity).</div>`;
+  if (q.L > r.Le) warn += `<div class="warn">Full length ${f(q.L,1)} mm exceeds the effective length limit ${sig(r.Le)} mm — the check uses ${sig(r.Lef)} mm (longer length adds no capacity).</div>`;
   if (crowned && q.crownH < r.minCrown) warn += `<div class="warn">Crown height is below the minimum recommended ${f(r.minCrown,3)} mm for ${f(q.misalign,1)}° misalignment.</div>`;
   if (crowned) warn += `<div class="warn" style="background:var(--mdg-bg);border-color:var(--mdg-border);">Crowned compression uses the Hertz-type formula, which ignores Ka, Km and Kw.</div>`;
   $('res-warn').innerHTML = warn;
-  $('res-grid').innerHTML = [['Pitch diameter, D', f(r.D,2) + ' mm'],['Engagement depth, h', f(r.h,3) + ' mm'],['Hub wall, tw', f(r.tw,3) + ' mm'],['Effective length limit, Le', f(r.Le,1) + ' mm'],
-    ['Length used', f(r.Lef,1) + ' mm'],['S1 radial load', f(r.S1,1) + ' MPa'],['S2 centrifugal', f(r.S2,1) + ' MPa'],['S3 beam loading', f(r.S3,1) + ' MPa']]
-    .map(x => `<div class="result"><div class="k">${x[0]}</div><div class="v">${x[1]}</div></div>`).join('');
+  $('res-grid').innerHTML = [['Pitch diameter, D', f(r.D,2), 'mm'],['Engagement depth, h', f(r.h,3), 'mm'],['Hub wall, tw', f(r.tw,3), 'mm'],['Effective length limit, Le', sig(r.Le), 'mm'],
+    ['Length used', sig(r.Lef), 'mm'],['S1 radial load', sig(r.S1), 'MPa'],['S2 centrifugal', sig(r.S2), 'MPa'],['S3 beam loading', sig(r.S3), 'MPa']]
+    .map(x => `<div class="result"><div class="k">${x[0]}</div><div class="v">${x[1]}<span class="unit-sm">${x[2]}</span></div></div>`).join('');
 }
 // ---------- size finder & charts ----------
 const GEOC = {};
@@ -611,15 +653,15 @@ function runFinder() {
   const shown = list.filter(x => x.pass && x.inRange);
   $('find-sum').innerHTML = `<div class="${shown.length ? 'banner pass' : 'banner fail'}" style="font-size:0.9rem;"><span class="big" style="font-size:1.1rem;">${shown.length}</span><span>of ${list.filter(x => x.inRange).length} library sizes pass at ${f(T, 0)} N·m.</span></div>`;
   const lim = showAll ? shown.length : 20;
-  $('t-find').innerHTML = shown.slice(0, lim).map(x => `<tr><td><button type="button" class="pill use-size" data-i="${list.indexOf(x)}">Use</button></td><td class="sym">${x.dB} × ${x.m} × ${x.z}</td><td class="num">${f(x.D, 1)}</td><td class="num">${f(x.L, 1)}</td><td class="num">${f(x.minSf, 2)}</td>
-    <td style="white-space:nowrap">${GOV[x.gov.key]} · ${x.gov.sub}</td><td class="num">${f(x.cap, 0)}</td></tr>`).join('');
+  $('t-find').innerHTML = shown.slice(0, lim).map(x => `<tr><td><button type="button" class="btn use-size" data-i="${list.indexOf(x)}">Use</button></td><td class="sym">${x.dB} × ${x.m} × ${x.z}</td><td class="num">${f(x.D, 1)}</td><td class="num">${f(x.L, 1)}</td><td class="num">${sig(x.minSf)}</td>
+    <td style="white-space:nowrap">${GOV[x.gov.key]} · ${x.gov.sub}</td><td class="num">${sig(x.cap)}</td></tr>`).join('');
   $('find-more').style.display = shown.length > 20 ? '' : 'none'; $('find-more').textContent = showAll ? 'Show first 20' : `Show all ${shown.length}`;
   window.__scan = list;
   // current spline capability (section 3 inputs)
   const qc = { ...loadCommon(num('T'), num('n')), L:num('L'), Dref:cur.dB, m:cur.m, N:cur.z, phi:30, t:num('t'), Dti:num('Dti'), Dri:num('Dri'), Dte:num('Dte'), Dre:num('Dre'), Dh:num('Dh'), Doi:num('Doi') };
   const okq = qc.T > 0 && qc.L > 0 && qc.t > 0 && qc.Dte > qc.Dti && qc.Doi > qc.Dri && qc.Dre > qc.Dh;
   const capCur = okq ? capability(qc) : null;
-  $('cap-line').innerHTML = capCur == null ? '' : `<div class="result" style="margin-top:0.6rem;"><div class="k">Torque capability of this spline (all checks pass)</div><div class="v">${f(capCur, 0)} N·m <span style="font-weight:400;color:var(--mdg-text-muted);">(applied ${f(num('T'), 0)} N·m)</span></div></div>`;
+  $('cap-line').innerHTML = capCur == null ? '' : `<div class="result" style="margin-top:0.6rem;"><div class="k">Torque capability of this spline (all checks pass; applied ${f(num('T'), 0)} N·m)</div><div class="v">${sig(capCur)}<span class="unit-sm">N·m</span></div></div>`;
   // chart A: capability vs dB
   const caps = list.map(x => x.cap).filter(v => v > 0), ymin = 10 ** Math.floor(Math.log10(Math.min(...caps, T || 1, capCur || 1e9)) - 0.01), ymax = 10 ** Math.ceil(Math.log10(Math.max(...caps, T || 1, capCur || 1)) + 0.01);
   $('ch-cap').innerHTML = chart({ id:'clipA', x:[5, 1000], y:[Math.max(ymin, 0.01), ymax], xl:'Reference diameter dB (mm)', yl:'Torque capability (N·m)', label:'Torque capability against reference diameter',
@@ -643,13 +685,15 @@ function runFinder() {
 function update() { updateMain(); try { runFinder(); } catch (e) { console.error(e); } }
 
 function renderRef() {
-  const t = (head, rows) => `<div class="mdg-scroll"><table class="mdg-table"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  const isNum = c => typeof c === 'number' || /^[\d.,]+$/.test(String(c)) || c === '—';
+  const t = (head, rows) => { const nc = head.map((h, i) => rows.every(r => isNum(r[i])) ? ' class="num"' : '');
+    return `<div class="mdg-scroll"><table class="mdg-table"><thead><tr>${head.map((h, i) => `<th${nc[i]}>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, i) => `<td${nc[i]}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`; };
   $('ref-tables').innerHTML =
-    '<h3>Ka — application factor</h3>' + t(['Power source','Uniform load','Light shock','Intermittent shock','Heavy shock'],[['Uniform (turbine, motor)',1.0,1.2,1.5,1.8],['Light shock (hydraulic motor)',1.2,1.3,1.8,2.1],['Medium shock (IC engine)',2.0,2.2,2.4,2.8]]) +
-    '<h3>Km — flexible splines, by misalignment and face width</h3>' + t(['Misalignment (in/in)','½ in','1 in','2 in','4 in'],[['0.001',1,1,1,1.5],['0.002',1,1,1.5,2],['0.004',1,1.5,2,2.5],['0.008',1.5,2,2.5,3]]) +
-    '<h3>Kf — fatigue life factor</h3>' + t(['Torque cycles','Unidirectional','Fully reversed'],[['1,000',1.8,1.8],['10,000',1.0,1.0],['100,000',0.5,0.4],['1,000,000',0.4,0.3],['10,000,000',0.3,0.2]]) +
-    '<h3>Kw — wear life factor (flexible splines)</h3>' + t(['Revolutions','Kw'],[['10,000',4.0],['100,000',2.8],['1,000,000',2.0],['10,000,000',1.4],['100,000,000',1.0],['1,000,000,000',0.7],['10,000,000,000',0.5]]) +
-    '<h3>Allowable stress (MPa), Table 11 — from the shared library</h3>' + t(['Material','Shear','Compression, straight','Compression, crowned','Tensile'],
+    '<h3>Ka — Application Factor</h3>' + t(['Power source','Uniform load','Light shock','Intermittent shock','Heavy shock'],[['Uniform (turbine, motor)',1.0,1.2,1.5,1.8],['Light shock (hydraulic motor)',1.2,1.3,1.8,2.1],['Medium shock (IC engine)',2.0,2.2,2.4,2.8]]) +
+    '<h3>Km — Flexible Splines, by Misalignment and Face Width</h3>' + t(['Misalignment (mm/mm)','Face width 12.7 mm','Face width 25.4 mm','Face width 50.8 mm','Face width 101.6 mm'],[['0.001',1,1,1,1.5],['0.002',1,1,1.5,2],['0.004',1,1.5,2,2.5],['0.008',1.5,2,2.5,3]]) +
+    '<h3>Kf — Fatigue Life Factor</h3>' + t(['Torque cycles','Unidirectional','Fully reversed'],[['1,000',1.8,1.8],['10,000',1.0,1.0],['100,000',0.5,0.4],['1,000,000',0.4,0.3],['10,000,000',0.3,0.2]]) +
+    '<h3>Kw — Wear Life Factor (Flexible Splines)</h3>' + t(['Revolutions','Kw'],[['10,000',4.0],['100,000',2.8],['1,000,000',2.0],['10,000,000',1.4],['100,000,000',1.0],['1,000,000,000',0.7],['10,000,000,000',0.5]]) +
+    '<h3>Allowable Stress, Table 11 — from the Shared Library</h3>' + t(['Material','Shear (MPa)','Compression, straight (MPa)','Compression, crowned (MPa)','Tensile (MPa)'],
       CLASSES.map(c => MATS.find(m => m.cls === c)).map(m => [m.cls, ...[m.sh, m.cs, m.cc, m.t].map(v => v == null ? '—' : v.toFixed(1))]));
 }
 renderFields(); renderRef();
@@ -662,6 +706,8 @@ document.body.addEventListener('change', e => {
   update();
 });
 document.querySelectorAll('a[href="#finder"]').forEach(a => a.addEventListener('click', () => { $('finder').open = true; }));
+function openFinderFromHash() { if (location.hash === '#finder') $('finder').open = true; }
+openFinderFromHash(); window.addEventListener('hashchange', openFinderFromHash);
 $('find-more').addEventListener('click', () => { showAll = !showAll; runFinder(); });
 $('t-find').addEventListener('click', e => {
   const b = e.target.closest('.use-size'); if (!b) return;

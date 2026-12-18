@@ -29,7 +29,7 @@
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--mdg-bg); color: var(--mdg-text); font-family: var(--mdg-font); }
-  .mdg-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  .mdg-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
     padding: 0.9rem 1.25rem; border-bottom: 1px solid var(--mdg-border); }
   .mdg-header a.mdg-home { color: var(--mdg-text-muted); text-decoration: none; font-size: 0.9rem; }
   .mdg-header a.mdg-home:hover { color: var(--mdg-text); }
@@ -37,38 +37,42 @@
     font-size: 0.75rem; font-weight: 600; color: #fff; background: var(--mdg-accent); }
   .mdg-theme-toggle { border: 1px solid var(--mdg-border); border-radius: 999px; padding: 0.3rem 0.75rem;
     font-size: 0.78rem; cursor: pointer; background: var(--mdg-surface); color: var(--mdg-text-muted);
-    font-family: var(--mdg-font); }
+    font-family: var(--mdg-font); min-height: 24px; }
   .mdg-theme-toggle:hover { border-color: var(--mdg-accent); color: var(--mdg-text); }
   main { max-width: 900px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
   .mdg-card { background: var(--mdg-surface); border: 1px solid var(--mdg-border);
     border-radius: var(--mdg-radius); padding: 1rem 1.25rem; margin-bottom: 1rem; }
   .mdg-footer { margin-top: 2rem; padding-top: 0.75rem; border-top: 1px solid var(--mdg-border);
-    font-size: 0.8rem; color: var(--mdg-text-muted); }
+    font-size: 0.8rem; line-height: 1.5; color: var(--mdg-text-muted); }
   table.mdg-table { border-collapse: collapse; width: 100%; }
   table.mdg-table { font-variant-numeric: tabular-nums; }
   table.mdg-table th, table.mdg-table td { border: 1px solid var(--mdg-border);
-    padding: 0.4rem 0.6rem; text-align: left; font-size: 0.85rem; }
+    padding: 0.4rem 0.6rem; text-align: left; font-size: 0.85rem; }  /* intentional: 0.85 rem (shared 0.9) keeps the three side-by-side tables compact */
   table.mdg-table th { background: var(--mdg-bg); font-weight: 600; }
-  table.mdg-table .num { text-align: right; font-family: var(--mdg-font-mono); white-space: nowrap; }
-  table.mdg-table th.num { font-family: var(--mdg-font); }
   table.mdg-table th.sel { color: var(--mdg-accent); }
   .mdg-card.mdg-footer p { font-size: 0.8rem; }
   .na { color: var(--mdg-text-muted); }
   h2 { font-size: 1.05rem; margin: 0 0 0.75rem; }
   h3 { font-size: 0.9rem; margin: 0 0 0.4rem; }
-  .mdg-card p { font-size: 0.9rem; line-height: 1.5; margin: 0 0 0.6rem; }
-  .note { font-size: 0.8rem !important; color: var(--mdg-text-muted); margin: 0.6rem 0 0 !important; line-height: 1.45; }
+  .mdg-card p:not(.note) { font-size: 0.9rem; line-height: 1.5; margin: 0 0 0.6rem; }
   label { font-size: 0.85rem; font-weight: 600; display: block; margin-bottom: 0.3rem; }
-  /* Class selector: equal-size pills, in the standard's order f, m, c, v (fine to very coarse). */
+  /* Class selector: equal-size pills (page layout), in the standard's order f, m, c, v (fine to very coarse). */
   .pill-row { display: grid; grid-template-columns: repeat(4, 7.5rem); gap: 0.4rem; margin-bottom: 1rem; max-width: 100%; }
   @media (max-width: 560px) { .pill-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  .pill { border: 1px solid var(--input-border); border-radius: 999px; padding: 0.4rem 0.5rem; font-size: 0.85rem; cursor: pointer;
-    background: var(--input-bg); color: var(--mdg-text); font-family: var(--mdg-font); display: flex; justify-content: center; align-items: baseline; gap: 0.35rem; }
+  .pill { display: flex; justify-content: center; align-items: baseline; gap: 0.35rem; }  /* page: letter + word inside each pill */
   .pill b { font-family: var(--mdg-font-mono); }
   .pill span { font-size: 0.75rem; color: var(--mdg-text-muted); }
-  .pill:hover, .pill:focus-visible { border-color: var(--mdg-accent); outline: none; }
-  .pill.active { background: var(--mdg-accent); border-color: var(--mdg-accent); color: #fff; }
+  .pill:hover { border-color: var(--mdg-accent); }
   .pill.active span { color: rgba(255,255,255,0.85); }
+  /* --- shared controls (copy of assets/css/style.css) --- */
+  :root { --mdg-grey: #e9e9e4; --mdg-grey-active: #5b5b5b; }
+  .note { font-size: 0.8rem; color: var(--mdg-text-muted); margin: 0.5rem 0 0; }
+  table.mdg-table .num, .num { text-align: right; font-family: var(--mdg-font); font-variant-numeric: tabular-nums; }
+  .pill { border: 1px solid var(--mdg-border); border-radius: 999px; padding: 5.6px 13.6px; font-size: 13.6px; font-family: var(--mdg-font);
+    background: var(--mdg-surface); color: var(--mdg-text); cursor: pointer; min-height: 24px; }
+  .pill.active { background: var(--mdg-accent); border-color: var(--mdg-accent); color: #fff; }
+  :is(button, select, input, summary, a.btn, .check):focus-visible { outline: 2px solid var(--mdg-accent); outline-offset: 2px; }
+  :is(button, select, input):disabled { opacity: 0.5; cursor: not-allowed; }
   .tables { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.1rem; }
   .tables > div, .all > div { min-width: 0; }
   .all { display: grid; gap: 1rem; }
@@ -122,7 +126,7 @@
   </div>
 
   <div class="mdg-card">
-    <h2>1. Tolerance Tables &middot; class <span id="cls-name"></span></h2>
+    <h2>1. Tolerance Tables &middot; Class <span id="cls-name"></span></h2>
     <p>Permissible deviations for linear and angular dimensions that carry no individual tolerance on the drawing<sup><a href="#ref1">1</a></sup>. Pick the class given in the title block.</p>
     <label id="cls-label">Tolerance class</label>
     <div class="pill-row mdg-no-print" role="group" aria-labelledby="cls-label" id="cls">
@@ -133,15 +137,15 @@
     </div>
     <div class="tables">
       <div>
-        <h3>Linear dimensions</h3>
+        <h3>Linear Dimensions</h3>
         <div class="mdg-scroll"><table class="mdg-table"><thead><tr><th>Nominal length (mm)</th><th class="num" id="hL"></th></tr></thead><tbody id="tL"></tbody></table></div>
       </div>
       <div>
-        <h3>External radius &amp; chamfer heights</h3>
+        <h3>External Radius &amp; Chamfer Heights</h3>
         <div class="mdg-scroll"><table class="mdg-table"><thead><tr><th>Nominal length (mm)</th><th class="num" id="hR"></th></tr></thead><tbody id="tR"></tbody></table></div>
       </div>
       <div>
-        <h3>Angular dimensions</h3>
+        <h3>Angular Dimensions</h3>
         <div class="mdg-scroll"><table class="mdg-table"><thead><tr><th>Shorter leg (mm)</th><th class="num" id="hA"></th></tr></thead><tbody id="tA"></tbody></table></div>
       </div>
     </div>
@@ -151,12 +155,12 @@
   <div class="mdg-card">
     <h2>2. All Classes</h2>
     <details class="mdg-collapsible">
-      <summary>All classes side by side <span class="hint">f, m, c and v for each table; selected class highlighted</span></summary>
+      <summary>All Classes Side by Side <span class="hint">f, m, c and v for each table; selected class highlighted</span></summary>
       <div class="mdg-collapsible-body">
         <div class="all">
-          <div><h3>Linear dimensions (mm)</h3><div class="mdg-scroll"><table class="mdg-table"><thead id="aLh"></thead><tbody id="aL"></tbody></table></div></div>
-          <div><h3>External radius &amp; chamfer heights (mm)</h3><div class="mdg-scroll"><table class="mdg-table"><thead id="aRh"></thead><tbody id="aR"></tbody></table></div></div>
-          <div><h3>Angular dimensions (deg, min)</h3><div class="mdg-scroll"><table class="mdg-table"><thead id="aAh"></thead><tbody id="aA"></tbody></table></div></div>
+          <div><h3>Linear Dimensions (mm)</h3><div class="mdg-scroll"><table class="mdg-table"><thead id="aLh"></thead><tbody id="aL"></tbody></table></div></div>
+          <div><h3>External Radius &amp; Chamfer Heights (mm)</h3><div class="mdg-scroll"><table class="mdg-table"><thead id="aRh"></thead><tbody id="aR"></tbody></table></div></div>
+          <div><h3>Angular Dimensions (deg, min)</h3><div class="mdg-scroll"><table class="mdg-table"><thead id="aAh"></thead><tbody id="aA"></tbody></table></div></div>
         </div>
       </div>
     </details>
@@ -175,7 +179,7 @@
       <li id="ref1">General Tolerances to DIN ISO 2768 — internal PDF supplied by Theo Kokubun, 2026-10-23 (linear, external radius / chamfer and angular deviation tables, classes f, m, c, v).</li>
     </ol>
 
-    <p>Last updated: 2026-12-03 &middot; Rev 5</p>
+    <p>Last updated: 2026-12-17 &middot; Rev 6</p>
   </div>
 
 </main>
@@ -232,7 +236,6 @@
     $('mdg-print-cls').textContent = cls;
     document.querySelectorAll('#cls .pill').forEach(function (b) { var on = b.dataset.c === cls; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
   }
-  $('cls').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; cls = b.dataset.c; update(); });
   $('cls').addEventListener('click', function (e) { var b = e.target.closest('.pill'); if (!b) return; cls = b.dataset.c; update(); });
   update();
 })();

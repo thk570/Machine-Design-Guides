@@ -32,30 +32,54 @@
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--mdg-bg); color: var(--mdg-text); font-family: var(--mdg-font); }
-  .mdg-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-    padding: 0.9rem 1.25rem; border-bottom: 1px solid var(--mdg-border); flex-wrap: wrap; }
+  .mdg-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+    padding: 0.9rem 1.25rem; border-bottom: 1px solid var(--mdg-border); }
   .mdg-header a.mdg-home { color: var(--mdg-text-muted); text-decoration: none; font-size: 0.9rem; }
   .mdg-header a.mdg-home:hover { color: var(--mdg-text); }
   .mdg-tag { display: inline-block; padding: 0.15rem 0.55rem; border-radius: 999px;
     font-size: 0.75rem; font-weight: 600; color: #fff; background: var(--mdg-accent); }
   .mdg-theme-toggle { border: 1px solid var(--mdg-border); border-radius: 999px; padding: 0.3rem 0.75rem;
     font-size: 0.78rem; cursor: pointer; background: var(--mdg-surface); color: var(--mdg-text-muted);
-    font-family: var(--mdg-font); }
+    font-family: var(--mdg-font); min-height: 24px; }
   .mdg-theme-toggle:hover { border-color: var(--mdg-accent); color: var(--mdg-text); }
   main { max-width: 900px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
   h2 { font-size: 1.05rem; margin: 0 0 0.75rem; }
   .mdg-card { background: var(--mdg-surface); border: 1px solid var(--mdg-border);
-    border-radius: var(--mdg-radius); padding: 1rem 1.25rem; margin-bottom: 1.1rem; }
+    border-radius: var(--mdg-radius); padding: 1rem 1.25rem; margin-bottom: 1rem; }
   .mdg-footer { margin-top: 2rem; padding-top: 0.75rem; border-top: 1px solid var(--mdg-border);
     font-size: 0.8rem; color: var(--mdg-text-muted); line-height: 1.5; }
   table.mdg-table { border-collapse: collapse; width: 100%; }
   table.mdg-table th, table.mdg-table td { border: 1px solid var(--mdg-border);
-    padding: 0.4rem 0.6rem; text-align: left; font-size: 0.85rem; }
+    padding: 0.4rem 0.6rem; text-align: left; font-size: 0.85rem; }  /* 0.85rem: compact tables (style.css uses 0.9rem) */
   table.mdg-table th { background: var(--mdg-bg); font-weight: 600; }
   .mdg-scroll { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }  /* wide tables side-scroll on narrow screens (REQ-0019) */
   table.mdg-table tr.current td { font-weight: 600; background: rgba(165,98,59,0.10); }
   table.mdg-table td.limit-screw { color: var(--poor); font-weight: 600; }
-  .note { font-size: 0.8rem; color: var(--mdg-text-muted); margin-top: 0.5rem; }
+  /* Shared controls and tiles — see structure-and-conventions.md ("Buttons and controls", "Result tiles",
+     "Tickboxes and collapsible bands", "Numeric table columns"). One definition each; pages use no other style. */
+  .note { font-size: 0.8rem; color: var(--mdg-text-muted); margin: 0.5rem 0 0; }
+  .lib-note { font-size: 0.8rem; color: var(--mdg-text-muted); margin: 0.5rem 0 0.75rem; }
+  table.mdg-table .num, .num { text-align: right; font-family: var(--mdg-font); font-variant-numeric: tabular-nums; }
+  .unit-sm { font-size: 0.7rem; color: var(--mdg-text-muted); font-family: var(--mdg-font); margin-left: 0.25rem; }
+  .check { min-height: 24px; display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; font-weight: 400; color: var(--mdg-text); cursor: pointer; }
+  .check input { width: 13px; height: 13px; margin: 0; flex: none; }
+  /* Status boxes — one look each (red warning, amber caution, blue ok-note); translucent fill works in light and dark. */
+  .warn, .ok-note { border-radius: 6px; padding: 0.55rem 0.8rem; font-size: 0.85rem; margin-top: 0.6rem; }
+  .warn { background: rgba(181,72,77,0.12); border: 1px solid #b5484d; }
+  .ok-note { background: rgba(46,109,165,0.10); border: 1px solid #2e6da5; }
+  .pill-row { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.9rem; }
+  .pill { border: 1px solid var(--mdg-border); border-radius: 999px; padding: 5.6px 13.6px; font-size: 13.6px; font-family: var(--mdg-font);
+    background: var(--mdg-surface); color: var(--mdg-text); cursor: pointer; min-height: 24px; }
+  .pill.active { background: var(--mdg-accent); border-color: var(--mdg-accent); color: #fff; }
+  .btn-sm { border: 1px solid var(--mdg-border); border-radius: 999px; padding: 2px 10px; font-size: 11.52px; font-family: var(--mdg-font);
+    background: var(--mdg-surface); color: var(--mdg-text-muted); cursor: pointer; min-height: 24px; }
+  .btn-sm:hover { color: var(--mdg-text); border-color: var(--mdg-accent); }
+  .link-btn { border: 0; background: none; padding: 0; font-size: 12.5px; font-family: var(--mdg-font); color: var(--mdg-accent); cursor: pointer; min-height: 24px; }
+  .link-btn:hover { text-decoration: underline; }
+  select { font-size: 14.4px; padding: 6.4px 8.8px; border-radius: 6px; border: 1px solid var(--mdg-border); font-family: var(--mdg-font); }
+  :is(button, select, input, summary, a.btn, .check):focus-visible { outline: 2px solid var(--mdg-accent); outline-offset: 2px; }
+  :is(button, select, input):disabled { opacity: 0.5; cursor: not-allowed; }
+  .mdg-collapsible > summary .opt { font-weight: 400; font-size: 0.78rem; color: var(--mdg-text-muted); }  /* "(optional)" marker */
   .field-hint { font-size: 0.78rem; color: var(--mdg-text-muted); margin-top: 0.3rem; }
   .field-hint strong { color: var(--mdg-text); }
   .is-disabled { opacity: 0.45; pointer-events: none; }
@@ -70,25 +94,10 @@
   .row { display: flex; gap: 1rem; flex-wrap: wrap; align-items: flex-start; margin-bottom: 0.75rem; }
   .field { display: flex; flex-direction: column; min-width: 170px; }
   .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.6rem; margin-top: 0.75rem; }
-  .result { background: var(--mdg-bg); border: 1px solid var(--mdg-border); border-radius: 6px; padding: 0.55rem 0.7rem; }
-  .result.headline { border-color: var(--mdg-accent); }
-  .result.flag { border-color: var(--poor); }
-  .result.flag .v { color: var(--poor); }
-  .result .k { font-size: 0.72rem; color: var(--mdg-text-muted); }
-  .result .v { font-family: var(--mdg-font-mono); font-size: 1.05rem; margin-top: 0.15rem; }
-  .result.headline .v { font-size: 1.3rem; color: var(--mdg-accent); }
-  .pill-row { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
-  .pill { border: 1px solid var(--mdg-border); border-radius: 999px; padding: 0.35rem 0.85rem;
-    font-size: 0.85rem; cursor: pointer; background: var(--mdg-surface); color: var(--mdg-text); }
-  .pill.active { background: var(--mdg-accent); border-color: var(--mdg-accent); color: #fff; }
-  .pill.big { padding: 0.5rem 1.1rem; font-size: 0.9rem; }
-  .link-btn { font-size: 0.78rem; color: var(--mdg-accent); background: none; border: none; cursor: pointer;
-    padding: 0; text-decoration: underline; }
-  .warn { background: rgba(181,72,77,0.12); border: 1px solid var(--poor); border-radius: 6px;
-    padding: 0.6rem 0.8rem; font-size: 0.85rem; margin-top: 0.75rem; }
-  .ok { background: rgba(74,122,80,0.12); border: 1px solid var(--good); border-radius: 6px;
-    padding: 0.6rem 0.8rem; font-size: 0.85rem; margin-top: 0.75rem; }
-  .lib-note { font-size: 0.78rem; color: var(--mdg-text-muted); font-style: italic; margin: -0.4rem 0 0.75rem; }
+  .result { background: var(--mdg-bg); border: 1px solid var(--mdg-accent); border-left: 4px solid var(--mdg-accent); border-radius: 6px; padding: 0.55rem 0.7rem; }
+  .result .k { font-size: 0.72rem; color: var(--mdg-text-muted); }  /* no uppercase: labels carry case-sensitive symbols and units */
+  .result .v { font-family: var(--mdg-font-mono, ui-monospace, Consolas, monospace); font-size: 1.05rem; font-weight: 400; color: var(--mdg-text); margin-top: 0.15rem; }
+  .result.flag { border-color: var(--poor); background: rgba(181,72,77,0.12); }  /* state tile: red border, stripe and tint; value stays in the text colour */
   sup a, .ref-list a { color: var(--mdg-accent); text-decoration: none; }
   sup a:hover, .ref-list a:hover { text-decoration: underline; }
   .ref-list { margin: 0; padding-left: 1.25rem; font-size: 0.8rem; color: var(--mdg-text-muted); }
@@ -96,7 +105,7 @@
   .ref-list li:target { color: var(--mdg-text); }
   /* Collapsible reference tables — copied from assets/css/style.css. */
   .mdg-collapsible { border: 1px solid var(--mdg-border); border-radius: var(--mdg-radius);
-    background: var(--mdg-surface); margin: 0 0 0.75rem; }
+    background: var(--mdg-surface); margin: 0 0 0.75rem; }  /* sits inside cards and between cards: tighter margin than style.css */
   .mdg-collapsible > summary { cursor: pointer; list-style: none; display: flex; align-items: center;
     gap: 0.5rem; padding: 0.65rem 0.9rem; font-size: 0.92rem; font-weight: 600; user-select: none; }
   .mdg-collapsible > summary::-webkit-details-marker { display: none; }
@@ -107,34 +116,21 @@
   .mdg-collapsible > summary .hint { font-weight: 400; font-size: 0.78rem; color: var(--mdg-text-muted); }
   .mdg-collapsible-body { padding: 0 0.9rem 0.9rem; }
   /* Clamp Load Design section (collapsible card; opened for PDF/print by script) */
-  .mdg-clamp > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 0.5rem; user-select: none; }
-  .mdg-clamp > summary::-webkit-details-marker { display: none; }
-  .mdg-clamp > summary::before { content: ''; flex: none; width: 0; height: 0;
-    border-top: 5px solid transparent; border-bottom: 5px solid transparent;
-    border-left: 6px solid var(--mdg-text-muted); transition: transform 0.18s ease; }
-  .mdg-clamp[open] > summary::before { transform: rotate(90deg); }
-  .mdg-clamp > summary h2 { margin: 0; }
-  .mdg-clamp[open] > summary { margin-bottom: 0.75rem; }
-  .tbl-wrap { overflow-x: auto; }
   /* Temperature cases: same grid as the Fits page (Fit at Temperature) */
   .tgrid { display: grid; grid-template-columns: 4.2rem minmax(0,1.3fr) minmax(0,1fr) 4.4rem minmax(0,1fr) 7.5rem; gap: 0.5rem 0.6rem; align-items: center; }
   .tgrid .h { font-size: 0.78rem; font-weight: 600; color: var(--mdg-text-muted); }
   .tgrid .lbl { font-size: 0.85rem; font-weight: 600; display: flex; align-items: center; gap: 0.3rem; white-space: nowrap; }
-  .tgrid .lbl input { width: auto; margin: 0; }
+  .tgrid .check { margin: 0; }
   .tgrid .off { color: var(--mdg-text-muted); font-weight: 400; }
   .tgrid input[type=text] { width: 100%; font-family: var(--mdg-font); font-size: 0.9rem; padding: 0.4rem 0.55rem; border: 1px solid var(--input-border); border-radius: 6px; background: var(--input-bg); color: var(--mdg-text); box-sizing: border-box; }
   .tgrid input:disabled { opacity: 0.45; }
   .tgrid .h.cp-h { text-align: center; }
   .cp { display: flex; gap: 0.2rem; justify-content: center; }
-  .cp button { font-family: var(--mdg-font); font-size: 0.95rem; line-height: 1; width: 2rem; padding: 0.35rem 0; border: 1px solid var(--mdg-border); border-radius: 6px; background: var(--mdg-surface); color: var(--mdg-text); cursor: pointer; min-height: 32px; }
-  .cp button:hover:not(:disabled) { border-color: var(--mdg-accent); }
-  .cp button:disabled { opacity: 0.4; cursor: default; }
   .tgrid .state { font-size: 0.75rem; color: var(--mdg-text-muted); }
   .tgrid .state.mis { color: var(--poor); font-weight: 600; }
   @media (max-width: 640px) {
     .tgrid { grid-template-columns: minmax(0,1fr) 4.4rem minmax(0,1fr); }
     .tgrid .h { display: none; }
-    .tgrid .nm { grid-column: 2 / -1; }
     .tgrid .lbl { margin-top: 0.4rem; }
     .tgrid .state { grid-column: 1 / -1; margin-top: -0.2rem; }
   }
@@ -152,12 +148,12 @@
 <div class="mdg-header">
   <div>
     <a class="mdg-home" href="../../index.html">&larr; Machine Design Guides</a>
-    <div style="margin-top:0.25rem; display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+    <div style="margin-top:0.25rem; display:flex; align-items:center; gap:0.5rem;">
       <strong>Screw Torques</strong>
       <span class="mdg-tag">Fasteners &amp; Torque</span>
     </div>
   </div>
-  <div style="display:flex; align-items:center; gap:0.75rem;">
+  <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
     <div style="font-size:0.85rem; color:var(--mdg-text-muted);">Metric &middot; coarse &amp; fine threads</div>
     <button type="button" id="mdg-save-pdf" class="mdg-theme-toggle mdg-no-print" aria-label="Save this page as a one-page PDF">Save PDF</button>
     <button type="button" id="mdg-theme-toggle" class="mdg-theme-toggle" aria-label="Toggle color theme">Auto</button>
@@ -190,7 +186,7 @@
 
   <!-- ============ 2a. BOLTED PANEL ============ -->
   <div class="mdg-card" id="panel-bolted">
-    <h2>2. Bolt &amp; Retention</h2>
+    <h2>2a. Bolt &amp; Retention</h2>
     <div class="row">
       <div class="field">
         <label for="b-size">Nominal size</label>
@@ -253,19 +249,12 @@
     </div>
     <div id="galling-warning"></div>
     <div id="retention-note"></div>
-    <p class="note">The property class selected is the <strong>bolt / screw</strong>; preload and torque are based on its
-      proof stress, per ISO 898-1 for steel<sup><a href="#ref4">4</a></sup> (8.8 splits at M16: 580&nbsp;MPa ≤M16,
-      600&nbsp;MPa &gt;M16; 9.8 is only standardised up to M16) and ISO 3506-1 Rp0.2 for
-      stainless<sup><a href="#ref5">5</a>,<a href="#ref6">6</a></sup>. The mating nut is specified one step down in
-      designation — the nut class equal to the bolt's first number (e.g. class&nbsp;8 nut for an 8.8
-      bolt)<sup><a href="#ref7">7</a></sup> — so the bolt, not the nut thread, is the weaker element. 75% of proof
-      load is a common conservative starting point; up to ~90% is used for well-controlled tightening
-      methods<sup><a href="#ref8">8</a></sup>.</p>
+    <p class="note">The property class is the <strong>bolt / screw</strong>; preload and torque come from its proof stress (ISO 898-1 for steel<sup><a href="#ref4">4</a></sup>, ISO 3506-1 for stainless<sup><a href="#ref5">5</a>,<a href="#ref6">6</a></sup>). 8.8 splits at M16 (580&nbsp;MPa up to M16, 600&nbsp;MPa above) and 9.8 is only standardised up to M16. The mating nut is one step down in designation (class&nbsp;8 nut for an 8.8 bolt<sup><a href="#ref7">7</a></sup>); 75% of proof load is a conservative preload, up to ~90% with controlled tightening<sup><a href="#ref8">8</a></sup>.</p>
   </div>
 
   <!-- ============ 2b. TAPPED-HOLE PANEL ============ -->
   <div class="mdg-card" id="panel-tapped" style="display:none;">
-    <h2>2. Screw &amp; Parent Material</h2>
+    <h2>2b. Screw &amp; Parent Material</h2>
     <div class="row">
       <div class="field">
         <label for="t-size">Nominal size</label>
@@ -304,7 +293,7 @@
       </div>
     </div>
     <p class="lib-note">Materials pulled from the shared library (data/materials.js) — filtered to steel, stainless
-      and aluminum, the families this method's shear-strength assumption is validated for.</p>
+      and aluminium, the families this method's shear-strength assumption is validated for.</p>
     <div class="row">
       <div class="field">
         <label for="engagement">Thread engagement length, L (mm)</label>
@@ -317,11 +306,7 @@
     <label>Friction condition</label>
     <div class="pill-row" id="friction-pills-t"></div>
     <div id="engagement-note"></div>
-    <p class="note">Based on NASA/TM&mdash;2017-219475's noncritical-joint method<sup><a href="#ref9">9</a></sup>:
-      pullout load from the parent material's thread-shear area, with assembly preload set as a
-      percentage of it (default 65%, on top of a factor of 3 already in the pullout formula). If that exceeds 90% of
-      the screw's proof load, the <strong>screw is the limiting element</strong> and the torque is capped. Thread
-      stripping and screw tension only, and <strong>not for flight or safety-critical hardware</strong>.</p>
+    <p class="note">Based on NASA/TM&mdash;2017-219475's noncritical-joint method<sup><a href="#ref9">9</a></sup>: pullout load from the parent material's thread-shear area, with assembly preload a percentage of it (default 65%). If that exceeds 90% of the screw's proof load, the <strong>screw is the limiting element</strong> and the torque is capped. Covers thread stripping and screw tension only &mdash; <strong>not for flight or safety-critical hardware</strong>.</p>
   </div>
 
   <!-- ============ 3. EDGE PROXIMITY ============ -->
@@ -342,7 +327,7 @@
         <div class="k">Recommended min. edge distance</div>
         <div class="v" id="out-emin">–</div>
       </div>
-      <div class="result headline">
+      <div class="result">
         <div class="k">Knockdown factor, C<sub>e</sub></div>
         <div class="v" id="out-ce">–</div>
       </div>
@@ -377,7 +362,7 @@
         <div class="k">Prevailing torque (1st install max)</div>
         <div class="v" id="out-prevail">–</div>
       </div>
-      <div class="result headline" id="torque-box">
+      <div class="result" id="torque-box">
         <div class="k" id="k-torque">Tightening torque, T</div>
         <div class="v" id="out-torque">–</div>
       </div>
@@ -399,7 +384,7 @@
         <div class="k">Assembly preload</div>
         <div class="v" id="out-assypreload">–</div>
       </div>
-      <div class="result headline">
+      <div class="result">
         <div class="k">Assembly torque</div>
         <div class="v" id="out-assemblytorque">–</div>
       </div>
@@ -409,14 +394,13 @@
       As&nbsp;=&nbsp;(&pi;/4)&middot;(d&nbsp;&minus;&nbsp;0.9382&middot;P)&sup2;<sup><a href="#ref10">10</a></sup>.
       Torque wrenches are typically accurate to only about &plusmn;10&percnt;, so treat the result as the centre
       of a band rather than an exact value<sup><a href="#ref8">8</a></sup>.</p>
-    <p class="note" id="result-note-tapped" style="display:none;">Pullout load P&nbsp;=&nbsp;&pi;&middot;dm&middot;Fsu&middot;L&nbsp;/&nbsp;3, with dm&nbsp;=&nbsp;d&nbsp;&minus;&nbsp;0.6495&middot;P and Fsu the parent material's
-      assumed ultimate shear strength (0.6&times; ultimate tensile for steel, 0.55&times; for stainless/aluminum); the /3 is a built-in safety factor<sup><a href="#ref9">9</a></sup>.
-      Assembly preload = pullout %&middot;P (default 65%), capped at 0.9&middot;Fp where Fp&nbsp;=&nbsp;proof stress&nbsp;&times;&nbsp;As for the selected screw class. L is capped at 2&times;d.</p>
+    <p class="note" id="result-note-tapped" style="display:none;">Pullout load P&nbsp;=&nbsp;&pi;&middot;dm&middot;Fsu&middot;L&nbsp;/&nbsp;3, with dm&nbsp;=&nbsp;d&nbsp;&minus;&nbsp;0.6495&middot;P and Fsu the parent material's assumed ultimate shear strength (0.6&times; ultimate tensile for steel, 0.55&times; for stainless/aluminium); the /3 is a built-in safety factor<sup><a href="#ref9">9</a></sup>. Assembly preload = pullout %&middot;P, capped at 0.9&middot;Fp; L is capped at 2&times;d.</p>
   </div>
 
   <!-- ============ 5. CLAMP LOAD DESIGN ============ -->
-  <details class="mdg-card mdg-clamp" id="clamp-section" data-mdg-print-open>
-    <summary><h2>5. Clamp Load Design</h2></summary>
+  <details class="mdg-collapsible" id="clamp-section">
+    <summary>5. Clamp Load Design <span class="opt">(optional)</span></summary>
+    <div class="mdg-collapsible-body">
     <div class="row">
       <div class="field">
         <label for="clamp-load">Required clamp load, total</label>
@@ -433,15 +417,15 @@
       <div class="result"><div class="k">Min. screws required</div><div class="v" id="out-clamp-nmin">–</div></div>
       <div class="result" id="clamp-box-f"><div class="k">Preload per screw</div><div class="v" id="out-clamp-f">–</div></div>
       <div class="result"><div class="k">% of proof load</div><div class="v" id="out-clamp-pct">–</div></div>
-      <div class="result headline"><div class="k">Torque per screw, T</div><div class="v" id="out-clamp-t">–</div></div>
+      <div class="result"><div class="k">Torque per screw, T</div><div class="v" id="out-clamp-t">–</div></div>
     </div>
     <div id="clamp-alert"></div>
     <details class="mdg-collapsible" style="margin-top:0.9rem;">
-      <summary>Screw count options <span class="hint">preload and torque for each number of screws</span></summary>
+      <summary>Screw Count Options <span class="hint">preload and torque for each number of screws</span></summary>
       <div class="mdg-collapsible-body">
-        <div class="tbl-wrap">
+        <div class="mdg-scroll">
           <table class="mdg-table">
-            <thead><tr><th>Screws, n</th><th>Preload / screw (kN)</th><th>% of proof</th><th>Torque, T (N&middot;m)</th><th>Clamp achieved (kN)</th><th>Status</th></tr></thead>
+            <thead><tr><th class="num">Screws, n</th><th class="num">Preload / screw (kN)</th><th class="num">% of proof</th><th class="num">Torque, T (N&middot;m)</th><th class="num">Clamp achieved (kN)</th><th>Status</th></tr></thead>
             <tbody id="clamp-tbody"></tbody>
           </table>
         </div>
@@ -449,11 +433,13 @@
     </details>
     <p class="note" id="clamp-note">Total clamp = n &times; per-screw preload, with torque T&nbsp;=&nbsp;K&middot;F&middot;d<sup><a href="#ref2">2</a>,<a href="#ref3">3</a></sup>
       (plus prevailing torque for Nyloc and Stover nuts). The per-screw maximum is the preload from section 4; click a row to select n.</p>
+    </div>
   </details>
 
   <!-- ============ 6. PRELOAD CHANGE WITH TEMPERATURE ============ -->
-  <details class="mdg-card mdg-clamp" id="thermal-section" data-mdg-print-open>
-    <summary><h2>6. Preload Change with Temperature</h2></summary>
+  <details class="mdg-collapsible" id="thermal-section">
+    <summary>6. Preload Change with Temperature <span class="opt">(optional)</span></summary>
+    <div class="mdg-collapsible-body">
     <p class="lib-note">Bolt and clamped-part expansion (CTE) and modulus (E) are read from the shared library (data/materials.js). Starts from the per-screw preload in section 5.</p>
     <div class="row">
       <div class="field" style="min-width:260px;">
@@ -490,51 +476,47 @@
       <div class="field"><button type="button" class="link-btn" id="th-remove">&minus; Remove layer 2</button></div>
     </div>
     <div class="tgrid" id="th-grid"></div>
-    <p class="note">Assembly is at the ISO 1 reference temperature<sup><a href="#ref15">15</a></sup>. Tick the next case to add it. &rarr; copies screw to clamped parts, &larr; copies clamped parts to screw.</p>
+    <p class="note">Assembly is at the ISO 1 reference temperature<sup><a href="#ref11">11</a></sup>. Tick the next case to add it. &rarr; copies screw to clamped parts, &larr; copies clamped parts to screw.</p>
     <div class="result-grid">
       <div class="result"><div class="k">Grip length, L</div><div class="v" id="out-th-l">–</div></div>
       <div class="result"><div class="k">Screw stiffness, k<sub>b</sub></div><div class="v" id="out-th-kb">–</div></div>
       <div class="result"><div class="k">Clamped stiffness, k<sub>c</sub></div><div class="v" id="out-th-kc">–</div></div>
       <div class="result"><div class="k">Lowest preload, all cases</div><div class="v" id="out-th-fmin">–</div></div>
-      <div class="result headline"><div class="k">Highest preload, all cases</div><div class="v" id="out-th-fmax">–</div></div>
+      <div class="result"><div class="k">Highest preload, all cases</div><div class="v" id="out-th-fmax">–</div></div>
     </div>
     <div id="thermal-alert"></div>
     <div class="mdg-scroll"><table class="mdg-table">
-      <thead><tr><th>Case</th><th>Screw / clamped (&deg;C)</th><th>&Delta;F / screw (kN)</th><th>Preload / screw (kN)</th><th>% of initial</th><th>% of proof</th></tr></thead>
+      <thead><tr><th>Case</th><th class="num">Screw / clamped (°C)</th><th class="num">&Delta;F / screw (kN)</th><th class="num">Preload / screw (kN)</th><th class="num">% of initial</th><th class="num">% of proof</th></tr></thead>
       <tbody id="thermal-tbody"></tbody>
     </table></div>
-    <p class="note" id="thermal-note">&Delta;F&nbsp;=&nbsp;(&Sigma;&alpha;<sub>c</sub>&middot;t&nbsp;&minus;&nbsp;&alpha;<sub>b</sub>&middot;L)&middot;&Delta;T&nbsp;/&nbsp;(1/k<sub>b</sub>&nbsp;+&nbsp;1/k<sub>c</sub>), positive when the clamped parts expand more than the screw; each part is at its own uniform temperature, with room-temperature CTE, E and proof load. k<sub>c</sub> is a simplified VDI 2230 Blatt 1 cone/sleeve estimate<sup><a href="#ref16">16</a>,<a href="#ref17">17</a></sup> summed layer by layer (d<sub>w</sub>&nbsp;=&nbsp;1.5&middot;d, ISO 273 medium hole; through-bolt or tapped-thread coefficients). Embedding, head, thread, insert (PEM, rivnut) and engaged-thread compliance are ignored.</p>
+    <p class="note" id="thermal-note">&Delta;F&nbsp;=&nbsp;(&Sigma;&alpha;<sub>c</sub>&middot;t&nbsp;&minus;&nbsp;&alpha;<sub>b</sub>&middot;L)&middot;&Delta;T&nbsp;/&nbsp;(1/k<sub>b</sub>&nbsp;+&nbsp;1/k<sub>c</sub>), positive when the clamped parts expand more than the screw; each part is at its own uniform temperature, using room-temperature CTE, E and proof load. k<sub>c</sub> is a simplified VDI 2230 Blatt 1 cone/sleeve estimate<sup><a href="#ref12">12</a>,<a href="#ref13">13</a></sup> (d<sub>w</sub>&nbsp;=&nbsp;1.5&middot;d, ISO 273 medium hole); embedding, head, thread, insert (PEM, rivnut) and engaged-thread compliance are ignored.</p>
+    </div>
   </details>
 
   <!-- ============ 7. QUICK REFERENCE TABLE ============ -->
   <div class="mdg-card">
-    <h2>7. Quick Reference — all sizes</h2>
+    <h2>7. Quick Reference — All Sizes</h2>
     <details class="mdg-collapsible">
-      <summary><span id="qr-title">All sizes &amp; pitches</span> <span class="hint" id="qr-hint">current selection highlighted</span></summary>
+      <summary><span id="qr-title">All Sizes &amp; Pitches</span> <span class="hint" id="qr-hint">current selection highlighted</span></summary>
       <div class="mdg-collapsible-body">
     <div class="mdg-scroll"><table class="mdg-table" id="table-bolted">
-      <thead><tr><th>Size</th><th>Pitch (mm)</th><th>As (mm&sup2;)</th><th>Preload, F (kN)</th><th>Torque, T (N&middot;m)</th></tr></thead>
+      <thead><tr><th>Size</th><th>Pitch (mm)</th><th class="num">As (mm&sup2;)</th><th class="num">Preload, F (kN)</th><th class="num">Torque, T (N&middot;m)</th></tr></thead>
       <tbody id="table-body-bolted"></tbody>
     </table></div>
     <div class="mdg-scroll"><table class="mdg-table" id="table-pem" style="display:none;">
-      <thead><tr><th>PEM part</th><th>Thread</th><th>Min. axial strength (kN)</th><th id="th-pem-torque">Torque, T (N&middot;m)</th></tr></thead>
+      <thead><tr><th>PEM part</th><th>Thread</th><th class="num">Min. axial strength (kN)</th><th class="num" id="th-pem-torque">Torque, T (N&middot;m)</th></tr></thead>
       <tbody id="table-body-pem"></tbody>
     </table></div>
     <div class="mdg-scroll"><table class="mdg-table" id="table-tapped" style="display:none;">
-      <thead><tr><th>Size</th><th>Pitch (mm)</th><th>Engagement used, 1.5&times;d (mm)</th><th>Pullout, P (N)</th><th>Screw proof, Fp (N)</th><th>Limit</th><th>Assembly torque (N&middot;m)</th></tr></thead>
+      <thead><tr><th>Size</th><th>Pitch (mm)</th><th class="num">Engagement used, 1.5&times;d (mm)</th><th class="num">Pullout, P (N)</th><th class="num">Screw proof, Fp (N)</th><th>Limit</th><th class="num">Assembly torque (N&middot;m)</th></tr></thead>
       <tbody id="table-body-tapped"></tbody>
     </table></div>
       </div>
     </details>
-    <p class="note" id="table-note-bolted">Nut factor K lumps thread and under-head friction into one coefficient: steel dry
-      K&thinsp;=&thinsp;0.20, lubricated 0.15; stainless dry 0.30 (galling risk — see warning above), lubricated (anti-seize) 0.20<sup><a href="#ref11">11</a></sup>.
-      Real friction varies with plating, surface finish and reuse, so K can easily be &plusmn;30&percnt; off a generic table<sup><a href="#ref3">3</a></sup>.
-      Figures include the edge knockdown above (per size, 2&times;d limit); a Stover or Nyloc nut adds its prevailing torque; * = not listed, seating torque only.</p>
+    <p class="note" id="table-note-bolted">Nut factor K lumps thread and under-head friction into one coefficient: steel dry K&thinsp;=&thinsp;0.20, lubricated 0.15; stainless dry 0.30 (galling risk), lubricated (anti-seize) 0.20<sup><a href="#ref14">14</a></sup>. Real K can easily be &plusmn;30&percnt; off a generic table<sup><a href="#ref3">3</a></sup>. Figures include the edge knockdown above; Stover and Nyloc nuts add prevailing torque; * = not listed, seating torque only.</p>
     <p class="note" id="table-note-pem" style="display:none;">Every part in the selected PEM series, at the selected
-      screw class<sup><a href="#ref12">12</a></sup>; all sizes listed, including those outside this page's M3–M24 range.</p>
-    <p class="note" id="table-note-tapped" style="display:none;">Shown at each size's recommended minimum engagement (1.5&times;d)<sup><a href="#ref9">9</a></sup>;
-      screw-limited rows are flagged and their torque capped. Reference chart at full engagement — use the calculator above for a specific engagement length.
-      Figures include the edge knockdown above (per size, 2&times;d limit).</p>
+      screw class<sup><a href="#ref15">15</a></sup>; all sizes listed, including those outside this page's M3–M24 range.</p>
+    <p class="note" id="table-note-tapped" style="display:none;">Shown at each size's recommended minimum engagement (1.5&times;d)<sup><a href="#ref9">9</a></sup>; screw-limited rows are flagged and their torque capped. Use the calculator above for a specific engagement length. Figures include the edge knockdown above.</p>
   </div>
 
   <div class="mdg-card mdg-footer">
@@ -570,16 +552,16 @@
       <li id="ref8"><a href="https://vibromera.eu/calculators/bolt-strength-class-iso898/" target="_blank" rel="noopener">Bolt Strength Class Calculator (ISO 898-1)</a> — vibromera.eu (75–90% of proof load as a typical preload target; torque-wrench accuracy).</li>
       <li id="ref9"><a href="https://ntrs.nasa.gov/citations/20170003491" target="_blank" rel="noopener">Installation Torque Tables for Noncritical Applications (NASA/TM&mdash;2017-219475)</a> — ntrs.nasa.gov (pullout-load and torque formulas, pitch-diameter approximation, shear-strength-to-tensile ratios by material family, safety factors, and the 1.5&times;d minimum-engagement rule; user-supplied document, read in full).</li>
       <li id="ref10"><a href="https://www.roymech.co.uk/bolt-calculators/thread-stress-area-calculator/" target="_blank" rel="noopener">Thread Tensile Stress Area Calculator</a> — roymech.co.uk (simplified ISO metric stress-area formula).</li>
-      <li id="ref11"><a href="https://mechconcepts.tech/bolt-torque-calculation/" target="_blank" rel="noopener">Bolt Torque Calculation Formula + Preload Guide</a> — mechconcepts.tech (nut-factor ranges by condition, incl. higher K and galling risk for dry stainless).</li>
-      <li id="ref12">Axial Strength and Mating Screw Recommended Tightening Torque for PEM&reg; Brand Self-clinching Nuts — Metric (updated 10/28/21) — PennEngineering, user-supplied PDF (all PEM mating-screw torques and min. axial strengths, via data/clinch-nuts_pem.js; K&nbsp;=&nbsp;0.20, RT nuts K&nbsp;=&nbsp;0.25).</li>
-      <li id="ref13"><a href="https://cdn.standards.iteh.ai/samples/61175/2853a9f105a143848badc377786b7ddf/ISO-2320-2015.pdf" target="_blank" rel="noopener">ISO 2320:2015 (preview)</a> — iteh.ai (clause 8 tables, footnote e: for non-metallic insert prevailing torque nuts the maximum prevailing torque is 50% of the all-metal first-installation value; class 5 values M5–M24 match the all-metal table in ref 14).</li>
-      <li id="ref14"><a href="https://www.crestindustrial.com/prevailing-torque-lock-nut-values---metric.html" target="_blank" rel="noopener">Prevailing Torque Lock Nut Values — Metric</a> — crestindustrial.com (all-metal lock nut first-installation max prevailing torque, classes 5/8 and 10/12, M4–M24; waxed-nut K&nbsp;0.10–0.125).</li>
-      <li id="ref15"><a href="https://www.iso.org/standard/80702.html" target="_blank" rel="noopener">ISO 1:2022</a> — iso.org (standard reference temperature, 20&nbsp;&deg;C, for geometrical and dimensional properties; assembly temperature in section 6).</li>
-      <li id="ref16"><a href="https://mechcalc.net/blog/en/methods/vdi2230/vdi2230-05-clamped-parts-resilience-cone/" target="_blank" rel="noopener">VDI 2230 (005): Clamped-Parts Resilience &delta;P and the Cone Model</a> — mechcalc.net (cone angle tan&nbsp;&phi;<sub>D</sub> for through-bolt joints, limiting diameter D<sub>A,Gr</sub>, cone-only &delta;P).</li>
-      <li id="ref17"><a href="https://ssbolts.com/fastener-information-center/torque-connection-design/joint-stiffness-load-distribution/" target="_blank" rel="noopener">Joint Stiffness Calculation: Bolt &amp; Plate Stiffness per VDI 2230</a> — ssbolts.com (tapped-thread joint cone angle and joint coefficient w&nbsp;=&nbsp;2; through-bolt w&nbsp;=&nbsp;1).</li>
+      <li id="ref11"><a href="https://www.iso.org/standard/80702.html" target="_blank" rel="noopener">ISO 1:2022</a> — iso.org (standard reference temperature, 20&nbsp;°C, for geometrical and dimensional properties; assembly temperature in section 6).</li>
+      <li id="ref12"><a href="https://mechcalc.net/blog/en/methods/vdi2230/vdi2230-05-clamped-parts-resilience-cone/" target="_blank" rel="noopener">VDI 2230 (005): Clamped-Parts Resilience &delta;P and the Cone Model</a> — mechcalc.net (cone angle tan&nbsp;&phi;<sub>D</sub> for through-bolt joints, limiting diameter D<sub>A,Gr</sub>, cone-only &delta;P).</li>
+      <li id="ref13"><a href="https://ssbolts.com/fastener-information-center/torque-connection-design/joint-stiffness-load-distribution/" target="_blank" rel="noopener">Joint Stiffness Calculation: Bolt &amp; Plate Stiffness per VDI 2230</a> — ssbolts.com (tapped-thread joint cone angle and joint coefficient w&nbsp;=&nbsp;2; through-bolt w&nbsp;=&nbsp;1).</li>
+      <li id="ref14"><a href="https://mechconcepts.tech/bolt-torque-calculation/" target="_blank" rel="noopener">Bolt Torque Calculation Formula + Preload Guide</a> — mechconcepts.tech (nut-factor ranges by condition, incl. higher K and galling risk for dry stainless).</li>
+      <li id="ref15">Axial Strength and Mating Screw Recommended Tightening Torque for PEM&reg; Brand Self-clinching Nuts — Metric (updated 10/28/21) — PennEngineering, user-supplied PDF (all PEM mating-screw torques and min. axial strengths, via data/clinch-nuts_pem.js; K&nbsp;=&nbsp;0.20, RT nuts K&nbsp;=&nbsp;0.25).</li>
+      <li id="ref16"><a href="https://cdn.standards.iteh.ai/samples/61175/2853a9f105a143848badc377786b7ddf/ISO-2320-2015.pdf" target="_blank" rel="noopener">ISO 2320:2015 (preview)</a> — iteh.ai (clause 8 tables, footnote e: for non-metallic insert prevailing torque nuts the maximum prevailing torque is 50% of the all-metal first-installation value; class 5 values M5–M24 match the all-metal table in ref <span data-rn="17">17</span>).</li>
+      <li id="ref17"><a href="https://www.crestindustrial.com/prevailing-torque-lock-nut-values---metric.html" target="_blank" rel="noopener">Prevailing Torque Lock Nut Values — Metric</a> — crestindustrial.com (all-metal lock nut first-installation max prevailing torque, classes 5/8 and 10/12, M4–M24; waxed-nut K&nbsp;0.10–0.125).</li>
     </ol>
 
-    <p>Last updated: 2026-12-15 &middot; Rev 20</p>
+    <p>Last updated: 2026-12-17 &middot; Rev 21</p>
   </div>
 
 </main>
@@ -655,6 +637,18 @@ function pitchDiameter(d, p) { return d - 0.6495 * p; }
 function fmt(n, dp) { return Number(n).toFixed(dp); }
 function fmtT(T) { return fmt(T, T < 10 ? 2 : 1); }
 function fmtN(F) { return fmt(F, F < 1000 ? 1 : 0); }
+// computed results: 3 significant figures (house precision rule); published table values keep fmt/fmtT/fmtN
+function sg3(n) {
+  const v = Number(n);
+  if (!isFinite(v) || v === 0) return '0';
+  const r = Number(v.toPrecision(3));
+  return r.toFixed(Math.max(0, 2 - Math.floor(Math.log10(Math.abs(r)))));
+}
+// result tile: value, then the unit in .unit-sm
+function tv(el, text) {
+  const m = /^(.*\S)\s+(mm²|mm|kN\/mm|kN|N·m|N|%)$/.exec(String(text));
+  el.innerHTML = m ? m[1] + '<span class="unit-sm">' + m[2] + '</span>' : text;
+}
 
 // ---------- joint type ----------
 let jointType = 'bolted';
@@ -666,8 +660,9 @@ function renderJointPills() {
   const wrap = document.getElementById('joint-pills');
   wrap.innerHTML = '';
   JOINT_TYPES.forEach(j => {
-    const b = document.createElement('div');
-    b.className = 'pill big' + (j.id === jointType ? ' active' : '');
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'pill' + (j.id === jointType ? ' active' : '');
     b.textContent = j.label;
     b.addEventListener('click', () => { jointType = j.id; onJointChange(); });
     wrap.appendChild(b);
@@ -690,7 +685,7 @@ function onJointChange() {
   if (!isBolted) {
     ['table-bolted','table-pem','table-note-bolted','table-note-pem']
       .forEach(id => document.getElementById(id).style.display = 'none');
-    document.getElementById('qr-title').textContent = 'All sizes & pitches';
+    document.getElementById('qr-title').textContent = 'All Sizes & Pitches';
   }
   clampEdgeDist();
   updateAll();
@@ -725,13 +720,13 @@ const ENGAGEMENT_CAP_D = 2;
 
 // ================= PREVAILING-TORQUE NUTS (Stover all-metal, Nyloc non-metallic insert) =================
 // First-installation max prevailing torque (N·m), steel nuts, coarse thread — all-metal values from
-// crestindustrial.com (ref 14). Columns: nut classes 5/8, nut classes 10/12. Sizes not listed (M3, M22) return null.
+// crestindustrial.com (ref 17). Columns: nut classes 5/8, nut classes 10/12. Sizes not listed (M3, M22) return null.
 const STOVER_PREVAIL = {
   'M4': [0.9, 1.2],  'M5': [1.6, 2.1],  'M6': [3.0, 4],   'M8': [6.0, 8],   'M10': [10.5, 14],
   'M12': [15.5, 21], 'M14': [24, 31],   'M16': [32, 42],  'M18': [42, 56],  'M20': [54, 72],
   'M24': [80, 106],
 };
-// ISO 2320:2015 footnote e (ref 13): non-metallic insert (Nyloc) nuts — max prevailing torque is 50% of the all-metal value.
+// ISO 2320:2015 footnote e (ref 16): non-metallic insert (Nyloc) nuts — max prevailing torque is 50% of the all-metal value.
 const NYLOC_FRACTION = 0.5;
 // Bolt class → table column (via its ISO 898-2 nut class). Stainless/aluminium: not listed.
 function stoverColumn(classKey) {
@@ -751,15 +746,14 @@ function prevailTorque(retention, sizeKey, classKey) {
 const RETENTION_NOTES = {
   standard: '',
   nyloc: 'Tightening torque = seating torque + the nut\'s first-installation max prevailing torque, taken as 50% of the ' +
-    'all-metal value per ISO 2320<sup><a href="#ref13">13</a></sup> (all-metal table: <sup><a href="#ref14">14</a></sup>). ' +
+    'all-metal value per ISO 2320<sup><a href="#ref16">16</a></sup> (all-metal table: <sup><a href="#ref17">17</a></sup>). ' +
     'Check the supplier\'s datasheet for a specific part.',
   rivnut: 'A rivnut / threaded insert\'s installation torque is usually capped by its own pull-out or spin-out ' +
-    'rating in the parent sheet, which depends on sheet thickness, material and the specific insert — use the ' +
-    'insert manufacturer\'s stated maximum installation torque, which is often lower than the bolt-based figure ' +
-    'above, especially in thin or soft sheet.',
+    'rating, which depends on sheet thickness, material and the insert — use the manufacturer\'s stated maximum, ' +
+    'often lower than the bolt-based figure above.',
   stover: 'Tightening torque = seating torque + the nut\'s first-installation max prevailing torque' +
-    '<sup><a href="#ref14">14</a></sup>. Defaults to waxed (as supplied), K&nbsp;=&nbsp;0.12.',
-  selfclinch: 'Torque taken directly from PEM\'s mating-screw table<sup><a href="#ref12">12</a></sup>; preload is ' +
+    '<sup><a href="#ref17">17</a></sup>. Defaults to waxed (as supplied), K&nbsp;=&nbsp;0.12.',
+  selfclinch: 'Torque taken directly from PEM\'s mating-screw table<sup><a href="#ref15">15</a></sup>; preload is ' +
     'back-calculated at PEM\'s nut factor. Assumes PEM\'s min. sheet thickness, hardness and edge distance are met.',
 };
 let friction = 'dry'; // shared dry/lubricated state between both modes
@@ -781,7 +775,8 @@ function renderFrictionPills() {
     const wrap = document.getElementById(wrapId);
     wrap.innerHTML = '';
     FRICTIONS.filter(f => !f.stoverOnly || (wrapId === 'friction-pills' && isStoverMode())).forEach(f => {
-      const b = document.createElement('div');
+      const b = document.createElement('button');
+      b.type = 'button';
       b.className = 'pill' + (f.id === friction ? ' active' : '');
       b.textContent = f.label;
       b.addEventListener('click', () => { friction = f.id; renderFrictionPills(); updateAll(); });
@@ -860,7 +855,8 @@ function renderEdgePills() {
   const wrap = document.getElementById('edge-pills');
   wrap.innerHTML = '';
   EDGE_MODES.forEach(m => {
-    const b = document.createElement('div');
+    const b = document.createElement('button');
+    b.type = 'button';
     b.className = 'pill' + ((m.id === 'on') === edgeOn ? ' active' : '');
     b.textContent = m.label;
     b.addEventListener('click', () => { edgeOn = m.id === 'on'; onEdgeModeChange(); });
@@ -899,8 +895,8 @@ function updateEdgeSection() {
   if (!edgeOn) return;
   const e = Math.max(0, Math.min(parseFloat(document.getElementById('edge-dist').value) || 0, eMin));
   const Ce = edgeFactor(e, d);
-  document.getElementById('out-emin').textContent = `${fmt(eMin, 1)} mm`;
-  document.getElementById('out-ce').textContent = fmt(Ce, 2);
+  tv(document.getElementById('out-emin'), `${fmt(eMin, 1)} mm`);
+  tv(document.getElementById('out-ce'), fmt(Ce, 2));
   const noteEl = document.getElementById('edge-note');
   if (isPemMode()) {
     noteEl.innerHTML = '<div class="warn">Not applied to the PEM table torque — check PEM\'s catalogue minimum ' +
@@ -908,7 +904,7 @@ function updateEdgeSection() {
     return;
   }
   noteEl.innerHTML = (Ce >= 1)
-    ? '<div class="ok">Meets recommended minimum — no reduction applied.</div>'
+    ? '<div class="ok-note">Meets recommended minimum — no reduction applied.</div>'
     : '<div class="warn">Below recommended minimum — preload and torque are scaled by C<sub>e</sub>.</div>';
 }
 document.getElementById('edge-dist').addEventListener('input', () => { clampEdgeDist(); updateAll(); });
@@ -918,7 +914,7 @@ function setBoltedTableMode(pem) {
   document.getElementById('table-note-bolted').style.display = pem ? 'none' : '';
   document.getElementById('table-pem').style.display = pem ? '' : 'none';
   document.getElementById('table-note-pem').style.display = pem ? '' : 'none';
-  document.getElementById('qr-title').textContent = pem ? 'All parts in PEM series' : 'All sizes & pitches';
+  document.getElementById('qr-title').textContent = pem ? 'All Parts in PEM Series' : 'All Sizes & Pitches';
 }
 
 function updateBolted() {
@@ -975,34 +971,34 @@ function updateBolted() {
     const col = series.columns.indexOf(classKey);
     document.getElementById('k-preload').textContent = `Preload, F (back-calc., K=${fmt(series.K, 2)})`;
     document.getElementById('k-torque').textContent = 'PEM tightening torque, T';
-    asOut.textContent = `${fmt(As, 2)} mm²`;
+    tv(asOut, `${sg3(As)} mm²`);
     torqueBox.classList.remove('flag');
     if (thread.series === 'fine') {
       clampCtx = { na: 'PEM tables are for coarse-thread screws; select the coarse pitch.' };
       retentionHtml += '<div class="warn">PEM\'s tables are for coarse-thread mating screws — select the coarse pitch.</div>';
-      document.getElementById('out-pemaxial').textContent = row ? `${fmt(row[2], 2)} kN` : '–';
-      preloadOut.textContent = '–'; torqueOut.textContent = 'coarse only';
+      tv(document.getElementById('out-pemaxial'), row ? `${fmt(row[2], 2)} kN` : '–');
+      tv(preloadOut, '–'); tv(torqueOut, 'coarse only');
       torqueBox.classList.add('flag');
     } else if (!row) {
       const sizes = [...new Set(series.rows.map(r => r[1]))].sort(NAT).join(', ');
       clampCtx = { na: `No PEM ${series.title} nut is listed for ${bSizeSel.value}.` };
       retentionHtml += `<div class="warn">No PEM ${series.title} nut is listed for ${bSizeSel.value}. ` +
         `Sizes available: ${sizes}.</div>`;
-      document.getElementById('out-pemaxial').textContent = '–';
-      preloadOut.textContent = '–'; torqueOut.textContent = 'no PEM part';
+      tv(document.getElementById('out-pemaxial'), '–');
+      tv(preloadOut, '–'); tv(torqueOut, 'no PEM part');
     } else {
-      document.getElementById('out-pemaxial').textContent = `${fmt(row[2], 2)} kN`;
+      tv(document.getElementById('out-pemaxial'), `${fmt(row[2], 2)} kN`);
       if (col === -1) {
         clampCtx = { na: `PEM does not list a torque for class ${classKey} in this series.` };
-        preloadOut.textContent = '–'; torqueOut.textContent = 'not listed by PEM';
+        tv(preloadOut, '–'); tv(torqueOut, 'not listed by PEM');
         torqueBox.classList.add('flag');
       } else {
         const T = row[4 + col];
         const F = T * 1000 / (series.K * thread.d); // N
         const spP = cls.sp(thread.d);
         clampCtx = { Fmax: F, Fp: spP === null ? null : spP * As, K: series.K, d: thread.d, Tp: 0 };
-        preloadOut.textContent = `${fmt(F / 1000, 2)} kN`;
-        torqueOut.textContent = `${fmtT(T)} N·m`;
+        tv(preloadOut, `${sg3(F / 1000)} kN`);
+        tv(torqueOut, `${sg3(T)} N·m`);
       }
     }
     noteEl.innerHTML = retentionHtml;
@@ -1014,8 +1010,8 @@ function updateBolted() {
     [...series.rows].sort((a, b) => NAT(a[1], b[1]) || NAT(a[0], b[0])).forEach(r => {
       const tr = document.createElement('tr');
       if (row && r[0] === row[0]) tr.className = 'current';
-      tr.innerHTML = `<td>${r[0]}</td><td>${r[1]}</td><td>${fmt(r[2], 2)}</td>` +
-        `<td>${col === -1 ? 'not listed' : fmtT(r[4 + col])}</td>`;
+      tr.innerHTML = `<td>${r[0]}</td><td>${r[1]}</td><td class="num">${fmt(r[2], 2)}</td>` +
+        `<td class="num">${col === -1 ? 'not listed' : fmtT(r[4 + col])}</td>`;
       body.appendChild(tr);
     });
     return;
@@ -1035,7 +1031,7 @@ function updateBolted() {
   }
   document.getElementById('seat-box').style.display = prevail ? '' : 'none';
   document.getElementById('prevail-box').style.display = prevail ? '' : 'none';
-  document.getElementById('out-prevail').textContent = Tp === null ? 'not listed' : `${fmtT(Tp)} N·m`;
+  tv(document.getElementById('out-prevail'), Tp === null ? 'not listed' : `${fmtT(Tp)} N·m`);
   document.getElementById('prevail-box').classList.toggle('flag', prevail && Tp === null);
 
   noteEl.innerHTML = retentionHtml;
@@ -1046,18 +1042,18 @@ function updateBolted() {
 
   if (sp === null) {
     clampCtx = { na: `Class ${classKey} has no standardised proof stress at this size.` };
-    asOut.textContent = '–'; preloadOut.textContent = '–'; torqueOut.textContent = 'not standardised';
-    document.getElementById('out-seat').textContent = '–';
+    tv(asOut, '–'); tv(preloadOut, '–'); tv(torqueOut, 'not standardised');
+    tv(document.getElementById('out-seat'), '–');
   } else {
     const Ce = edgeFactor(e, thread.d);
     const F = (util / 100) * sp * As * Ce; // N
     const Tseat = K * F * thread.d / 1000; // N·m
     const T = Tseat + (Tp || 0);
     clampCtx = { Fmax: F, Fp: sp * As, K, d: thread.d, Tp: Tp || 0, tpMissing: prevail && Tp === null };
-    asOut.textContent = `${fmt(As, 2)} mm²`;
-    preloadOut.textContent = `${fmt(F / 1000, 2)} kN`;
-    document.getElementById('out-seat').textContent = `${fmtT(Tseat)} N·m`;
-    torqueOut.textContent = `${fmtT(T)} N·m`;
+    tv(asOut, `${sg3(As)} mm²`);
+    tv(preloadOut, `${sg3(F / 1000)} kN`);
+    tv(document.getElementById('out-seat'), `${sg3(Tseat)} N·m`);
+    tv(torqueOut, `${sg3(T)} N·m`);
   }
 
   const body = document.getElementById('table-body-bolted');
@@ -1068,7 +1064,7 @@ function updateBolted() {
     const tr = document.createElement('tr');
     if (sizeKey === thread.sizeKey && th.p === thread.p) tr.className = 'current';
     if (spRow === null) {
-      tr.innerHTML = `<td>${sizeKey}</td><td>${pitchLabel(th.p, th.series)}</td><td>–</td><td>–</td><td>n/a</td>`;
+      tr.innerHTML = `<td>${sizeKey}</td><td>${pitchLabel(th.p, th.series)}</td><td class="num">–</td><td class="num">–</td><td class="num">n/a</td>`;
     } else {
       const AsRow = stressArea(th.d, th.p);
       const CeRow = edgeFactor(e, th.d);
@@ -1076,8 +1072,8 @@ function updateBolted() {
       const TpRow = prevail ? prevailTorque(retention, sizeKey, classKey) : null;
       const T = K * F * th.d / 1000 + (TpRow || 0);
       const mark = (prevail && TpRow === null) ? ' *' : '';
-      tr.innerHTML = `<td>${sizeKey}</td><td>${pitchLabel(th.p, th.series)}</td><td>${fmt(AsRow, 2)}</td>` +
-        `<td>${fmt(F / 1000, 2)}</td><td>${fmtT(T)}${mark}</td>`;
+      tr.innerHTML = `<td>${sizeKey}</td><td>${pitchLabel(th.p, th.series)}</td><td class="num">${sg3(AsRow)}</td>` +
+        `<td class="num">${sg3(F / 1000)}</td><td class="num">${sg3(T)}${mark}</td>`;
     }
     body.appendChild(tr);
   });
@@ -1198,28 +1194,28 @@ function updateTapped() {
     limitNote.innerHTML = '';
   } else {
     const r = tappedCalc(thread, fsu, L, edgeFactor(e, thread.d), cls, K, pf);
-    document.getElementById('out-pullout').textContent = `${fmtN(r.P)} N`;
-    document.getElementById('out-screwproof').textContent = r.Fp === null ? 'n/a' : `${fmtN(r.Fp)} N`;
-    document.getElementById('out-assypreload').textContent = `${fmt(r.F / 1000, 2)} kN`;
-    document.getElementById('out-assemblytorque').textContent = `${fmtT(r.T)} N·m`;
+    tv(document.getElementById('out-pullout'), `${sg3(r.P)} N`);
+    tv(document.getElementById('out-screwproof'), r.Fp === null ? 'n/a' : `${sg3(r.Fp)} N`);
+    tv(document.getElementById('out-assypreload'), `${sg3(r.F / 1000)} kN`);
+    tv(document.getElementById('out-assemblytorque'), `${sg3(r.T)} N·m`);
     const limitText = { parent: 'Parent thread', screw: 'Screw', unchecked: 'Not checked' }[r.limit];
-    document.getElementById('out-limit').textContent = limitText;
+    tv(document.getElementById('out-limit'), limitText);
     limitBox.classList.toggle('flag', r.limit !== 'parent');
     clampCtx = { Fmax: r.F, Fp: r.Fp, K, d: thread.d, Tp: 0, Fpull: r.P };
 
     if (r.limit === 'screw') {
       const Tparent = K * r.Fparent * thread.d / 1000;
       limitNote.innerHTML = `<div class="warn"><strong>The screw is the limiting element.</strong> The parent ` +
-        `thread would support ${fmt(r.Fparent / 1000, 2)}&nbsp;kN (${fmtT(Tparent)}&nbsp;N&middot;m), which is ` +
-        `${fmt(r.Fparent / r.Fp * 100, 0)}% of the class ${document.getElementById('pclass-t').value} screw's proof ` +
+        `thread would support ${sg3(r.Fparent / 1000)}&nbsp;kN (${sg3(Tparent)}&nbsp;N&middot;m), which is ` +
+        `${sg3(r.Fparent / r.Fp * 100)}% of the class ${document.getElementById('pclass-t').value} screw's proof ` +
         `load. Torque has been capped at ${fmt(SCREW_LIMIT_FRACTION * 100, 0)}% of proof. Consider a higher ` +
         `property class, or accept the screw-limited torque.</div>`;
     } else if (r.limit === 'unchecked') {
       limitNote.innerHTML = '<div class="warn">This property class has no standardised proof stress at this size ' +
         '(9.8 is M16 max), so the screw has not been checked — torque shown is parent-thread limited only.</div>';
     } else {
-      limitNote.innerHTML = `<div class="ok">Parent thread governs — assembly preload is ` +
-        `${fmt(r.F / r.Fp * 100, 0)}% of screw proof load, so the screw is not the limiting element.</div>`;
+      limitNote.innerHTML = `<div class="ok-note">Parent thread governs — assembly preload is ` +
+        `${sg3(r.F / r.Fp * 100)}% of screw proof load, so the screw is not the limiting element.</div>`;
     }
   }
 
@@ -1231,14 +1227,14 @@ function updateTapped() {
     const tr = document.createElement('tr');
     if (sizeKey === thread.sizeKey && th.p === thread.p) tr.className = 'current';
     if (fsu === null) {
-      tr.innerHTML = `<td>${sizeKey}</td><td>${pitchLabel(th.p, th.series)}</td><td>${fmt(Lrow, 1)}</td><td>–</td><td>–</td><td>–</td><td>–</td>`;
+      tr.innerHTML = `<td>${sizeKey}</td><td>${pitchLabel(th.p, th.series)}</td><td class="num">${fmt(Lrow, 1)}</td><td class="num">–</td><td class="num">–</td><td>–</td><td class="num">–</td>`;
     } else {
       const r = tappedCalc(th, fsu, Lrow, edgeFactor(e, th.d), cls, K, pf);
       const limitCell = r.limit === 'screw'
         ? '<td class="limit-screw">Screw</td>'
         : `<td>${r.limit === 'parent' ? 'Parent' : 'n/a'}</td>`;
-      tr.innerHTML = `<td>${sizeKey}</td><td>${pitchLabel(th.p, th.series)}</td><td>${fmt(Lrow, 1)}</td>` +
-        `<td>${fmtN(r.P)}</td><td>${r.Fp === null ? 'n/a' : fmtN(r.Fp)}</td>${limitCell}<td>${fmtT(r.T)}</td>`;
+      tr.innerHTML = `<td>${sizeKey}</td><td>${pitchLabel(th.p, th.series)}</td><td class="num">${fmt(Lrow, 1)}</td>` +
+        `<td class="num">${sg3(r.P)}</td><td class="num">${r.Fp === null ? 'n/a' : sg3(r.Fp)}</td>${limitCell}<td class="num">${sg3(r.T)}</td>`;
     }
     body.appendChild(tr);
   });
@@ -1284,19 +1280,19 @@ function updateClamp() {
   document.getElementById('clamp-n-state').textContent = clampUserN === null ? '(following minimum)' : '(set by you)';
   const r = clampAt(c, n, Fclamp);
 
-  document.getElementById('out-clamp-nmin').textContent = nmin;
-  document.getElementById('out-clamp-f').textContent = `${fmt(r.F / 1000, 2)} kN`;
-  document.getElementById('out-clamp-pct').textContent = r.pct === null ? 'n/a' : `${fmt(r.pct, 0)} %`;
-  document.getElementById('out-clamp-t').textContent = `${fmtT(r.T)} N·m`;
+  tv(document.getElementById('out-clamp-nmin'), nmin);
+  tv(document.getElementById('out-clamp-f'), `${sg3(r.F / 1000)} kN`);
+  tv(document.getElementById('out-clamp-pct'), r.pct === null ? 'n/a' : `${sg3(r.pct)} %`);
+  tv(document.getElementById('out-clamp-t'), `${sg3(r.T)} N·m`);
   document.getElementById('clamp-box-f').classList.toggle('flag', r.short);
 
   let html = '';
   if (r.short) {
-    html += `<div class="warn"><strong>Not enough screws.</strong> ${n} &times; ${fmt(c.Fmax / 1000, 2)}&nbsp;kN reaches only ` +
-      `${fmt(r.ach / 1000, 2)}&nbsp;kN of the ${fmt(Fclamp / 1000, 1)}&nbsp;kN required (short by ${fmt((Fclamp - r.ach) / 1000, 2)}&nbsp;kN). ` +
+    html += `<div class="warn"><strong>Not enough screws.</strong> ${n} &times; ${sg3(c.Fmax / 1000)}&nbsp;kN reaches only ` +
+      `${sg3(r.ach / 1000)}&nbsp;kN of the ${fmt(Fclamp / 1000, 1)}&nbsp;kN required (short by ${sg3((Fclamp - r.ach) / 1000)}&nbsp;kN). ` +
       `Minimum required: <strong>${nmin}</strong>. Torque shown is the maximum for this screw, not enough for the load.</div>`;
   } else if (r.pct !== null && r.pct < CLAMP_LOW_PCT) {
-    html += `<div class="warn"><strong>Low preload (${fmt(r.pct, 0)}% of proof load).</strong> Below ${CLAMP_LOW_PCT}% the joint is more ` +
+    html += `<div class="warn"><strong>Low preload (${sg3(r.pct)}% of proof load).</strong> Below ${CLAMP_LOW_PCT}% the joint is more ` +
       'exposed to separation or slip under load, self-loosening, and preload loss from embedding.' + (n > nmin ? ' Fewer screws give a firmer joint.' : '') + '</div>';
   }
   if (c.tpMissing) html += '<div class="warn">No prevailing torque listed for this size or class; seating torque shown alone.</div>';
@@ -1308,8 +1304,8 @@ function updateClamp() {
     const x = clampAt(c, i, Fclamp);
     const tr = document.createElement('tr');
     if (i === n) tr.className = 'current';
-    tr.innerHTML = `<td>${i}</td><td>${fmt(x.F / 1000, 2)}</td><td>${x.pct === null ? 'n/a' : fmt(x.pct, 0)}</td>` +
-      `<td>${fmtT(x.T)}</td><td>${fmt(x.ach / 1000, 2)}</td>` + (x.short ? '<td class="limit-screw">Under-clamped</td>' : '<td>OK</td>');
+    tr.innerHTML = `<td class="num">${i}</td><td class="num">${sg3(x.F / 1000)}</td><td class="num">${x.pct === null ? 'n/a' : sg3(x.pct)}</td>` +
+      `<td class="num">${sg3(x.T)}</td><td class="num">${sg3(x.ach / 1000)}</td>` + (x.short ? '<td class="limit-screw">Under-clamped</td>' : '<td>OK</td>');
     tr.addEventListener('click', () => { clampUserN = i; updateClamp(); });
     tbody.appendChild(tr);
   }
@@ -1414,18 +1410,18 @@ function renderThGrid() {
   let html = `<div class="h">Case</div><div class="h">Name</div><div class="h">Screw</div><div class="h cp-h">Copy</div><div class="h">Clamped</div><div class="h">State</div>
     <div class="lbl">Ref</div>
     <div><input type="text" value="Assembly (ISO 1)" readonly disabled aria-label="Reference case name"></div>
-    <div class="input-row"><input type="number" value="${TH_T_REF}" readonly disabled aria-label="Screw reference temperature"><span class="unit">&deg;C</span></div>
+    <div class="input-row"><input type="number" value="${TH_T_REF}" readonly disabled aria-label="Screw reference temperature"><span class="unit">°C</span></div>
     <div class="cp"></div>
-    <div class="input-row"><input type="number" value="${TH_T_REF}" readonly disabled aria-label="Clamped parts reference temperature"><span class="unit">&deg;C</span></div>
+    <div class="input-row"><input type="number" value="${TH_T_REF}" readonly disabled aria-label="Clamped parts reference temperature"><span class="unit">°C</span></div>
     <div class="state"></div>`;
   thCases.forEach((c, i) => {
     const dis = c.on ? '' : 'disabled';
-    const lbl = i === 0 ? `T${c.n}` : `<input type="checkbox" data-tick="${i}" ${c.on ? 'checked' : ''} aria-label="Include case T${c.n}"><span class="${c.on ? '' : 'off'}">T${c.n}</span>`;
+    const lbl = i === 0 ? `T${c.n}` : `<label class="check" for="th-tick${i}"><input type="checkbox" id="th-tick${i}" data-tick="${i}" ${c.on ? 'checked' : ''} aria-label="Include case T${c.n}"><span class="${c.on ? '' : 'off'}">T${c.n}</span></label>`;
     html += `<div class="lbl">${lbl}</div>
       <div><input type="text" maxlength="50" placeholder="Name" value="${thEsc(c.name)}" data-f="name" data-i="${i}" ${dis} aria-label="Case T${c.n} name"></div>
-      <div class="input-row"><input type="number" step="1" value="${isNaN(c.b) ? '' : c.b}" data-f="b" data-i="${i}" ${dis} aria-label="Screw temperature T${c.n}"><span class="unit">&deg;C</span></div>
-      <div class="cp"><button type="button" data-i="${i}" data-d="bc" title="Copy screw temperature to clamped parts" aria-label="Copy screw temperature to clamped parts" ${dis}>&rarr;</button><button type="button" data-i="${i}" data-d="cb" title="Copy clamped-part temperature to screw" aria-label="Copy clamped-part temperature to screw" ${dis}>&larr;</button></div>
-      <div class="input-row"><input type="number" step="1" value="${isNaN(c.c) ? '' : c.c}" data-f="c" data-i="${i}" ${dis} aria-label="Clamped parts temperature T${c.n}"><span class="unit">&deg;C</span></div>
+      <div class="input-row"><input type="number" step="1" value="${isNaN(c.b) ? '' : c.b}" data-f="b" data-i="${i}" ${dis} aria-label="Screw temperature T${c.n}"><span class="unit">°C</span></div>
+      <div class="cp"><button type="button" class="btn-sm" data-i="${i}" data-d="bc" title="Copy screw temperature to clamped parts" aria-label="Copy screw temperature to clamped parts" ${dis}>&rarr;</button><button type="button" class="btn-sm" data-i="${i}" data-d="cb" title="Copy clamped-part temperature to screw" aria-label="Copy clamped-part temperature to screw" ${dis}>&larr;</button></div>
+      <div class="input-row"><input type="number" step="1" value="${isNaN(c.c) ? '' : c.c}" data-f="c" data-i="${i}" ${dis} aria-label="Clamped parts temperature T${c.n}"><span class="unit">°C</span></div>
       <div class="state" id="th-state${i}"></div>`;
   });
   thGridEl.innerHTML = html;
@@ -1495,20 +1491,20 @@ function updateThermal(F0, naMsg) {
   const Fp = (clampCtx && clampCtx.Fp) || null;
   const Fpull = (jointType === 'tapped' && clampCtx && clampCtx.Fpull) || null;   // parent-thread pull-out load, N
 
-  document.getElementById('out-th-l').textContent = `${fmt(L, 1)} mm`;
-  document.getElementById('out-th-kb').textContent = `${fmt(kb / 1000, 0)} kN/mm`;
-  document.getElementById('out-th-kc').textContent = `${fmt(kc / 1000, 0)} kN/mm`;
-  const fk = F => `${fmt(Math.max(0, F) / 1000, 2)} kN`;
+  tv(document.getElementById('out-th-l'), `${fmt(L, 1)} mm`);
+  tv(document.getElementById('out-th-kb'), `${sg3(kb / 1000)} kN/mm`);
+  tv(document.getElementById('out-th-kc'), `${sg3(kc / 1000)} kN/mm`);
+  const fk = F => `${sg3(Math.max(0, F) / 1000)} kN`;
   const Fs = res.map(r => r.F);
-  document.getElementById('out-th-fmin').textContent = fk(Math.min(...Fs));
-  document.getElementById('out-th-fmax').textContent = fk(Math.max(...Fs));
+  tv(document.getElementById('out-th-fmin'), fk(Math.min(...Fs)));
+  tv(document.getElementById('out-th-fmax'), fk(Math.max(...Fs)));
 
   tbody.innerHTML = '';
   res.forEach(r => {
     const tr = document.createElement('tr');
-    const pct = Fp ? `${fmt(Math.max(0, r.F) / Fp * 100, 0)}` : 'n/a';
-    tr.innerHTML = `<td>${r.name}</td><td>${thT(r.b)} / ${thT(r.c)}</td><td>${r.dF >= 0 ? '+' : '&minus;'}${fmt(Math.abs(r.dF) / 1000, 2)}</td>` +
-      `<td>${fmt(Math.max(0, r.F) / 1000, 2)}</td><td>${fmt(Math.max(0, r.F) / F0 * 100, 0)}</td><td>${pct}</td>`;
+    const pct = Fp ? `${sg3(Math.max(0, r.F) / Fp * 100)}` : 'n/a';
+    tr.innerHTML = `<td>${r.name}</td><td class="num">${thT(r.b)} / ${thT(r.c)}</td><td class="num">${r.dF >= 0 ? '+' : '&minus;'}${sg3(Math.abs(r.dF) / 1000)}</td>` +
+      `<td class="num">${sg3(Math.max(0, r.F) / 1000)}</td><td class="num">${sg3(Math.max(0, r.F) / F0 * 100)}</td><td class="num">${pct}</td>`;
     tbody.appendChild(tr);
   });
   thCases.forEach((c, i) => {
@@ -1519,7 +1515,7 @@ function updateThermal(F0, naMsg) {
       if (r.F <= 0) { txt = 'Preload lost'; cls += ' mis'; }
       else if (Fp && r.F > Fp) { txt = 'Over proof'; cls += ' mis'; }
       else if (Fpull && r.F > Fpull) { txt = 'Over pull-out'; cls += ' mis'; }
-      else txt = `${r.dF >= 0 ? '+' : '−'}${fmt(Math.abs(r.dF) / 1000, 2)} kN`;
+      else txt = `${r.dF >= 0 ? '+' : '−'}${sg3(Math.abs(r.dF) / 1000)} kN`;
     }
     el.className = cls; el.textContent = txt;
   });
@@ -1531,11 +1527,11 @@ function updateThermal(F0, naMsg) {
   if (Fp) {
     const over = res.filter(r => r.F > Fp);
     if (over.length) html += `<div class="warn"><strong>Preload exceeds proof load</strong> in ${over.map(r => r.name).join(', ')} ` +
-      `(${fmt(Math.max(...over.map(r => r.F)) / Fp * 100, 0)}% of proof): the screw may yield and lose preload on cooling. Lower the assembly preload.</div>`;
+      `(${sg3(Math.max(...over.map(r => r.F)) / Fp * 100)}% of proof): the screw may yield and lose preload on cooling. Lower the assembly preload.</div>`;
   }
   if (Fpull) {
     const strip = res.filter(r => r.F > Fpull);
-    if (strip.length) html += `<div class="warn"><strong>Preload exceeds the parent-thread pull-out load (${fmt(Fpull / 1000, 2)}&nbsp;kN)</strong> in ${strip.map(r => r.name).join(', ')}: ` +
+    if (strip.length) html += `<div class="warn"><strong>Preload exceeds the parent-thread pull-out load (${sg3(Fpull / 1000)}&nbsp;kN)</strong> in ${strip.map(r => r.name).join(', ')}: ` +
       'the tapped thread may strip. Lower the assembly preload or increase thread engagement.</div>';
   }
   if (classKey === 'Al-2024-T4' && !bolt.id.startsWith('al-2024')) html += '<div class="warn">Aluminium PEM class selected; check the bolt material above.</div>';
