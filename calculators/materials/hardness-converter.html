@@ -76,7 +76,6 @@
   .result { background: var(--mdg-bg); border: 1px solid var(--mdg-accent); border-left: 4px solid var(--mdg-accent); border-radius: 6px; padding: 0.55rem 0.7rem; }
   .result .k { font-size: 0.72rem; color: var(--mdg-text-muted); }  /* no uppercase: labels carry case-sensitive symbols and units */
   .result .v { font-family: var(--mdg-font-mono, ui-monospace, Consolas, monospace); font-size: 1.05rem; font-weight: 400; color: var(--mdg-text); margin-top: 0.15rem; }
-  .result.is-input { background: var(--input-bg); }  /* colour-only modifier: marks the tile that echoes the input */
   .result .v.mat { font-family: inherit; }  /* page: material names are words, not figures */
   /* --- shared controls (copy of assets/css/style.css) --- */
   .note { font-size: 0.8rem; color: var(--mdg-text-muted); margin: 0.5rem 0 0; }
@@ -193,7 +192,7 @@
       <li id="ref2">Uploaded file &ldquo;Hardness Conversion Calculator.html&rdquo; &mdash; internal (Shore A / D example materials; HRB 60&ndash;78 rows against HV and HB, not checked against E140).</li>
     </ol>
 
-    <p>Last updated: 2026-12-17 &middot; Rev 7</p>
+    <p>Last updated: 2026-12-18 &middot; Rev 8</p>
   </div>
 
 </main>
@@ -285,7 +284,7 @@
     $('designation').textContent = unit+' '+v+', via Vickers HV '+fmt(hv,0);
     $('tiles').innerHTML = ['hrc','hrb','hb','hv'].map(function(k){
       var d = (k==='hrc'||k==='hrb') ? 1 : 0;
-      return tile(label(k), out[k]===null ? NA : valHtml(out[k], d, k.toUpperCase()), k===s ? 'is-input' : '');
+      return tile(label(k), out[k]===null ? NA : valHtml(out[k], d, k.toUpperCase()), '');
     }).join('');
     var anyNA = ['hrc','hrb','hb'].some(function(k){return out[k]===null;});
     $('warn').hidden = !anyNA;
@@ -314,7 +313,7 @@
     if (isNaN(v)) { $('designation').textContent=''; $('tiles').innerHTML=''; $('warn').hidden=true; return; }
     var best = d.rows.reduce(function(a,r){ return Math.abs(r[0]-v) < Math.abs(a[0]-v) ? r : a; });
     $('designation').textContent = d.label+' '+v+', nearest reference material: '+best[1];
-    $('tiles').innerHTML = tile(d.label, valHtml(v,0,d.label), 'is-input') +
+    $('tiles').innerHTML = tile(d.label, valHtml(v,0,d.label)) +
       tile('Nearest reference', '<div class="v mat">'+best[1]+'</div>');
     var oor = v < d.range[0] || v > d.range[1];
     $('warn').hidden = !oor;

@@ -7,8 +7,8 @@
 // meant to be a short summary, fully visible, not the page's full feature list. Longer detail belongs
 // on the page itself.
 window.MDG_MANIFEST = {
-  "rev": 44,
-  "updated": "2026-12-17",
+  "rev": 45,
+  "updated": "2026-12-18",
   "categories": [
     {
       "slug": "fits",
@@ -88,7 +88,7 @@ window.MDG_MANIFEST = {
       "description": "Convert HRC, HRB, Brinell and Vickers hardness for non-austenitic steel, plus Shore A/D rubber and plastics lookup.",
       "tags": ["hardness", "conversion", "Rockwell", "HRC", "HRB", "Brinell", "HB", "Vickers", "HV", "ASTM E140", "Shore A", "Shore D", "durometer", "ASTM D2240", "steel"],
       "status": "done",
-      "rev": 7
+      "rev": 8
     },
     {
       "id": "o-ring-sizing",
