@@ -7,8 +7,8 @@
 // meant to be a short summary, fully visible, not the page's full feature list. Longer detail belongs
 // on the page itself.
 window.MDG_MANIFEST = {
-  "rev": 45,
-  "updated": "2026-12-18",
+  "rev": 46,
+  "updated": "2026-12-21",
   "categories": [
     {
       "slug": "fits",
@@ -176,7 +176,7 @@ window.MDG_MANIFEST = {
       "description": "Tightening torque for bolted, PEM clinch-nut and tapped-hole joints, plus clamp load design for the number of screws.",
       "tags": ["screw", "bolt", "torque", "preload", "ISO 898", "ISO 3506", "nyloc", "rivnut", "self-clinching nut", "PEM", "clinch nut", "pullout", "thread stripping", "NASA", "fine pitch", "Stover", "prevailing torque", "all-metal lock nut", "clamp load", "thermal expansion", "preload loss", "CTE", "temperature"],
       "status": "done",
-      "rev": 21
+      "rev": 22
     },
     {
       "id": "fastener-library",
@@ -352,7 +352,7 @@ window.MDG_MANIFEST = {
       "description": "Build a drawing notes block from a standard template or material and process choices, fill values, drag to order, and copy for CAD.",
       "tags": ["drawing notes", "notes", "drawing", "generator", "BS 8888", "CAD", "process", "part marking", "polymer", "3D printing", "template"],
       "status": "done",
-      "rev": 7
+      "rev": 8
     }
   ]
 };

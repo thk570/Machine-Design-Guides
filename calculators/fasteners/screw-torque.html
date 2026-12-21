@@ -508,7 +508,7 @@
       <tbody id="table-body-pem"></tbody>
     </table></div>
     <div class="mdg-scroll"><table class="mdg-table" id="table-tapped" style="display:none;">
-      <thead><tr><th>Size</th><th>Pitch (mm)</th><th class="num">Engagement used, 1.5&times;d (mm)</th><th class="num">Pullout, P (N)</th><th class="num">Screw proof, Fp (N)</th><th>Limit</th><th class="num">Assembly torque (N&middot;m)</th></tr></thead>
+      <thead><tr><th>Size</th><th>Pitch (mm)</th><th class="num">Engagement used, 1.5&times;d (mm)</th><th class="num">Pullout, P (kN)</th><th class="num">Screw proof, Fp (kN)</th><th>Limit</th><th class="num">Assembly torque (N&middot;m)</th></tr></thead>
       <tbody id="table-body-tapped"></tbody>
     </table></div>
       </div>
@@ -561,7 +561,7 @@
       <li id="ref17"><a href="https://www.crestindustrial.com/prevailing-torque-lock-nut-values---metric.html" target="_blank" rel="noopener">Prevailing Torque Lock Nut Values — Metric</a> — crestindustrial.com (all-metal lock nut first-installation max prevailing torque, classes 5/8 and 10/12, M4–M24; waxed-nut K&nbsp;0.10–0.125).</li>
     </ol>
 
-    <p>Last updated: 2026-12-17 &middot; Rev 21</p>
+    <p>Last updated: 2026-12-21 &middot; Rev 22</p>
   </div>
 
 </main>
@@ -1194,8 +1194,8 @@ function updateTapped() {
     limitNote.innerHTML = '';
   } else {
     const r = tappedCalc(thread, fsu, L, edgeFactor(e, thread.d), cls, K, pf);
-    tv(document.getElementById('out-pullout'), `${sg3(r.P)} N`);
-    tv(document.getElementById('out-screwproof'), r.Fp === null ? 'n/a' : `${sg3(r.Fp)} N`);
+    tv(document.getElementById('out-pullout'), `${sg3(r.P / 1000)} kN`);
+    tv(document.getElementById('out-screwproof'), r.Fp === null ? 'n/a' : `${sg3(r.Fp / 1000)} kN`);
     tv(document.getElementById('out-assypreload'), `${sg3(r.F / 1000)} kN`);
     tv(document.getElementById('out-assemblytorque'), `${sg3(r.T)} N·m`);
     const limitText = { parent: 'Parent thread', screw: 'Screw', unchecked: 'Not checked' }[r.limit];
@@ -1234,7 +1234,7 @@ function updateTapped() {
         ? '<td class="limit-screw">Screw</td>'
         : `<td>${r.limit === 'parent' ? 'Parent' : 'n/a'}</td>`;
       tr.innerHTML = `<td>${sizeKey}</td><td>${pitchLabel(th.p, th.series)}</td><td class="num">${fmt(Lrow, 1)}</td>` +
-        `<td class="num">${sg3(r.P)}</td><td class="num">${r.Fp === null ? 'n/a' : sg3(r.Fp)}</td>${limitCell}<td class="num">${sg3(r.T)}</td>`;
+        `<td class="num">${sg3(r.P / 1000)}</td><td class="num">${r.Fp === null ? 'n/a' : sg3(r.Fp / 1000)}</td>${limitCell}<td class="num">${sg3(r.T)}</td>`;
     }
     body.appendChild(tr);
   });
