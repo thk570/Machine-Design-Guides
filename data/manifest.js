@@ -7,8 +7,8 @@
 // meant to be a short summary, fully visible, not the page's full feature list. Longer detail belongs
 // on the page itself.
 window.MDG_MANIFEST = {
-  "rev": 46,
-  "updated": "2026-12-21",
+  "rev": 47,
+  "updated": "2026-12-22",
   "categories": [
     {
       "slug": "fits",
@@ -100,6 +100,17 @@ window.MDG_MANIFEST = {
       "tags": ["o-ring", "seal", "metric", "groove", "gland", "elastomer", "working fluid", "thermal expansion", "CTE", "cost"],
       "status": "done",
       "rev": 19
+    },
+    {
+      "id": "iso-6149-ports",
+      "title": "ISO 6149-1 Ports",
+      "category": "seals",
+      "path": "calculators/seals/iso-6149-ports.html",
+      "standard": "ISO 6149-1",
+      "description": "ISO 6149-1 metric hydraulic port dimensions, M8×1 to M60×2: spotface, tap-drill and thread depths, section drawing and cautions.",
+      "tags": ["port", "hydraulic", "ISO 6149", "metric", "spotface", "tap drill", "O-ring boss", "stud end", "M14", "diagnostic"],
+      "status": "done",
+      "rev": 1
     },
     {
       "id": "hole-basis-fits",
