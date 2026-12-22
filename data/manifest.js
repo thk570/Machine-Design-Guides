@@ -7,7 +7,7 @@
 // meant to be a short summary, fully visible, not the page's full feature list. Longer detail belongs
 // on the page itself.
 window.MDG_MANIFEST = {
-  "rev": 47,
+  "rev": 48,
   "updated": "2026-12-22",
   "categories": [
     {
@@ -99,7 +99,7 @@ window.MDG_MANIFEST = {
       "description": "Material and cross-section selection, Parker-style groove/gland design for four seal types, and thermal-fit sizing.",
       "tags": ["o-ring", "seal", "metric", "groove", "gland", "elastomer", "working fluid", "thermal expansion", "CTE", "cost"],
       "status": "done",
-      "rev": 19
+      "rev": 20
     },
     {
       "id": "iso-6149-ports",

@@ -90,6 +90,24 @@
   .input-row input { flex: 1 1 auto; min-width: 0; }
   .input-row .unit { font-size: 0.85rem; color: var(--mdg-text-muted); white-space: nowrap; }
   [hidden] { display: none !important; }
+  /* Temperature cases (conventions: Temperature cases) — grid copied from Thermal Expansion, single part */
+  .tgrid { display: grid; grid-template-columns: 4.2rem minmax(0,1.3fr) minmax(0,1fr) 7.5rem; gap: 0.5rem 0.6rem; align-items: center; }
+  .tgrid .h { font-size: 0.78rem; font-weight: 600; color: var(--mdg-text-muted); }
+  .tgrid .lbl { font-size: 0.85rem; font-weight: 600; display: flex; align-items: center; gap: 0.3rem; white-space: nowrap; margin: 0; }
+  .tgrid .off { color: var(--mdg-text-muted); font-weight: 400; }
+  .tgrid input[type=text] { width: 100%; min-width: 0; }
+  .tgrid input:disabled { opacity: 1; }
+  .tgrid .dim { opacity: 0.55; }
+  .state { font-size: 0.75rem; color: var(--mdg-text-muted); }
+  @media (max-width: 640px) {
+    .tgrid { grid-template-columns: minmax(0,1fr) 4rem minmax(0,1fr); gap: 0.5rem 0.3rem; }
+    .tgrid .input-row { gap: 0.3rem; }
+    .tgrid .input-row input { padding-left: 0.4rem; padding-right: 0.3rem; }
+    .tgrid .h { display: none; }
+    .tgrid .nm { grid-column: 2 / -1; }
+    .tgrid .lbl { margin-top: 0.4rem; }
+    .tgrid .state { grid-column: 2 / -1; margin-top: 0; }
+  }
   .row { display: flex; gap: 1rem; flex-wrap: wrap; align-items: flex-end; margin-bottom: 0.75rem; }
   .field { display: flex; flex-direction: column; min-width: 160px; }
   /* Result tiles — shared component (assets/css/style.css). Grey tile, accent border + 4 px accent stripe; no emphasis modifier. */
@@ -174,16 +192,24 @@
   <!-- ============ 2. CROSS-SECTION ============ -->
   <div class="mdg-card">
     <h2>2. Cross-Section</h2>
-    <div class="lbl" id="cs-pills-label">Standard sizes</div>
-    <div class="pill-row" id="cs-pills" role="group" aria-labelledby="cs-pills-label"></div>
+    <div class="row" style="align-items:flex-start;">
+      <div class="field">
+        <div class="lbl" id="cs-pills-label">Standard sizes</div>
+        <div class="pill-row" id="cs-pills" role="group" aria-labelledby="cs-pills-label"></div>
+      </div>
+      <div class="field" style="flex:1 1 320px;">
+        <div class="lbl" id="bs-pills-label">BS 1806 sizes<sup><a href="#ref7">7</a></sup></div>
+        <div class="pill-row" id="bs-pills" role="group" aria-labelledby="bs-pills-label"></div>
+      </div>
+    </div>
     <div class="row">
       <div class="field">
-        <label for="csInput">Cross-section, CS (custom, 1.5–5.3 mm)</label>
-        <div class="input-row"><input type="number" id="csInput" value="2.5" step="0.05" min="1.5" max="5.3"><span class="unit">mm</span></div>
+        <label for="csInput">Cross-section, CS (custom, 1.0–7.0 mm)</label>
+        <div class="input-row"><input type="number" id="csInput" value="2.5" step="0.05" min="1" max="7"><span class="unit">mm</span></div>
       </div>
     </div>
     <p class="note">Drives the groove design in section 3. 2, 2.5, 3 and 4&nbsp;mm are the commonly stocked
-      sizes; any value from 1.5–5.3&nbsp;mm can be entered directly.</p>
+      sizes; any value from 1.0–7.0&nbsp;mm can be entered directly. Parker's gland tables cover 1.5–5.3&nbsp;mm only<sup><a href="#ref3">3</a></sup>.</p>
   </div>
 
   <!-- ============ 3. GROOVE / GLAND DESIGN ============ -->
@@ -1493,19 +1519,8 @@ m64 -18 c30 -29 10 -94 -28 -94 -21 0 -36 23 -36 55 0 50 33 71 64 39z M4110
         <div class="input-row"><input type="number" id="matingCustomCte" value="12" step="0.1" min="0"><span class="unit">×10⁻⁶/°C</span></div>
       </div>
     </div>
-    <div class="row">
-      <div class="field">
-        <label for="tMin">Temperature — minimum</label>
-        <div class="input-row"><input type="number" id="tMin" value="-20" step="1"><span class="unit">°C</span></div>
-      </div>
-      <div class="field">
-        <label for="tAsm">Temperature — assembly</label>
-        <div class="input-row"><input type="number" id="tAsm" value="20" step="1"><span class="unit">°C</span></div>
-      </div>
-      <div class="field">
-        <label for="tMax">Temperature — maximum</label>
-        <div class="input-row"><input type="number" id="tMax" value="100" step="1"><span class="unit">°C</span></div>
-      </div>
+    <div class="tgrid" id="tgrid" style="margin-top:0.6rem;"></div>
+    <div class="row" style="margin-top:0.75rem;">
       <div class="field">
         <label for="limMin" id="lim-min-label">Min stretch</label>
         <div class="input-row"><input type="number" id="limMin" value="1" step="0.5"><span class="unit">%</span></div>
@@ -1515,7 +1530,7 @@ m64 -18 c30 -29 10 -94 -28 -94 -21 0 -36 23 -36 55 0 50 33 71 64 39z M4110
         <div class="input-row"><input type="number" id="limMax" value="5" step="0.5"><span class="unit">%</span></div>
       </div>
     </div>
-    <p class="note" style="margin-top:0;">Metals from the shared <a href="../materials/material-library.html" target="_blank" rel="noopener">Material Library</a><sup><a href="#ref2">2</a></sup>; groove and part dimensions are at 20&nbsp;°C (ISO&nbsp;1). Stretch = (D&nbsp;−&nbsp;ID)/ID and compression = (OD&nbsp;−&nbsp;D)/OD, each at temperature using the exact thermal form; limits default per seal type and apply at every temperature.</p>
+    <p class="note" style="margin-top:0;">Metals from the shared <a href="../materials/material-library.html" target="_blank" rel="noopener">Material Library</a><sup><a href="#ref2">2</a></sup>; groove and part dimensions, and assembly, are at the 20&nbsp;°C reference (ISO&nbsp;1); tick the next case to add one. Stretch = (D&nbsp;−&nbsp;ID)/ID and compression = (OD&nbsp;−&nbsp;D)/OD, each at temperature using the exact thermal form; limits default per seal type and apply at every temperature.</p>
 
     <!-- 4a. Suggest -->
     <div id="mode-suggest">
@@ -1534,7 +1549,7 @@ m64 -18 c30 -29 10 -94 -28 -94 -21 0 -36 23 -36 55 0 50 33 71 64 39z M4110
         <thead id="size-table-head"></thead>
         <tbody id="size-table-body"></tbody>
       </table></div>
-      <p class="note">Each cell spans the elastomer's CTE band; rows step 0.5&nbsp;mm between the exact limits (bold). The nominal range keeps the ring inside the limits at its ISO&nbsp;3601-1 ID tolerance<sup><a href="#ref6">6</a></sup>.</p>
+      <p class="note">Rows are nominal IDs, stepping 0.5&nbsp;mm between the limits (bold). Each cell spans the elastomer's CTE band and the ISO&nbsp;3601-1 ID tolerance<sup><a href="#ref6">6</a></sup>; <em>Out</em> marks a cell beyond the limits.</p>
     </div>
 
     <!-- 4b. Check -->
@@ -1634,7 +1649,7 @@ m64 -18 c30 -29 10 -94 -28 -94 -21 0 -36 23 -36 55 0 50 33 71 64 39z M4110
         <tbody id="chk-body"></tbody>
       </table></div>
       <div id="chk-warnings"></div>
-      <p class="note">Each cell is the worst case over the elastomer's CTE band and, if ticked, the ID tolerance<sup><a href="#ref6">6</a></sup>; fluid swell is applied at T&nbsp;max only. Cross-section is grown by the elastomer's expansion and swell, then thinned as CS/√(1&nbsp;+&nbsp;stretch); fill is ring area over gland area, against 85&nbsp;%<sup><a href="#ref5">5</a>,<a href="#ref4">4</a></sup>. Squeeze defaults to 5–30&nbsp;% at the extremes for static seals<sup><a href="#ref4">4</a></sup> (15–30&nbsp;% installed<sup><a href="#ref5">5</a></sup>).</p>
+      <p class="note">Each cell is the worst case over the elastomer's CTE band and, if ticked, the ID tolerance<sup><a href="#ref6">6</a></sup>; fluid swell is applied at the hottest case only. Cross-section is grown by the elastomer's expansion and swell, then thinned as CS/√(1&nbsp;+&nbsp;stretch); fill is ring area over gland area, against 85&nbsp;%<sup><a href="#ref5">5</a>,<a href="#ref4">4</a></sup>. Squeeze defaults to 5–30&nbsp;% at the extremes for static seals<sup><a href="#ref4">4</a></sup> (15–30&nbsp;% installed<sup><a href="#ref5">5</a></sup>).</p>
       <p class="note" id="extrusion-note" data-mdg-condensed="drop">Extrusion uses COG's centred-gap guide values<sup><a href="#ref5">5</a></sup> against the full diametral clearance (fully eccentric, conservative); 80 Shore A uses the 70 table, silicone is cut by 60&nbsp;% and the basis is ≤&nbsp;71&nbsp;°C<sup><a href="#ref3">3</a></sup>. Above the limit, fit a backup ring (ISO&nbsp;3601-4) or a harder compound.</p>
     </div>
   </div>
@@ -1644,6 +1659,7 @@ m64 -18 c30 -29 10 -94 -28 -94 -21 0 -36 23 -36 55 0 50 33 71 64 39z M4110
     <ul class="ref-list">
       <li><a href="https://store.astm.org/d2000-18.html" target="_blank" rel="noopener">ASTM D2000</a> — Standard Classification System for Rubber Products in Automotive Applications (elastomer compound classification)</li>
       <li><a href="https://store.astm.org/d2240-15r21.html" target="_blank" rel="noopener">ASTM D2240</a> — Standard Test Method for Rubber Property — Durometer Hardness (the Shore A scale used in section 1)</li>
+      <li><a href="https://knowledge.bsigroup.com/products/specification-for-dimensions-of-toroidal-sealing-rings-o-rings-and-their-housings-inch-series" target="_blank" rel="noopener">BS 1806:1989</a> — Specification for dimensions of toroidal sealing rings ('O'-rings) and their housings (inch series); withdrawn 2008, still the common stock-size list (the BS cross-sections in section 2)</li>
       <li><a href="https://www.iso.org/standard/80702.html" target="_blank" rel="noopener">ISO 1</a> — Geometrical product specifications (GPS) — Standard reference temperature for the specification of geometrical and dimensional properties (the 20&nbsp;°C basis used in section 4)</li>
       <li><a href="https://www.iso.org/standard/58043.html" target="_blank" rel="noopener">ISO 3601-1</a> — Fluid power systems — O-rings — Part 1: Inside diameters, cross-sections, tolerances and designation codes</li>
       <li><a href="https://www.iso.org/standard/85921.html" target="_blank" rel="noopener">ISO 3601-2</a> — Fluid power systems — O-rings — Part 2: Housing dimensions for general applications (groove/gland design)</li>
@@ -1660,12 +1676,13 @@ m64 -18 c30 -29 10 -94 -28 -94 -21 0 -36 23 -36 55 0 50 33 71 64 39z M4110
       <li id="ref3"><a href="https://www.hdslippers.com/cgi-bin/pdf/Catalogues/O-Ring%20Guide%20ORD5712UK.pdf" target="_blank" rel="noopener">O-Ring Guide, Catalog ORD 5712UK — "Static seal – axial" and "Static seal – radial"</a> — hdslippers.com, hosting Parker Hannifin GmbH &amp; Co. KG's O-Ring Division Europe catalog, pp.&nbsp;38–41 (rectangular gland dimension tables for axial and radial deformation, piston/rod seal diagrams, circumferential compression/stretch guidance; p.&nbsp;35 extrusion diagram notes: silicone −60&nbsp;%, 71&nbsp;°C test basis)</li>
       <li id="ref4"><a href="https://www.globaloring.com/o-ring-groove-design/" target="_blank" rel="noopener">O-Ring Groove Design</a> — globaloring.com (stretch limits, squeeze 5–30&nbsp;% at tolerance extremes, groove fill 60–85&nbsp;%)</li>
       <li id="ref5"><a href="https://www.cog.de/fileadmin/user_upload/O-Ring_1x1_ENG.pdf" target="_blank" rel="noopener">O-Ring Basics</a> — cog.de, C. Otto Gehrckens (extrusion gap guide values p.&nbsp;10, groove fill up to 85&nbsp;% and static compression 15–30&nbsp;% p.&nbsp;13, piston stretch 1–6&nbsp;% p.&nbsp;17)</li>
+      <li id="ref7"><a href="https://www.polymax.co.uk/media/documents/Oring_sizes_BS1806.pdf" target="_blank" rel="noopener">BS 1806 O-ring sizes</a> — polymax.co.uk (the eight inch-series cross-sections, 1.02 to 6.99&nbsp;mm; one supplier lists 1.53&nbsp;mm where this page uses 1.52&nbsp;mm, 0.060&nbsp;in)</li>
       <li id="ref6"><a href="https://cdn.standards.iteh.ai/samples/22127/900618a74a2e4630b493b9cb8859a750/ISO-3601-1-2002.pdf" target="_blank" rel="noopener">ISO 3601-1:2002 sample pages</a> — standards.iteh.ai (inside-diameter tolerance ±[(d1<sup>0.95</sup>&nbsp;×&nbsp;0.009)&nbsp;+&nbsp;0.11], general series G)</li>
     </ol>
     <p class="note" style="margin-top:0.75rem;">Third-party technical/supplier sources, not the standards
       themselves — verify against the governing standard or datasheet for a specific design.</p>
 
-    <p>Last updated: 2026-12-17 &middot; Rev 19</p>
+    <p>Last updated: 2026-12-22 &middot; Rev 20</p>
   </div>
 
 </main>
@@ -1685,25 +1702,30 @@ function cmpAlnum(a, b) { return String(a).localeCompare(String(b), undefined, {
 
 // ---------- 2. Cross-section ----------
 const STANDARD_CS = [2, 2.5, 3, 4];
+const BS_CS = [1.02, 1.27, 1.52, 1.78, 2.62, 3.53, 5.33, 6.99];   // BS 1806 inch series, mm (ref 7)
+const CS_MIN = 1.0, CS_MAX = 7.0;
 const pillRow = document.getElementById('cs-pills');
+const bsPillRow = document.getElementById('bs-pills');
 const csInput = document.getElementById('csInput');
 
 function renderPills() {
-  pillRow.innerHTML = '';
-  for (const v of STANDARD_CS) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'pill' + (parseFloat(csInput.value) === v ? ' active' : '');
-    b.textContent = `${v} mm`;
-    b.addEventListener('click', () => { csInput.value = v; onCsChange(); });
-    pillRow.appendChild(b);
-  }
+  [[pillRow, STANDARD_CS], [bsPillRow, BS_CS]].forEach(([row, list]) => {
+    row.innerHTML = '';
+    for (const v of list) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pill' + (parseFloat(csInput.value) === v ? ' active' : '');
+      b.textContent = `${v} mm`;
+      b.addEventListener('click', () => { csInput.value = v; onCsChange(); });
+      row.appendChild(b);
+    }
+  });
 }
 
 function onCsChange() {
   let v = parseFloat(csInput.value);
   if (isNaN(v)) v = 1.5;
-  v = Math.min(5.3, Math.max(1.5, v));
+  v = Math.min(CS_MAX, Math.max(CS_MIN, v));
   csInput.value = v;
   renderPills();
   updateGroove();
@@ -1728,6 +1750,8 @@ const GROOVE_TABLE = [
   { d2: 5.30, hAx: 4.35, tRad: 4.50, b: 7.20, z: 3.0 },
 ];
 
+// Parker's gland table covers d2 1.5-5.30 mm; BS 1806 5.33 mm is treated as the 5.30 row. Outside this there is no data.
+function grooveCovered(cs) { return cs >= GROOVE_TABLE[0].d2 - 1e-9 && cs <= GROOVE_TABLE[GROOVE_TABLE.length - 1].d2 + 0.05; }
 function interpGroove(cs) {
   const t = GROOVE_TABLE;
   const clamped = Math.min(t[t.length - 1].d2, Math.max(t[0].d2, cs));
@@ -1819,6 +1843,12 @@ function updateGroove() {
     return;
   }
 
+  if (!grooveCovered(cs)) {
+    ['out-squeeze', 'out-depth', 'out-width', 'out-radii', 'out-z'].forEach(id => { document.getElementById(id).textContent = '–'; });
+    noteEl.textContent = `d2 ${fmt(cs, 2)} mm is outside Parker's gland tables (${GROOVE_TABLE[0].d2}–${GROOVE_TABLE[GROOVE_TABLE.length - 1].d2} mm); groove dimensions are not given.`;
+    fitEl.textContent = '';
+    return;
+  }
   const g = interpGroove(cs);
   const depth = family === 'axial' ? g.hAx : g.tRad;
   const depthTol = depth + 0.10;
@@ -1835,7 +1865,9 @@ function updateGroove() {
     : `r1 ${fmtRange(radii.r1)}`, 'mm');
   if (family === 'radial') setV('out-z', fmt(g.z,2), 'mm'); else document.getElementById('out-z').textContent = '–';
 
-  noteEl.textContent = g.exact
+  noteEl.textContent = cs > GROOVE_TABLE[GROOVE_TABLE.length - 1].d2 + 1e-9
+    ? `d2 ${fmt(cs, 2)} mm uses the ⌀d2 = ${fmt(GROOVE_TABLE[GROOVE_TABLE.length - 1].d2, 2)} mm catalog row.`
+    : g.exact
     ? `Matches catalog cross-section ⌀d2 = ${fmt(g.exactD2,2)} mm exactly.`
     : `Interpolated between catalog cross-sections ⌀d2 = ${fmt(g.loD2,2)} mm and ${fmt(g.hiD2,2)} mm.`;
 
@@ -1920,7 +1952,50 @@ function setHardnessFromElastomer() {
 }
 
 // ---------- 4. Thermal fit and ring check ----------
-const T_REF = 20; // °C, ISO 1 reference temperature
+const T_REF = 20; // °C, ISO 1 reference temperature (also the assembly temperature)
+// Temperature cases (conventions): fixed Ref row, T1 always on, one trailing unticked row adds the next case.
+const tempCases = [ { n: 1, on: true, name: '', t: -20 }, { n: 2, on: true, name: '', t: 100 }, { n: 3, on: false, name: '', t: 100 } ];
+const tgridEl = document.getElementById('tgrid');
+const escH = v => String(v).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+const fmtT = v => (v < 0 ? '−' : '') + Math.abs(v);
+function renderTempGrid() {
+  let html = `<div class="h">Case</div><div class="h">Name</div><div class="h">Temperature</div><div class="h" style="visibility:hidden;">State</div>
+    <div class="lbl dim">Ref</div>
+    <div class="nm dim"><input type="text" value="Reference (ISO 1)" readonly disabled aria-label="Reference case name"></div>
+    <div class="input-row dim"><input type="number" value="${T_REF}" readonly disabled aria-label="Reference temperature"><span class="unit">°C</span></div>
+    <div class="state"></div>`;
+  tempCases.forEach((c, i) => {
+    const dis = c.on ? '' : 'disabled';
+    const lbl = i === 0 ? `T${c.n}` : `<label class="check" for="tick${i}" style="margin:0;"><input type="checkbox" id="tick${i}" data-tick="${i}" ${c.on ? 'checked' : ''} aria-label="Include case T${c.n}"><span class="${c.on ? '' : 'off'}">T${c.n}</span></label>`;
+    html += `<div class="lbl">${lbl}</div>
+      <div class="nm"><input type="text" maxlength="50" placeholder="Name" value="${escH(c.name)}" data-f="name" data-i="${i}" ${dis} aria-label="Case T${c.n} name"></div>
+      <div class="input-row"><input type="number" step="1" value="${isNaN(c.t) ? '' : c.t}" data-f="t" data-i="${i}" ${dis} aria-label="Temperature T${c.n}"><span class="unit">°C</span></div>
+      <div class="state"></div>`;
+  });
+  tgridEl.innerHTML = html;
+}
+tgridEl.addEventListener('change', e => {
+  const t = e.target.closest('input[data-tick]'); if (!t) return;
+  const i = +t.dataset.tick; tempCases[i].on = t.checked;
+  if (!t.checked && tempCases.slice(i + 1).some(c => c.on)) tempCases.splice(i, 1);
+  while (tempCases.length > 2 && !tempCases[tempCases.length - 1].on && !tempCases[tempCases.length - 2].on) tempCases.pop();
+  tempCases.forEach((c, k) => c.n = k + 1);
+  const last = tempCases[tempCases.length - 1];
+  if (last.on) tempCases.push({ n: last.n + 1, on: false, name: '', t: last.t });
+  renderTempGrid(); updateSection4();
+});
+tgridEl.addEventListener('input', e => {
+  const f = e.target.dataset.f; if (!f) return;
+  const c = tempCases[+e.target.dataset.i];
+  c[f] = f === 'name' ? e.target.value : (e.target.value === '' ? NaN : parseFloat(e.target.value));
+  updateSection4();
+});
+// Ref first, then each ticked case; label = "T2 · name".
+function activeCases() {
+  return [{ id: 'Ref', T: T_REF }].concat(tempCases.filter(c => c.on).map(c => ({ id: `T${c.n}${c.name ? ' · ' + c.name : ''}`, T: c.t })));
+}
+const caseHead = k => `${escH(k.id)} (${isNaN(k.T) ? '–' : fmtT(k.T)}&nbsp;°C)`;
+renderTempGrid();
 // mode: 'stretch' = ring ID on a wall inside it; 'compression' = ring OD on a wall outside it.
 const SEAL_FIT = {
   'axial-internal': { mode: 'compression', fam: 'axial', min: 1, max: 3, refLabel: 'Outer wall diameter, d7',
@@ -2004,7 +2079,7 @@ function readCommon() {
   return {
     fit: currentSealFit(), key: sealKey(), el,
     ag: partCte('grooveMaterial', 'grooveCustomCte'), am: partCte('matingMaterial', 'matingCustomCte'),
-    temps: [num('tMin'), num('tAsm'), num('tMax')],
+    cases: activeCases(),
     lim: [num('limMin') / 100, num('limMax') / 100],
   };
 }
@@ -2083,51 +2158,67 @@ function fitRange(c, D, id, cs, T) {
   return [Math.min(...v), Math.max(...v)];
 }
 
+// Cell for one nominal ID at one temperature: spans the CTE band and the ISO 3601-1 ID tolerance.
+function fitCell(c, D, X, cs, T) {
+  const tol = isoTol(X);
+  const v = [];
+  for (const ar of [c.el.lo, c.el.hi]) for (const id of [X - tol, X + tol]) { const dT = T - T_REF; v.push(fitAt(c.fit.mode, D, id, cs, c.ag, 1 + ar * dT, dT)); }
+  const lo = Math.min(...v), hi = Math.max(...v);
+  return { lo, hi, ok: lo >= c.lim[0] - 1e-9 && hi <= c.lim[1] + 1e-9 };
+}
+function sizeRow(c, D, cs, X, label, edge) {
+  const tr = document.createElement('tr');
+  if (edge) tr.className = 'boundary';
+  const cells = c.cases.map(k => fitCell(c, D, X, cs, k.T));
+  tr.innerHTML = `<td class="num">${fmt(X, 2)}${label}</td>` +
+    cells.map(r => `<td class="num">${spanPct(r.lo, r.hi)}${r.ok ? '' : ' <span class="badge poor">Out</span>'}</td>`).join('') +
+    `<td>${badge(cells.every(r => r.ok))}</td>`;
+  return tr;
+}
+
 function updateSizeRange() {
   const c = readCommon();
   const word = c.fit.mode === 'compression' ? 'Compression' : 'Stretch';
-  const tl = ['T&nbsp;min', 'assembly', 'T&nbsp;max'];
   document.getElementById('size-table-head').innerHTML =
-    `<tr><th class="num">Free ID (mm)</th>${c.temps.map((t, i) => `<th class="num">${word} (%) at ${tl[i]} (${isNaN(t) ? '–' : t}&nbsp;°C)</th>`).join('')}</tr>`;
+    `<tr><th class="num">Nominal ID (mm)</th>${c.cases.map(k => `<th class="num">${word} (%) at ${caseHead(k)}</th>`).join('')}<th>Result</th></tr>`;
   const warn = document.getElementById('out-warning'), body = document.getElementById('size-table-body');
   const outR = document.getElementById('out-id-range'), outN = document.getElementById('out-id-nom');
   warn.innerHTML = ''; body.innerHTML = ''; outR.textContent = '–'; outN.textContent = '–';
   document.getElementById('out-id-range-label').textContent = 'Free ID range (exact)';
   const D = num('refDia'), cs = parseFloat(csInput.value) || 0;
-  if (!c.el.band || !D || c.temps.some(isNaN) || isNaN(c.lim[0]) || isNaN(c.lim[1])) return;
-  if (!(c.temps[0] <= c.temps[1] && c.temps[1] <= c.temps[2]) || c.temps[0] === c.temps[2]) {
-    warn.innerHTML = '<div class="warn">Temperatures must run minimum ≤ assembly ≤ maximum, with maximum above minimum.</div>';
-    return;
-  }
+  if (!c.el.band || !D || c.cases.some(k => isNaN(k.T)) || isNaN(c.lim[0]) || isNaN(c.lim[1])) return;
   if (c.lim[0] >= c.lim[1]) { warn.innerHTML = '<div class="warn">The maximum limit must be above the minimum.</div>'; return; }
-  // Exact limits over every temperature and both ends of the CTE band.
+  // Exact limits over every temperature case and both ends of the CTE band.
   let lo = -Infinity, hi = Infinity;
-  for (const T of c.temps) for (const ar of [c.el.lo, c.el.hi]) {
-    const dT = T - T_REF, k = (1 + c.ag * dT) / (1 + ar * dT);
+  for (const k of c.cases) for (const ar of [c.el.lo, c.el.hi]) {
+    const dT = k.T - T_REF, kk = (1 + c.ag * dT) / (1 + ar * dT);
     if (c.fit.mode === 'stretch') {
-      hi = Math.min(hi, D * k / (1 + c.lim[0])); lo = Math.max(lo, D * k / (1 + c.lim[1]));
+      hi = Math.min(hi, D * kk / (1 + c.lim[0])); lo = Math.max(lo, D * kk / (1 + c.lim[1]));
     } else {
-      hi = Math.min(hi, D * k / (1 - c.lim[1]) - 2 * cs); lo = Math.max(lo, D * k / (1 - c.lim[0]) - 2 * cs);
+      hi = Math.min(hi, D * kk / (1 - c.lim[1]) - 2 * cs); lo = Math.max(lo, D * kk / (1 - c.lim[0]) - 2 * cs);
     }
   }
+  const up = x => Math.ceil(x * 100 - 1e-9) / 100, down = x => Math.floor(x * 100 + 1e-9) / 100;   // round inwards so shown limits never exceed the true ones
   if (lo > hi) {
     const mid = round2((lo + hi) / 2);
     warn.innerHTML = `<div class="warn">No single free ID keeps ${word.toLowerCase()} within ${fmt(c.lim[0]*100,1)}–${fmt(c.lim[1]*100,1)}% at every temperature with this elastomer and groove material. ` +
       'Showing the best compromise; narrow the temperature range or pick a groove material closer in CTE to the elastomer.</div>';
     setV('out-id-range', fmt(mid, 2), 'mm');
     document.getElementById('out-id-range-label').textContent = 'Free ID range (best compromise)';
-    const tr = document.createElement('tr'); tr.className = 'boundary';
-    tr.innerHTML = `<td class="num">${fmt(mid, 2)} (compromise)</td>` + c.temps.map(T => { const r = fitRange(c, D, mid, cs, T); return `<td class="num">${spanPct(r[0], r[1])}</td>`; }).join('');
-    body.appendChild(tr);
+    body.appendChild(sizeRow(c, D, cs, mid, ' (compromise)', true));
     return;
   }
-  const a = round2(lo), b = round2(hi);
-  setV('out-id-range', `${fmt(a, 2)}–${fmt(b, 2)}`, 'mm');
+  const a = up(lo), b = down(hi);
+  if (a <= b) setV('out-id-range', `${fmt(a, 2)}–${fmt(b, 2)}`, 'mm'); else outR.textContent = 'None';
   // Nominal range with ISO 3601-1 tolerance: N + tol(N) ≤ hi and N − tol(N) ≥ lo.
   let nMax = hi, nMin = lo;
   for (let i = 0; i < 20; i++) { nMax = hi - isoTol(nMax); nMin = lo + isoTol(nMin); }
-  if (nMin <= nMax) setV('out-id-nom', `${fmt(nMin, 2)}–${fmt(nMax, 2)}`, 'mm');
-  else {
+  const nLo = up(nMin), nHi = down(nMax);
+  let rows;
+  if (nLo <= nHi) {
+    setV('out-id-nom', `${fmt(nLo, 2)}–${fmt(nHi, 2)}`, 'mm');
+    rows = buildSizeTable(nLo, nHi).map((X, i, all) => [X, i === 0 ? ' (lowest nominal)' : (i === all.length - 1 ? ' (highest nominal)' : ''), i === 0 || i === all.length - 1]);
+  } else {
     // No nominal fits: the ISO 3601-1 ID spread is wider than the free-ID window.
     outN.textContent = 'None';
     const WALL = { 'axial-internal': 'the outer wall, d7', 'axial-external': 'the inner wall, d8',
@@ -2137,15 +2228,9 @@ function updateSizeRange() {
       `(a ${fmt(b - a, 2)} mm window) to meet the ${word.toLowerCase()} limits on ${WALL[c.key] || 'its seating wall'}. ` +
       `ISO 3601-1 allows an O-ring of about ${fmt(mid, 2)} mm ID to vary by ±${fmt(t, 2)} mm (${fmt(2 * t, 2)} mm in total), more than the window. ` +
       'Widen the limits, narrow the temperature range, or pick a groove part material closer in CTE to the elastomer.</div>';
+    rows = buildSizeTable(a, b).map((X, i, all) => [X, i === 0 ? ' (free-ID lower limit)' : (i === all.length - 1 ? ' (free-ID upper limit)' : ''), i === 0 || i === all.length - 1]);
   }
-  buildSizeTable(a, b).forEach((X, i, all) => {
-    const tr = document.createElement('tr');
-    const edge = i === 0 || i === all.length - 1;
-    if (edge) tr.className = 'boundary';
-    const label = i === 0 ? ' (lower limit)' : (i === all.length - 1 ? ' (upper limit)' : '');
-    tr.innerHTML = `<td class="num">${fmt(X, 2)}${label}</td>` + c.temps.map(T => { const r = fitRange(c, D, X, cs, T); return `<td class="num">${spanPct(r[0], r[1])}</td>`; }).join('');
-    body.appendChild(tr);
-  });
+  rows.forEach(([X, label, edge]) => body.appendChild(sizeRow(c, D, cs, X, label, edge)));
 }
 
 // ---------- 4b. Check a ring ----------
@@ -2196,10 +2281,7 @@ function updateCheck() {
   const tolOn = document.getElementById('chkTol').checked;
   const tol = id > 0 ? isoTol(id) : 0;
   document.getElementById('out-tol').textContent = id > 0 ? `±${fmt(tol, 2)} mm → ${fmt(id - tol, 2)}–${fmt(id + tol, 2)} mm` : '–';
-  if (!c.el.band || !(id > 0) || !(cs > 0) || c.temps.some(isNaN)) return;
-  if (!(c.temps[0] <= c.temps[1] && c.temps[1] <= c.temps[2])) {
-    warnEl.innerHTML = '<div class="warn">Temperatures must run minimum ≤ assembly ≤ maximum.</div>'; return;
-  }
+  if (!c.el.band || !(id > 0) || !(cs > 0) || c.cases.some(k => isNaN(k.T))) return;
   const per = document.getElementById('chkWallMode').value === 'per';
   const g = { fit: c.fit, ag: c.ag, am: c.am, cs,
     groove: num('chkGroove'), mating: num('chkMating'), width: num('chkWidth'), land: num('chkLand'),
@@ -2218,17 +2300,19 @@ function updateCheck() {
   const p = num('chkPressure') || 0, hard = +document.getElementById('chkHard').value;
   const gap = c.fit.fam === 'radial' && p > 0 ? allowedGap(p, cs, hard, !!c.el.m.silicone) : null;
 
-  const cols = c.temps.map((T, i) => {
-    const sw = i === 2 ? swellLin : 1;
+  // Fluid swell is applied at the hottest case only (conservative for squeeze and fill); Ref is dry assembly.
+  const tHot = Math.max(...c.cases.slice(1).map(k => k.T));
+  const cols = c.cases.map((k0, i) => {
+    const T = k0.T;
+    const sw = i > 0 && T === tHot ? swellLin : 1;
     const res = [];
     for (const ar of [c.el.lo, c.el.hi]) for (const x of ids) res.push(evalCase(g, T, ar, x, sw));
     const mm = k => [Math.min(...res.map(r => r[k])), Math.max(...res.map(r => r[k]))];
-    return { T, res, s: mm('s'), cs: mm('csEff'), gland: mm('gland'), sq: mm('squeeze'), fill: mm('fill'),
+    return { T, id: k0.id, swelled: sw > 1, res, s: mm('s'), cs: mm('csEff'), gland: mm('gland'), sq: mm('squeeze'), fill: mm('fill'),
       clr: res[0].clearance, other: g.fit.fam === 'axial' ? mm('other') : null, wall: res[0].wall };
   });
   const word = c.fit.mode === 'compression' ? 'Compression' : 'Stretch';
-  const tl = ['T min', 'Assembly', 'T max'];
-  head.innerHTML = `<tr><th>Result</th><th>Unit</th>${cols.map((k, i) => `<th class="num">${tl[i]} (${k.T}&nbsp;°C${i === 2 && swellLin > 1 ? ', with swell' : ''})</th>`).join('')}</tr>`;
+  head.innerHTML = `<tr><th>Result</th><th>Unit</th>${cols.map(k => `<th class="num">${escH(k.id)} (${fmtT(k.T)}&nbsp;°C${k.swelled ? ', with swell' : ''})</th>`).join('')}</tr>`;
   let fails = 0;
   const row = (label, unit, cells) => { const tr = document.createElement('tr'); tr.innerHTML = `<td>${label}</td><td>${unit}</td>${cells.join('')}`; body.appendChild(tr); };
   const judge = ok => { if (ok === false) fails++; return badge(ok); };
@@ -2247,7 +2331,8 @@ function updateCheck() {
   }
   const w = [];
   const m = c.el.m;
-  if (c.temps[0] < m.tmin || c.temps[2] > m.tmax) { fails++; w.push(`${m.name} is rated ${m.temp}\u00a0°C<sup><a href="#ref1">1</a></sup>; the temperature range runs outside it.`); }
+  const tLo = Math.min(...c.cases.map(k => k.T)), tHi = Math.max(...c.cases.map(k => k.T));
+  if (tLo < m.tmin || tHi > m.tmax) { fails++; w.push(`${m.name} is rated ${m.temp}\u00a0°C<sup><a href="#ref1">1</a></sup>; the temperature range runs outside it.`); }
   if (g.fit.fam === 'axial') {
     const wrong = cols.some(k => k.other[1] > 0);
     if (wrong) {
@@ -2259,7 +2344,7 @@ function updateCheck() {
   }
   if (c.fit.fam === 'radial' && p > 0) {
     if (gap === null) w.push(`${p} bar is beyond the guide table for ${hard} Shore A; fit a backup ring (ISO 3601-4) or use 90 Shore A.`);
-    if (c.temps[2] > 71) w.push('Above 71\u00a0°C the extrusion limits are not covered by the test basis; allow extra margin.');
+    if (tHi > 71) w.push('Above 71\u00a0°C the extrusion limits are not covered by the test basis; allow extra margin.');
   }
   if (c.fit.fam === 'radial' && p > 0 && (cols[1].clr <= 0 || cols[1].clr >= 2 * cols[1].gland[0])) w.push('The land diameter gives a clearance outside 0 to twice the gland depth; check the land input.');
   if (cols.some(k => k.s[0] < 0) && c.fit.mode === 'stretch' && c.fit.fam === 'radial') w.push('At some temperature the ring is loose on the groove bottom (negative stretch).');
@@ -2267,7 +2352,7 @@ function updateCheck() {
   sumEl.innerHTML = `<p style="margin:0.5rem 0 0;">${fails ? `<span class="badge poor">${fails} check${fails > 1 ? 's' : ''} failed</span>` : '<span class="badge good">All checks pass</span>'}</p>`;
 
   // Groove dimensions against the Parker table (static types only).
-  if (!c.fit.dyn && cs >= GROOVE_TABLE[0].d2 - 1e-9 && cs <= GROOVE_TABLE[GROOVE_TABLE.length - 1].d2 + 1e-9) {
+  if (!c.fit.dyn && grooveCovered(cs)) {
     const t = interpGroove(cs);
     const depth = c.fit.fam === 'axial' ? g.depth : (c.fit.side === 'rod' ? (g.groove - g.mating) / 2 : (g.mating - g.groove) / 2);
     const nom = c.fit.fam === 'axial' ? t.hAx : t.tRad;
@@ -2295,12 +2380,12 @@ document.getElementById('sealType').addEventListener('change', onSealTypeChange)
 document.getElementById('chkWallMode').addEventListener('change', updateSection4);
 document.getElementById('chkTol').addEventListener('change', updateSection4);
 document.getElementById('chkHard').addEventListener('change', updateSection4);
-['grooveCustomCte', 'matingCustomCte', 'tMin', 'tAsm', 'tMax', 'limMin', 'limMax', 'refDia', 'chkId', 'chkCs', 'chkGroove', 'chkMating',
+['grooveCustomCte', 'matingCustomCte', 'limMin', 'limMax', 'refDia', 'chkId', 'chkCs', 'chkGroove', 'chkMating',
  'chkWidth', 'chkLand', 'chkInner', 'chkOuter', 'chkDepth', 'chkSwell', 'chkSqMin', 'chkSqMax', 'chkFillMax', 'chkPressure']
   .forEach(id => document.getElementById(id).addEventListener('input', updateSection4));
 // Section 2 cross-section feeds the check-mode ring CS and the suggest-mode OD conversion.
 csInput.addEventListener('input', () => { document.getElementById('chkCs').value = csInput.value; updateSection4(); });
-document.getElementById('cs-pills').addEventListener('click', () => { document.getElementById('chkCs').value = csInput.value; updateSection4(); });
+['cs-pills', 'bs-pills'].forEach(id => document.getElementById(id).addEventListener('click', () => { document.getElementById('chkCs').value = csInput.value; updateSection4(); }));
 
 // init
 renderPills();
@@ -2316,7 +2401,20 @@ onSealTypeChange();
 
 <script>
 // window.mdg hook (assets/js/mdg-pdf.js): section 4 mode pills as state key "mode" ("suggest" | "check").
-window.mdgPage = { state: { mode: {
+window.mdgPage = { state: { temperatureCases: {
+  label: 'Temperature cases', group: '4. Thermal Fit and Ring Check',
+  get: function () { return tempCases.map(function (c) { return { on: c.on, name: c.name, t: c.t }; }); },
+  set: function (v) {
+    if (!Array.isArray(v) || !v.length) throw new Error('temperatureCases');
+    tempCases.length = 0;
+    v.forEach(function (c, k) { tempCases.push({ n: k + 1, on: k === 0 ? true : !!c.on, name: c.name || '', t: +c.t }); });
+    while (tempCases.length > 2 && !tempCases[tempCases.length - 1].on && !tempCases[tempCases.length - 2].on) tempCases.pop();
+    var last = tempCases[tempCases.length - 1];
+    if (last.on) tempCases.push({ n: last.n + 1, on: false, name: '', t: last.t });
+    renderTempGrid(); updateSection4();
+  },
+  display: function () { return tempCases.filter(function (c) { return c.on; }).map(function (c) { return fmtT(c.t) + ' °C'; }).join(', '); }
+}, mode: {
   label: 'Mode', group: '4. Thermal Fit and Ring Check',
   get: function () { return document.querySelector('#mode-pills .pill.active').dataset.mode; },
   set: function (v) { var b = document.querySelector('#mode-pills .pill[data-mode="' + v + '"]'); if (!b) throw new Error('mode'); b.click(); },
