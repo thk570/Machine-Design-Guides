@@ -7,7 +7,7 @@
 // meant to be a short summary, fully visible, not the page's full feature list. Longer detail belongs
 // on the page itself.
 window.MDG_MANIFEST = {
-  "rev": 50,
+  "rev": 51,
   "updated": "2026-12-26",
   "categories": [
     {
@@ -154,7 +154,7 @@ window.MDG_MANIFEST = {
       "description": "Parallel key and keyway sizing by shaft diameter to DIN 6885-1, plus a torque-capacity check for minimum key length.",
       "tags": ["keyway", "key", "shaft", "DIN 6885", "ISO 773", "spline", "torque capacity", "shear stress", "bearing stress", "factor of safety"],
       "status": "done",
-      "rev": 14
+      "rev": 15
     },
     {
       "id": "splines-din5480",
@@ -165,7 +165,7 @@ window.MDG_MANIFEST = {
       "description": "DIN 5480 hub and shaft drawing data with a Pass/Fail stress check, plus a finder for library sizes capable of a given torque.",
       "tags": ["spline", "involute spline", "DIN 5480", "module", "pin diameter", "base tangent", "Wk", "M1", "M2", "profile shift", "flank centred", "shaft connection", "torque capacity", "shear stress", "wear", "size finder", "drawing data"],
       "status": "done",
-      "rev": 10
+      "rev": 11
     },
     {
       "id": "cardan-shaft-bearing-loads",

@@ -382,55 +382,20 @@
       <li id="ref5"><a href="https://www.roymech.co.uk/Useful_Tables/Keyways/key_strength.html" target="_blank" rel="noopener">Key and Spline Strength Calculations</a> — roymech.co.uk (allowable-stress/factor-of-safety approach to key design; long-key load-distribution caveat).</li>
     </ol>
 
-    <p>Last updated: 2026-12-17 &middot; Rev 14</p>
+    <p>Last updated: 2026-12-26 &middot; Rev 15</p>
   </div>
 
 </main>
 
 <script src="../../data/materials.js"></script>
+<script src="../../assets/js/mdg-keyways.js"></script>
 <script>
 // House rule: drop-downs/lists are listed alphanumerically ascending (natural/numeric-aware,
 // case-insensitive). Option lists are sorted at render time with this comparator.
 const mdgCmp = (a, b) => String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
 
-// ---------- DIN 6885-1 dimension table (Deep Pattern / "Type A") ----------
-// { dMin, dMax, b, h, t1, t2 } — dMin/dMax bound the shaft-diameter band "over dMin up to and
-// including dMax" (first row includes its own dMin). Source: see ref1.
-const DIN_TABLE = [
-  { dMin: 6,   dMax: 8,   b: 2,   h: 2,  t1: 1.2,  t2: 1.0 },
-  { dMin: 8,   dMax: 10,  b: 3,   h: 3,  t1: 1.8,  t2: 1.4 },
-  { dMin: 10,  dMax: 12,  b: 4,   h: 4,  t1: 2.5,  t2: 1.8 },
-  { dMin: 12,  dMax: 17,  b: 5,   h: 5,  t1: 3.0,  t2: 2.3 },
-  { dMin: 17,  dMax: 22,  b: 6,   h: 6,  t1: 3.5,  t2: 2.8 },
-  { dMin: 22,  dMax: 30,  b: 8,   h: 7,  t1: 4.0,  t2: 3.3 },
-  { dMin: 30,  dMax: 38,  b: 10,  h: 8,  t1: 5.0,  t2: 3.3 },
-  { dMin: 38,  dMax: 44,  b: 12,  h: 8,  t1: 5.0,  t2: 3.3 },
-  { dMin: 44,  dMax: 50,  b: 14,  h: 9,  t1: 5.5,  t2: 3.8 },
-  { dMin: 50,  dMax: 58,  b: 16,  h: 10, t1: 6.0,  t2: 4.3 },
-  { dMin: 58,  dMax: 65,  b: 18,  h: 11, t1: 7.0,  t2: 4.4 },
-  { dMin: 65,  dMax: 75,  b: 20,  h: 12, t1: 7.5,  t2: 4.9 },
-  { dMin: 75,  dMax: 85,  b: 22,  h: 14, t1: 9.0,  t2: 5.4 },
-  { dMin: 85,  dMax: 95,  b: 25,  h: 14, t1: 9.0,  t2: 5.4 },
-  { dMin: 95,  dMax: 110, b: 28,  h: 16, t1: 10.0, t2: 6.4 },
-  { dMin: 110, dMax: 130, b: 32,  h: 18, t1: 11.0, t2: 7.4 },
-  { dMin: 130, dMax: 150, b: 36,  h: 20, t1: 12.0, t2: 8.4 },
-  { dMin: 150, dMax: 170, b: 40,  h: 22, t1: 13.0, t2: 9.4 },
-  { dMin: 170, dMax: 200, b: 45,  h: 25, t1: 15.0, t2: 10.4 },
-  { dMin: 200, dMax: 230, b: 50,  h: 28, t1: 17.0, t2: 11.4 },
-  { dMin: 230, dMax: 260, b: 56,  h: 32, t1: 20.0, t2: 12.4 },
-  { dMin: 260, dMax: 290, b: 63,  h: 32, t1: 20.0, t2: 12.4 },
-  { dMin: 290, dMax: 330, b: 70,  h: 36, t1: 22.0, t2: 14.4 },
-  { dMin: 330, dMax: 380, b: 80,  h: 40, t1: 25.0, t2: 15.4 },
-  { dMin: 380, dMax: 440, b: 90,  h: 45, t1: 28.0, t2: 17.4 },
-  { dMin: 440, dMax: 500, b: 100, h: 50, t1: 31.0, t2: 19.5 },
-];
-
-function findRow(d) {
-  for (const row of DIN_TABLE) {
-    if (d <= row.dMax) return row;
-  }
-  return DIN_TABLE[DIN_TABLE.length - 1];
-}
+// DIN 6885-1 table, fits and key strength calcs are shared: assets/js/mdg-keyways.js
+const { DIN_TABLE, FIT_TYPES, keyCheck } = window.MDG_KEYWAYS;
 function fmt(n, dp) { return Number(n).toFixed(dp); }
 // computed results: 3 significant figures (house precision rule)
 function sig3(n, maxDp) {
@@ -446,14 +411,6 @@ function setTile(id, v, u) {
 }
 
 // ---------- fit types ----------
-const FIT_TYPES = {
-  sliding: { label: 'Sliding', shaftTol: 'H9', hubTol: 'D10',
-    note: 'Sliding — loosest fit, for a hub that slides axially under load (e.g. a sliding gear).' },
-  normal:  { label: 'Normal', shaftTol: 'N9', hubTol: 'JS9',
-    note: 'Normal — the standard choice for a hub fixed axially and rotationally, with no sliding.' },
-  tight:   { label: 'Tight', shaftTol: 'P9', hubTol: 'P9',
-    note: 'Tight — light interference both sides, for a permanent assembly with no relative movement.' },
-};
 let fitType = 'normal';
 function renderFitPills() {
   const wrap = document.getElementById('fit-pills');
@@ -537,7 +494,12 @@ const fsInput = document.getElementById('fs');
 
 function updateAll() {
   const d = Math.max(1, parseFloat(shaftDInput.value) || 0);
-  const row = findRow(d);
+  const isCheck = mode === 'check';
+  const L = Math.max(0.1, parseFloat(lengthInput.value) || 0);
+  const FS = Math.max(1, parseFloat(fsInput.value) || 1);
+  const material = currentMaterial();
+  const k = keyCheck({ d, T: Math.max(0, parseFloat(torqueInput.value) || 0), Sy: material ? material.yield_MPa : null, FS, L: isCheck ? L : 0 });
+  const { row, F, allowShear, allowBearing, Lshear, Lbearing, governedBy } = k;
 
   const rangeWarnEl = document.getElementById('range-warning');
   if (d < DIN_TABLE[0].dMin) {
@@ -558,23 +520,11 @@ function updateAll() {
   document.getElementById('fit-note').textContent = fit.note;
 
   // ---- torque capacity ----
-  const T = Math.max(0, parseFloat(torqueInput.value) || 0) * 1000; // N·mm
-  const FS = Math.max(1, parseFloat(fsInput.value) || 1);
-  const material = currentMaterial();
-  const Sy = material ? material.yield_MPa : null;
-
-  const F = 2 * T / d; // N
   if (material) setTile('out-force', sig3(F / 1000), 'kN'); else setTile('out-force', '–');
 
-  let allowShear = null, allowBearing = null;
-  if (Sy !== null) {
-    allowShear = 0.577 * Sy / FS;
-    allowBearing = Sy / FS;
-  }
   if (allowShear !== null) setTile('out-allow-shear', sig3(allowShear), 'MPa'); else setTile('out-allow-shear', '–');
   if (allowBearing !== null) setTile('out-allow-bearing', sig3(allowBearing), 'MPa'); else setTile('out-allow-bearing', '–');
 
-  const isCheck = mode === 'check';
   document.getElementById('result-lshear').style.display = isCheck ? 'none' : '';
   document.getElementById('result-lbearing').style.display = isCheck ? 'none' : '';
   const warnEl = document.getElementById('length-warning');
@@ -589,16 +539,13 @@ function updateAll() {
     return;
   }
 
-  const Lshear = F / (row.b * allowShear);
-  const Lbearing = F / ((row.h / 2) * allowBearing);
   setTile('out-lshear', sig3(Lshear, 3), 'mm');
   setTile('out-lbearing', sig3(Lbearing, 3), 'mm');
 
   const hubMax = 2 * d; // caution threshold, not a hard limit
 
   if (!isCheck) {
-    const Lreq = Math.max(Lshear, Lbearing);
-    const governedBy = Lbearing >= Lshear ? 'bearing' : 'shear';
+    const Lreq = k.Lreq;
     setTile('out-headline', sig3(Lreq, 3), 'mm');
     document.getElementById('result-headline').classList.remove('poor');
     warnEl.innerHTML = `<p class="note">Governed by ${governedBy}.` +
@@ -607,15 +554,9 @@ function updateAll() {
     document.getElementById('out-actual-shear').textContent = '–';
     document.getElementById('out-actual-bearing').textContent = '–';
   } else {
-    const L = Math.max(0.1, parseFloat(lengthInput.value) || 0);
-    const actualShear = F / (row.b * L);
-    const actualBearing = F / ((row.h / 2) * L);
-    setTile('out-actual-shear', sig3(actualShear), 'MPa');
-    setTile('out-actual-bearing', sig3(actualBearing), 'MPa');
-    const utilShear = (actualShear / allowShear) * 100;
-    const utilBearing = (actualBearing / allowBearing) * 100;
-    const util = Math.max(utilShear, utilBearing);
-    const governedBy = utilBearing >= utilShear ? 'bearing' : 'shear';
+    setTile('out-actual-shear', sig3(k.shear), 'MPa');
+    setTile('out-actual-bearing', sig3(k.bearing), 'MPa');
+    const util = k.util;
     setTile('out-headline', sig3(util), '%');
     document.getElementById('result-headline').classList.toggle('poor', util > 100);
     warnEl.innerHTML = (util > 100
