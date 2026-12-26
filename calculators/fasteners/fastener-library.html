@@ -82,9 +82,9 @@
   .warn, .caution, .ok-note { border-radius: 6px; padding: 0.55rem 0.8rem; font-size: 0.85rem; margin-top: 0.6rem; }
   .warn { background: rgba(181,72,77,0.12); border: 1px solid #b5484d; }
   .ok-note { background: rgba(46,109,165,0.10); border: 1px solid #2e6da5; }
-  .tab { border: 0; border-radius: 0; padding: 6.4px 11.2px; font-size: 13.44px; font-family: var(--mdg-font);
-    background: var(--mdg-grey); color: var(--mdg-text); cursor: pointer; min-height: 24px; }
-  .tab.active { background: var(--mdg-grey-active); color: #fff; }
+  .pill { border: 1px solid var(--mdg-border); border-radius: 999px; padding: 5.6px 13.6px; font-size: 13.6px; font-family: var(--mdg-font);
+    background: var(--mdg-surface); color: var(--mdg-text); cursor: pointer; min-height: 24px; }
+  .pill.active { background: var(--mdg-accent); border-color: var(--mdg-accent); color: #fff; }
   .btn { border: 1px solid var(--mdg-border); border-radius: 6px; padding: 6px 11.2px; font-size: 13.12px; font-family: var(--mdg-font);
     background: var(--mdg-surface); color: var(--mdg-text-muted); cursor: pointer; min-height: 24px; }
   .btn:hover { color: var(--mdg-text); border-color: var(--mdg-accent); }
@@ -134,13 +134,13 @@
 
   /* selector */
   .heads { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 0.5rem; }
-  /* head-type selector: the shared .tab with the icon stacked above the label (layout only) */
-  .tab.head-tab { display: flex; flex-direction: column; align-items: center; text-align: center; line-height: 1.25; padding: 0.5rem 0.4rem 0.45rem; }
+  /* head-type selector: the shared .pill with the icon stacked above the label; 8 px corners suit the tall tile (intended difference) */
+  .pill.head-tab { border-radius: 8px; display: flex; flex-direction: column; align-items: center; text-align: center; line-height: 1.25; padding: 0.5rem 0.4rem 0.45rem; }
   .head-tab svg { display: block; margin: 0 auto 0.3rem; height: 34px; width: 60px; }
   .head-tab small { display: block; font-size: 0.7rem; opacity: 0.75; }
   .row { display: flex; gap: 1.25rem; flex-wrap: wrap; align-items: flex-end; margin-top: 0.9rem; }
-  .tabs { display: flex; flex-wrap: wrap; gap: 0.35rem; }
-  .tab:disabled { text-decoration: line-through; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .pill:disabled { text-decoration: line-through; }
 
   /* summary strip */
   .designation { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
@@ -223,10 +223,10 @@
     <span class="lbl">Head type</span>
     <div class="heads" id="head-chips" role="group" aria-label="Head type"></div>
     <div class="row">
-      <div><span class="lbl">Drive</span><div class="tabs" id="drive-seg" role="group" aria-label="Drive"></div></div>
+      <div><span class="lbl">Drive</span><div class="pills" id="drive-seg" role="group" aria-label="Drive"></div></div>
       <div><label class="lbl" for="size-sel">Thread size</label><select id="size-sel"></select></div>
       <div><label class="lbl" for="pitch-sel">Pitch</label><select id="pitch-sel"></select></div>
-      <div><span class="lbl">Property class</span><div class="tabs" id="class-seg" role="group" aria-label="Property class"></div></div>
+      <div><span class="lbl">Property class</span><div class="pills" id="class-seg" role="group" aria-label="Property class"></div></div>
     </div>
     <p class="note" id="scope-note"></p>
   </div>
@@ -340,7 +340,7 @@
     <p><strong>References</strong></p>
     <ol class="ref-list" id="ref-list"></ol>
 
-    <p>Last updated: 2026-12-17 &middot; Rev 14</p>
+    <p>Last updated: 2026-12-26 &middot; Rev 15</p>
   </div>
 
 </main>
@@ -428,14 +428,14 @@
     var sortedHeads = F.heads.slice().sort(function (a, b) { return a.title.localeCompare(b.title); });  // alphabetical
     $('head-chips').innerHTML = sortedHeads.map(function (h) {
       var stds = Object.keys(h.variants).map(function (k) { return h.variants[k].std; }).join(' / ');
-      return '<button type="button" class="tab head-tab' + (h.id === state.head ? ' active' : '') + '" data-head="' + h.id + '">' +
+      return '<button type="button" class="pill head-tab' + (h.id === state.head ? ' active' : '') + '" data-head="' + h.id + '">' +
         '<svg viewBox="0 0 60 34" aria-hidden="true">' + ICONS[h.id] + '</svg>' + h.title + '<small>' + stds + '</small></button>';
     }).join('');
     var h = head(state.head);
     $('drive-seg').innerHTML = DRIVES.map(function (d) {
       var ok = !!h.variants[d.id];
       return '<button type="button" data-drive="' + d.id + '"' + (ok ? '' : ' disabled') +
-        ' class="tab' + (d.id === state.drive ? ' active' : '') + '">' + d.label + '</button>';
+        ' class="pill' + (d.id === state.drive ? ' active' : '') + '">' + d.label + '</button>';
     }).join('');
     var v = h.variants[state.drive];
     $('size-sel').innerHTML = sizesOf(v).map(function (s) {
@@ -451,7 +451,7 @@
       return '<option value="' + o.p + '"' + (o.p === state.pitch ? ' selected' : '') + '>' + o.l + '</option>';
     }).join('');
     $('class-seg').innerHTML = CLASS_IDS.map(function (c) {
-      return '<button type="button" data-cls="' + c + '" class="tab' + (c === state.cls ? ' active' : '') + '">' + c + '</button>';
+      return '<button type="button" data-cls="' + c + '" class="pill' + (c === state.cls ? ' active' : '') + '">' + c + '</button>';
     }).join('');
     var sizes = sizesOf(v);
     $('scope-note').innerHTML = v.std + ' covers ' + sizes[0] + '–' + sizes[sizes.length - 1] +

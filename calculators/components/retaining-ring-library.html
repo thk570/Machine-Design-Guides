@@ -83,9 +83,9 @@
   .warn, .caution { border-radius: 6px; padding: 0.55rem 0.8rem; font-size: 0.85rem; margin-top: 0.6rem; }
   .warn { background: rgba(181,72,77,0.12); border: 1px solid #b5484d; }
   .caution { background: rgba(181,132,42,0.13); border: 1px solid #b5842a; }
-  .tab { border: 0; border-radius: 0; padding: 6.4px 11.2px; font-size: 13.44px; font-family: var(--mdg-font);
-    background: var(--mdg-grey); color: var(--mdg-text); cursor: pointer; min-height: 24px; }
-  .tab.active { background: var(--mdg-grey-active); color: #fff; }
+  .pill { border: 1px solid var(--mdg-border); border-radius: 999px; padding: 5.6px 13.6px; font-size: 13.6px; font-family: var(--mdg-font);
+    background: var(--mdg-surface); color: var(--mdg-text); cursor: pointer; min-height: 24px; }
+  .pill.active { background: var(--mdg-accent); border-color: var(--mdg-accent); color: #fff; }
   .btn { border: 1px solid var(--mdg-border); border-radius: 6px; padding: 6px 11.2px; font-size: 13.12px; font-family: var(--mdg-font);
     background: var(--mdg-surface); color: var(--mdg-text-muted); cursor: pointer; min-height: 24px; }
   .btn:hover { color: var(--mdg-text); border-color: var(--mdg-accent); }
@@ -106,7 +106,7 @@
   .input-row input { flex: 0 1 auto; }
   .row { display: flex; gap: 1.1rem; flex-wrap: wrap; align-items: flex-end; margin-top: 0.8rem; }
   .row:first-of-type { margin-top: 0; }
-  .seg { display: inline-flex; gap: 2px; flex-wrap: wrap; }
+  .seg { display: flex; gap: 0.4rem; flex-wrap: wrap; }  /* container for the shared .pill buttons (pill-row spacing, no bottom margin) */
   .count { font-size: 0.82rem; color: var(--mdg-text-muted); margin: 0 0 0.5rem; }
   .designation { border-left: 4px solid var(--mdg-accent); padding-left: 0.9rem; margin-bottom: 0.6rem; }
   .designation .big { font-size: 1.3rem; font-weight: 700; }
@@ -166,7 +166,7 @@
     <h2>1. Application</h2>
     <div class="row">
       <div><span class="lbl">Ring type</span><div class="seg" id="type-seg">
-        <button type="button" data-t="ext" class="tab active">External (shaft)</button><button type="button" data-t="int" class="tab">Internal (housing)</button></div></div>
+        <button type="button" data-t="ext" class="pill active">External (shaft)</button><button type="button" data-t="int" class="pill">Internal (housing)</button></div></div>
       <div class="field"><label class="lbl" for="dia" id="dia-lbl">Shaft diameter, D<sub>s</sub></label>
         <div class="input-row"><input type="number" id="dia" step="1" value="25"><span class="unit">mm</span></div></div>
       <div><span class="lbl">Series</span><div class="seg" id="series-seg"></div></div>
@@ -246,7 +246,7 @@
     <p>This page does not reproduce the standards' tables. Capacities are Smalley's; use the standard for conformance-critical groove dimensions.</p>
     <p><strong>References</strong></p>
     <ol class="ref-list" id="ref-list"></ol>
-    <p>Last updated: 2026-12-17 &middot; Rev 4</p>
+    <p>Last updated: 2026-12-26 &middot; Rev 5</p>
   </div>
 
 </main>
@@ -326,7 +326,7 @@
     $('type-seg').querySelectorAll('button').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-t') === state.type); });
     var ser = seriesFor(state.type);
     if (!state.series || state.series.some(function (s) { return ser.indexOf(s) < 0; })) state.series = ser.slice();
-    $('series-seg').innerHTML = ser.map(function (s) { return '<button type="button" class="tab' + (state.series.indexOf(s) >= 0 ? ' active' : '') + '" data-s="' + s + '" title="' + SERIES[s].title + '">' + s + '</button>'; }).join('');
+    $('series-seg').innerHTML = ser.map(function (s) { return '<button type="button" class="pill' + (state.series.indexOf(s) >= 0 ? ' active' : '') + '" data-s="' + s + '" title="' + SERIES[s].title + '">' + s + '</button>'; }).join('');
     $('dia-lbl').innerHTML = state.type === 'ext' ? 'Shaft diameter, D<sub>s</sub>' : 'Housing diameter, D<sub>h</sub>';
     $('c-D-lbl').innerHTML = state.type === 'ext' ? 'Shaft diameter, D<sub>s</sub>' : 'Housing diameter, D<sub>h</sub>';
     $('speed').closest('.field').style.display = state.type === 'ext' ? '' : 'none';   // housing rings have no speed rating

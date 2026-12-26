@@ -53,17 +53,17 @@
     border: 1px solid var(--input-border); border-radius: 6px; background: var(--input-bg); color: var(--mdg-text); }
   a.sup:focus-visible { outline: 2px solid var(--mdg-accent); outline-offset: 2px; }
   .tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-  .tab .n { color: var(--mdg-text-muted); margin-left: 0.3rem; font-variant-numeric: tabular-nums; }
-  .tab.active .n { color: rgba(255,255,255,0.8); }
+  .pill .n { color: var(--mdg-text-muted); margin-left: 0.3rem; font-variant-numeric: tabular-nums; }
+  .pill.active .n { color: rgba(255,255,255,0.8); }
   .count { font-size: 0.82rem; color: var(--mdg-text-muted); margin: 0; }
   /* --- shared controls (copy of assets/css/style.css) --- */
   :root { --mdg-grey: #e9e9e4; --mdg-grey-active: #5b5b5b; }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --mdg-grey: #2e2e32; --mdg-grey-active: #6b6b70; } }
   :root[data-theme="dark"] { --mdg-grey: #2e2e32; --mdg-grey-active: #6b6b70; }
   .note { font-size: 0.8rem; color: var(--mdg-text-muted); margin: 0.5rem 0 0; }
-  .tab { border: 0; border-radius: 0; padding: 6.4px 11.2px; font-size: 13.44px; font-family: var(--mdg-font);
-    background: var(--mdg-grey); color: var(--mdg-text); cursor: pointer; min-height: 24px; }
-  .tab.active { background: var(--mdg-grey-active); color: #fff; }
+  .pill { border: 1px solid var(--mdg-border); border-radius: 999px; padding: 5.6px 13.6px; font-size: 13.6px; font-family: var(--mdg-font);
+    background: var(--mdg-surface); color: var(--mdg-text); cursor: pointer; min-height: 24px; }
+  .pill.active { background: var(--mdg-accent); border-color: var(--mdg-accent); color: #fff; }
   :is(button, select, input, summary, a.btn, .check):focus-visible { outline: 2px solid var(--mdg-accent); outline-offset: 2px; }
   :is(button, select, input):disabled { opacity: 0.5; cursor: not-allowed; }
   .cat-desc { font-size: 0.82rem; color: var(--mdg-text-muted); margin: 0.2rem 0 0.8rem; }
@@ -117,7 +117,7 @@
       </div>
       <div>
         <span class="lbl">Supply type</span>
-        <div class="tabs" id="tabs" role="group" aria-label="Filter by supply type"></div>
+        <div class="pills" id="tabs" role="group" aria-label="Filter by supply type"></div>
       </div>
       <p class="count" id="count"></p>
       <p class="note">Suppliers come from the shared library (data/suppliers.js). Each is listed once, under its primary type; secondary types show as tags and are matched by the filters.</p>
@@ -128,7 +128,7 @@
 
   <div class="mdg-card mdg-footer">
     <p>Links go to each supplier's homepage and are checked by hand. If one fails, use Change request to flag it.</p>
-    <p>Last updated: 2026-12-17 &middot; Rev 4</p>
+    <p>Last updated: 2026-12-26 &middot; Rev 5</p>
   </div>
 
 </main>
@@ -161,10 +161,10 @@
     return state.q.toLowerCase().split(/\s+/).every(function (t) { return hay.indexOf(t) > -1; });
   }
   function tabs() {
-    var h = '<button type="button" class="tab' + (state.cat === 'all' ? ' active' : '') + '" data-c="all">All<span class="n">' + S.length + '</span></button>';
+    var h = '<button type="button" class="pill' + (state.cat === 'all' ? ' active' : '') + '" data-c="all">All<span class="n">' + S.length + '</span></button>';
     CATS.forEach(function (c) {
       var n = S.filter(function (s) { return catsOf(s).indexOf(c.id) > -1; }).length;
-      h += '<button type="button" class="tab' + (state.cat === c.id ? ' active' : '') + '" data-c="' + esc(c.id) + '">' + esc(c.title) + '<span class="n">' + n + '</span></button>';
+      h += '<button type="button" class="pill' + (state.cat === c.id ? ' active' : '') + '" data-c="' + esc(c.id) + '">' + esc(c.title) + '<span class="n">' + n + '</span></button>';
     });
     $('tabs').innerHTML = h;
   }
@@ -187,7 +187,7 @@
   }
   $('q').addEventListener('input', function (e) { state.q = e.target.value.trim(); render(); });
   $('tabs').addEventListener('click', function (e) {
-    var b = e.target.closest('.tab'); if (!b) return;
+    var b = e.target.closest('.pill'); if (!b) return;
     state.cat = b.getAttribute('data-c'); tabs(); render();
   });
   tabs(); render();

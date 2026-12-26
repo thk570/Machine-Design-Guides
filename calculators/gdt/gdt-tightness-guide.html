@@ -92,9 +92,9 @@
   /* Status boxes — one look each (red warning, amber caution, blue ok-note); translucent fill works in light and dark. */
   .warn, .caution, .ok-note { border-radius: 6px; padding: 0.55rem 0.8rem; font-size: 0.85rem; margin-top: 0.6rem; }
   .warn { background: rgba(181,72,77,0.12); border: 1px solid #b5484d; }
-  .tab { border: 0; border-radius: 0; padding: 6.4px 11.2px; font-size: 13.44px; font-family: var(--mdg-font);
-    background: var(--mdg-grey); color: var(--mdg-text); cursor: pointer; min-height: 24px; }
-  .tab.active { background: var(--mdg-grey-active); color: #fff; }
+  .pill { border: 1px solid var(--mdg-border); border-radius: 999px; padding: 5.6px 13.6px; font-size: 13.6px; font-family: var(--mdg-font);
+    background: var(--mdg-surface); color: var(--mdg-text); cursor: pointer; min-height: 24px; }
+  .pill.active { background: var(--mdg-accent); border-color: var(--mdg-accent); color: #fff; }
   .btn { border: 1px solid var(--mdg-border); border-radius: 6px; padding: 6px 11.2px; font-size: 13.12px; font-family: var(--mdg-font);
     background: var(--mdg-surface); color: var(--mdg-text-muted); cursor: pointer; min-height: 24px; }
   .btn:hover { color: var(--mdg-text); border-color: var(--mdg-accent); }
@@ -197,7 +197,7 @@
   :root[data-theme="dark"] { --dict-part: #2a2e34; --dict-zone: rgba(91,155,217,0.22); }
   .type-intro .def-link { font-size: 0.78rem; color: var(--mdg-accent); text-decoration: none; margin-left: auto; }
   .type-intro .def-link:hover { text-decoration: underline; }
-  .dict-chips { display: flex; gap: 0.35rem; flex-wrap: wrap; margin: 0.25rem 0 0.75rem; }
+  .dict-chips { display: flex; gap: 0.4rem; flex-wrap: wrap; margin: 0.25rem 0 0.75rem; }
   .dict-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 0.7rem; }
   .dict-card { border: 1px solid var(--mdg-border); border-radius: 6px; background: var(--mdg-bg);
     padding: 0.7rem 0.8rem; display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; scroll-margin-top: 1rem; }
@@ -402,7 +402,7 @@
       <li id="ref7"><a href="https://www.inspectionxpert.com/gdt/geometric-dimensioning-and-tolerancing" target="_blank" rel="noopener">Geometric Dimensioning and Tolerancing</a> — inspectionxpert.com (MMC/LMC applies to straightness, angularity, perpendicularity, parallelism and position on a feature of size only).</li>
       <li id="ref8"><a href="https://fractory.com/concentricity-gdt-explained/" target="_blank" rel="noopener">Concentricity (GD&amp;T) Explained</a> — fractory.com (concentricity described as difficult to achieve and measure; runout ≈ circularity + concentricity when a part is round; recommends runout, position or profile as the practical substitute).</li>
     </ol>
-    <p>Last updated: 2026-12-17 &middot; Rev 10</p>
+    <p>Last updated: 2026-12-26 &middot; Rev 11</p>
   </div>
 
 </main>
@@ -1082,8 +1082,8 @@ let dictFilter = 'All';
 function renderDict() {
   const chips = document.getElementById('dict-chips');
   const groups = ['All'].concat(groupsInOrder());
-  chips.innerHTML = groups.map(g => `<button type="button" class="tab${g === dictFilter ? ' active' : ''}" data-g="${g}" aria-pressed="${g === dictFilter}">${g}</button>`).join('');
-  chips.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => { dictFilter = b.dataset.g; renderDict(); highlightDict(); }));
+  chips.innerHTML = groups.map(g => `<button type="button" class="pill${g === dictFilter ? ' active' : ''}" data-g="${g}" aria-pressed="${g === dictFilter}">${g}</button>`).join('');
+  chips.querySelectorAll('.pill').forEach(b => b.addEventListener('click', () => { dictFilter = b.dataset.g; renderDict(); highlightDict(); }));
 
   const grid = document.getElementById('dict-grid');
   grid.innerHTML = DEFAULT_TYPES.slice().sort((a, b) => mdgCmp(a.label, b.label))

@@ -72,9 +72,9 @@
   table.mdg-table .num, .num { text-align: right; font-family: var(--mdg-font); font-variant-numeric: tabular-nums; }
   /* Status box — shared .warn look (assets/css/style.css; the caution and ok-note variants are not used on this page) */
   .warn { border-radius: 6px; padding: 0.55rem 0.8rem; font-size: 0.85rem; margin-top: 0.6rem; background: rgba(181,72,77,0.12); border: 1px solid #b5484d; }
-  .tab { border: 0; border-radius: 0; padding: 6.4px 11.2px; font-size: 13.44px; font-family: var(--mdg-font);
-    background: var(--mdg-grey); color: var(--mdg-text); cursor: pointer; min-height: 24px; }
-  .tab.active { background: var(--mdg-grey-active); color: #fff; }
+  .pill { border: 1px solid var(--mdg-border); border-radius: 999px; padding: 5.6px 13.6px; font-size: 13.6px; font-family: var(--mdg-font);
+    background: var(--mdg-surface); color: var(--mdg-text); cursor: pointer; min-height: 24px; }
+  .pill.active { background: var(--mdg-accent); border-color: var(--mdg-accent); color: #fff; }
   select { font-size: 14.4px; padding: 6.4px 8.8px; border-radius: 6px; border: 1px solid var(--mdg-border); font-family: var(--mdg-font); }
   :is(button, select, input, summary, a.btn, .check):focus-visible { outline: 2px solid var(--mdg-accent); outline-offset: 2px; }
   :is(button, select, input):disabled { opacity: 0.5; cursor: not-allowed; }
@@ -89,7 +89,7 @@
   .input-row .unit { font-size: 0.85rem; color: var(--mdg-text-muted); white-space: nowrap; }
   .row { display: flex; gap: 1.1rem; flex-wrap: wrap; align-items: flex-end; margin-top: 0.8rem; }
   .row:first-of-type { margin-top: 0; }
-  .tabs { display: inline-flex; flex-wrap: wrap; gap: 2px; }  /* container for the shared .tab filter buttons */
+  .tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; }  /* container for the shared .pill buttons (pill-row spacing, no bottom margin) */
   .count { font-size: 0.82rem; color: var(--mdg-text-muted); margin: 0 0 0.5rem; }
   .designation { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
     border-left: 4px solid var(--mdg-accent); padding-left: 0.9rem; }
@@ -161,7 +161,7 @@
         <div class="input-row"><input type="number" id="Freq" step="10" value="100"><span class="unit">N</span></div></div>
     </div>
     <div class="row">
-      <div><span class="lbl">Spring type</span><div class="tabs" id="kind-seg" role="group" aria-label="Spring type"></div></div>
+      <div><span class="lbl">Spring type</span><div class="pills" id="kind-seg" role="group" aria-label="Spring type"></div></div>
       <div class="field"><label class="lbl" for="mat-sel">Material</label><select id="mat-sel"></select></div>
     </div>
     <p class="note" id="env-note"></p>
@@ -204,7 +204,7 @@
     <p><strong>References</strong></p>
     <ol class="ref-list" id="ref-list"></ol>
 
-    <p>Last updated: 2026-12-17 &middot; Rev 11</p>
+    <p>Last updated: 2026-12-26 &middot; Rev 12</p>
   </div>
 
 </main>
@@ -274,7 +274,7 @@
   }
   function renderControls() {
     $('kind-seg').innerHTML = KINDS.map(function (k) {
-      return '<button type="button" data-k="' + k + '" class="tab' + (state.kinds.indexOf(k) >= 0 ? ' active' : '') + '" title="' + esc(L.kinds[k].title) + '">' + k + '</button>'; }).join('');
+      return '<button type="button" data-k="' + k + '" class="pill' + (state.kinds.indexOf(k) >= 0 ? ' active' : '') + '" title="' + esc(L.kinds[k].title) + '">' + k + '</button>'; }).join('');
     $('mat-sel').innerHTML = MATS.map(function (k) {
       return '<option value="' + k + '"' + (k === state.mat ? ' selected' : '') + '>' + L.materials[k].name + '</option>'; }).join('');
   }

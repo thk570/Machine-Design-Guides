@@ -77,7 +77,7 @@ window.MDG_MANIFEST = {
       "description": "Searchable UK and online suppliers by supply type: fasteners, mechanical, hydraulic and pneumatic, materials, tooling.",
       "tags": ["suppliers", "vendors", "sourcing", "distributor", "fasteners", "bearings", "springs", "seals", "O-rings", "pneumatic", "electrical components", "raw materials", "stockholder", "tooling", "lifting", "plating"],
       "status": "done",
-      "rev": 4
+      "rev": 5
     },
     {
       "id": "hardness-converter",
@@ -198,7 +198,7 @@ window.MDG_MANIFEST = {
       "description": "Metric screw reference, M3–M30: head/drive dimensions, thread geometry, tap drills, clearance holes and strengths.",
       "tags": ["fastener", "screw", "bolt", "socket head cap screw", "button head", "countersunk", "low head", "hex head", "flange bolt", "Torx", "hexalobular", "hex key", "property class", "ISO 898", "ISO 3506", "ISO 4762", "ISO 7380", "ISO 10642", "DIN 7984", "ISO 4017", "ISO 4162", "ISO 10664", "clearance hole", "counterbore", "countersink", "tap drill", "fine pitch"],
       "status": "done",
-      "rev": 14
+      "rev": 15
     },
     {
       "id": "din76-thread-undercuts",
@@ -253,7 +253,7 @@ window.MDG_MANIFEST = {
       "description": "Achievability of each GD&T characteristic — tolerance band, typical processes and relative cost — plus a characteristic dictionary.",
       "tags": ["GD&T", "geometric tolerancing", "ASME Y14.5", "ISO 1101", "position", "flatness", "circularity", "cylindricity", "profile", "angularity", "perpendicularity", "parallelism", "concentricity", "symmetry", "runout", "achievability", "process capability", "dictionary", "tolerance zone", "datum", "MMC"],
       "status": "done",
-      "rev": 10
+      "rev": 11
     },
     {
       "id": "thermal-expansion",
@@ -297,7 +297,7 @@ window.MDG_MANIFEST = {
       "description": "Industrial cardan shafts: torque ratings, joint angle, flange, length, mass, inertia and stiffness. GWB series 390–687/688.",
       "tags": ["driveshaft", "cardan shaft", "universal joint", "propshaft", "GWB", "Dana", "Spicer", "length compensation", "slip spline", "flange", "COTS"],
       "status": "done",
-      "rev": 6
+      "rev": 7
     },
     {
       "id": "wave-spring-library",
@@ -308,7 +308,7 @@ window.MDG_MANIFEST = {
       "description": "Smalley metric wave springs by housing bore, with load at your installed height range and a linear-range check.",
       "tags": ["wave spring", "Smalley", "bearing preload", "crest-to-crest", "nested", "single turn", "spring rate", "work height", "COTS"],
       "status": "done",
-      "rev": 11
+      "rev": 12
     },
     {
       "id": "retaining-ring-library",
@@ -319,7 +319,7 @@ window.MDG_MANIFEST = {
       "description": "Smalley metric retaining rings by shaft or housing diameter, with thrust capacity, edge margin and groove checks.",
       "tags": ["retaining ring", "circlip", "snap ring", "Spirolox", "Smalley", "DIN 471", "DIN 472", "groove", "thrust load", "COTS"],
       "status": "done",
-      "rev": 4
+      "rev": 5
     },
     {
       "id": "locknut-library",
@@ -330,7 +330,7 @@ window.MDG_MANIFEST = {
       "description": "SKF KM, KMFE and KMT lock nut library, M10–M60, with MB lock washers, shaft-slot size and axial load capacity.",
       "tags": ["lock nut", "locknut", "KM", "KMFE", "KMT", "MB", "lock washer", "SKF", "shaft nut", "bearing retention", "DIN 981", "COTS"],
       "status": "done",
-      "rev": 11
+      "rev": 12
     },
     {
       "id": "shaft-seal-library",
@@ -341,7 +341,7 @@ window.MDG_MANIFEST = {
       "description": "SKF radial shaft seals for 10–60 mm shafts, filtered by size, design, lip material, temperature and lip speed.",
       "tags": ["shaft seal", "radial shaft seal", "rotary seal", "oil seal", "lip seal", "SKF", "HMS5", "HMSA10", "CRW1", "NBR", "FKM", "DIN 3760", "ISO 6194", "COTS"],
       "status": "done",
-      "rev": 10
+      "rev": 11
     },
     {
       "id": "drawing-notes-library",
