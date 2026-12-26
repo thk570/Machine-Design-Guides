@@ -163,6 +163,7 @@
     <div class="row">
       <div><span class="lbl">Spring type</span><div class="pills" id="kind-seg" role="group" aria-label="Spring type"></div></div>
       <div class="field"><label class="lbl" for="mat-sel">Material</label><select id="mat-sel"></select></div>
+      <div class="field"><label class="lbl" for="duty-sel">Loading</label><select id="duty-sel"><option value="dynamic">Dynamic (cycling)</option><option value="static" selected>Static</option></select></div>
     </div>
     <p class="note" id="env-note"></p>
   </div>
@@ -204,7 +205,7 @@
     <p><strong>References</strong></p>
     <ol class="ref-list" id="ref-list"></ol>
 
-    <p>Last updated: 2026-12-26 &middot; Rev 13</p>
+    <p>Last updated: 2026-12-26 &middot; Rev 14</p>
   </div>
 
 </main>
@@ -249,7 +250,7 @@
     };
   }
 
-  var REF_ORDER = ['smalley_search', 'smalley_mat', 'smalley_part', 'smalley_perf', 'smalley_multiturn'];
+  var REF_ORDER = ['smalley_search', 'smalley_mat', 'smalley_part', 'smalley_perf', 'smalley_multiturn', 'smalley_nested'];
   var cite = makeCite(REF_ORDER);
   renderRefs(REF_ORDER, L.sources);
   var ROWS = L.springs.map(function (r) { var o = {}; L.columns.forEach(function (c, i) { o[c] = r[i]; }); return o; });
@@ -258,19 +259,27 @@
   function ncmp(a, b) { return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' }); }
   var KINDS = Object.keys(L.kinds).sort(ncmp);
   var MATS = Object.keys(L.materials).sort(function (a, b) { return ncmp(L.materials[a].name, L.materials[b].name); });
-  var state = { kinds: KINDS.slice(), mat: 'carbon', sel: null };
+  var state = { kinds: KINDS.slice(), mat: 'carbon', duty: 'static', sel: null };
 
   // solid height: wire thickness x layers (turns, plus shim layers)
   function Hs(s) { return s.t * (s.turns + s.shims); }
   // load at installed height h, linear through the catalogue point (WH, F) with the reference rate k
   function F(s, h) { if (h >= s.FH) return 0; return Math.max(0, s.F + s.k * (s.WH - h)); }
+  // Smalley operating stress (MPa) at load P (N). Nested turns share the load, so Z divides it; series turns each carry it all.
+  // Mean diameter = Db - b (spring filling its bore): the largest it can be, so the stress is on the high side.
+  function stress(s, P) { return 3 * Math.PI * P * (s.Db - s.b) / (4 * s.b * s.t * s.t * s.waves * s.waves * (L.kinds[s.kind].mult === 'parallel' ? s.turns : 1)); }
+  function strength(s) { return M.strengthAt(L.materials[state.mat].matId, s.t); }
   function assess(s) {
-    var hmin = num('hmin'), hmax = num('hmax'), Freq = num('Freq'), out = { why: [], Fmin: null, Fmax: null };
+    var hmin = num('hmin'), hmax = num('hmax'), Freq = num('Freq'), out = { why: [], Fmin: null, Fmax: null, S: null, Slim: null };
     if (hmin === null || hmax === null) return out;
     out.Fmax = F(s, hmin); out.Fmin = F(s, hmax);
+    var st = strength(s);
+    out.S = stress(s, out.Fmax);
+    if (st) out.Slim = st.ultimate_MPa * L.design.maxStressFrac[state.duty];
     if (hmax >= s.FH) out.why.push('no preload at max height (free height ' + trim(s.FH, 2) + '\u00a0mm)');
     if (hmin < 2 * Hs(s)) out.why.push('min height below linear range (2 × solid = ' + sig3(2 * Hs(s)) + '\u00a0mm)');
     if (Freq !== null && out.Fmin < Freq) out.why.push('load at max height below required');
+    if (out.Slim !== null && out.S > out.Slim) out.why.push('stress at min height above ' + state.duty + ' limit');
     return out;
   }
   function renderControls() {
@@ -291,20 +300,20 @@
     }
     var res = match.map(function (s) { return { s: s, a: assess(s) }; }).sort(function (x, y) {
       return (x.a.why.length - y.a.why.length) || (x.a.Fmin === null ? 0 : y.a.Fmin - x.a.Fmin); });
-    $('count').textContent = match.length + ' springs fit this bore and clear the shaft; ' + res.filter(function (x) { return !x.a.why.length; }).length + ' meet the height and load duty.' + near;
+    $('count').textContent = match.length + ' springs fit this bore and clear the shaft; ' + res.filter(function (x) { return !x.a.why.length; }).length + ' meet the height, load and stress duty.' + near;
     var suf = L.materials[state.mat].suffix;
     $('results').innerHTML = '<thead><tr><th>Part number</th><th>Type</th><th class="num">D<sub>b</sub> (mm)</th><th class="num">D<sub>s</sub> (mm)</th><th class="num">t (mm)</th><th class="num">b (mm)</th>' +
       '<th class="num">Turns</th><th class="num">Waves</th><th class="num">FH (mm)</th><th class="num">WH (mm)</th><th class="num">F @ WH (N)</th><th class="num">k (N/mm)</th>' +
-      '<th class="num">F @ h max (N)</th><th class="num">F @ h min (N)</th><th>Status</th></tr></thead><tbody>' + res.map(function (x) {
+      '<th class="num">F @ h max (N)</th><th class="num">F @ h min (N)</th><th class="num">S / limit (%)</th><th>Status</th></tr></thead><tbody>' + res.map(function (x) {
         var s = x.s, a = x.a;
         return '<tr data-pn="' + s.pn + '"' + (s.pn === state.sel ? ' class="current"' : '') + '><td>' + s.pn + suf + '</td><td>' + s.kind + '</td><td class="num">' + trim(s.Db) + '</td><td class="num">' + trim(s.Ds) +
           '</td><td class="num">' + trim(s.t) + '</td><td class="num">' + trim(s.b) + '</td><td class="num">' + s.turns + (s.shims ? ' +' + s.shims + 'sh' : '') + '</td><td class="num">' + s.waves +
           '</td><td class="num">' + trim(s.FH, 2) + '</td><td class="num">' + trim(s.WH, 2) + '</td><td class="num">' + trim(s.F, 1) + '</td><td class="num">' + trim(s.k, 1) +
-          '</td><td class="num">' + (a.Fmin === null ? '–' : sig3(a.Fmin)) + '</td><td class="num">' + (a.Fmax === null ? '–' : sig3(a.Fmax)) + '</td><td>' +
+          '</td><td class="num">' + (a.Fmin === null ? '–' : sig3(a.Fmin)) + '</td><td class="num">' + (a.Fmax === null ? '–' : sig3(a.Fmax)) + '</td><td class="num">' + (a.Slim === null ? '–' : sig3(100 * a.S / a.Slim)) + '</td><td>' +
           (a.why.length ? '<span class="bad">' + a.why.join('; ') + '</span>' : '<span class="ok">OK</span>') + '</td></tr>';
       }).join('') + '</tbody>';
     $('res-note').innerHTML = 'Catalogue data from Smalley' + cite(['smalley_search', 'smalley_part']) + '. Load at height h is extrapolated from the catalogue point: F = F<sub>WH</sub> + k·(WH − h), with Smalley\'s reference rate k. ' +
-      'Smalley treats the rate as linear only down to 2 × solid height' + cite(['smalley_perf']) + '.';
+      'Smalley treats the rate as linear only down to 2 × solid height' + cite(['smalley_perf']) + '; below that the real load and stress are higher than shown. S / limit is the stress at min height against the limit for the chosen loading.';
     $('env-note').innerHTML = 'Installed height range = the axial gap at the tightest and loosest tolerance (and temperature) condition. Part numbers are material-neutral: carbon steel as listed, "-S17" for 17-7 PH stainless' + cite(['smalley_search', 'smalley_mat']) + '.';
     if (!state.sel || !res.some(function (x) { return x.s.pn === state.sel; })) state.sel = res.length ? res[0].s.pn : null;
     renderSel();
@@ -322,12 +331,14 @@
       ['FH', 'Free height (reference)', trim(s.FH, 2), 'mm'], ['WH', 'Work height', trim(s.WH, 2), 'mm'], ['F', 'Load at WH', trim(s.F, 1), 'N'],
       ['k', 'Spring rate (reference)', trim(s.k, 2), 'N/mm'], ['H<sub>s</sub>', 'Solid height ≈ t × layers (calculated)', sig3(Hs(s)), 'mm']];
     if (a.Fmin !== null) rows.push(['', 'Load at installed max / min height', sig3(a.Fmin) + ' / ' + sig3(a.Fmax), 'N']);
-    var m = L.materials[state.mat], mg = M.grades.filter(function (g) { return g.id === m.matId; })[0], st = M.strengthAt(m.matId, s.t), fr = L.design.maxStressFrac;
+    var m = L.materials[state.mat], mg = M.grades.filter(function (g) { return g.id === m.matId; })[0], st = strength(s), fr = L.design.maxStressFrac;
     if (st) rows.push(['S<sub>ut</sub>', 'Minimum tensile strength at this t', grp(st.ultimate_MPa), 'MPa'],
       ['', 'Operating stress limit, static / dynamic', grp(Math.floor(st.ultimate_MPa * fr.static)) + ' / ' + grp(Math.floor(st.ultimate_MPa * fr.dynamic)), 'MPa']);
+    if (a.Slim !== null) rows.push(['S', 'Operating stress at min height (calculated)', grp(+sig3(a.S)), 'MPa'],
+      ['', 'Stress check, ' + state.duty, a.S <= a.Slim ? '<span class="ok">Pass</span>' : '<span class="bad">Fail</span>', '']);
     $('sel-body').innerHTML = rows.map(function (r) { return '<tr><td class="sym">' + r[0] + '</td><td>' + r[1] + '</td><td class="num">' + r[2] + '</td><td>' + (r[3] || '–') + '</td></tr>'; }).join('');
     $('sel-note').innerHTML = 'OD and solid height are derived here, not Smalley values. ' + 'Strength is from the <a href="../materials/material-library.html">Material Library</a>, Smalley minimum values' + cite(['smalley_mat']) +
-      '; limits are ' + fr.static * 100 + ' % (static) and ' + fr.dynamic * 100 + ' % (dynamic) of it' + cite(['smalley_perf']) + '.' +
+      '; limits are ' + fr.static * 100 + ' % (static) and ' + fr.dynamic * 100 + ' % (dynamic) of it' + cite(['smalley_perf']) + '. Stress uses Smalley\'s equation' + cite(['smalley_multiturn', 'smalley_nested']) + ' with D<sub>m</sub> = D<sub>b</sub> − b, the largest mean diameter that fits the bore.' +
       (mg && mg.max_temp_C ? ' Maximum recommended temperature ' + mg.max_temp_C + '\u00a0°C' + cite(['smalley_mat']) + '.' : '');
     diagram(s, a);
   }
@@ -350,16 +361,17 @@
   }
   function statics() {
     var d = L.design;
-    $('eq-body').innerHTML = [['Deflection, crest-to-crest', d.deflection], ['Operating stress', d.stress],
-      ['Multiple-wave factor K', d.K.map(function (r) { return 'N ' + r[0] + '–' + (r[1] > 50 ? '+' : r[1]) + ': ' + r[2]; }).join(' · ')],
+    $('eq-body').innerHTML = [['Deflection, crest-to-crest', d.deflection], ['Deflection, nested', d.deflectionNested], ['Operating stress, single turn and crest-to-crest', d.stress], ['Operating stress, nested', d.stressNested],
+      ['Multiple-wave factor K', d.K.map(function (r) { return 'N ' + r[0] + (r[1] > 50 ? '+' : '–' + r[1]) + ': ' + r[2]; }).join(' · ')],
       ['Stress limit', '≤ ' + d.maxStressFrac.static * 100 + ' % of min. tensile strength (static), ≤ ' + d.maxStressFrac.dynamic * 100 + ' % (dynamic)'],
       ['Linear range', d.linearRange]].map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>'; }).join('');
-    $('eq-note').innerHTML = 'Equations and K from Smalley' + cite(['smalley_multiturn']) + '; limits from Smalley' + cite(['smalley_perf']) +
-      '. Stored in the library for the Shaft Design Guide; this page uses the catalogue rate instead.';
+    $('eq-note').innerHTML = 'Equations and K from Smalley' + cite(['smalley_multiturn', 'smalley_nested']) + '; limits from Smalley' + cite(['smalley_perf']) +
+      '. Loads on this page use the catalogue rate, not the deflection equations. Some stock springs exceed the static limit at their own catalogue load (for example CM55-H10, which Smalley\'s online designer also flags as overstressed); ask Smalley about set before using one.';
   }
   $('kind-seg').addEventListener('click', function (e) { var b = e.target.closest('[data-k]'); if (!b) return; var k = b.getAttribute('data-k'), i = state.kinds.indexOf(k);
     if (i >= 0) { if (state.kinds.length > 1) state.kinds.splice(i, 1); } else state.kinds.push(k); render(); });
   $('mat-sel').addEventListener('change', function () { state.mat = this.value; render(); });
+  $('duty-sel').addEventListener('change', function () { state.duty = this.value; render(); });
   ['bore', 'shaft', 'hmin', 'hmax', 'Freq'].forEach(function (id) { $(id).addEventListener('input', render); });
   $('results').addEventListener('click', function (e) { var tr = e.target.closest('tr[data-pn]'); if (!tr) return; state.sel = tr.getAttribute('data-pn'); render(); });
   window.__mdgWaveState = state; window.__mdgWaveRender = render;

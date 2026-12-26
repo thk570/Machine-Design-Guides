@@ -7,7 +7,7 @@
 // meant to be a short summary, fully visible, not the page's full feature list. Longer detail belongs
 // on the page itself.
 window.MDG_MANIFEST = {
-  "rev": 53,
+  "rev": 54,
   "updated": "2026-12-26",
   "categories": [
     {
@@ -121,7 +121,7 @@ window.MDG_MANIFEST = {
       "description": "Hole-basis fit classes and limit dimensions to ISO 286, plus an interference-fit assembly and press-off force estimate.",
       "tags": ["fit", "tolerance", "ISO 286", "limits", "clearance", "interference", "press fit", "force estimate"],
       "status": "done",
-      "rev": 17
+      "rev": 18
     },
     {
       "id": "iso2768-general-tolerances",
@@ -154,7 +154,7 @@ window.MDG_MANIFEST = {
       "description": "Parallel key and keyway sizing by shaft diameter to DIN 6885-1, plus a torque-capacity check for minimum key length.",
       "tags": ["keyway", "key", "shaft", "DIN 6885", "ISO 773", "spline", "torque capacity", "shear stress", "bearing stress", "factor of safety"],
       "status": "done",
-      "rev": 15
+      "rev": 16
     },
     {
       "id": "splines-din5480",
@@ -187,7 +187,7 @@ window.MDG_MANIFEST = {
       "description": "Tightening torque for bolted, PEM clinch-nut and tapped-hole joints, plus clamp load design for the number of screws.",
       "tags": ["screw", "bolt", "torque", "preload", "ISO 898", "ISO 3506", "nyloc", "rivnut", "self-clinching nut", "PEM", "clinch nut", "pullout", "thread stripping", "NASA", "fine pitch", "Stover", "prevailing torque", "all-metal lock nut", "clamp load", "thermal expansion", "preload loss", "CTE", "temperature"],
       "status": "done",
-      "rev": 22
+      "rev": 23
     },
     {
       "id": "fastener-library",
@@ -305,10 +305,10 @@ window.MDG_MANIFEST = {
       "category": "libraries",
       "path": "calculators/components/wave-spring-library.html",
       "standard": "Smalley catalogue data",
-      "description": "Smalley metric wave springs by housing bore, with load at your installed height range and a linear-range check.",
+      "description": "Smalley metric wave springs by housing bore, with load at your installed height range, a linear-range check and a stress check.",
       "tags": ["wave spring", "Smalley", "bearing preload", "crest-to-crest", "nested", "single turn", "spring rate", "work height", "COTS"],
       "status": "done",
-      "rev": 13
+      "rev": 14
     },
     {
       "id": "retaining-ring-library",
@@ -319,7 +319,7 @@ window.MDG_MANIFEST = {
       "description": "Smalley metric retaining rings by shaft or housing diameter, with thrust capacity, edge margin and groove checks.",
       "tags": ["retaining ring", "circlip", "snap ring", "Spirolox", "Smalley", "DIN 471", "DIN 472", "groove", "thrust load", "COTS"],
       "status": "done",
-      "rev": 5
+      "rev": 6
     },
     {
       "id": "locknut-library",

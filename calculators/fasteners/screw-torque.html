@@ -561,7 +561,7 @@
       <li id="ref17"><a href="https://www.crestindustrial.com/prevailing-torque-lock-nut-values---metric.html" target="_blank" rel="noopener">Prevailing Torque Lock Nut Values — Metric</a> — crestindustrial.com (all-metal lock nut first-installation max prevailing torque, classes 5/8 and 10/12, M4–M24; waxed-nut K&nbsp;0.10–0.125).</li>
     </ol>
 
-    <p>Last updated: 2026-12-21 &middot; Rev 22</p>
+    <p>Last updated: 2026-12-26 &middot; Rev 23</p>
   </div>
 
 </main>
@@ -1107,7 +1107,7 @@ function buildMaterialOptions() {
       const grp = document.createElement('optgroup');
       grp.label = t.title;
       window.MDG_MATERIALS.grades
-        .filter(g => g.type === t.slug)
+        .filter(g => g.type === t.slug && !g.spring_only)
         .map(g => ({ g, label: `${g.grade} (${g.condition})` }))
         .sort((a, b) => NAT(a.label, b.label))
         .forEach(({ g, label }) => {
@@ -1328,7 +1328,7 @@ const TH_BOLT_DEFAULT = { '4.6': 'steel-1045-qt', '5.6': 'steel-1045-qt', '8.8':
   '10.9': 'steel-4140-qt-ht150', '12.9': 'steel-4140-qt-ht150', 'A2-70': 'ss-a2-70', 'A4-80': 'ss-a2-70' };
 function thGrades(types) {
   if (!materialsReady()) return [];
-  return window.MDG_MATERIALS.grades.filter(g => (!types || types.includes(g.type)) && typeof g.cte_um_per_mK === 'number' && typeof g.E_GPa === 'number');
+  return window.MDG_MATERIALS.grades.filter(g => !g.spring_only && (!types || types.includes(g.type)) && typeof g.cte_um_per_mK === 'number' && typeof g.E_GPa === 'number');
 }
 function thFillSelect(sel, types, selectedId) {
   sel.innerHTML = '';

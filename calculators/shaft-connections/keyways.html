@@ -382,7 +382,7 @@
       <li id="ref5"><a href="https://www.roymech.co.uk/Useful_Tables/Keyways/key_strength.html" target="_blank" rel="noopener">Key and Spline Strength Calculations</a> — roymech.co.uk (allowable-stress/factor-of-safety approach to key design; long-key load-distribution caveat).</li>
     </ol>
 
-    <p>Last updated: 2026-12-26 &middot; Rev 15</p>
+    <p>Last updated: 2026-12-26 &middot; Rev 16</p>
   </div>
 
 </main>
@@ -464,7 +464,7 @@ function buildMaterialOptions() {
     return;
   }
   window.MDG_MATERIALS.types.slice().sort((a, b) => mdgCmp(a.title, b.title)).forEach(t => {
-    const grades = window.MDG_MATERIALS.grades.filter(g => g.type === t.slug)
+    const grades = window.MDG_MATERIALS.grades.filter(g => g.type === t.slug && !g.spring_only)
       .map(g => ({ id: g.id, text: `${g.grade} (${g.condition})` }))
       .sort((a, b) => mdgCmp(a.text, b.text));
     if (!grades.length) return;

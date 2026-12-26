@@ -151,6 +151,7 @@ smaller, typical-properties starting set modelled on its type→grade layout).
 Spring steels can carry `strength_vs_t`, minimum strength by wire thickness. Read strengths for a part with
 `MDG_MATERIALS.strengthAt(id, t_mm)`; a component library links to its grade with `matId` (see
 `wave-springs_smalley.js`) instead of holding its own strengths.
+Grades marked `spring_only` are thin wire or strip: leave them out of any picker for a structural part.
 
 ## Shared fluid library (`data/fluids.js`)
 

@@ -537,7 +537,7 @@
 
     <p>Materials for sections 3 and 4 (CTE, temperature limits, E, ν, yield strength) come from the shared library, <code>data/materials.js</code>
       — see the <a href="../materials/material-library.html">Material Library</a> page for per-grade citations.</p>
-    <p>Last updated: 2026-12-26 &middot; Rev 17</p>
+    <p>Last updated: 2026-12-26 &middot; Rev 18</p>
   </div>
 
 </main>
@@ -912,7 +912,7 @@ function populateTypeSelect(sel, pinShortlist){
 function populateGradeSelect(sel, typeSlug){
   sel.innerHTML = '';
   if (!MATERIALS_OK) return;
-  window.MDG_MATERIALS.grades.filter(g=> typeSlug===DOWEL_SHORT ? isAGroup(g) : g.type===typeSlug)
+  window.MDG_MATERIALS.grades.filter(g=> !g.spring_only && (typeSlug===DOWEL_SHORT ? isAGroup(g) : g.type===typeSlug))
     .map(g => ({ id: g.id, text: g.grade + ' (' + g.condition + ')' }))
     .sort((a, b) => mdgCmp(a.text, b.text))
     .forEach(g=>{

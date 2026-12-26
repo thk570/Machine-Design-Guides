@@ -76,7 +76,8 @@
 // them. Read by the Material Library and O-ring pages. Each carries a typical `cte_um_per_mK` (Parker, ASTM E831)
 // and `cte_range_um_per_mK` [min, max] across the cited sources, `min_temp_C` / `max_service_C` (`temp_basis`), `hardness_ShA` [min, max] (default 70 Shore A);
 // mechanical keys are null. Values are family typicals; a specific compound's datasheet wins.
-// Spring materials: `shear_MPa` (optional) is the ultimate shear strength. `strength_vs_t` (optional) lists minimum strength
+// Spring materials: `spring_only: true` marks thin spring wire and strip; pickers for hubs, keys, grooves and clamped or tapped
+// parts leave these grades out. `shear_MPa` (optional) is the ultimate shear strength. `strength_vs_t` (optional) lists minimum strength
 // by material thickness, ascending: `t_max_mm` is the band's upper limit (null = no limit), rounded to 0.01 mm to match
 // catalogue wire thicknesses. `ultimate_MPa` / `shear_MPa` on the grade then hold the lowest band, so pages that ignore the
 // bands stay conservative. Read strengths with MDG_MATERIALS.strengthAt(id, t_mm), defined at the end of this file; it returns
@@ -1367,6 +1368,7 @@ window.MDG_MATERIALS = {
     },
     {
       "id": "steel-spring-1070-1090-ot",
+      "spring_only": true,
       "type": "steel-carbon-alloy",
       "grade": "SAE 1070–1090 spring steel",
       "condition": "Oil tempered flat wire (Smalley carbon steel)",
@@ -1537,6 +1539,7 @@ window.MDG_MATERIALS = {
     },
     {
       "id": "ss-17-7ph-ch900",
+      "spring_only": true,
       "type": "stainless-steel",
       "grade": "17-7PH",
       "condition": "CH900, cold rolled and aged (AMS 5529)",
