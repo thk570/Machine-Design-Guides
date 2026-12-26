@@ -73,9 +73,10 @@
   .unit-sm { font-size: 0.7rem; color: var(--mdg-text-muted); font-family: var(--mdg-font); margin-left: 0.25rem; }
   /* Status box — shared .warn look (assets/css/style.css; the caution and ok-note variants are not used on this page) */
   .warn { border-radius: 6px; padding: 0.55rem 0.8rem; font-size: 0.85rem; margin-top: 0.6rem; background: rgba(181,72,77,0.12); border: 1px solid #b5484d; }
-  .tab { border: 0; border-radius: 0; padding: 6.4px 11.2px; font-size: 13.44px; font-family: var(--mdg-font);
-    background: var(--mdg-grey); color: var(--mdg-text); cursor: pointer; min-height: 24px; }
-  .tab.active { background: var(--mdg-grey-active); color: #fff; }
+  .pill-row { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.9rem; }
+  .pill { border: 1px solid var(--mdg-border); border-radius: 999px; padding: 5.6px 13.6px; font-size: 13.6px; font-family: var(--mdg-font);
+    background: var(--mdg-surface); color: var(--mdg-text); cursor: pointer; min-height: 24px; }
+  .pill.active { background: var(--mdg-accent); border-color: var(--mdg-accent); color: #fff; }
   select { font-size: 14.4px; padding: 6.4px 8.8px; border-radius: 6px; border: 1px solid var(--mdg-border); font-family: var(--mdg-font); }
   :is(button, select, input, summary, a.btn, .check):focus-visible { outline: 2px solid var(--mdg-accent); outline-offset: 2px; }
   :is(button, select, input):disabled { opacity: 0.5; cursor: not-allowed; }
@@ -90,7 +91,7 @@
   .input-row .unit { font-size: 0.85rem; color: var(--mdg-text-muted); white-space: nowrap; }
   .row { display: flex; gap: 1.1rem; flex-wrap: wrap; align-items: flex-end; margin-top: 0.8rem; }
   .row:first-of-type { margin-top: 0; }
-  .tabs { display: inline-flex; flex-wrap: wrap; gap: 2px; }  /* container for the shared .tab filter buttons */
+  .row .pill-row { margin-bottom: 0; }  /* pill rows sit inside .row, which already spaces the rows (intended difference) */
   .count { font-size: 0.82rem; color: var(--mdg-text-muted); margin: 0 0 0.5rem; }
   .designation { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
     border-left: 4px solid var(--mdg-accent); padding-left: 0.9rem; }
@@ -162,7 +163,7 @@
   <!-- ============ 1. FILTER ============ -->
   <div class="mdg-card mdg-no-print">
     <h2>1. Filter</h2>
-    <div class="row"><div><span class="lbl">Bearing type</span><div class="tabs" id="type-seg" role="group" aria-label="Bearing type"></div></div></div>
+    <div class="row"><div><span class="lbl">Bearing type</span><div class="pill-row" id="type-seg" role="group" aria-label="Bearing type"></div></div></div>
     <div class="row">
       <div class="field"><label class="lbl" for="series-sel">Series</label><select id="series-sel"></select></div>
       <div class="field"><label class="lbl" for="d-sel">Bore d</label><select id="d-sel"></select></div>
@@ -224,9 +225,9 @@
   <!-- ============ 8. SEAT FITS ============ -->
   <div class="mdg-card" id="seat-card">
     <h2>8. Seat Fits</h2>
-    <div class="row" id="seat-load-row"><div><span class="lbl">Inner ring load</span><div class="tabs" id="seat-load" role="group" aria-label="Inner ring load"></div></div></div>
-    <div class="row" id="seat-band-row"><div><span class="lbl">Load size</span><div class="tabs" id="seat-band" role="group" aria-label="Load size"></div></div></div>
-    <div class="row" id="seat-disp-row"><div><span class="lbl">Axial displacement of inner ring on shaft</span><div class="tabs" id="seat-disp" role="group" aria-label="Axial displacement of inner ring on shaft"></div></div></div>
+    <div class="row" id="seat-load-row"><div><span class="lbl">Inner ring load</span><div class="pill-row" id="seat-load" role="group" aria-label="Inner ring load"></div></div></div>
+    <div class="row" id="seat-band-row"><div><span class="lbl">Load size</span><div class="pill-row" id="seat-band" role="group" aria-label="Load size"></div></div></div>
+    <div class="row" id="seat-disp-row"><div><span class="lbl">Axial displacement of inner ring on shaft</span><div class="pill-row" id="seat-disp" role="group" aria-label="Axial displacement of inner ring on shaft"></div></div></div>
     <div class="row"><div class="field" style="max-width:100%;"><label class="lbl" for="seat-hsg">Housing condition</label><select id="seat-hsg" style="max-width:100%;"></select></div></div>
     <div class="result-grid" id="seat-kpis"></div>
     <div id="seat-flags"></div>
@@ -331,7 +332,7 @@
   function renderFilter() {
     $('type-seg').innerHTML = [{ id: '', title: 'All' }].concat(TYPES.slice().sort(function (a, b) { return ncmp(shortName(a), shortName(b)); })).map(function (t) {
       var short = shortName(t);
-      return '<button type="button" data-t="' + t.id + '" class="tab' + (t.id === state.type ? ' active' : '') + '"' + ' title="' + esc(t.title) + '">' + short + '</button>';
+      return '<button type="button" data-t="' + t.id + '" class="pill' + (t.id === state.type ? ' active' : '') + '"' + ' title="' + esc(t.title) + '">' + short + '</button>';
     }).join('');
     var series = state.type ? typeOf(state.type).series.slice().sort(ncmp) : [];
     $('series-sel').innerHTML = '<option value="">Any</option>' + series.map(function (s) {
@@ -502,7 +503,7 @@
   function inBand(r, x) { return (r.over === null || x > r.over) && (r.incl === null || x <= r.incl); }
   function tabs(id, opts, cur) {
     $(id).innerHTML = opts.map(function (o) {
-      return '<button type="button" data-v="' + o[0] + '" class="tab' + (o[0] === cur ? ' active' : '') + '"' + (o[2] ? ' disabled' : '') + '>' + o[1] + '</button>';
+      return '<button type="button" data-v="' + o[0] + '" class="pill' + (o[0] === cur ? ' active' : '') + '"' + (o[2] ? ' disabled' : '') + '>' + o[1] + '</button>';
     }).join('');
   }
   function sgn(v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + trim(Math.abs(v)); }
