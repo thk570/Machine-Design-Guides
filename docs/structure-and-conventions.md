@@ -15,6 +15,9 @@ Machine Design Guides/
     css/style.css                Shared design tokens + component styles
     js/app.js                    Shared hub logic (reads the manifest, builds nav)
     js/requests.js               Change / page request button (Smartsheet hand-off, see below)
+    js/mdg-fits.js               Shared calculations (see "Shared calculation scripts" below)
+    js/mdg-keyways.js
+    js/mdg-splines.js
   data/
     manifest.js                  Registry of every calculator/page — source of truth for the hub's nav
     materials.js                 Shared material property library (see below)
@@ -360,6 +363,16 @@ preference:
 
 Keep each diagram's SVG a fixed, labelled schematic (not to scale, same as the old raster figures were) —
 its purpose is to define the parameters, not to visualise the specific numbers entered above it.
+
+## Shared calculation scripts (`assets/js/mdg-*.js`)
+
+Calculations used by more than one page live in one shared script instead of being copied, the same exception as `data/materials.js`. Each is plain JS loaded with `<script src>`, holds no DOM code, and assigns one `window` object:
+
+- `mdg-fits.js` (`MDG_FITS`): ISO 286 limits IT3–IT11 up to 500 mm (`classLimits('k6', d)`), fit at temperature, interference fit (Lamé). Used by Fits and Bearing Library.
+- `mdg-keyways.js` (`MDG_KEYWAYS`): DIN 6885-1 sizes, fits and key strength. Used by Keyways.
+- `mdg-splines.js` (`MDG_SPLINES`): DIN 5480 geometry, stress check and torque capability. Used by Involute Splines.
+
+A class or size a script doesn't cover returns `null`; the page must say so rather than show a number. A change to one of these affects every page listed, so re-check them all.
 
 ## Change & page requests (`assets/js/requests.js`)
 
