@@ -189,6 +189,12 @@
     <div class="mdg-scroll"><table class="mdg-table" id="designs"></table></div>
   </div>
 
+  <div class="mdg-card">
+    <h2>6. Shaft Lead-in Sizes</h2>
+    <div class="mdg-scroll"><table class="mdg-table" id="leadin"></table></div>
+    <p class="note" id="leadin-note"></p>
+  </div>
+
   <div class="mdg-card mdg-footer">
     <p><strong>Applicable design standards</strong></p>
     <ul class="ref-list">
@@ -200,7 +206,7 @@
     <p><strong>References</strong></p>
     <ol class="ref-list" id="ref-list"></ol>
 
-    <p>Last updated: 2026-12-26 &middot; Rev 11</p>
+    <p>Last updated: 2026-12-26 &middot; Rev 12</p>
   </div>
 
 </main>
@@ -246,7 +252,7 @@
     };
   }
 
-  var REF_ORDER = ['skf_seal', 'fst_wa'];
+  var REF_ORDER = ['skf_seal', 'fst_wa', 'skf_cat'];
   var cite = makeCite(REF_ORDER);
   renderRefs(REF_ORDER, L.sources);
   var C = {}; L.columns.forEach(function (c, i) { C[c] = i; });
@@ -299,7 +305,10 @@
     $('res-note').innerHTML = 'Seal data from SKF' + cite(['skf_seal']) + '. Lip speed v = π·d·n / 60 000; n max is SKF\'s speed limit at this shaft size. Δp is the pressure differential the lip tolerates without a pressure-profile design.';
     var pick = rows[0] || ROWS.filter(function (r) { return r.d === state.d; })[0];
     diagram(pick);
+    requirements();
   }
+  function leadIn(d) { return L.leadIn.rows.filter(function (r) { return d > r[0] && (r[1] === null || d <= r[1]); })[0]; }
+  function chamferLength(dd, deg) { return dd / 2 / Math.tan(deg * Math.PI / 180); }   // axial length of the lead-in
   function diagram(r) {
     var s = HATCH, cy = 240, yd = cy - 90, yD = cy - 165, bw = Math.max(50, Math.min(110, r.b * 10)), x0 = 190;   // radial scale exaggerated for clarity
     s += '<path class="cl" d="M30 ' + cy + ' H420"/>';
@@ -313,14 +322,25 @@
     s += hdim(x0, x0 + bw, yD - 48, 'b') + vdim(60, cy, yd, 'd', 1) + vdim(400, cy, yD, 'D', -1);
     $('diagram').innerHTML = '<svg viewBox="0 0 440 250" role="img" aria-label="Radial shaft seal installation schematic">' + s + '</svg>';
   }
-  function statics() {
-    var c = L.counterface;
+  function requirements() {
+    var c = L.counterface, li = leadIn(state.d), a = L.leadIn.angle_deg;
+    function rng(x) { return x[0] + '–' + x[1]; }
     var rows = [['Shaft diameter tolerance', 'ISO ' + c.shaftTol, ''], ['Shaft surface hardness (minimum)', '≥ ' + c.shaftHardness_HRC_min, 'HRC'],
-      ['Shaft roundness', 'tolerance class ' + c.shaftRoundness, ''], ['Shaft lead-in', 'chamfer ' + c.shaftChamfer, ''],
+      ['Shaft roundness', 'tolerance class ' + c.shaftRoundness, ''], ['Shaft surface roughness, R<sub>a</sub>', rng(c.shaftRa_um.iso) + ' (ISO), ' + rng(c.shaftRa_um.din) + ' (DIN)', 'µm'],
+      ['Shaft surface roughness, R<sub>z</sub>', rng(c.shaftRz_um.iso) + ' (ISO), ' + rng(c.shaftRz_um.din) + ' (DIN)', 'µm'],
+      ['Shaft surface finish', c.shaftFinish, ''],
+      ['Shaft lead-in chamfer at Ø' + state.d + ', diameter reduction (minimum)', '≥ ' + li[2] + ' at ' + rng(a) + '°', 'mm'],
+      ['Shaft lead-in chamfer at Ø' + state.d + ', axial length (minimum)', chamferLength(li[2], a[1]).toFixed(1) + ' at ' + a[1] + '°, ' + chamferLength(li[2], a[0]).toFixed(1) + ' at ' + a[0] + '°', 'mm'],
+      ['Shaft lead-in radius at Ø' + state.d + ' (minimum)', '≥ ' + li[3] + ', or ≥ ' + li[4] + ' with dust lip', 'mm'],
       ['Housing bore tolerance', 'ISO ' + c.housingTol, ''], ['Housing bore roughness, R<sub>z</sub>', c.housingRz_um[0] + '–' + c.housingRz_um[1], 'µm']];
     rows.sort(function (a, b) { return natCmp(a[0], b[0]); });
     $('req-body').innerHTML = rows.map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + (r[2] || '–') + '</td></tr>'; }).join('');
-    $('req-note').innerHTML = 'General DIN 3760 installation requirements, from a Freudenberg datasheet' + cite(['fst_wa']) + ' — not SKF data. Shaft finish and lead-in chamfer sizes are not covered by this source.';
+    $('req-note').innerHTML = 'Shaft finish and lead-in from SKF' + cite(['skf_cat']) + '; the rest are DIN 3760 requirements from a Freudenberg datasheet' + cite(['fst_wa']) + '. SKF accepts 30 HRC where the surface cannot be damaged in handling' + cite(['skf_cat']) + '. See section 6 for when a radius is enough.';
+  }
+  function statics() {
+    $('leadin').innerHTML = '<thead><tr><th>Shaft d (mm)</th><th class="num">Chamfer d₁ − d₂, min (mm)</th><th class="num">Radius r, min (mm)</th><th class="num">Radius r with dust lip, min (mm)</th></tr></thead><tbody>' +
+      L.leadIn.rows.map(function (r) { return '<tr><td>' + (r[0] === 0 ? 'up to ' + r[1] : r[1] === null ? 'over ' + r[0] : 'over ' + r[0] + ' to ' + r[1]) + '</td><td class="num">' + r[2] + '</td><td class="num">' + r[3] + '</td><td class="num">' + r[4] + '</td></tr>'; }).join('') + '</tbody>';
+    $('leadin-note').innerHTML = 'Burr-free chamfer at 15–30° to the shaft axis' + cite(['skf_cat']) + '. If the shaft end enters the lip from the spring (oil) side, use the chamfer; from the back (air) side, either the chamfer or the radius will do.';
     $('designs').innerHTML = '<thead><tr><th>Design</th><th>Construction</th><th class="num">Seals in library</th></tr></thead><tbody>' + DES.map(function (k) {
       return '<tr><td>' + k + '</td><td>' + L.designs[k] + '</td><td class="num">' + ROWS.filter(function (r) { return r.design === k; }).length + '</td></tr>'; }).join('') + '</tbody>';
   }

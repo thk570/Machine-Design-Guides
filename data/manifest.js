@@ -7,7 +7,7 @@
 // meant to be a short summary, fully visible, not the page's full feature list. Longer detail belongs
 // on the page itself.
 window.MDG_MANIFEST = {
-  "rev": 56,
+  "rev": 57,
   "updated": "2026-12-26",
   "categories": [
     {
@@ -338,10 +338,10 @@ window.MDG_MANIFEST = {
       "category": "libraries",
       "path": "calculators/seals/shaft-seal-library.html",
       "standard": "SKF catalogue data · ISO 6194-1 / DIN 3760",
-      "description": "SKF radial shaft seals for 10–60 mm shafts, filtered by size, design, lip material, temperature and lip speed.",
+      "description": "SKF radial shaft seals for 10–60 mm shafts, filtered by size, design, lip material, temperature and lip speed, with shaft finish and lead-in chamfer sizes.",
       "tags": ["shaft seal", "radial shaft seal", "rotary seal", "oil seal", "lip seal", "SKF", "HMS5", "HMSA10", "CRW1", "NBR", "FKM", "DIN 3760", "ISO 6194", "COTS"],
       "status": "done",
-      "rev": 11
+      "rev": 12
     },
     {
       "id": "drawing-notes-library",
