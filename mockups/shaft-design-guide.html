@@ -140,6 +140,7 @@
      print header never flashes before that script loads. */
   .mdg-print-header { display: none; }
   /* --- page-specific --- */
+  h3 { font-size: 0.92rem; margin: 1rem 0 0.5rem; }
   h2 { font-size: 1.05rem; margin: 0 0 0.75rem; }
   .fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0.65rem 0.9rem; }
   .field { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; justify-content: flex-end; }
@@ -166,9 +167,11 @@
   .pick { flex: 1; min-width: 0; text-align: left; border: 0; background: none; color: var(--mdg-text); font: 0.9rem var(--mdg-font); cursor: pointer; padding: 0.2rem; }
   .pick .nm { display: block; font-weight: 600; } .pick .sz { display: block; font-size: 0.78rem; color: var(--mdg-text-muted); }
   .flag { display: inline-block; color: #fff; border-radius: 999px; padding: 0.05rem 0.5rem; font-size: 0.74rem; font-weight: 600; }
+  .bin { display: inline-flex; align-items: center; justify-content: center; flex: none; } .bin svg { fill: none; stroke: currentColor; stroke-width: 1.4; } .bin:hover { color: var(--red); border-color: var(--red); }
   .lk { text-align: center; margin: 2px 0; } .lk .on { background: var(--mdg-accent); border-color: var(--mdg-accent); color: #fff; }
   .drop { height: 4px; border-radius: 2px; margin: 1px 0; } .drop.on { background: var(--mdg-accent); }
   .path { font-size: 0.88rem; padding-left: 1.2rem; margin: 0.8rem 0 0; } .path li { margin-bottom: 0.25rem; }
+  .bar { display: inline-block; height: 9px; background: var(--mdg-accent); border-radius: 2px; }
   #s-table tbody tr { cursor: pointer; }
 </style>
 </head>
@@ -244,7 +247,17 @@
   </div>
 
   <div class="mdg-card">
-    <h2>7. Checks</h2>
+    <h2>7. Tolerance Stack</h2>
+    <div class="fields" id="t-in"></div>
+    <div class="result-grid" id="t-tiles"></div>
+    <div class="mdg-scroll" style="margin-top:0.75rem"><table class="mdg-table" id="t-table"></table></div>
+    <h3>Assembly results</h3>
+    <div class="mdg-scroll"><table class="mdg-table" id="t-asm"></table></div>
+    <p class="note">Worst case adds every tolerance; RSS is the root sum of squares, for independent, centred dimensions. Each face adds ± half its parallelism or squareness on top of the length tolerance, so enter 0 where the length tolerance already covers it. Run-out limits are SKF’s for the shaft abutment<sup><a href="#ref10">10</a></sup>.</p>
+  </div>
+
+  <div class="mdg-card">
+    <h2>8. Checks</h2>
     <div id="checks"></div>
   </div>
 
@@ -253,6 +266,7 @@
     <ul class="ref-list">
       <li><a href="https://www.iso.org/standard/38102.html" target="_blank" rel="noopener">ISO 281</a> — Rolling bearings — Dynamic load ratings and rating life.</li>
       <li>ISO 21940-11 (replaces ISO 1940-1) — Mechanical vibration — Rotor balancing — Part 11: Procedures and tolerances for rotors with rigid behaviour.</li>
+      <li>ISO 68-1 — ISO general purpose screw threads — Basic profile — Metric screw threads (minor and root diameters).</li>
       <li>DIN 6885-1 — Parallel keys and keyways, deep pattern.</li>
       <li>DIN 743 — Calculation of load capacity of shafts and axles (candidate method for the fatigue check).</li>
     </ul>
@@ -268,8 +282,9 @@
       <li id="ref7">SKF rolling bearing data — data/bearings_skf.js (C, C<sub>0</sub>, f<sub>0</sub>, abutments, speeds).</li>
       <li id="ref8"><a href="https://help.bdsbearing.com/hubfs/Knowledge%20Base/SKF/SKF%20Deep%20Groove%20Ball%20Bearings.pdf" target="_blank" rel="noopener">SKF General Catalogue, Single row deep groove ball bearings, p. 299</a> — bdsbearing.com (e, X, Y, P<sub>0</sub>; as used on Cardan Shaft Bearing Loads).</li>
       <li id="ref9"><a href="https://www.dcma.mil/Portals/31/Documents/NPP/Forms/ISO_1940-1.pdf" target="_blank" rel="noopener">ISO 1940-1:2003, clauses 5.3 and 6.2</a> — dcma.mil (G = e<sub>per</sub>·Ω; as used on Cardan Shaft Bearing Loads).</li>
+      <li id="ref10"><a href="https://www.skf.com/group/products/rolling-bearings/principles-of-rolling-bearing-selection/bearing-selection-process/bearing-interfaces/seat-tolerances-for-standard-conditions" target="_blank" rel="noopener">SKF, Seat tolerances for standard conditions</a> — skf.com (abutment axial run-out grades; via data/bearings_skf.js).</li>
     </ol>
-    <p>Last updated: 2026-12-26 &middot; Mockup C</p>
+    <p>Last updated: 2026-12-26 &middot; Mockup D</p>
   </div>
 </main>
 
@@ -283,7 +298,7 @@
 <script>
 (function () {
   'use strict';
-  const $ = id => document.getElementById(id), KEY = 'mdg-shaft-mockup-a';
+  const $ = id => document.getElementById(id), KEY = 'mdg-shaft-mockup-d';
   const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
   const ncmp = (a, b) => String(a).localeCompare(String(b), 'en', { numeric: true });
   const f = (v, n = 0) => v === null || !isFinite(v) ? '–' : v.toLocaleString('en-GB', { minimumFractionDigits: n, maximumFractionDigits: n });
@@ -314,17 +329,18 @@
     ['T', 'Max torque', 'N·m', 300], ['n', 'Max speed', 'r/min', 6000], ['mass', 'Rotor mass', 'kg', 12], ['ump', 'Rotor magnetic pull', 'N', 400],
     ['Fr', 'Flange radial load', 'N', 1500], ['ang', 'Flange load angle', '°', 180], ['off', 'Load offset from flange face', 'mm', 20], ['Fa', 'Flange axial load (+ right)', 'N', 800],
     ['Tmin', 'Min temperature', '°C', -20], ['Tmax', 'Max temperature', '°C', 100], ['bore', 'Default shaft bore Ø (0 = solid)', 'mm', 15], ['r', 'Default shoulder fillet', 'mm', 1],
-    ['rk', 'Keyway root radius', 'mm', 0.4], ['ktT', 'Thread Kt (assumed)', '', 3], ['sf', 'Target safety factor on yield', '', 1.5], ['life', 'Target bearing life', 'h', 20000]
+    ['rk', 'Keyway root radius', 'mm', 0.4], ['ktT', 'Thread Kt (assumed)', '', 3], ['sf', 'Target safety factor on yield', '', 1.5], ['life', 'Target bearing life', 'h', 20000],
+    ['ltol', 'Default length tolerance ±', 'mm', 0.1], ['par', 'Default face parallelism (loose parts)', 'mm', 0.01], ['perp', 'Default face squareness to axis (shaft)', 'mm', 0.01], ['htol', 'Housing shoulder distance ±', 'mm', 0.1]
   ];
   const EXAMPLE = {
-    env: Object.assign(Object.fromEntries(ENV.map(e => [e[0], e[3]])), { mat: 'steel-4140-qt-ht150', hmat: '', kmat: 'steel-1045-cd' }),
+    env: Object.assign(Object.fromEntries(ENV.map(e => [e[0], e[3]])), { mat: 'steel-4140-qt-ht150', hmat: '', kmat: 'steel-1045-cd', basis: 'worst' }), tol: { a: 3, b: 8, gap: '', gt: '' },
     items: [
       { kind: 'nut', name: 'NDE lock nut', des: 'KM 7', lock: true },
       { kind: 'spring', name: 'Preload spring', pn: 'SSB-0284', wh: '', lock: true },
       { kind: 'bearing', name: 'NDE bearing', des: '6207', role: 'floating', fit: 'k6', lock: false },
       { kind: 'spacer', name: 'Rotor spacer', L: 14, od: 46, seat: '', pos: 'shaft', idH: 72, clr: 0.1, lock: false },
       { kind: 'rotor', name: 'Rotor', L: 110, od: 40, coreOD: 120, conn: 'key', keyL: 90, fit: 'h6', lock: false },
-      { kind: 'section', name: 'Rotor stop', L: 12, od: 50, taper: false, odR: 50, key: false, keyL: 8, lock: false },
+      { kind: 'section', name: 'Rotor stop', L: 12, od: 48, taper: false, odR: 48, key: false, keyL: 8, lock: false },
       { kind: 'nut', name: 'DE lock nut', des: 'KM 10', lock: true },
       { kind: 'bearing', name: 'DE bearing', des: '6210', role: 'fixed', fit: 'k6', lock: false },
       { kind: 'seal', name: 'DE seal', des: '60X80X8 HMS5 V', lock: false },
@@ -337,7 +353,7 @@
 
   let S = clone(EXAMPLE), R = null, past = [];
   const view = { stress: true, loads: true, path: true };
-  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.items && s.env) S = s; } catch (e) { /* storage unavailable */ }
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.items && s.env) { S = s; S.env = Object.assign({}, EXAMPLE.env, s.env); S.tol = S.tol || clone(EXAMPLE.tol); } } catch (e) { /* storage unavailable */ }
   function snap() { past.push(JSON.stringify(S)); if (past.length > 60) past.shift(); }
   const n0 = v => { const x = parseFloat(v); return isFinite(x) ? x : 0; };
   const blank = v => v === '' || v === null || v === undefined;
@@ -379,7 +395,7 @@
   const isOver = x => x.kind === 'spring' || (x.kind === 'spacer' && x.pos === 'housing');
   function model() {
     const E = {}, checks = [], add = (lvl, text, id) => checks.push({ lvl, text, id });
-    for (const k in S.env) E[k] = /mat$/.test(k) ? S.env[k] : n0(S.env[k]);
+    for (const k in S.env) E[k] = /mat$|^basis$/.test(k) ? S.env[k] : n0(S.env[k]);
     const M = grade(E.mat) || GR[0], H = grade(E.hmat) || GR[0], K = grade(E.kmat) || GR[0];
     // segments
     const on = S.items.filter(x => !isOver(x)), seg = []; let x = 0;
@@ -421,7 +437,13 @@
     if (!ok) add('bad', 'Load path needs exactly two bearings, one fixed and one floating (now ' + fx.length + ' fixed, ' + fl.length + ' floating). More supports are statically indeterminate.');
     if (ok && fx[0].p.type === 'crb') add('bad', 'NU and N roller bearings cannot be the fixed bearing', fx[0].it.id);
 
-    // spring preload over temperature
+    // tolerances: each item is one dimension in the chain. Length band plus ± half its face tolerance; asymmetric library widths shift the mean
+    const loose = k => /bearing|spacer|rotor/.test(k);
+    const band = (it, p) => { const lib = blank(it.tol) && p && p.tol_B, t = blank(it.tol) ? E.ltol : Math.abs(n0(it.tol)); return { it, lo: lib ? p.tol_B[0] : -t, hi: lib ? p.tol_B[1] : t, src: lib ? 'SKF' : blank(it.tol) ? 'default' : 'set', g: blank(it.geo) ? (loose(it.kind) ? E.par : E.perp) : Math.abs(n0(it.geo)), loose: loose(it.kind) }; };
+    seg.forEach(g => { g.tb = Object.assign(band(g.it, g.p), { L: g.L }); });
+    const stack = a => ({ rows: a, nom: a.reduce((q, z) => q + z.L, 0), shift: a.reduce((q, z) => q + (z.lo + z.hi) / 2, 0), W: a.reduce((q, z) => q + (z.hi - z.lo) / 2 + z.g / 2, 0), R: Math.sqrt(a.reduce((q, z) => q + ((z.hi - z.lo) / 2) ** 2 + (z.g / 2) ** 2, 0)) });
+
+    // spring preload over temperature and tolerance
     const pre = [];
     over.filter(o => o.p).forEach(o => {
       if (!o.b) return;
@@ -429,9 +451,13 @@
       seg.forEach(g => { const hub = g.it.kind === 'rotor' || g.it.kind === 'seal' || g.it.kind === 'nut' || g.it.kind === 'spacer' || g.it.kind === 'section' || g.it.kind === 'flange'; if (hub && g.x1 > o.x0 + 1e-6 && g.x0 < o.x1 - 1e-6 && g.OD > o.p.Ds) add('bad', 'spring clears only Ø' + o.p.Ds + '; ' + g.it.name + ' is Ø' + f(g.OD, 1), o.it.id); });
       const force = h => Math.max(0, o.p.F + o.p.k * (o.p.WH - h)), solid = o.p.t * (o.p.kind === 'SSB-overlap' ? 2 : o.p.turns);
       const span = ok ? center(o.b) - center(fx[0]) : 0, at = T => { const s = span * (H.cte_um_per_mK - M.cte_um_per_mK) * 1e-6 * (T - 20), h = o.L + o.side * s; return { T, h, F: force(h) }; };
-      const c = [at(20), at(E.Tmin), at(E.Tmax)], F = Math.max(...c.map(q => q.F)), lo = Math.min(...c.map(q => q.F)), hmin = Math.min(...c.map(q => q.h));
-      pre.push({ o, c, F, lo });
-      if (lo <= 0) add('bad', 'spring goes slack within the temperature range', o.it.id);
+      // chain: housing shoulder to shoulder, less everything between the spring and the far face of the fixed bearing
+      let st = { W: 0, R: 0, shift: 0, rows: [] };
+      if (ok && o.b !== fx[0]) { const i = seg.indexOf(o.b), j = seg.indexOf(fx[0]), out = (o.side > 0) === (i > j), rows = seg.slice(Math.min(i, j), Math.max(i, j) + 1).filter(g => out || g !== o.b).map(g => g.tb);
+        over.filter(z => !z.p && z.b === o.b && z.side === o.side).forEach(z => rows.push(Object.assign(band(z.it), { L: z.L, loose: true }))); rows.push({ name: 'Housing shoulder distance', L: 0, lo: -E.htol, hi: E.htol, g: 0, src: 'set', loose: false }); st = stack(rows); }
+      const w = E.basis === 'rss' ? st.R : st.W, c = [at(20), at(E.Tmin), at(E.Tmax)], hs = c.map(q => q.h - st.shift), hmin = Math.min(...hs) - w, hmax = Math.max(...hs) + w, F = force(hmin), lo = force(hmax);
+      pre.push({ o, c, F, lo, hmin, hmax, st, w });
+      if (lo <= 0) add('bad', 'spring can go slack within the temperature and tolerance range', o.it.id);
       if (hmin < 2 * solid) add(hmin <= solid ? 'bad' : 'warn', hmin <= solid ? 'spring goes solid: height falls to ' + f(hmin, 2) + ' mm, solid is ' + f(solid, 2) + ' mm' : 'height falls to ' + f(hmin, 2) + ' mm, below 2 × solid height (' + f(2 * solid, 2) + ' mm), so the calculated preload is approximate', o.it.id);
       if (ok && o.b === fx[0]) add('warn', 'spring sits against the fixed bearing, so the floating bearing gets no preload', o.it.id);
       if (ok && o.b === fl[0] && fl[0].p.type === 'crb') add('bad', 'an NU or N roller bearing cannot carry the spring preload', o.it.id);
@@ -507,12 +533,34 @@
         [seg[i - 1], seg[i + 1]].forEach(b => { if (b && b.it.kind === 'bearing') { if (b.p.d1 && g.OD > b.p.d1) add('warn', 'OD Ø' + f(g.OD, 1) + ' is above the inner-ring shoulder Ø' + b.p.d1 + ' of ' + b.it.name + ' and may touch the cage or seal', it.id); if (b.p.da_min && g.OD < b.p.da_min) add('warn', 'OD Ø' + f(g.OD, 1) + ' is below the minimum abutment Ø' + b.p.da_min + ' of ' + b.it.name, it.id); } });
       }
       // can it be slid on from either end?
-      if (/bearing|nut|seal|spacer|rotor/.test(it.kind)) { const big = a => a.reduce((m, q) => Math.max(m, q.dl, q.dr), 0); if (big(seg.slice(0, i)) > g.dl + 0.01 && big(seg.slice(i + 1)) > g.dl + 0.01) add('bad', 'cannot be assembled: the shaft is larger than Ø' + f(g.dl, 1) + ' on both sides', it.id); }
+      if (it.kind === 'nut') {
+        // passing over needs every outboard section below the nut's minor Ø D1; threading in from that end needs them below the thread root d3
+        const D1 = g.p.G - 1.08253 * g.p.P, d3 = g.p.G - 1.22687 * g.p.P, es = q => { const c = q.it.fit && MDG_FITS.classLimits(q.it.fit, q.dl); return c ? Math.max(0, c.es) / 1000 : 0; };
+        const side = (a, n) => ({ n, w: a.reduce((m, q) => { const v = Math.max(q.dl, q.dr) + es(q); return v > m.v ? { v, q } : m; }, { v: 0, q: null }) }), sd = [side(seg.slice(0, i), 'left'), side(seg.slice(i + 1), 'right')].sort((a, b) => a.w.v - b.w.v)[0], v = sd.w.v, on = sd.w.q && sd.w.q.it.name;
+        g.nut = { D1, d3, side: sd.n, v };
+        if (v >= D1) add('bad', 'nut cannot be threaded on: from the ' + sd.n + ' it must pass ' + on + ' at Ø' + f(v, 3) + ', but its minor Ø is ' + f(D1, 3), it.id);
+        if (v > d3) add(v >= D1 ? 'bad' : 'warn', 'thread cannot be cut clear: the ' + g.p.thread + ' root is Ø' + f(d3, 3) + ', so a tool run in from the ' + sd.n + ' cuts into ' + on + ' at Ø' + f(v, 3) + '. Reduce it or add an undercut', it.id);
+      }
+      if (/bearing|seal|spacer|rotor/.test(it.kind)) { const big = a => a.reduce((m, q) => Math.max(m, q.dl, q.dr), 0); if (big(seg.slice(0, i)) > g.dl + 0.01 && big(seg.slice(i + 1)) > g.dl + 0.01) add('bad', 'cannot be assembled: the shaft is larger than Ø' + f(g.dl, 1) + ' on both sides', it.id); }
     });
     // keep the worse end of each keyway and thread
     const L2 = loc.filter(a => /^Shoulder/.test(a.type) || !loc.some(b => b !== a && b.id === a.id && !/^Shoulder/.test(b.type) && (b.pk > a.pk + 1e-9 || (Math.abs(b.pk - a.pk) <= 1e-9 && b.x < a.x))));
     L2.sort((a, b) => a.x - b.x).forEach((l, i) => { l.no = i + 1; l.lvl = l.sf < 1 ? 'bad' : l.sf < E.sf ? 'warn' : 'good'; if (l.lvl !== 'good') add(l.lvl, 'location ' + l.no + ' peaks at ' + f(l.pk) + ' MPa, safety factor ' + f(l.sf, 2), l.id); });
-    return { E, M, H, seg, over, B, fx, fl, ok, F, at, react, pre, loc: L2, checks, Ltot, Tq, W, unb, rot, fla };
+    // bearing abutment: from the bearing, away from its lock nut, through loose parts to the first shaft shoulder
+    const abut = B.map(g => {
+      const i = seg.indexOf(g), walk = d => { const a = []; for (let j = i + d; seg[j]; j += d) { const q = seg[j]; if (loose(q.it.kind)) { a.push(q.tb); continue; } if (q.it.kind === 'nut') return { nut: true }; return (d > 0 ? q.dl : q.dr) > g.dl + 0.02 ? { a: a.concat(q.tb), to: q.it.name } : {}; } return {}; };
+      const w = [walk(-1), walk(1)], k = w[0].nut ? w[1] : w[1].nut ? w[0] : w[0].a ? w[0] : w[1], q = react.find(z => z.g === g), pc = q ? q.P / (g.p.C * 1000) : 0.05;
+      const row = MDG_BEARINGS_SKF.seatTol.shaft.filter(z => z.bearings === MDG_BEARINGS_SKF.seatTol.typeMap[g.p.type] && /^Rotating/.test(z.load) && (z.over === null || g.dl > z.over) && (z.incl === null || g.dl <= z.incl)), rw = pc <= 0.05 ? row[0] : row.find(z => /^Normal/.test(z.cond)) || row[0], it4 = rw ? +/\d+/.exec(rw.runoutAxial)[0] : null, lim = it4 ? MDG_FITS.itWidth(g.dl, it4) : null;
+      if (!k.a) { add('warn', 'has no shaft shoulder to locate against on the side away from its lock nut', g.it.id); return { g }; }
+      const W = k.a.reduce((z, t) => z + t.g, 0) * 1000, Rr = Math.sqrt(k.a.reduce((z, t) => z + t.g * t.g, 0)) * 1000, use = E.basis === 'rss' ? Rr : W;
+      if (lim && use > lim + 1e-9) add('warn', 'abutment run-out can reach ' + f(use, 1) + ' µm through ' + k.a.length + (k.a.length > 1 ? ' faces to ' : ' face to ') + k.to + '; SKF recommends ' + f(lim, 1) + ' µm (' + rw.runoutAxial + ')', g.it.id);
+      return { g, k, W, R: Rr, lim, cls: rw && rw.runoutAxial, use };
+    });
+    // user-picked run, with an optional space to fit it into
+    const T = S.tol, ia = Math.max(0, seg.findIndex(g => g.it.id === +T.a)), ib0 = seg.findIndex(g => g.it.id === +T.b), ib = ib0 < 0 ? seg.length - 1 : ib0, run = stack(seg.slice(Math.min(ia, ib), Math.max(ia, ib) + 1).map(g => g.tb));
+    run.a = seg[ia].it.id; run.b = seg[ib].it.id;
+    if (!blank(T.gap)) { const gt = Math.abs(n0(T.gt)), c = n0(T.gap) - run.nom - run.shift; run.cW = [c - run.W - gt, c + run.W + gt]; const q = Math.hypot(run.R, gt); run.cR = [c - q, c + q]; const lo = (E.basis === 'rss' ? run.cR : run.cW)[0]; if (lo < 0) add('bad', 'Tolerance stack: the picked run can interfere with its space by ' + f(-lo, 3) + ' mm'); }
+    return { E, M, H, abut, run, seg, over, B, fx, fl, ok, F, at, react, pre, loc: L2, checks, Ltot, Tq, W, unb, rot, fla };
   }
 
   // ---------- diagram ----------
@@ -589,7 +637,7 @@
       b.forEach((it, i) => {
         const bad = R.checks.filter(c => c.id === it.id), lv = bad.some(c => c.lvl === 'bad') ? 'bad' : bad.length ? 'warn' : '';
         h += `<div class="item${it.id === S.sel ? ' sel' : ''}"><button type="button" class="pick" data-act="sel" data-id="${it.id}" aria-pressed="${it.id === S.sel}"><span class="nm">${esc(it.name)}${lv ? ` <span class="flag" style="background:${COL[lv]}">${lv === 'bad' ? 'Fail' : 'Check'}</span>` : ''}</span><span class="sz">${KIND[it.kind]} · ${esc(size(it))}</span></button>` +
-          (i === 0 ? `<button type="button" class="ib" data-act="up" data-b="${bi}" aria-label="Move ${esc(b.length > 1 ? 'group' : it.name)} left"${bi ? '' : ' disabled'}>↑</button><button type="button" class="ib" data-act="down" data-b="${bi}" aria-label="Move ${esc(b.length > 1 ? 'group' : it.name)} right"${bi < bl.length - 1 ? '' : ' disabled'}>↓</button>` : '') + '</div>';
+          (i === 0 ? `<button type="button" class="ib" data-act="up" data-b="${bi}" aria-label="Move ${esc(b.length > 1 ? 'group' : it.name)} left"${bi ? '' : ' disabled'}>↑</button><button type="button" class="ib" data-act="down" data-b="${bi}" aria-label="Move ${esc(b.length > 1 ? 'group' : it.name)} right"${bi < bl.length - 1 ? '' : ' disabled'}>↓</button>` : '') + `<button type="button" class="ib bin" data-act="del" data-id="${it.id}" title="Delete" aria-label="Delete ${esc(it.name)}"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M6 4V2h4v2M3.5 4l.8 10h7.4l.8-10M6.5 7v4.5M9.5 7v4.5"/></svg></button></div>`;
         const k = S.items.indexOf(it); if (k < S.items.length - 1) h += `<div class="lk"><button type="button" class="btn-sm${it.lock ? ' on' : ''}" data-act="lock" data-id="${it.id}" aria-pressed="${!!it.lock}" aria-label="${it.lock ? 'Unlock' : 'Lock'} ${esc(it.name)} and ${esc(S.items[k + 1].name)}">${it.lock ? 'Locked' : 'Lock'}</button></div>`;
       });
       h += '</div>';
@@ -599,7 +647,7 @@
 
   // ---------- editor ----------
   const opt = (v, t, c) => `<option value="${esc(v)}"${String(v) === String(c) ? ' selected' : ''}>${esc(t)}</option>`;
-  const num = (it, k, lab, u, ph) => `<div class="field"><label for="e-${k}">${lab}</label><div class="input-row"><input type="number" step="any" id="e-${k}" data-k="${k}" value="${esc(it[k])}"${ph ? ` placeholder="${esc(ph)}"` : ''}><span class="unit">${u}</span></div></div>`;
+  const num = (it, k, lab, u, ph) => `<div class="field"><label for="e-${k}">${lab}</label><div class="input-row"><input type="number" step="any" id="e-${k}" data-k="${k}" value="${esc(it[k] === undefined ? '' : it[k])}"${ph ? ` placeholder="${esc(ph)}"` : ''}><span class="unit">${u}</span></div></div>`;
   const pick = (it, k, lab, o) => `<div class="field"><label for="e-${k}">${lab}</label><select id="e-${k}" data-k="${k}">${o.map(q => opt(q[0], q[1], it[k])).join('')}</select></div>`;
   const tick = (it, k, lab) => `<label class="check"><input type="checkbox" id="e-${k}" data-k="${k}"${it[k] ? ' checked' : ''}>${lab}</label>`;
   function editor() {
@@ -616,6 +664,7 @@
     if ((k === 'rotor' && it.conn === 'key') || (k === 'section' && it.key)) h += num(it, 'keyL', 'Keyway length', 'mm');
     if (/bearing|rotor/.test(k)) h += pick(it, 'fit', 'Shaft tolerance', ['g6', 'h6', 'js6', 'k6', 'm6', 'n6', 'p6'].map(q => [q, q]));
     if (!isOver(it)) h += num(it, 'wall', 'Wall thickness here (0 = solid)', 'mm', 'default bore Ø' + S.env.bore) + num(it, 'r', 'Fillet at step on the right', 'mm', 'default ' + S.env.r);
+    const eg = R.seg.find(q => q.it === it), lib = eg && eg.p && eg.p.tol_B; if (k !== 'spring') h += num(it, 'tol', 'Length tolerance ±', 'mm', lib ? 'SKF ' + lib[0] + ' / ' + lib[1] : 'default ' + S.env.ltol) + num(it, 'geo', /bearing|spacer|rotor/.test(k) ? 'Face parallelism' : 'Face squareness to axis', 'mm', 'default ' + (/bearing|spacer|rotor/.test(k) ? S.env.par : S.env.perp));
     h += '</div>'; if (k === 'section') h += tick(it, 'taper', 'Taper (ramp)') + tick(it, 'key', 'Keyway in this section');
     h += '<div id="ed-info"></div><div class="pill-row mdg-no-print" style="margin:0.8rem 0 0"><button type="button" class="btn" data-ed="dup">Duplicate</button><button type="button" class="btn" data-ed="del">Delete item</button></div>';
     $('editor').innerHTML = h; info();
@@ -624,10 +673,11 @@
     const it = S.items.find(q => q.id === S.sel), el = $('ed-info'); if (!it || !el) return; const g = R.seg.find(q => q.it === it), o = R.over.find(q => q.it === it), t = [];
     if (g) t.push(['Wall thickness', g.bore ? f((Math.min(g.dl, g.dr) - g.bore) / 2, 1) + ' mm' : 'Solid']);
     if (g && it.fit) { const c = MDG_FITS.classLimits(it.fit, g.dl); t.push(['Shaft Ø' + f(g.dl, 0) + ' ' + it.fit, c ? (c.ei > 0 ? '+' : '') + f(c.ei) + ' / ' + (c.es > 0 ? '+' : '') + f(c.es) + ' µm' : 'Not covered']); }
+    if (g && g.nut) t.push(['Nut minor Ø D₁', f(g.nut.D1, 3) + ' mm'], ['Thread root Ø d₃', f(g.nut.d3, 3) + ' mm'], ['Goes on from the ' + g.nut.side + ', over', g.nut.v ? 'Ø' + f(g.nut.v, 3) : 'Nothing']);
     if (g && g.kw) t.push(['Keyway b × t₁', g.kw.row.b + ' × ' + g.kw.row.t1 + ' mm']);
     if (g && g.key) t.push(['Key utilisation', f(g.key.util) + ' %']);
     if (g && g.v) t.push(['Lip speed', f(g.v, 1) + ' of ' + g.p.v + ' m/s']);
-    const p = o && R.pre.find(q => q.o === o); if (p) p.c.forEach(c => t.push(['Preload at ' + c.T + ' °C', f(c.F) + ' N, ' + f(c.h, 2) + ' mm']));
+    const p = o && R.pre.find(q => q.o === o); if (p) p.c.forEach(c => t.push(['Preload at ' + c.T + ' °C', f(c.F) + ' N, ' + f(c.h, 2) + ' mm'])); if (p) t.push(['Preload with tolerances', f(p.lo) + '–' + f(p.F) + ' N']);
     el.innerHTML = '<div class="result-grid">' + t.map(q => `<div class="result"><div class="k">${q[0]}</div><div class="v">${q[1]}</div></div>`).join('') + '</div>' + msgs(R.checks.filter(c => c.id === it.id), false);
   }
   const msgs = (l, nm) => l.map(c => { const it = c.id && S.items.find(q => q.id === c.id); return `<div class="${c.lvl === 'bad' ? 'warn' : 'caution'}">${nm && it ? '<strong>' + esc(it.name) + ':</strong> ' : ''}${esc(c.text)}</div>`; }).join('');
@@ -645,30 +695,52 @@
       $('b-table').innerHTML = '<thead><tr><th>Bearing</th><th>Role</th><th class="num">F<sub>r</sub> (N)</th><th class="num">F<sub>a</sub> (N)</th><th class="num">P (N)</th><th class="num">C (kN)</th><th class="num">C<sub>0</sub>/P<sub>0</sub></th><th class="num">L<sub>10h</sub> (h)</th><th class="num">Speed / limit</th><th>Result</th></tr></thead><tbody>' +
         m.react.map(q => { const c = m.checks.filter(c => c.id === q.g.it.id), lv = c.some(z => z.lvl === 'bad') ? 'bad' : c.length ? 'warn' : 'good'; return `<tr><td>${esc(q.g.it.name)} (${esc(q.g.p.des)})</td><td>${q.g.it.role === 'fixed' ? 'Fixed' : 'Floating'}</td><td class="num">${f(q.Fr)}</td><td class="num">${f(q.Fa)}</td><td class="num">${f(q.P)}</td><td class="num">${f(q.g.p.C, 1)}</td><td class="num">${f(q.s0, 1)}</td><td class="num">${q.L10 > 1e6 ? '&gt; 1,000,000' : f(q.L10)}</td><td class="num">${q.nr === null ? '–' : f(q.nr * 100) + ' %'}</td><td>${badge(lv, lv === 'good' ? 'Pass' : lv === 'warn' ? 'Check' : 'Fail')}</td></tr>`; }).join('') + '</tbody>';
       const nm = a => a.map(g => esc(g.it.name)).join(', ') || 'none', pf = m.pre.filter(p => p.o.b === m.fl[0]);
-      $('path').innerHTML = '<ul class="path"><li><strong>Torque:</strong> ' + nm(m.rot) + ' → shaft → ' + nm(m.fla) + '. Bearings carry none.</li><li><strong>Radial:</strong> ' + nm(m.rot) + ' and ' + nm(m.fla) + ' → both bearings → housing.</li>' + (m.unb.F > 0 ? '<li><strong>Unbalance:</strong> G ' + m.unb.G + ' at ' + f(m.E.n) + ' r/min allows ' + f(m.unb.e, 2) + ' µm offset (' + f(m.unb.e * m.E.mass, 1) + ' g·mm) → ' + f(m.unb.F, 1) + ' N turning with the rotor → both bearings, added at its worst angle.</li>' : '') + '<li><strong>Axial:</strong> ' + nm(m.fla) + ' → shaft → ' + nm(m.fx) + ' → housing.</li><li><strong>Preload:</strong> ' + (pf.length ? pf.map(p => esc(p.o.it.name)).join(', ') + ' (' + pf.map(p => f(p.lo) + '–' + f(p.F) + ' N').join(', ') + ' over temperature) → ' + nm(m.fl) + ' → shaft → ' + nm(m.fx) + '.' : 'none.') + '</li></ul>';
+      $('path').innerHTML = '<ul class="path"><li><strong>Torque:</strong> ' + nm(m.rot) + ' → shaft → ' + nm(m.fla) + '. Bearings carry none.</li><li><strong>Radial:</strong> ' + nm(m.rot) + ' and ' + nm(m.fla) + ' → both bearings → housing.</li>' + (m.unb.F > 0 ? '<li><strong>Unbalance:</strong> G ' + m.unb.G + ' at ' + f(m.E.n) + ' r/min allows ' + f(m.unb.e, 2) + ' µm offset (' + f(m.unb.e * m.E.mass, 1) + ' g·mm) → ' + f(m.unb.F, 1) + ' N turning with the rotor → both bearings, added at its worst angle.</li>' : '') + '<li><strong>Axial:</strong> ' + nm(m.fla) + ' → shaft → ' + nm(m.fx) + ' → housing.</li><li><strong>Preload:</strong> ' + (pf.length ? pf.map(p => esc(p.o.it.name)).join(', ') + ' (' + pf.map(p => f(p.lo) + '–' + f(p.F) + ' N').join(', ') + ' over temperature and tolerance) → ' + nm(m.fl) + ' → shaft → ' + nm(m.fx) + '.' : 'none.') + '</li></ul>';
     }
-    $('checks').innerHTML = m.checks.length ? msgs(m.checks.slice().sort((a, b) => (a.lvl === 'bad' ? 0 : 1) - (b.lvl === 'bad' ? 0 : 1)), true) : '<div class="ok-note">All mockup checks pass: bearing life, static load, speed, abutments, fillets, spring height, seal limits, key strength, assembly order and safety factor.</div>';
+    $('checks').innerHTML = m.checks.length ? msgs(m.checks.slice().sort((a, b) => (a.lvl === 'bad' ? 0 : 1) - (b.lvl === 'bad' ? 0 : 1)), true) : '<div class="ok-note">All mockup checks pass: bearing life, static load, speed, abutments, fillets, spring height, seal limits, key strength, assembly order, lock nut threading, tolerance stack and safety factor.</div>';
   }
-  function refresh(ed) { R = model(); draw(); list(); if (ed) editor(); else info(); results(); $('undo').disabled = !past.length; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage unavailable */ } }
+  function tolerance() {
+    const u = R.run, T = S.tol, pm = v => '±' + f(v, 3), sg = v => (v > 0 ? '+' : v < 0 ? '−' : '') + f(Math.abs(v), 3), o = c => R.seg.map((g, i) => opt(g.it.id, (i + 1) + '. ' + g.it.name, c)).join('');
+    const fld = (k, lab, ph) => `<div class="field"><label for="t-${k}">${lab}</label><div class="input-row"><input type="number" step="any" id="t-${k}" data-t="${k}" value="${esc(T[k])}" placeholder="${ph}"><span class="unit">mm</span></div></div>`;
+    $('t-in').innerHTML = `<div class="field"><label for="t-a">From item</label><select id="t-a" data-t="a">${o(u.a)}</select></div><div class="field"><label for="t-b">To item</label><select id="t-b" data-t="b">${o(u.b)}</select></div>` + fld('gap', 'Space to fit into (optional)', 'none') + fld('gt', 'Space tolerance ±', '0');
+    const mid = u.nom + u.shift, rng = w => f(mid - w, 3) + ' – ' + f(mid + w, 3) + ' mm';
+    $('t-tiles').innerHTML = tile('Nominal length', f(u.nom, 3) + ' mm') + tile('Worst case, ' + pm(u.W), rng(u.W)) + tile('RSS, ' + pm(u.R), rng(u.R)) + (u.cW ? tile('Clearance, worst case', sg(u.cW[0]) + ' to ' + sg(u.cW[1]) + ' mm') + tile('Clearance, RSS', sg(u.cR[0]) + ' to ' + sg(u.cR[1]) + ' mm') : '');
+    const big = Math.max(...u.rows.map(z => (z.hi - z.lo) / 2 + z.g / 2), 1e-9);
+    $('t-table').innerHTML = '<thead><tr><th>Item</th><th class="num">Length (mm)</th><th class="num">Tolerance (mm)</th><th>Source</th><th>Face control</th><th class="num">Face (mm)</th><th class="num">Adds ± (mm)</th><th>Share of worst case</th></tr></thead><tbody>' + u.rows.map(z => { const v = (z.hi - z.lo) / 2 + z.g / 2; return `<tr><td>${esc(z.it.name)}</td><td class="num">${f(z.L, 2)}</td><td class="num">${sg(z.lo)} / ${sg(z.hi)}</td><td>${z.src === 'SKF' ? 'SKF data' : z.src === 'set' ? 'Entered' : 'Default'}</td><td>${z.loose ? 'Parallelism' : 'Squareness'}</td><td class="num">${f(z.g, 3)}</td><td class="num">${f(v, 3)}</td><td><span class="bar" style="width:${v / big * 60}px"></span> ${u.W ? f(v / u.W * 100) : 0} %</td></tr>`; }).join('') + '</tbody>';
+    const solid = p => p.o.p.t * (p.o.p.kind === 'SSB-overlap' ? 2 : p.o.p.turns), row = (n, w, rs, l, lv) => `<tr><td>${n}</td><td class="num">${w}</td><td class="num">${rs}</td><td>${l}</td><td>${badge(lv, lv === 'good' ? 'Pass' : lv === 'warn' ? 'Check' : 'Fail')}</td></tr>`;
+    $('t-asm').innerHTML = '<thead><tr><th>Check</th><th class="num">Worst case</th><th class="num">RSS</th><th>Limit</th><th>Result</th></tr></thead><tbody>' +
+      R.pre.filter(p => p.st.rows.length).map(p => { const a = p.hmin + p.w, b = p.hmax - p.w, h = w => f(a - w, 2) + ' – ' + f(b + w, 2) + ' mm', q = w => { const k = p.o.p, z = x => Math.max(0, k.F + k.k * (k.WH - x)); return f(z(b + w)) + ' – ' + f(z(a - w)) + ' N'; };
+        return row(esc(p.o.it.name) + ': fitted height', h(p.st.W), h(p.st.R), 'above ' + f(solid(p), 2) + ' mm solid', p.hmin > solid(p) ? 'good' : 'bad') + row(esc(p.o.it.name) + ': preload', q(p.st.W), q(p.st.R), 'above 0 N', p.lo > 0 ? 'good' : 'bad'); }).join('') +
+      R.abut.map(a => a.k ? row(esc(a.g.it.name) + ': abutment run-out (' + a.k.a.length + ' face' + (a.k.a.length > 1 ? 's' : '') + ' to ' + esc(a.k.to) + ')', f(a.W, 1) + ' µm', f(a.R, 1) + ' µm', a.lim ? f(a.lim, 1) + ' µm (' + a.cls + ')' : 'not covered', a.lim && a.use > a.lim + 1e-9 ? 'warn' : 'good') : '').join('') + '</tbody>';
+  }
+  function refresh(ed) { R = model(); draw(); list(); if (ed) editor(); else info(); results(); tolerance(); $('undo').disabled = !past.length; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage unavailable */ } }
 
   // ---------- envelope ----------
   function env() {
     const types = MDG_MATERIALS.types.filter(t => GR.some(g => g.type === t.slug)).sort((a, b) => ncmp(a.title, b.title));
     const mats = (k, lab, only) => `<div class="field"><label for="v-${k}">${lab}</label><select id="v-${k}" data-v="${k}">${types.filter(t => !only || only.test(t.slug)).map(t => `<optgroup label="${esc(t.title)}">${GR.filter(g => g.type === t.slug).sort((a, b) => ncmp(a.grade, b.grade)).map(g => opt(g.id, g.grade + ' — ' + g.condition, S.env[k])).join('')}</optgroup>`).join('')}</select></div>`;
-    $('env').innerHTML = mats('mat', 'Shaft material') + mats('hmat', 'Housing material') + mats('kmat', 'Key material', /steel/) + ENV.map(e => (e[0] === 'ump' ? `<div class="field"><label for="v-G">Balance grade (optional)</label><select id="v-G" data-v="G">${opt('', 'None: ignore unbalance', S.env.G || '')}${[0.4, 1, 2.5, 6.3, 16, 40].map(g => opt(g, 'G ' + g, S.env.G)).join('')}</select></div>` : '') + `<div class="field"><label for="v-${e[0]}">${e[1]}</label><div class="input-row"><input type="number" step="any" id="v-${e[0]}" data-v="${e[0]}" value="${esc(S.env[e[0]])}"><span class="unit">${e[2]}</span></div></div>`).join('');
+    $('env').innerHTML = mats('mat', 'Shaft material') + mats('hmat', 'Housing material') + mats('kmat', 'Key material', /steel/) + `<div class="field"><label for="v-basis">Tolerance basis for checks</label><select id="v-basis" data-v="basis">${opt('rss', 'RSS (statistical)', S.env.basis)}${opt('worst', 'Worst case (sum)', S.env.basis)}</select></div>` + ENV.map(e => (e[0] === 'ump' ? `<div class="field"><label for="v-G">Balance grade (optional)</label><select id="v-G" data-v="G">${opt('', 'None: ignore unbalance', S.env.G || '')}${[0.4, 1, 2.5, 6.3, 16, 40].map(g => opt(g, 'G ' + g, S.env.G)).join('')}</select></div>` : '') + `<div class="field"><label for="v-${e[0]}">${e[1]}</label><div class="input-row"><input type="number" step="any" id="v-${e[0]}" data-v="${e[0]}" value="${esc(S.env[e[0]])}"><span class="unit">${e[2]}</span></div></div>`).join('');
   }
   function views() { $('views').innerHTML = [['stress', 'Stress concentrations'], ['loads', 'Loads and reactions'], ['path', 'Torque, bending and axial']].map(v => `<button type="button" class="pill${view[v[0]] ? ' active' : ''}" data-view="${v[0]}" aria-pressed="${view[v[0]]}">${v[1]}</button>`).join(''); }
 
+  function drop(i) { // the rest of a locked group stays locked; the last item left is replaced by a plain section
+    const id = S.items[i].id; if (i && !S.items[i].lock) S.items[i - 1].lock = false; S.items.splice(i, 1);
+    if (!S.items.length) S.items = [Object.assign({ id: S.next++, kind: 'section', name: 'Shaft section', wall: '', r: '', lock: false }, clone(NEW.section))];
+    if (S.sel === id) S.sel = (S.items[i] || S.items[S.items.length - 1]).id; S.items[S.items.length - 1].lock = false;
+  }
+
   // ---------- events ----------
   $('env').addEventListener('change', e => { const k = e.target.dataset.v; if (!k) return; snap(); S.env[k] = e.target.value; refresh(true); });
+  $('t-in').addEventListener('change', e => { const k = e.target.dataset.t; if (!k) return; snap(); S.tol[k] = e.target.value; refresh(true); const n = $('t-' + k); if (n) n.focus(); });
   $('views').addEventListener('click', e => { const k = e.target.dataset.view; if (!k) return; view[k] = !view[k]; views(); draw(); });
   $('editor').addEventListener('change', e => { const k = e.target.dataset.k, it = S.items.find(q => q.id === S.sel); if (!k || !it) return; snap(); it[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; if (k === 'name' && !it.name.trim()) it.name = KIND[it.kind]; refresh(true); const n = $('e-' + k); if (n) n.focus(); });
   $('editor').addEventListener('click', e => { const a = e.target.dataset.ed; if (!a) return; const i = S.items.findIndex(q => q.id === S.sel); if (i < 0) return; snap();
-    if (a === 'del') { if (i && !S.items[i].lock) S.items[i - 1].lock = false; S.items.splice(i, 1); S.sel = (S.items[i] || S.items[i - 1] || {}).id; }
+    if (a === 'del') drop(i);
     else { const c = clone(S.items[i]); c.id = S.next++; c.name = c.name.slice(0, 34) + ' copy'; S.items.splice(i + 1, 0, c); S.sel = c.id; }
-    if (!S.items.length) S.items = [Object.assign({ id: S.next++, kind: 'section', name: 'Shaft section', wall: '', r: '', lock: false }, NEW.section)]; refresh(true); });
+    refresh(true); });
   $('list').addEventListener('click', e => { const t = e.target.closest('[data-act]'); if (!t) return; const a = t.dataset.act, b = +t.dataset.b, id = +t.dataset.id;
     if (a === 'sel') { S.sel = id; refresh(true); return; } snap();
+    if (a === 'del') drop(S.items.findIndex(q => q.id === id));
     if (a === 'up') moveBlock(b, b - 1); if (a === 'down') moveBlock(b, b + 2);
     if (a === 'lock') { const it = S.items.find(q => q.id === id); it.lock = !it.lock; }
     if (a === 'flip') { const l = blocks(), g = l[b].reverse(); g.forEach((q, i) => { q.lock = i < g.length - 1; }); setBlocks(l); }
