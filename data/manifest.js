@@ -7,7 +7,7 @@
 // meant to be a short summary, fully visible, not the page's full feature list. Longer detail belongs
 // on the page itself.
 window.MDG_MANIFEST = {
-  "rev": 55,
+  "rev": 56,
   "updated": "2026-12-26",
   "categories": [
     {
@@ -327,10 +327,10 @@ window.MDG_MANIFEST = {
       "category": "libraries",
       "path": "calculators/components/locknut-library.html",
       "standard": "SKF catalogue data · ISO 2982-2 / DIN 981",
-      "description": "SKF KM, KMFE and KMT lock nut library, M10–M60, with MB lock washers, shaft-slot size and axial load capacity.",
+      "description": "SKF KM, KMFE and KMT lock nut library, M10–M60, with MB lock washers, shaft-slot size, 6g shaft thread limits and axial load capacity.",
       "tags": ["lock nut", "locknut", "KM", "KMFE", "KMT", "MB", "lock washer", "SKF", "shaft nut", "bearing retention", "DIN 981", "COTS"],
       "status": "done",
-      "rev": 12
+      "rev": 13
     },
     {
       "id": "shaft-seal-library",

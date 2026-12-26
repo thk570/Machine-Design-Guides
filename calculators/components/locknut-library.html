@@ -182,7 +182,7 @@
     <div class="mdg-card diagram mdg-diagram">
       <h2>3. Geometry</h2>
       <div id="diagram"></div>
-      <p class="note">Schematic, not to scale — defines the symbols in sections 4 and 5.</p>
+      <p class="note">Schematic, not to scale — defines the symbols in sections 4 and 6.</p>
     </div>
     <div class="mdg-card">
       <h2>4. Nut Dimensions</h2>
@@ -191,14 +191,20 @@
     </div>
   </div>
 
+  <div class="mdg-card">
+    <h2>5. Shaft Thread</h2>
+    <div class="mdg-scroll"><table class="mdg-table"><thead><tr><th>Symbol</th><th>Quantity</th><th class="num">Value</th><th>Unit</th></tr></thead><tbody id="thread-body"></tbody></table></div>
+    <p class="note" id="thread-note"></p>
+  </div>
+
   <div class="mdg-card" id="washer-card">
-    <h2>5. MB Lock Washer and Shaft Slot</h2>
+    <h2>6. MB Lock Washer and Shaft Slot</h2>
     <div class="mdg-scroll"><table class="mdg-table"><thead><tr><th>Symbol</th><th>Quantity</th><th class="num">Value</th><th>Unit</th></tr></thead><tbody id="washer-body"></tbody></table></div>
     <p class="note" id="washer-note"></p>
   </div>
 
   <div class="mdg-card">
-    <h2>6. Reference Tables</h2>
+    <h2>7. Reference Tables</h2>
     <details class="mdg-collapsible"><summary>KM Lock Nuts <span class="hint">all sizes M10–M60</span></summary>
       <div class="mdg-collapsible-body"><div class="mdg-scroll"><table class="mdg-table" id="t-KM"></table></div></div></details>
     <details class="mdg-collapsible"><summary>KMFE Lock Nuts <span class="hint">integral locking screw, M20–M60</span></summary>
@@ -207,6 +213,8 @@
       <div class="mdg-collapsible-body"><div class="mdg-scroll"><table class="mdg-table" id="t-KMT"></table></div></div></details>
     <details class="mdg-collapsible"><summary>MB Lock Washers <span class="hint">all sizes, with shaft-slot dimensions</span></summary>
       <div class="mdg-collapsible-body"><div class="mdg-scroll"><table class="mdg-table" id="t-MB"></table></div></div></details>
+    <details class="mdg-collapsible"><summary>Shaft Thread Limits <span class="hint">6g, all sizes M10–M60</span></summary>
+      <div class="mdg-collapsible-body"><div class="mdg-scroll"><table class="mdg-table" id="t-thread"></table></div></div></details>
   </div>
 
   <div class="mdg-card mdg-footer">
@@ -215,6 +223,7 @@
       <li><strong>DIN 981</strong> — Rolling bearings — Locknuts</li>
       <li><strong>DIN 5406</strong> — Rolling bearings — Lock washers and locking clips</li>
       <li><strong>ISO 965-1</strong> — ISO general purpose metric screw threads — Tolerances</li>
+      <li><strong>ISO 965-3</strong> — ISO general purpose metric screw threads — Tolerances — Part 3: Limit deviations for screw threads</li>
       <li><strong>ISO 2982-2</strong> — Rolling bearings — Accessories — Part 2: Locknuts and locking devices — Dimensions</li>
     </ul>
     <p>This page reproduces SKF catalogue data, not the standards' own tables. For conformance-critical work refer to the standard and the current SKF page.</p>
@@ -222,7 +231,7 @@
     <p><strong>References</strong></p>
     <ol class="ref-list" id="ref-list"></ol>
 
-    <p>Last updated: 2026-12-26 &middot; Rev 12</p>
+    <p>Last updated: 2026-12-26 &middot; Rev 13</p>
   </div>
 
 </main>
@@ -266,7 +275,7 @@
     };
   }
 
-  var REF_ORDER = ['skf_km', 'skf_mb', 'skf_kmfe', 'skf_kmt'];
+  var REF_ORDER = ['skf_km', 'skf_kmfe', 'skf_kmt', 'skf_km_spec', 'skf_kmfe_spec', 'skf_kmt_spec', 'apporo_6g', 'asijolab_6g', 'skf_mb'];
   var cite = makeCite(REF_ORDER);
   renderRefs(REF_ORDER, L.sources);
   var REF_OF = { KM: 'skf_km', KMFE: 'skf_kmfe', KMT: 'skf_kmt' };
@@ -327,11 +336,19 @@
     if (n.screwTorque) kp.push([trim(n.screwTorque), 'Screw torque', 'N·m']);
     $('kpis').innerHTML = kp.map(function (x) { return '<div class="result"><div class="k">' + x[1] + '</div><div class="v">' + x[0] + (x[2] ? '<span class="unit-sm">' + x[2] + '</span>' : '') + '</div></div>'; }).join('');
     var fl = [];
-    if (state.s === 'KM') fl.push('<div class="info">Needs a slot in the shaft for the washer tab — see section 5.</div>');
+    if (state.s === 'KM') fl.push('<div class="info">Needs a slot in the shaft for the washer tab — see section 6.</div>');
     $('flags').innerHTML = fl.join('');
     diagram(n, w);
     $('nut-body').innerHTML = rowsFor(NUT_KEYS, n, L.fields);
     $('nut-note').innerHTML = 'SKF product data' + cite([REF_OF[state.s]]) + '. Axial capacity is the nut\'s static load limit; screw torque is for the locking screw only, not the nut.';
+    var T = L.shaftThread, ts = T.series[state.s], tl = T.limits[n.thread], ro = ts.runout_mm;
+    function trow(sym, q, v, u) { return '<tr><td class="sym">' + sym + '</td><td>' + q + '</td><td class="num">' + v + '</td><td>' + u + '</td></tr>'; }
+    function lims(a) { return a[0].toFixed(3) + ' – ' + a[1].toFixed(3); }
+    $('thread-body').innerHTML = trow('—', 'Shaft thread callout', n.thread.replace('x', '×') + '-' + T.cls, '–') +
+      trow('d', 'Major diameter, min – max', lims(tl.d), 'mm') + trow('d₂', 'Pitch diameter, min – max', lims(tl.d2), 'mm') +
+      trow('—', 'Nut thread class', T.nutCls, '–') +
+      (ro ? trow('—', 'Nut run-out, locating face to thread, max', ro[0] === ro[1] ? ro[0] : ro[0] + ' – ' + ro[1] + ' by size', 'mm') : '');
+    $('thread-note').innerHTML = 'SKF recommends a ' + T.cls + ' shaft thread to ' + T.standard + cite([ts.ref]) + '. Limits are from a published thread table' + cite([tl.ref]) + '; use the standard for inspection.';
     $('washer-card').style.display = state.s === 'KM' ? '' : 'none';
     if (state.s === 'KM') {
       $('washer-body').innerHTML = rowsFor(['d', 'd1', 'd2', 'B', 'f', 'M', 'm'], w, L.washerFields) +
@@ -346,6 +363,9 @@
     }
     t('t-KM', series('KM').items, ['thread', 'd3', 'd1', 'B', 'b', 'h', 'Fax', 'washer', 'spanner', 'm'], L.fields);
     t('t-MB', L.washers, ['d', 'd1', 'd2', 'B', 'f', 'M', 'm'], L.washerFields);
+    $('t-thread').innerHTML = '<thead><tr><th>Thread</th><th class="num">d min (mm)</th><th class="num">d max (mm)</th><th class="num">d₂ min (mm)</th><th class="num">d₂ max (mm)</th></tr></thead><tbody>' +
+      series('KM').items.map(function (x) { var l = L.shaftThread.limits[x.thread];
+        return '<tr><td>' + x.thread + '</td>' + l.d.concat(l.d2).map(function (v) { return '<td class="num">' + v.toFixed(3) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody>';
     t('t-KMFE', series('KMFE').items, ['thread', 'd3', 'd1', 'B', 'B3', 'b', 'h', 'Fax', 'screw', 'screwTorque', 'm'], L.fields);
     t('t-KMT', series('KMT').items, ['thread', 'd3', 'd1', 'd4', 'd5', 'M', 'B', 'b', 'h', 'Fax', 'screw', 'screwTorque', 'm'], L.fields);
   }
