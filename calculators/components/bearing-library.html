@@ -156,7 +156,7 @@
   <div class="mdg-card">
     <p style="margin:0;">SKF rolling bearings, bore 10–130 mm: dimensions, abutments, load ratings, speeds and tolerances.
       Filter, then pick a row for the full record. Data comes from the shared library <code>data/bearings_skf.js</code>,
-      which the Bearing Selector and Shaft Design Guide also read.</p>
+      which the Shaft Design Guide also reads. Section 8 gives SKF's recommended shaft and housing seat tolerances for the picked bearing.</p>
   </div>
 
   <!-- ============ 1. FILTER ============ -->
@@ -221,8 +221,20 @@
     </div>
   </div>
 
+  <!-- ============ 8. SEAT FITS ============ -->
+  <div class="mdg-card" id="seat-card">
+    <h2>8. Seat Fits</h2>
+    <div class="row" id="seat-load-row"><div><span class="lbl">Inner ring load</span><div class="tabs" id="seat-load" role="group" aria-label="Inner ring load"></div></div></div>
+    <div class="row" id="seat-band-row"><div><span class="lbl">Load size</span><div class="tabs" id="seat-band" role="group" aria-label="Load size"></div></div></div>
+    <div class="row" id="seat-disp-row"><div><span class="lbl">Axial displacement of inner ring on shaft</span><div class="tabs" id="seat-disp" role="group" aria-label="Axial displacement of inner ring on shaft"></div></div></div>
+    <div class="row"><div class="field" style="max-width:100%;"><label class="lbl" for="seat-hsg">Housing condition</label><select id="seat-hsg" style="max-width:100%;"></select></div></div>
+    <div class="result-grid" id="seat-kpis"></div>
+    <div id="seat-flags"></div>
+    <p class="note" id="seat-note"></p>
+  </div>
+
   <div class="mdg-card" id="var-card">
-    <h2>8. Shielded and Sealed Versions</h2>
+    <h2>9. Shielded and Sealed Versions</h2>
     <div class="mdg-scroll"><table class="mdg-table pick" id="var-table"></table></div>
     <p class="note" id="var-note"></p>
   </div>
@@ -235,7 +247,9 @@
       <li><strong>ISO 104</strong> — Rolling bearings — Thrust bearings — Boundary dimensions, general plan</li>
       <li><strong>ISO 199</strong> — Rolling bearings — Thrust bearings — Geometrical product specifications (GPS) and tolerance values</li>
       <li><strong>ISO 281</strong> — Rolling bearings — Dynamic load ratings and rating life</li>
+      <li><strong>ISO 286-2</strong> — Geometrical product specifications (GPS) — ISO code system for tolerances on linear sizes — Tables of standard tolerance classes and limit deviations for holes and shafts</li>
       <li><strong>ISO 492</strong> — Rolling bearings — Radial bearings — Geometrical product specifications (GPS) and tolerance values</li>
+      <li><strong>ISO 14405-1</strong> — Geometrical product specifications (GPS) — Dimensional tolerancing — Linear sizes (envelope requirement Ⓔ)</li>
       <li><strong>ISO 15312</strong> — Rolling bearings — Thermal speed rating — Calculation</li>
     </ul>
     <p>This page reproduces SKF catalogue data, not the standards' own tables. Load ratings and speeds are SKF's (SKF Explorer where marked) and differ between manufacturers; check the current SKF page before release.</p>
@@ -243,7 +257,7 @@
     <p><strong>References</strong></p>
     <ol class="ref-list" id="ref-list"></ol>
 
-    <p>Last updated: 2026-12-17 &middot; Rev 11</p>
+    <p>Last updated: 2026-12-26 &middot; Rev 12</p>
   </div>
 
 </main>
@@ -287,7 +301,7 @@
     };
   }
 
-  var REF_ORDER = ['skf_details'];
+  var REF_ORDER = ['skf_details', 'skf_seat', 'skf_sp_seat'];
   var cite = makeCite(REF_ORDER);
   renderRefs(REF_ORDER, L.sources);
 
@@ -441,6 +455,7 @@
     tbl('dim-body', DIM_KEYS, b);
     tbl('calc-body', CALC_KEYS, b);
     tbl('tol-body', TOL_KEYS, b);
+    renderSeat(b);
     $('calc-note').innerHTML = 'From SKF product data' + cite(['skf_details']) + '. Equivalent-load factors (e, X, Y) per SKF; f₀ for the static axial check, k<sub>r</sub>/A for minimum load.';
     $('tol-note').innerHTML = 'Deviations from nominal in mm; run-outs in µm. "Not listed" = SKF gives no value for this version.';
     var base = r.base, vs = base.variants || [];
@@ -458,6 +473,135 @@
     }
   }
 
+  // ---------- 8. seat fits (L.seatTol = Normal/P6 bearings, L.seatTolSP = super-precision) ----------
+  var ST = L.seatTol, SP = L.seatTolSP;
+  var SP_TYPE = { acbb: 'acbb', crb: 'crb', crb2: 'crb' };
+  var RI = 'Rotating inner ring load or direction of load indeterminate', SI = 'Stationary inner ring load', AX = 'Axial loads only';
+  var BAND_PREFIX = { light: 'Light loads', normal: 'Normal to heavy', heavy: 'Heavy to very heavy' };
+  state.seat = { load: 'rot', band: 'light', disp: 'no', hsg: null };
+  function isSP(b) { return /\/(SP|UP|P4A?|P4C|P2|PA9A)$/.test(b.des); }
+  function spGroup(b) { return /\/(UP|P2|PA9A)$/.test(b.des) ? 'p2' : 'p4'; }
+  function inBand(r, x) { return (r.over === null || x > r.over) && (r.incl === null || x <= r.incl); }
+  function tabs(id, opts, cur) {
+    $(id).innerHTML = opts.map(function (o) {
+      return '<button type="button" data-v="' + o[0] + '" class="tab' + (o[0] === cur ? ' active' : '') + '"' + (o[2] ? ' disabled' : '') + '>' + o[1] + '</button>';
+    }).join('');
+  }
+  function sgn(v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + trim(Math.abs(v)); }
+  function devTxt(d) { return sgn(d[1]) + ' / ' + sgn(d[0]); }
+  function tile(k, v, u) { return '<div class="result"><div class="k">' + k + '</div><div class="v">' + v + (u ? '<span class="unit-sm">' + u + '</span>' : '') + '</div></div>'; }
+  function sentences(note, drop) {
+    return (note || '').split(/\.\s+/).map(function (x) { return x.replace(/\.$/, ''); })
+      .filter(function (x) { return x && !drop.some(function (re) { return re.test(x); }); });
+  }
+
+  function renderSeat(b) {
+    var ss = state.seat, flags = [], kp = [];
+    var sp = isSP(b), cat = ST.typeMap[b.type], spT = SP_TYPE[b.type];
+    if (sp ? !spT : !cat) {
+      ['seat-load-row', 'seat-band-row', 'seat-disp-row'].forEach(function (id) { $(id).style.display = 'none'; });
+      $('seat-hsg').innerHTML = ''; $('seat-hsg').disabled = true; $('seat-kpis').innerHTML = '';
+      $('seat-flags').innerHTML = '<div class="info">No SKF seat recommendation for this bearing type here — see the SKF product section.</div>';
+      $('seat-note').innerHTML = ''; return;
+    }
+    $('seat-hsg').disabled = false;
+    var radial = sp || cat !== 'thrustBall', canHeavy = cat === 'radialRoller';
+    if (sp && spT === 'crb') radial = false;          // super-precision CRB: shaft class by d only
+    if (sp && ss.load === 'ax') ss.load = 'rot';
+    if (!canHeavy && ss.band === 'heavy') ss.band = 'normal';
+    $('seat-load-row').style.display = radial ? '' : 'none';
+    $('seat-band-row').style.display = !sp && radial && ss.load === 'rot' ? '' : 'none';
+    $('seat-disp-row').style.display = !sp && radial && ss.load === 'stat' ? '' : 'none';
+    tabs('seat-load', [['rot', 'Rotating or direction indeterminate'], ['stat', 'Stationary']].concat(sp ? [] : [['ax', 'Axial loads only']]), ss.load);
+    var C = b.C;
+    tabs('seat-band', [['light', 'Light, P ≤ 0.05 C' + (C ? ' (≤ ' + trim(0.05 * C, 2) + ' kN)' : '')],
+      ['normal', 'Normal to heavy, 0.05–0.1 C' + (C ? ' (' + trim(0.05 * C, 2) + '–' + trim(0.1 * C, 2) + ' kN)' : '')],
+      ['heavy', 'Heavy, P > 0.1 C' + (C ? ' (> ' + trim(0.1 * C, 2) + ' kN)' : ''), !canHeavy]], ss.band);
+    tabs('seat-disp', [['yes', 'Desirable (floating)'], ['no', 'Unnecessary']], ss.disp);
+
+    // housing options
+    var hRows, key = function (r) { return (r.load || '') + '|' + (r.cond || ''); };
+    if (sp) {
+      var seen = {}; hRows = SP.housing.filter(function (r) { return r.type === spT && inBand(r, b.D) && !seen[key(r)] && (seen[key(r)] = 1); });
+    } else hRows = ST.housing.filter(function (r) { return r.bearings === (cat === 'thrustBall' ? 'thrustBall' : 'radial'); });
+    var defCond = sp ? (spT === 'crb' ? /Light/ : ss.load === 'stat' ? /Rotating outer/ : /^Locating/)
+      : cat === 'thrustBall' ? /./ : ss.load === 'rot' ? /Loads of all kinds/ : ss.load === 'stat' ? /^Normal to heavy loads \(P > 0.05 C\)$/ : /Light to normal loads \(P ≤ 0.1 C\), axial/;
+    if (!hRows.some(function (r) { return key(r) === ss.hsg; })) {
+      var d0 = hRows.filter(function (r) { return defCond.test(r.cond || ''); })[0] || hRows[0];
+      ss.hsg = d0 ? key(d0) : null;
+    }
+    var groups = {};
+    hRows.forEach(function (r) { (groups[r.load || 'Super-precision'] = groups[r.load || 'Super-precision'] || []).push(r); });
+    $('seat-hsg').innerHTML = Object.keys(groups).map(function (g) {
+      return '<optgroup label="' + esc(g) + '">' + groups[g].map(function (r) {
+        var t = sp ? (r[spGroup(b)] || (r.dev_um ? devTxt(r.dev_um) + ' µm' : '–')) : (r.tol || '–');
+        return '<option value="' + esc(key(r)) + '"' + (key(r) === ss.hsg ? ' selected' : '') + '>' + esc(r.cond || r.load) + ' — ' + t +
+          (r.splitHousingOk === false ? ' (non-split housing only)' : '') + '</option>';
+      }).join('') + '</optgroup>';
+    }).join('');
+    var h = hRows.filter(function (r) { return key(r) === ss.hsg; })[0];
+
+    // shaft row
+    var s;
+    if (sp) {
+      s = SP.shaft.filter(function (r) { return r.type === spT && inBand(r, b.d) &&
+        (spT !== 'acbb' || r.cond === (ss.load === 'stat' ? 'Rotating outer ring load' : 'Rotating inner ring load')); })[0];
+    } else if (cat === 'thrustBall') {
+      s = ST.shaft.filter(function (r) { return r.bearings === 'thrustBall'; })[0];
+    } else {
+      s = ST.shaft.filter(function (r) {
+        if (r.bearings !== cat) return false;
+        if (ss.load === 'rot') return r.load === RI && r.cond.indexOf(BAND_PREFIX[ss.band]) === 0 && inBand(r, b.d);
+        if (ss.load === 'stat') return r.load === SI && r.cond.indexOf(ss.disp === 'yes' ? 'desirable' : 'unnecessary') > 0;
+        return r.load === AX;
+      })[0];
+    }
+
+    if (sp) {
+      var g = spGroup(b), grpTxt = g === 'p2' ? 'P2/PA9A/UP' : 'P4/P4A/P4C/SP';
+      var sTxt = !s ? '–' : s[g] ? s[g] + 'Ⓔ' : s.dev_um ? devTxt(s.dev_um) : 'Contact SKF';
+      var hTxt = !h ? '–' : h[g] ? h[g] + 'Ⓔ' : h.dev_um ? devTxt(h.dev_um) : '–';
+      kp.push(tile('Shaft seat, d = ' + trim(b.d) + ' mm', sTxt, s && !s[g] && s.dev_um ? 'µm' : ''));
+      kp.push(tile('Housing seat, D = ' + trim(b.D) + ' mm', hTxt, h && !h[g] && h.dev_um ? 'µm' : ''));
+      if (s && s.note) flags.push(s.note + '.');
+      var pS = SP.preferredShaftFit.filter(function (r) { return r.type === spT && inBand(r, b.d); })[0];
+      var pH = SP.preferredHousingFit.filter(function (r) { return r.type === spT && inBand(r, b.D); })[0];
+      var pref = [];
+      if (pS) pref.push('shaft interference ' + pS.interference_um.join('–') + ' µm');
+      if (pH && pH.interference_um) pref.push('housing interference ' + pH.interference_um.join('–') + ' µm');
+      if (pH && pH.clearanceLocating_um) pref.push('housing clearance ' + pH.clearanceLocating_um.join('–') + ' µm locating / ' + pH.clearanceNonLocating_um.join('–') + ' µm non-locating');
+      if (pref.length) flags.push('SKF preferred fit for normal loads and moderate speeds: ' + pref.join('; ') + '. Select bearings to suit; their diameter deviations are on the package.');
+      $('seat-note').innerHTML = 'Super-precision bearing (' + grpTxt + '): SKF super-precision seat tolerances' + cite(['skf_sp_seat']) +
+        '. ISO classes apply with the envelope requirement Ⓔ (ISO 14405-1); µm values are seat deviations from nominal.';
+    } else {
+      var hTol = h && h.tol, hRa = h && h.Ra_um, sRa = s && s.Ra_um, swapped = '';
+      if (cat === 'thrustBall') { /* table 5: no H→G / G→F substitution */ }
+      else if (hTol === 'H7' || hTol === 'H8') { if (b.D > 250) { swapped = hTol; hTol = 'G' + hTol.slice(1); } }
+      else if (hTol === 'G7' && b.D > 500) { swapped = hTol; hTol = 'F7'; }
+      if (cat !== 'thrustBall' && hRa && b.D > 500) hRa = 6.3;
+      if (cat === 'thrustBall' && sRa && b.d <= 80) sRa = 0.8;
+      kp.push(tile('Shaft seat, d = ' + trim(b.d) + ' mm', s ? s.tol + 'Ⓔ' : '–'));
+      kp.push(tile('Housing seat, D = ' + trim(b.D) + ' mm', hTol ? hTol + 'Ⓔ' : '–'));
+      kp.push(tile('Shaft run-out, radial / axial', s ? (s.runoutRadial || '–') + ' / ' + (s.runoutAxial || '–') : '–'));
+      kp.push(tile('Housing run-out, radial / axial', h ? (h.runoutRadial || '–') + ' / ' + (h.runoutAxial || '–') : '–'));
+      kp.push(tile('Shaft Ra', s ? trim(sRa) : '–', 'µm'));
+      kp.push(tile('Housing Ra', h && hRa ? trim(hRa) : '–', h && hRa ? 'µm' : ''));
+      if (!s) flags.push('No SKF recommendation for d = ' + trim(b.d) + ' mm under this load — pick another load size or check with SKF.');
+      var drop = [/use Ra/, /instead of/];
+      if (s) sentences(s.note, drop).forEach(function (x) { flags.push(x + '.'); });
+      if (h) sentences(h.note, drop).forEach(function (x) { flags.push(x + '.'); });
+      if (h && h.outerRing) flags.push('Outer ring in housing: ' + h.outerRing.toLowerCase() + '.');
+      if (swapped) flags.push(hTol + ' replaces ' + swapped + ' for D = ' + trim(b.D) + ' mm (SKF: D > ' + (swapped === 'G7' ? 500 : 250) + ' mm).');
+      var hotTol = cat === 'thrustBall' ? '' : (hTol === 'H7' || hTol === 'H8') ? 'G' + hTol.slice(1) : (h && h.tol === 'G7' && hTol === 'G7') ? 'F7' : '';
+      if (hotTol) flags.push('If the outer ring runs more than 10 °C warmer than the housing, SKF recommends ' + hotTol + 'Ⓔ instead.');
+      if (b.tolClass && b.tolClass !== 'Normal' && b.tolClass.indexOf('P6') !== 0) flags.push('Bearing tolerance class ' + b.tolClass + ': these tables are for Normal/P6 bearings.');
+      $('seat-note').innerHTML = 'SKF seat tolerances for Normal/P6 bearings on solid steel shafts in cast iron or steel housings' + cite(['skf_seat']) +
+        '. Classes apply with the envelope requirement Ⓔ (ISO 14405-1); run-out is total run-out as an IT grade of the seat diameter. Limits in µm: <a href="../fits-tolerances/hole-basis-fits.html">Fits (hole basis)</a>.';
+    }
+    $('seat-kpis').innerHTML = kp.join('');
+    $('seat-flags').innerHTML = flags.map(function (x) { return '<div class="info">' + x + '</div>'; }).join('');
+  }
+
   function renderAll() { renderFilter(); renderResults(); renderSelected(); }
   $('type-seg').addEventListener('click', function (e) { var b = e.target.closest('[data-t]'); if (!b) return;
     state.type = b.getAttribute('data-t'); state.series = ''; renderAll(); });
@@ -468,6 +612,12 @@
   function pick(e) { var tr = e.target.closest('tr[data-des]'); if (!tr) return; state.sel = tr.getAttribute('data-des'); renderResults(); renderSelected(); }
   $('results').addEventListener('click', pick);
   $('var-table').addEventListener('click', pick);
+  function seatTab(field, reset) { return function (e) { var t = e.target.closest('[data-v]'); if (!t || t.disabled) return;
+    state.seat[field] = t.getAttribute('data-v'); if (reset) state.seat.hsg = null; renderSeat(rowByDes(state.sel).rec); }; }
+  $('seat-load').addEventListener('click', seatTab('load', true));
+  $('seat-band').addEventListener('click', seatTab('band'));
+  $('seat-disp').addEventListener('click', seatTab('disp'));
+  $('seat-hsg').addEventListener('change', function () { state.seat.hsg = this.value; renderSeat(rowByDes(state.sel).rec); });
   window.__mdgBearingState = state; window.__mdgBearingRender = renderAll;
   renderAll();
 })();
