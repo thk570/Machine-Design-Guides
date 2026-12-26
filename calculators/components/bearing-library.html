@@ -258,12 +258,13 @@
     <p><strong>References</strong></p>
     <ol class="ref-list" id="ref-list"></ol>
 
-    <p>Last updated: 2026-12-26 &middot; Rev 12</p>
+    <p>Last updated: 2026-12-26 &middot; Rev 13</p>
   </div>
 
 </main>
 
 <script src="../../data/bearings_skf.js"></script>
+<script src="../../assets/js/mdg-fits.js"></script>
 <script>
 (function () {
   var L = window.MDG_BEARINGS_SKF;
@@ -302,9 +303,10 @@
     };
   }
 
-  var REF_ORDER = ['skf_details', 'skf_seat', 'skf_sp_seat'];
+  var ISO286_SRC = window.MDG_FITS ? window.MDG_FITS.source : { label: 'ISO 286-1', url: 'https://www.iso.org/standard/45845.html', domain: 'iso.org', backs: 'shared fits script not loaded, so no µm limits shown' };
+  var REF_ORDER = ['skf_details', 'skf_seat', 'iso286', 'skf_sp_seat'];   // order of first citation: mdg-pdf.js renumbers once on load
   var cite = makeCite(REF_ORDER);
-  renderRefs(REF_ORDER, L.sources);
+  renderRefs(REF_ORDER, Object.assign({}, L.sources, { iso286: ISO286_SRC }));
 
   var TYPES = L.types, F = L.fields;
   function typeOf(id) { return TYPES.filter(function (t) { return t.id === id; })[0]; }
@@ -508,7 +510,14 @@
   }
   function sgn(v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + trim(Math.abs(v)); }
   function devTxt(d) { return sgn(d[1]) + ' / ' + sgn(d[0]); }
-  function tile(k, v, u) { return '<div class="result"><div class="k">' + k + '</div><div class="v">' + v + (u ? '<span class="unit-sm">' + u + '</span>' : '') + '</div></div>'; }
+  function tile(k, v, u, sub) { return '<div class="result"><div class="k">' + k + '</div><div class="v">' + v + (u ? '<span class="unit-sm">' + u + '</span>' : '') + '</div>' +
+    (sub ? '<div class="k">' + sub + '</div>' : '') + '</div>'; }
+  // µm limits from the shared ISO 286 script; '' if it isn't loaded or doesn't cover the class, so the class still shows.
+  var FITS = window.MDG_FITS;
+  function limTxt(cls, x) { var l = FITS && cls && FITS.classLimits(cls, x); return l ? devTxt([l.ei, l.es]) + ' µm' : ''; }
+  // Run-out grade such as 'IT5/2' as µm for seat diameter x.
+  function runTxt(g, x) { var m = /^IT(\d+)(\/2)?$/.exec(g || ''), w = m && FITS && FITS.itWidth(x, +m[1]); return w ? trim(m[2] ? w / 2 : w) : '–'; }
+  function runSub(r, x) { return r && FITS ? runTxt(r.runoutRadial, x) + ' / ' + runTxt(r.runoutAxial, x) + ' µm' : ''; }
   function sentences(note, drop) {
     return (note || '').split(/\.\s+/).map(function (x) { return x.replace(/\.$/, ''); })
       .filter(function (x) { return x && !drop.some(function (re) { return re.test(x); }); });
@@ -580,8 +589,8 @@
       var g = spGroup(b), grpTxt = g === 'p2' ? 'P2/PA9A/UP' : 'P4/P4A/P4C/SP';
       var sTxt = !s ? '–' : s[g] ? s[g] + 'Ⓔ' : s.dev_um ? devTxt(s.dev_um) : 'Contact SKF';
       var hTxt = !h ? '–' : h[g] ? h[g] + 'Ⓔ' : h.dev_um ? devTxt(h.dev_um) : '–';
-      kp.push(tile('Shaft seat, d = ' + trim(b.d) + ' mm', sTxt, s && !s[g] && s.dev_um ? 'µm' : ''));
-      kp.push(tile('Housing seat, D = ' + trim(b.D) + ' mm', hTxt, h && !h[g] && h.dev_um ? 'µm' : ''));
+      kp.push(tile('Shaft seat, d = ' + trim(b.d) + ' mm', sTxt, s && !s[g] && s.dev_um ? 'µm' : '', s && limTxt(s[g], b.d)));
+      kp.push(tile('Housing seat, D = ' + trim(b.D) + ' mm', hTxt, h && !h[g] && h.dev_um ? 'µm' : '', h && limTxt(h[g], b.D)));
       if (s && s.note) flags.push(s.note + '.');
       var pS = SP.preferredShaftFit.filter(function (r) { return r.type === spT && inBand(r, b.d); })[0];
       var pH = SP.preferredHousingFit.filter(function (r) { return r.type === spT && inBand(r, b.D); })[0];
@@ -591,7 +600,7 @@
       if (pH && pH.clearanceLocating_um) pref.push('housing clearance ' + pH.clearanceLocating_um.join('–') + ' µm locating / ' + pH.clearanceNonLocating_um.join('–') + ' µm non-locating');
       if (pref.length) flags.push('SKF preferred fit for normal loads and moderate speeds: ' + pref.join('; ') + '. Select bearings to suit; their diameter deviations are on the package.');
       $('seat-note').innerHTML = 'Super-precision bearing (' + grpTxt + '): SKF super-precision seat tolerances' + cite(['skf_sp_seat']) +
-        '. ISO classes apply with the envelope requirement Ⓔ (ISO 14405-1); µm values are seat deviations from nominal.';
+        '. ISO classes apply with the envelope requirement Ⓔ (ISO 14405-1). µm values are upper / lower seat deviations from nominal, from ISO 286-1' + cite(['iso286']) + ' where a class is given.';
     } else {
       var hTol = h && h.tol, hRa = h && h.Ra_um, sRa = s && s.Ra_um, swapped = '';
       if (cat === 'thrustBall') { /* table 5: no H→G / G→F substitution */ }
@@ -599,10 +608,10 @@
       else if (hTol === 'G7' && b.D > 500) { swapped = hTol; hTol = 'F7'; }
       if (cat !== 'thrustBall' && hRa && b.D > 500) hRa = 6.3;
       if (cat === 'thrustBall' && sRa && b.d <= 80) sRa = 0.8;
-      kp.push(tile('Shaft seat, d = ' + trim(b.d) + ' mm', s ? s.tol + 'Ⓔ' : '–'));
-      kp.push(tile('Housing seat, D = ' + trim(b.D) + ' mm', hTol ? hTol + 'Ⓔ' : '–'));
-      kp.push(tile('Shaft run-out, radial / axial', s ? (s.runoutRadial || '–') + ' / ' + (s.runoutAxial || '–') : '–'));
-      kp.push(tile('Housing run-out, radial / axial', h ? (h.runoutRadial || '–') + ' / ' + (h.runoutAxial || '–') : '–'));
+      kp.push(tile('Shaft seat, d = ' + trim(b.d) + ' mm', s ? s.tol + 'Ⓔ' : '–', '', s && limTxt(s.tol, b.d)));
+      kp.push(tile('Housing seat, D = ' + trim(b.D) + ' mm', hTol ? hTol + 'Ⓔ' : '–', '', limTxt(hTol, b.D)));
+      kp.push(tile('Shaft run-out, radial / axial', s ? (s.runoutRadial || '–') + ' / ' + (s.runoutAxial || '–') : '–', '', runSub(s, b.d)));
+      kp.push(tile('Housing run-out, radial / axial', h ? (h.runoutRadial || '–') + ' / ' + (h.runoutAxial || '–') : '–', '', runSub(h, b.D)));
       kp.push(tile('Shaft Ra', s ? trim(sRa) : '–', 'µm'));
       kp.push(tile('Housing Ra', h && hRa ? trim(hRa) : '–', h && hRa ? 'µm' : ''));
       if (SPLIT_TYPES[b.type]) flags.push('Housing classes that SKF limits to non-split housings (P7, N7, M7, K7) are not offered for this bearing type, which is usually fitted in a split housing.');
@@ -616,7 +625,8 @@
       if (hotTol) flags.push('If the outer ring runs more than 10 °C warmer than the housing, SKF recommends ' + hotTol + 'Ⓔ instead.');
       if (b.tolClass && b.tolClass !== 'Normal' && b.tolClass.indexOf('P6') !== 0) flags.push('Bearing tolerance class ' + b.tolClass + ': these tables are for Normal/P6 bearings.');
       $('seat-note').innerHTML = 'SKF seat tolerances for Normal/P6 bearings on solid steel shafts in cast iron or steel housings' + cite(['skf_seat']) +
-        '. Classes apply with the envelope requirement Ⓔ (ISO 14405-1); run-out is total run-out as an IT grade of the seat diameter. Limits in µm: <a href="../fits-tolerances/hole-basis-fits.html">Fits (hole basis)</a>.';
+        '. Classes apply with the envelope requirement Ⓔ (ISO 14405-1); run-out is total run-out as an IT grade of the seat diameter. µm limits (upper / lower) are from ISO 286-1' + cite(['iso286']) +
+        '; check the fit itself on <a href="../fits-tolerances/hole-basis-fits.html">Fits (hole basis)</a>.';
     }
     $('seat-kpis').innerHTML = kp.join('');
     $('seat-flags').innerHTML = flags.map(function (x) { return '<div class="info">' + x + '</div>'; }).join('');

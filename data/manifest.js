@@ -7,7 +7,7 @@
 // meant to be a short summary, fully visible, not the page's full feature list. Longer detail belongs
 // on the page itself.
 window.MDG_MANIFEST = {
-  "rev": 51,
+  "rev": 52,
   "updated": "2026-12-26",
   "categories": [
     {
@@ -286,7 +286,7 @@ window.MDG_MANIFEST = {
       "description": "SKF bearings d 10–130 mm: deep groove, cylindrical roller, angular contact, four-point and thrust — dimensions, ratings, speeds, seat fits.",
       "tags": ["bearing", "rolling bearing", "SKF", "deep groove", "cylindrical roller", "angular contact", "four-point contact", "thrust bearing", "load rating", "limiting speed", "abutment", "2RS", "2Z", "COTS"],
       "status": "done",
-      "rev": 12
+      "rev": 13
     },
     {
       "id": "driveshaft-library",
