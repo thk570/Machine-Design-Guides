@@ -297,9 +297,8 @@
           <input type="text" id="manualLabel" placeholder="e.g. off-the-shelf DC motor shaft">
         </div>
       </div>
-      <p class="note">c–h/C–G are clearance letters, js/JS is symmetric, k/m/n/p/r/s/u are transition/interference<sup><a href="#ref1">1</a></sup>; other hole letters mirror the same-letter shaft deviation (Δ&nbsp;=&nbsp;0).
-        K, M and N add the grade-differential Δ&nbsp;=&nbsp;IT<sub>n</sub>&minus;IT<sub>n−1</sub> (ES&nbsp;=&nbsp;&minus;ei<sub>shaft</sub>&nbsp;+&nbsp;Δ)<sup><a href="#ref2">2</a></sup> at grades 6–8 only; K5/M5/N5 are unsupported (IT4 isn't tabulated).
-        Manual entry takes µm from nominal (upper ES/es, lower EI/ei, positive above nominal).</p>
+      <p class="note">c–h/C–G are clearance letters, js/JS is symmetric, k/m/n/p/r/s/u are transition/interference<sup><a href="#ref1">1</a></sup>; j/J are for bearing seats. Hole letters mirror the
+        same-letter shaft deviation, plus Δ&nbsp;=&nbsp;IT<sub>n</sub>&minus;IT<sub>n−1</sub> for K, M, N up to IT8 and P, R, S, U up to IT7<sup><a href="#ref2">2</a></sup>.</p>
     </div>
 
     <div id="dowel-panel" class="hidden">
@@ -526,8 +525,8 @@
     <p><strong>References</strong></p>
     <ol class="ref-list">
       <li id="ref1"><a href="https://www.cobanengineering.com/Tolerances/UpperAndLowerDeviationsShafts.asp" target="_blank" rel="noopener">Calculation of Upper and Lower Deviation for Shaft — Coban Engineering</a> — cobanengineering.com (fundamental-deviation tables for shaft letters c, d, e, f, g, h, k, m, n, p, s, u across the full 0–500&nbsp;mm size-range breakdown, and the es = ei + IT / ei = es − IT relations).</li>
-      <li id="ref2">ISO 286-1's Δ (grade-differential) formula for the K/M/N fundamental deviations — Δ&nbsp;=&nbsp;IT<sub>n</sub>&minus;IT<sub>n−1</sub> for grades up to IT8, ES&nbsp;=&nbsp;&minus;ei(shaft k/m/n)&nbsp;+&nbsp;Δ — supplied by a Google AI Overview summary (source, 2026) and independently cross-checked here against 21 already-agreed K6/K7/K8/M6/M7/M8/N6/N7/N8 values (3–40&nbsp;mm) from three separately-hosted reference charts before being trusted; it also correctly predicted that those same charts' numbers past 40&nbsp;mm are wrong (they imply a non-constant IT7 width within the single 30–50&nbsp;mm coarse range, which ISO 286-1 doesn't allow). Not a primary-standard citation — verify against ISO 286-2 itself before using K5/M5/N5 or anything outside grades 6–8.</li>
-      <li id="ref3"><a href="https://en.wikipedia.org/wiki/IT_Grade" target="_blank" rel="noopener">IT Grade — Wikipedia</a> — wikipedia.org, citing ISO 286-1:2010 Table 1 (standard tolerance IT5–IT11 values by nominal-size range, used for the hole and shaft tolerance widths on this page).</li>
+      <li id="ref2"><a href="https://law.resource.org/pub/in/bis/S01/is.919.1.1993.pdf" target="_blank" rel="noopener">IS 919 (Part 1):1993 / ISO 286-1:1988</a> — law.resource.org (Indian adoption of ISO 286-1: Table 2 for shaft j, Table 3 for hole J, the Δ values and which holes they apply to, and the M6 special case of ES&nbsp;=&nbsp;&minus;9&nbsp;µm over 250 up to 315&nbsp;mm).</li>
+      <li id="ref3"><a href="https://en.wikipedia.org/wiki/IT_Grade" target="_blank" rel="noopener">IT Grade — Wikipedia</a> — wikipedia.org, citing ISO 286-1:2010 Table 1 (standard tolerance IT3–IT11 values by nominal-size range, used for the hole and shaft tolerance widths on this page).</li>
       <li id="ref4"><a href="https://www.roymech.co.uk/Useful_Tables/ISO_Tolerances/ISO_286_2s.html" target="_blank" rel="noopener">ISO 286-2 Shaft Tolerance Limits — RoyMech</a> — roymech.co.uk (independent cross-check of the g6, h6, f7, k6, n6 and p6 deviation values used above).</li>
       <li id="ref5"><a href="https://en.wikipedia.org/wiki/Thermal_expansion" target="_blank" rel="noopener">Thermal expansion — Wikipedia</a> — wikipedia.org (L&nbsp;=&nbsp;L<sub>0</sub>(1&nbsp;+&nbsp;αΔT), α near-constant over small temperature changes; used for the hub and shaft diameters in section 3).</li>
       <li id="ref6"><a href="https://metricmech.com/calculators/press-fit" target="_blank" rel="noopener">Press-Fit Interference Calculator — MetricMech</a> — metricmech.com (Lamé thick-cylinder contact-pressure and hub hoop-stress formulae for a shaft-in-hub interference fit).</li>
@@ -538,166 +537,16 @@
 
     <p>Materials for sections 3 and 4 (CTE, temperature limits, E, ν, yield strength) come from the shared library, <code>data/materials.js</code>
       — see the <a href="../materials/material-library.html">Material Library</a> page for per-grade citations.</p>
-    <p>Last updated: 2026-12-17 &middot; Rev 16</p>
+    <p>Last updated: 2026-12-26 &middot; Rev 17</p>
   </div>
 
 </main>
 
 <script src="../../data/materials.js"></script>
+<script src="../../assets/js/mdg-fits.js"></script>
 <script>
-// =====================================================================
-// ISO 286 data. Fine size-range breakpoints for fundamental deviations
-// (24 ranges, 0-500mm) and coarser breakpoints for standard-tolerance
-// (IT) width (13 ranges) — this split matches the actual standard: the
-// fundamental-deviation tables use finer size steps than the IT-grade
-// table. See references 4 and 2 in the footer.
-// =====================================================================
-const FINE_RANGES = [
-  [0,3],[3,6],[6,10],[10,14],[14,18],[18,24],[24,30],[30,40],[40,50],
-  [50,65],[65,80],[80,100],[100,120],[120,140],[140,160],[160,180],
-  [180,200],[200,225],[225,250],[250,280],[280,315],[315,355],[355,400],
-  [400,450],[450,500]
-];
-const COARSE_RANGES = [
-  [0,3],[3,6],[6,10],[10,18],[18,30],[30,50],[50,80],[80,120],
-  [120,180],[180,250],[250,315],[315,400],[400,500]
-];
-// IT5..IT11 standard tolerance, µm, per COARSE_RANGES row (ref 3)
-const IT_TABLE = [
-  [4,6,10,14,25,40,60],
-  [5,8,12,18,30,48,75],
-  [6,9,15,22,36,58,90],
-  [8,11,18,27,43,70,110],
-  [9,13,21,33,52,84,130],
-  [11,16,25,39,62,100,160],
-  [13,19,30,46,74,120,190],
-  [15,22,35,54,87,140,220],
-  [18,25,40,63,100,160,250],
-  [20,29,46,72,115,185,290],
-  [23,32,52,81,130,210,320],
-  [25,36,57,89,140,230,360],
-  [27,40,63,97,155,250,400]
-];
-// Fundamental (upper) deviation es, µm, for clearance-type shaft letters
-// c, d, e, f, g — grade-independent — per FINE_RANGES row (ref 1). h is
-// always 0 and is not tabulated.
-const ES_CDEFG = [
-  [-60,-20,-14,-6,-2],[-70,-30,-20,-10,-4],[-80,-40,-25,-13,-5],
-  [-95,-50,-32,-16,-6],[-95,-50,-32,-16,-6],[-110,-65,-40,-20,-7],
-  [-110,-65,-40,-20,-7],[-120,-80,-50,-25,-9],[-130,-80,-50,-25,-9],
-  [-140,-100,-60,-30,-10],[-150,-100,-60,-30,-10],[-170,-120,-72,-36,-12],
-  [-180,-120,-72,-36,-12],[-200,-145,-85,-43,-14],[-210,-145,-85,-43,-14],
-  [-230,-145,-85,-43,-14],[-240,-170,-100,-50,-15],[-260,-170,-100,-50,-15],
-  [-280,-170,-100,-50,-15],[-300,-190,-110,-56,-17],[-330,-190,-110,-56,-17],
-  [-360,-210,-125,-62,-18],[-400,-210,-125,-62,-18],[-440,-230,-135,-68,-20],
-  [-480,-230,-135,-68,-20]
-];
-// Fundamental (lower) deviation ei, µm, for k at grades 4-7 only (0 outside
-// that grade range) — per FINE_RANGES row (ref 1)
-const EI_K = [0,1,1,1,1,2,2,2,2,2,2,3,3,3,3,3,4,4,4,4,4,4,4,5,5];
-// Fundamental (lower) deviation ei, µm, for r — per FINE_RANGES row (ref 1). r is
-// the geometric mean of p and s at each range (ISO 286-1's own definition for r);
-// tabulated directly here rather than computed, since the un-rounded geometric
-// mean disagrees with the standard's own rounding at the smallest size step.
-const EI_R = [10,15,19,23,23,28,28,34,34,41,43,51,54,63,65,68,77,80,84,94,98,108,114,126,132];
-// Fundamental (lower) deviation ei, µm, for m, n, p, s, u — grade-independent
-// — per FINE_RANGES row (ref 1). The u column at the 14-18 and 18-24mm rows
-// is corrected from ref 1's own reproduction (33 and 41 µm respectively, not
-// 39/47) to match ISO 286-1.
-const EI_MNPSU = [
-  [2,4,6,14,18],[4,8,12,19,23],[6,10,15,23,28],[7,12,18,28,33],
-  [7,12,18,28,33],[8,15,22,35,41],[8,15,22,35,48],[9,17,26,43,60],
-  [9,17,26,43,70],[11,20,32,53,87],[11,20,32,59,102],[13,23,37,71,124],
-  [13,23,37,79,144],[15,27,43,92,170],[15,27,43,100,190],[15,27,43,108,210],
-  [17,31,50,122,236],[17,31,50,130,258],[17,31,50,140,284],[20,34,56,158,315],
-  [20,34,56,170,350],[21,37,62,190,390],[21,37,62,208,435],[23,40,68,232,490],
-  [23,40,68,252,540]
-];
-
-function fineIdx(D){
-  if (D <= 3) return 0;
-  for (let i = 1; i < FINE_RANGES.length; i++){
-    if (D > FINE_RANGES[i][0] && D <= FINE_RANGES[i][1]) return i;
-  }
-  return FINE_RANGES.length - 1;
-}
-function coarseIdx(D){
-  if (D <= 3) return 0;
-  for (let i = 1; i < COARSE_RANGES.length; i++){
-    if (D > COARSE_RANGES[i][0] && D <= COARSE_RANGES[i][1]) return i;
-  }
-  return COARSE_RANGES.length - 1;
-}
-function itWidth(D, grade){ return IT_TABLE[coarseIdx(D)][grade - 5]; }
-
-// Returns {es, ei} in µm for a given shaft letter + grade + nominal size.
-function shaftDeviation(letter, grade, D){
-  const IT = itWidth(D, grade);
-  const fi = fineIdx(D);
-  if (['c','d','e','f','g'].includes(letter)){
-    const es = ES_CDEFG[fi][['c','d','e','f','g'].indexOf(letter)];
-    return { es, ei: es - IT };
-  }
-  if (letter === 'h') return { es: 0, ei: -IT };
-  if (letter === 'js') return { es: IT/2, ei: -IT/2 };
-  if (letter === 'k'){
-    const ei = (grade >= 4 && grade <= 7) ? EI_K[fi] : 0;
-    return { es: ei + IT, ei };
-  }
-  if (letter === 'r') return { es: EI_R[fi] + IT, ei: EI_R[fi] };
-  // m, n, p, s, u
-  const ei = EI_MNPSU[fi][['m','n','p','s','u'].indexOf(letter)];
-  return { es: ei + IT, ei };
-}
-// Hole is always H: EI=0, ES=+IT.
-function holeDeviation(grade, D){ return { es: itWidth(D, grade), ei: 0 }; }
-
-// K, M and N hole classes need a Δ (grade differential) correction rather than a plain mirror —
-// ISO 286-1's rule: Δ = IT(n) − IT(n−1) for "fine" grades (≤ IT8), 0 for coarser grades, and
-// ES = −ei(shaft letter) + Δ, EI = ES − IT(n). ei(shaft letter) is the same grade-independent
-// fundamental-deviation value already tabulated above for shaft k/m/n (EI_K / EI_MNPSU).
-// Cross-checked against every independently-agreed K6/K7/K8/M6/M7/M8/N6/N7/N8 value we could
-// verify (3–40mm, all 21 cells match exactly) — see structure-and-conventions.md ("K/M/N
-// hole deviations") for the derivation. Only grades 6–8 are computed: grade 5 would need IT4,
-// which isn't tabulated on this page (IT_TABLE starts at IT5), so K5/M5/N5 stay unsupported
-// rather than guess; grades 9–11 aren't offered for these letters since ISO 286-2 itself doesn't
-// tabulate K/M/N past grade 9, and this page has no verified data to extend further.
-function deltaCorrection(grade, D){
-  if (grade > 8) return 0;
-  return itWidth(D, grade) - itWidth(D, grade - 1);
-}
-
-// Non-H hole letters — needed for dowel mode (ISO 2338 dowel holes are E7/H7/K7/P7) and for
-// Custom mode's full hole-letter freedom. H, the clearance letters (C-G), JS and the
-// interference letters (P,R,S,U) mirror their shaft counterparts exactly (ISO 286-1's Δ
-// correction is 0 for those); K, M and N use the Δ-corrected formula above.
-function holeDeviationExact(letter, grade, D){
-  const IT = itWidth(D, grade);
-  const fi = fineIdx(D);
-  if (letter === 'H') return { es: IT, ei: 0 };
-  if (letter === 'JS') return { es: IT/2, ei: -IT/2 };
-  if (['K','M','N'].includes(letter)){
-    if (grade < 6 || grade > 8) return null; // outside our verified Δ-correction range
-    const eiShaft = letter === 'K' ? EI_K[fi] : EI_MNPSU[fi][{M:0,N:1}[letter]];
-    const es = -eiShaft + deltaCorrection(grade, D);
-    return { es, ei: es - IT };
-  }
-  if (['C','D','E','F','G'].includes(letter)){
-    const shaftEs = ES_CDEFG[fi][['C','D','E','F','G'].indexOf(letter)];
-    const ei = -shaftEs;
-    return { ei, es: ei + IT };
-  }
-  if (letter === 'R'){
-    const es = -EI_R[fi];
-    return { es, ei: es - IT };
-  }
-  if (['P','S','U'].includes(letter)){
-    const shaftEi = EI_MNPSU[fi][{P:2,S:3,U:4}[letter]];
-    const es = -shaftEi;
-    return { es, ei: es - IT };
-  }
-  return null; // anything else not supported
-}
+// ISO 286 limits, fit-at-temperature and Lamé calcs are shared: assets/js/mdg-fits.js
+const { itWidth, shaftDeviation, holeDeviation, gapKind, gapShift, roughnessLoss, interferenceFit, T_REF } = window.MDG_FITS;
 
 // =====================================================================
 // Dowel fits (ISO 2338).
@@ -720,20 +569,20 @@ const DOWEL_SHAFT = { m6: { letter:'m', grade:6 }, h8: { letter:'h', grade:8 } }
 const LETTER_LABEL = {
   c:'c — loose (clearance)', d:'d — free (clearance)', e:'e — easy (clearance)',
   f:'f — close (clearance)', g:'g — sliding (clearance)', h:'h — locational (clearance)',
-  js:'js — symmetric (transition)', k:'k — transition', m:'m — transition/light interference',
+  j:'j — transition, bearing seats (grades 5–7 only)', js:'js — symmetric (transition)', k:'k — transition', m:'m — transition/light interference',
   n:'n — transition/interference', p:'p — interference', r:'r — interference (heavy press)',
   s:'s — interference (medium drive)', u:'u — interference (force fit)'
 };
 
-// Hole-letter equivalent of LETTER_LABEL, for Custom mode's hole side. K, M and N are computed
-// only at grades 6–8 (see holeDeviationExact's Δ-correction note) — picking one at another grade
-// shows the unsupported-fit fallback instead of numbers.
+// Hole-letter equivalent of LETTER_LABEL, for Custom mode's hole side. Classes mdg-fits.js doesn't cover show the
+// unsupported-fit message instead of numbers.
 const HOLE_LETTER_LABEL = {
   C:'C — loose (clearance)', D:'D — free (clearance)', E:'E — easy (clearance)',
   F:'F — close (clearance)', G:'G — sliding (clearance)', H:'H — locational (clearance)',
-  JS:'JS — symmetric (transition)', K:'K — transition (grades 6–8 only)',
-  M:'M — transition/light interference (grades 6–8 only)',
-  N:'N — transition/interference (grades 6–8 only)',
+  J:'J — transition, bearing seats (grades 6–8 only)', JS:'JS — symmetric (transition)',
+  K:'K — transition (grades 4–8 only)',
+  M:'M — transition/light interference (grades 4–8 only)',
+  N:'N — transition/interference (grades 4–8 only)',
   P:'P — interference', R:'R — interference (heavy press)',
   S:'S — interference (medium drive)', U:'U — interference (force fit)'
 };
@@ -810,7 +659,7 @@ presetSel.addEventListener('change', recompute);
 
 const holeGradeSel = document.getElementById('holeGrade');
 const shaftGradeSel = document.getElementById('shaftGrade');
-for (let g = 5; g <= 11; g++){
+for (let g = window.MDG_FITS.IT_MIN; g <= window.MDG_FITS.IT_MAX; g++){
   const o1 = document.createElement('option'); o1.value = g; o1.textContent = g; holeGradeSel.appendChild(o1);
   const o2 = document.createElement('option'); o2.value = g; o2.textContent = g; shaftGradeSel.appendChild(o2);
 }
@@ -892,10 +741,10 @@ function globalScaleMaxAbs(D){
   let m = 1;
   Object.keys(LETTER_LABEL).forEach(l => GRADES_5_11.forEach(g => {
     const d = shaftDeviation(l, g, D);
-    m = Math.max(m, Math.abs(d.es), Math.abs(d.ei));
+    if (d) m = Math.max(m, Math.abs(d.es), Math.abs(d.ei));
   }));
   Object.keys(HOLE_LETTER_LABEL).forEach(l => GRADES_5_11.forEach(g => {
-    const d = l === 'H' ? holeDeviation(g, D) : holeDeviationExact(l, g, D);
+    const d = holeDeviation(l, g, D);
     if (d) m = Math.max(m, Math.abs(d.es), Math.abs(d.ei));
   }));
   _scaleCacheD = D; _scaleCacheVal = m * 0.867;
@@ -957,17 +806,19 @@ function recompute(){
     label = manualLabelEl.value.trim() || (holeCode + ' / ' + shaftCode);
   }
 
-  if (!holeManual) hole = holeLetter === 'H' ? holeDeviation(holeGrade, D) : holeDeviationExact(holeLetter, holeGrade, D);
+  if (!holeManual) hole = holeDeviation(holeLetter, holeGrade, D);
   if (!shaftManual) shaft = shaftDeviation(letter, shaftGrade, D);
 
-  document.getElementById('fitResultsBody').classList.toggle('hidden', !hole);
-  document.getElementById('doweUnsupportedMsg').classList.toggle('hidden', !!hole);
-  if (!hole){
+  const covered = !!(hole && shaft);
+  document.getElementById('fitResultsBody').classList.toggle('hidden', !covered);
+  document.getElementById('doweUnsupportedMsg').classList.toggle('hidden', covered);
+  if (!covered){
+    const bad = [];
+    if (!hole) bad.push(holeLetter + holeGrade + ' hole');
+    if (!shaft) bad.push(letter + shaftGrade + ' shaft');
     document.getElementById('doweUnsupportedMsg').innerHTML = 'ISO code: <strong>' + label + '</strong> — this page '
-      + "doesn't compute exact " + holeLetter + holeGrade + ' hole limits (K/M/N are only computed at grades 6–8); check '
-      + 'ISO 286-2.' + (mode === 'dowel'
-        ? ' The ' + letter + shaftGrade + ' dowel shaft itself can be checked via Custom mode.'
-        : ' Switch the hole letter to H to check the shaft side of this combination instead.');
+      + "doesn't cover " + bad.join(' or ') + ' limits (j: grades 5–7, J: 6–8, K/M/N: 4–8, P/R/S/U holes: 4 and up). '
+      + 'Pick another grade or check ISO 286-2.';
     currentFit = null;
     updateForceSection();
     return;
@@ -1132,12 +983,10 @@ muCustomEl.disabled = true;
 // ---- Section 3: fit at temperature ----
 // Cases: T1 always on; one trailing unticked row adds the next case. Unticking a case with a later
 // ticked case removes it and renumbers the rest.
-const T_REF = 20; // ISO 1 standard reference temperature, °C
 const tempCases = [ { n:1, on:true, name:'', h:-10, s:-10 }, { n:2, on:false, name:'', h:100, s:100 } ];
 const tgridEl = document.getElementById('tgrid');
 const escH = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmtT = v => (v < 0 ? '−' : '') + Math.abs(v);
-const gapKind = (mn, mx) => mn >= 0 ? 'clearance' : (mx <= 0 ? 'interference' : 'transition');
 const KIND_LABEL = { clearance:'Clearance', transition:'Transition', interference:'Interference' };
 const caseLabel = c => escH(c.id) + (c.name ? ' · ' + escH(c.name) : '');
 const gradeName = g => g.grade + ' (' + g.condition + ')';
@@ -1244,7 +1093,7 @@ function updateTempSection(){
   conds.slice(1).forEach(c => {
     c.bad = isNaN(c.th) || isNaN(c.ts);
     if (c.bad) return;
-    const shift = D*1000*(aH*1e-6*(c.th - T_REF) - aS*1e-6*(c.ts - T_REF)); // µm: hole growth − shaft growth
+    const shift = gapShift(D, aH, c.th, aS, c.ts); // µm: hole growth − shaft growth
     c.min = ref.min + shift; c.max = ref.max + shift; c.k = gapKind(c.min, c.max);
   });
   tempCases.forEach((c, i) => {
@@ -1303,19 +1152,6 @@ document.getElementById('layPills').addEventListener('click', e => {
   document.getElementById('wrapB').classList.toggle('hidden', forceLayout !== 'B');
 });
 
-function lameCase(deltaUm, D, Do, Di, Eh, nuh, Es, nus){
-  const delta = deltaUm / 1000; // mm
-  if (delta <= 0) return { delta: 0, p: 0, sigmaHoop: 0, sigmaVM: 0 };
-  const kh = (Do*Do + D*D) / (Do*Do - D*D);
-  const ks = Di > 0 ? (D*D + Di*Di) / (D*D - Di*Di) : 1;
-  const Ch = kh + nuh, Cs = ks - nus;
-  // E in GPa -> N/mm^2 (MPa): 1 GPa = 1000 MPa
-  const p = delta / (D * (Ch/(Eh*1000) + Cs/(Es*1000))); // MPa
-  const sigmaHoop = p * kh; // MPa, hub hoop stress at bore
-  const sigmaVM = Math.sqrt(sigmaHoop*sigmaHoop + sigmaHoop*p + p*p); // plane-stress, sigma_r=-p at bore
-  return { delta, p, sigmaHoop, sigmaVM };
-}
-
 function updateForceSection(){
   const conds = updateTempSection();
   const on = document.getElementById('forceDet').open;
@@ -1346,11 +1182,7 @@ function updateForceSection(){
   const L = parseFloat(document.getElementById('engageLength').value) || 0;
   const hubRa = parseFloat(document.getElementById('hubRa').value) || 0;
   const shaftRa = parseFloat(document.getElementById('shaftRa').value) || 0;
-  // Drawings specify Ra, but the flattening formula (ref 8) uses Rz (peak-to-valley); Rz ≈ 4×Ra
-  // is a common planning-level approximation for machined surfaces (ref 9) — not an ISO-sanctioned
-  // conversion, so treat the result as indicative rather than exact.
-  const RA_TO_RZ = 4;
-  const rough = 0.8 * RA_TO_RZ * (hubRa + shaftRa); // diametral roughness-flattening reduction
+  const rough = roughnessLoss(hubRa, shaftRa); // diametral roughness-flattening reduction, µm (refs 8 and 9)
   const mu = parseFloat(muCustomEl.value) || 0;
 
   const warnEl = document.getElementById('forceWarn');
@@ -1371,12 +1203,8 @@ function updateForceSection(){
   }
 
   // Per case: [min-interference case, max-interference case]
-  const res = conds.map(c => [Math.max(0, -c.max), Math.max(0, -c.min)].map(iUm => {
-    const eff = Math.max(0, iUm - rough);
-    const r = lameCase(eff, D, Do, Di, hubMat.E_GPa, hubMat.poisson, shaftMat.E_GPa, shaftMat.poisson);
-    const sf = (r.p > 0 && hubMat.yield_MPa) ? hubMat.yield_MPa / r.sigmaVM : null;
-    return { eff, p: r.p, vm: r.sigmaVM, hoop: r.sigmaHoop, F: mu*r.p*Math.PI*D*L, T: mu*r.p*Math.PI*D*D*L/2, sf };
-  }));
+  const res = conds.map(c => [Math.max(0, -c.max), Math.max(0, -c.min)].map(interference =>
+    interferenceFit({ interference, rough, D, Do, Di, L, mu, hub: hubMat, shaft: shaftMat })));
   const yieldHits = conds.filter((c, i) => res[i][1].sf !== null && res[i][1].sf < 1);
   if (yieldHits.length){
     warnEl.innerHTML = '<div class="warn">Max-interference hub stress exceeds yield (' + hubMat.yield_MPa + ' MPa at 20 °C) at '
