@@ -479,6 +479,24 @@
   var RI = 'Rotating inner ring load or direction of load indeterminate', SI = 'Stationary inner ring load', AX = 'Axial loads only';
   var BAND_PREFIX = { light: 'Light loads', normal: 'Normal to heavy', heavy: 'Heavy to very heavy' };
   state.seat = { load: 'rot', band: 'light', disp: 'no', hsg: null };
+  // Types usually fitted in split (plummer block) housings: SKF's non-split-only housing classes are not offered for them.
+  var SPLIT_TYPES = { srb: 1, sabb: 1, carb: 1 };
+  // Short drop-down labels for the SKF housing conditions (full wording stays in the data file).
+  var HSG_SHORT = {
+    'Heavy loads on bearings in thin-walled housings, heavy peak loads (P > 0.1 C)': 'Heavy or thin-walled housing (P > 0.1 C)',
+    'Normal to heavy loads (P > 0.05 C)': 'Normal to heavy (P > 0.05 C)',
+    'Light and variable loads (P ≤ 0.05 C)': 'Light, variable (P ≤ 0.05 C)',
+    'Heavy peak loads': 'Heavy peak loads',
+    'Normal to heavy loads (P > 0.05 C), axial displacement of outer ring unnecessary': 'Normal to heavy, outer ring fixed',
+    'Light to normal loads (P ≤ 0.1 C), axial displacement of outer ring desirable': 'Light to normal, outer ring floating',
+    'Loads of all kinds': 'All loads',
+    'Light to normal loads (P ≤ 0.1 C) with simple working conditions': 'Light to normal, simple conditions',
+    'Thermal expansion of the shaft': 'Shaft thermal expansion',
+    'Locating, axial displacement of outer ring unnecessary': 'Locating',
+    'Non-locating, axial displacement of outer ring desirable': 'Non-locating',
+    'Light to normal loads (P ≤ 0.1 C)': 'Light to normal (P ≤ 0.1 C)',
+    'Heavy loads (0.1 C < P ≤ 0.15 C), rotating outer ring load': 'Heavy (P ≤ 0.15 C) or rotating outer ring'
+  };
   function isSP(b) { return /\/(SP|UP|P4A?|P4C|P2|PA9A)$/.test(b.des); }
   function spGroup(b) { return /\/(UP|P2|PA9A)$/.test(b.des) ? 'p2' : 'p4'; }
   function inBand(r, x) { return (r.over === null || x > r.over) && (r.incl === null || x <= r.incl); }
@@ -523,7 +541,8 @@
     var hRows, key = function (r) { return (r.load || '') + '|' + (r.cond || ''); };
     if (sp) {
       var seen = {}; hRows = SP.housing.filter(function (r) { return r.type === spT && inBand(r, b.D) && !seen[key(r)] && (seen[key(r)] = 1); });
-    } else hRows = ST.housing.filter(function (r) { return r.bearings === (cat === 'thrustBall' ? 'thrustBall' : 'radial'); });
+    } else hRows = ST.housing.filter(function (r) { return r.bearings === (cat === 'thrustBall' ? 'thrustBall' : 'radial') &&
+      !(SPLIT_TYPES[b.type] && r.splitHousingOk === false); });
     var defCond = sp ? (spT === 'crb' ? /Light/ : ss.load === 'stat' ? /Rotating outer/ : /^Locating/)
       : cat === 'thrustBall' ? /./ : ss.load === 'rot' ? /Loads of all kinds/ : ss.load === 'stat' ? /^Normal to heavy loads \(P > 0.05 C\)$/ : /Light to normal loads \(P ≤ 0.1 C\), axial/;
     if (!hRows.some(function (r) { return key(r) === ss.hsg; })) {
@@ -535,8 +554,7 @@
     $('seat-hsg').innerHTML = Object.keys(groups).map(function (g) {
       return '<optgroup label="' + esc(g) + '">' + groups[g].map(function (r) {
         var t = sp ? (r[spGroup(b)] || (r.dev_um ? devTxt(r.dev_um) + ' µm' : '–')) : (r.tol || '–');
-        return '<option value="' + esc(key(r)) + '"' + (key(r) === ss.hsg ? ' selected' : '') + '>' + esc(r.cond || r.load) + ' — ' + t +
-          (r.splitHousingOk === false ? ' (non-split housing only)' : '') + '</option>';
+        return '<option value="' + esc(key(r)) + '"' + (key(r) === ss.hsg ? ' selected' : '') + '>' + esc(HSG_SHORT[r.cond] || r.cond || r.load) + ' — ' + t + '</option>';
       }).join('') + '</optgroup>';
     }).join('');
     var h = hRows.filter(function (r) { return key(r) === ss.hsg; })[0];
@@ -586,6 +604,7 @@
       kp.push(tile('Housing run-out, radial / axial', h ? (h.runoutRadial || '–') + ' / ' + (h.runoutAxial || '–') : '–'));
       kp.push(tile('Shaft Ra', s ? trim(sRa) : '–', 'µm'));
       kp.push(tile('Housing Ra', h && hRa ? trim(hRa) : '–', h && hRa ? 'µm' : ''));
+      if (SPLIT_TYPES[b.type]) flags.push('Housing classes that SKF limits to non-split housings (P7, N7, M7, K7) are not offered for this bearing type, which is usually fitted in a split housing.');
       if (!s) flags.push('No SKF recommendation for d = ' + trim(b.d) + ' mm under this load — pick another load size or check with SKF.');
       var drop = [/use Ra/, /instead of/];
       if (s) sentences(s.note, drop).forEach(function (x) { flags.push(x + '.'); });
