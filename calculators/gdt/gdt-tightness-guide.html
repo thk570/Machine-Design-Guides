@@ -355,18 +355,15 @@
   </div>
 
   <!-- ============ 4. GD&T DICTIONARY ============ -->
-  <div class="mdg-card" id="gdt-dictionary">
-    <h2>4. GD&amp;T Dictionary</h2>
-    <details class="mdg-collapsible" id="dict-details">
-      <summary>What Each Characteristic Controls <span class="hint">zone, datum and modifier rules, with a schematic</span></summary>
+  <details class="mdg-collapsible" id="gdt-dictionary">
+      <summary>4. GD&amp;T Dictionary <span class="hint">what each characteristic controls, with a schematic</span></summary>
       <div class="mdg-collapsible-body">
         <div class="dict-chips" id="dict-chips" role="group" aria-label="Filter by group"></div>
         <div class="dict-grid" id="dict-grid"></div>
         <p class="note">Groups and datum use<sup><a href="#ref5">5</a></sup>, zone shapes<sup><a href="#ref6">6</a></sup>,
           MMC/LMC applicability<sup><a href="#ref7">7</a></sup>. Schematics are this page's own, not to scale.</p>
       </div>
-    </details>
-  </div>
+  </details>
 
   <div class="mdg-card mdg-footer">
     <p>Directly grounded in the sources below: the Position bands' four boundaries (0.25&nbsp;mm, 0.1&nbsp;mm, 0.0127&nbsp;mm)
@@ -1113,7 +1110,7 @@ function highlightDict() {
 
 document.getElementById('def-link').addEventListener('click', (e) => {
   e.preventDefault();
-  document.getElementById('dict-details').open = true;
+  document.getElementById('gdt-dictionary').open = true;
   if (!document.getElementById('dict-' + currentType.id)) { dictFilter = 'All'; renderDict(); highlightDict(); }
   document.getElementById('dict-' + currentType.id).scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
