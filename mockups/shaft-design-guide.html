@@ -238,7 +238,7 @@
     <h2>6. Load Path and Bearings</h2>
     <div class="mdg-scroll"><table class="mdg-table" id="b-table"></table></div>
     <div id="path"></div>
-    <p class="note">The fixed bearing takes all external axial load plus spring preload; the floating bearing takes preload only. Life is basic L<sub>10h</sub><sup><a href="#ref6">6</a></sup> with SKF ratings<sup><a href="#ref7">7</a></sup> and Normal-clearance X and Y factors<sup><a href="#ref8">8</a></sup>.</p>
+    <p class="note">The fixed bearing takes all external axial load plus spring preload; the floating bearing takes preload only. Life is basic L<sub>10h</sub><sup><a href="#ref6">6</a></sup> with SKF ratings<sup><a href="#ref7">7</a></sup> and Normal-clearance X and Y factors<sup><a href="#ref8">8</a></sup>. Optional unbalance is the residual the balance grade allows at max speed<sup><a href="#ref9">9</a></sup>.</p>
   </div>
 
   <div class="mdg-card">
@@ -250,6 +250,7 @@
     <p><strong>Applicable design standards</strong></p>
     <ul class="ref-list">
       <li><a href="https://www.iso.org/standard/38102.html" target="_blank" rel="noopener">ISO 281</a> — Rolling bearings — Dynamic load ratings and rating life.</li>
+      <li>ISO 21940-11 (replaces ISO 1940-1) — Mechanical vibration — Rotor balancing — Part 11: Procedures and tolerances for rotors with rigid behaviour.</li>
       <li>DIN 6885-1 — Parallel keys and keyways, deep pattern.</li>
       <li>DIN 743 — Calculation of load capacity of shafts and axles (candidate method for the fatigue check).</li>
     </ul>
@@ -264,8 +265,9 @@
       <li id="ref6"><a href="https://nsk.com/content/dam/nsk/eu/en_gb/documents/bearings-europe/P_TI-0102_EN.pdf" target="_blank" rel="noopener">NSK Technical Insight TI/E/0102, Bearing life</a> — nsk.com (life exponent; as used on Cardan Shaft Bearing Loads).</li>
       <li id="ref7">SKF rolling bearing data — data/bearings_skf.js (C, C<sub>0</sub>, f<sub>0</sub>, abutments, speeds).</li>
       <li id="ref8"><a href="https://help.bdsbearing.com/hubfs/Knowledge%20Base/SKF/SKF%20Deep%20Groove%20Ball%20Bearings.pdf" target="_blank" rel="noopener">SKF General Catalogue, Single row deep groove ball bearings, p. 299</a> — bdsbearing.com (e, X, Y, P<sub>0</sub>; as used on Cardan Shaft Bearing Loads).</li>
+      <li id="ref9"><a href="https://www.dcma.mil/Portals/31/Documents/NPP/Forms/ISO_1940-1.pdf" target="_blank" rel="noopener">ISO 1940-1:2003, clauses 5.3 and 6.2</a> — dcma.mil (G = e<sub>per</sub>·Ω; as used on Cardan Shaft Bearing Loads).</li>
     </ol>
-    <p>Last updated: 2026-12-26 &middot; Mockup A</p>
+    <p>Last updated: 2026-12-26 &middot; Mockup B</p>
   </div>
 </main>
 
@@ -442,13 +444,19 @@
       const s = center(g) >= mid ? 1 : -1, face = s > 0 ? g.x1 : g.x0, q = E.ang * Math.PI / 180; g.load = { x: face + s * E.off, s };
       F.push({ x: g.load.x, v: E.Fr * Math.cos(q) / fla.length, h: E.Fr * Math.sin(q) / fla.length, a: 0, t: 0 }, { x: center(g), v: 0, h: 0, a: E.Fa / fla.length, t: -Tq / fla.length });
     });
+    // residual unbalance at the balance grade: F = m·e·Ω² with e·Ω = G. It turns with the shaft, so it is added by magnitude (worst angle)
+    E.G = E.G || 0; const om = E.n * Math.PI / 30, unb = { G: E.G, F: E.mass * E.G / 1000 * om, e: om > 0 ? E.G / om * 1000 : 0 }, UF = [];
+    if (E.G > 0 && !(E.mass > 0 && E.n > 0 && rot.length)) add('warn', 'Balance grade is set, but unbalance needs a rotor, its mass and a speed');
+    if (unb.F > 0) rot.forEach(g => UF.push({ x: center(g), f: unb.F / rot.length }));
     const react = [];
     if (ok) {
       const xa = center(fx[0]), xb = center(fl[0]), sum = (k, x0) => F.reduce((s, q) => s + q[k] * (q.x - x0), 0), tot = k => F.reduce((s, q) => s + q[k], 0);
       const fvb = -sum('v', xa) / (xb - xa), fhb = -sum('h', xa) / (xb - xa), fva = -tot('v') - fvb, fha = -tot('h') - fhb;
       const pf = pre.filter(p => p.o.b === fl[0]), push = pf.reduce((s, p) => s - p.o.side * p.F, 0), aFix = -(tot('a') + push);
       F.push({ x: xb, v: fvb, h: fhb, a: push, t: 0 }, { x: xa, v: fva, h: fha, a: aFix, t: 0 });
-      react.push({ g: fx[0], Fr: Math.hypot(fva, fha), Fa: Math.abs(aFix) + pre.filter(p => p.o.b === fx[0]).reduce((s, p) => s + p.F, 0), v: fva }, { g: fl[0], Fr: Math.hypot(fvb, fhb), Fa: Math.abs(push), v: fvb });
+      const ub = -UF.reduce((s, q) => s + q.f * (q.x - xa), 0) / (xb - xa), ua = -UF.reduce((s, q) => s + q.f, 0) - ub;
+      if (UF.length) UF.push({ x: xa, f: ua }, { x: xb, f: ub });
+      react.push({ g: fx[0], Fr: Math.hypot(fva, fha) + Math.abs(ua), Fa: Math.abs(aFix) + pre.filter(p => p.o.b === fx[0]).reduce((s, p) => s + p.F, 0), v: fva }, { g: fl[0], Fr: Math.hypot(fvb, fhb) + Math.abs(ub), Fa: Math.abs(push), v: fvb });
       react.sort((a, b) => a.g.x0 - b.g.x0).forEach(q => {
         const b = q.g.p, z = equiv(b, q.Fr, q.Fa), id = q.g.it.id; Object.assign(q, z);
         q.L10 = E.n > 0 && z.P > 0 ? Math.pow(b.C * 1000 / z.P, z.p) * 1e6 / 60 / E.n : Infinity; q.s0 = z.P0 > 0 ? b.C0 * 1000 / z.P0 : Infinity; q.nr = b.nLim ? E.n / b.nLim : null;
@@ -457,7 +465,7 @@
         if (q.nr > 1) add('bad', f(E.n) + ' r/min exceeds the limiting speed of ' + f(b.nLim) + ' r/min', id);
       });
     }
-    const at = (x0) => { let v = 0, h = 0, t = 0, a = 0; if (ok) for (const q of F) if (q.x < x0) { v += q.v * (x0 - q.x); h += q.h * (x0 - q.x); t += q.t; a -= q.a; } return { M: Math.hypot(v, h) / 1000, T: Math.abs(t) < 1e-6 ? 0 : t, N: Math.abs(a) < 1e-6 ? 0 : a }; };
+    const at = (x0) => { let v = 0, h = 0, t = 0, a = 0; if (ok) for (const q of F) if (q.x < x0) { v += q.v * (x0 - q.x); h += q.h * (x0 - q.x); t += q.t; a -= q.a; } const u = ok ? Math.abs(UF.reduce((s, q) => q.x < x0 ? s + q.f * (x0 - q.x) : s, 0)) : 0; return { M: (Math.hypot(v, h) + u) / 1000, T: Math.abs(t) < 1e-6 ? 0 : t, N: Math.abs(a) < 1e-6 ? 0 : a }; };
 
     // stress locations
     const loc = [];
@@ -502,7 +510,7 @@
     // keep the worse end of each keyway and thread
     const L2 = loc.filter(a => /^Shoulder/.test(a.type) || !loc.some(b => b !== a && b.id === a.id && !/^Shoulder/.test(b.type) && (b.pk > a.pk + 1e-9 || (Math.abs(b.pk - a.pk) <= 1e-9 && b.x < a.x))));
     L2.sort((a, b) => a.x - b.x).forEach((l, i) => { l.no = i + 1; l.lvl = l.sf < 1 ? 'bad' : l.sf < E.sf ? 'warn' : 'good'; if (l.lvl !== 'good') add(l.lvl, 'location ' + l.no + ' peaks at ' + f(l.pk) + ' MPa, safety factor ' + f(l.sf, 2), l.id); });
-    return { E, M, H, seg, over, B, fx, fl, ok, F, at, react, pre, loc: L2, checks, Ltot, Tq, W, rot, fla };
+    return { E, M, H, seg, over, B, fx, fl, ok, F, at, react, pre, loc: L2, checks, Ltot, Tq, W, unb, rot, fla };
   }
 
   // ---------- diagram ----------
@@ -534,7 +542,7 @@
     m.B.forEach(g => { s += text(X((g.x0 + g.x1) / 2), bot + 16, g.it.role === 'fixed' ? 'Fixed' : 'Floating', 'lab'); });
     const arrow = (x, y1, y2, t, cls) => `<path class="${cls}" marker-end="url(#ah)" d="M${x} ${y1} V${y2}"/>` + text(x + 6, (y1 + y2) / 2 + 4, t, 'lt', 'start');
     if (view.loads) {
-      m.rot.forEach(g => { const x = X((g.x0 + g.x1) / 2); s += arrow(x, cy + 6, cy + 46, f(m.W / m.rot.length) + ' N', 'load') + text(x, cy - 10, 'T ' + f(m.Tq / m.rot.length) + ' N·m', 'lt'); });
+      m.rot.forEach(g => { const x = X((g.x0 + g.x1) / 2); s += arrow(x, cy + 6, cy + 46, f(m.W / m.rot.length) + ' N', 'load') + text(x, cy - 10, 'T ' + f(m.Tq / m.rot.length) + ' N·m', 'lt') + (m.unb.F > 0 ? text(x, cy + 62, 'Unbalance ±' + f(m.unb.F / m.rot.length, 1) + ' N', 'lt') : ''); });
       m.fla.forEach(g => { const q = Math.cos(m.E.ang * Math.PI / 180) >= 0 ? 1 : -1, x = Math.min(W - 62, Math.max(12, X(g.load.x))); if (m.E.Fr) s += arrow(x, cy + q * 8, cy + q * 52, f(m.E.Fr) + ' N', 'load'); if (m.E.Fa) { const a = m.E.Fa > 0 ? 1 : -1; s += `<path class="load" marker-end="url(#ah)" d="M${x - a * 16} ${cy} h${a * 32}"/>` + text(x, cy - q * 14 + (q < 0 ? 6 : 0), f(Math.abs(m.E.Fa)) + ' N', 'lt'); } });
       m.react.forEach(q => { const x = X((q.g.x0 + q.g.x1) / 2), up = q.v < 0; s += up ? arrow(x, bot + 62, bot + 24, 'R ' + f(q.Fr) + ' N', 'load') : arrow(x, bot + 24, bot + 62, 'R ' + f(q.Fr) + ' N', 'load'); });
     }
@@ -624,7 +632,7 @@
       $('b-table').innerHTML = '<thead><tr><th>Bearing</th><th>Role</th><th class="num">F<sub>r</sub> (N)</th><th class="num">F<sub>a</sub> (N)</th><th class="num">P (N)</th><th class="num">C (kN)</th><th class="num">C<sub>0</sub>/P<sub>0</sub></th><th class="num">L<sub>10h</sub> (h)</th><th class="num">Speed / limit</th><th>Result</th></tr></thead><tbody>' +
         m.react.map(q => { const c = m.checks.filter(c => c.id === q.g.it.id), lv = c.some(z => z.lvl === 'bad') ? 'bad' : c.length ? 'warn' : 'good'; return `<tr><td>${esc(q.g.it.name)} (${esc(q.g.p.des)})</td><td>${q.g.it.role === 'fixed' ? 'Fixed' : 'Floating'}</td><td class="num">${f(q.Fr)}</td><td class="num">${f(q.Fa)}</td><td class="num">${f(q.P)}</td><td class="num">${f(q.g.p.C, 1)}</td><td class="num">${f(q.s0, 1)}</td><td class="num">${q.L10 > 1e6 ? '&gt; 1,000,000' : f(q.L10)}</td><td class="num">${q.nr === null ? '–' : f(q.nr * 100) + ' %'}</td><td>${badge(lv, lv === 'good' ? 'Pass' : lv === 'warn' ? 'Check' : 'Fail')}</td></tr>`; }).join('') + '</tbody>';
       const nm = a => a.map(g => esc(g.it.name)).join(', ') || 'none', pf = m.pre.filter(p => p.o.b === m.fl[0]);
-      $('path').innerHTML = '<ul class="path"><li><strong>Torque:</strong> ' + nm(m.rot) + ' → shaft → ' + nm(m.fla) + '. Bearings carry none.</li><li><strong>Radial:</strong> ' + nm(m.rot) + ' and ' + nm(m.fla) + ' → both bearings → housing.</li><li><strong>Axial:</strong> ' + nm(m.fla) + ' → shaft → ' + nm(m.fx) + ' → housing.</li><li><strong>Preload:</strong> ' + (pf.length ? pf.map(p => esc(p.o.it.name)).join(', ') + ' (' + pf.map(p => f(p.lo) + '–' + f(p.F) + ' N').join(', ') + ' over temperature) → ' + nm(m.fl) + ' → shaft → ' + nm(m.fx) + '.' : 'none.') + '</li></ul>';
+      $('path').innerHTML = '<ul class="path"><li><strong>Torque:</strong> ' + nm(m.rot) + ' → shaft → ' + nm(m.fla) + '. Bearings carry none.</li><li><strong>Radial:</strong> ' + nm(m.rot) + ' and ' + nm(m.fla) + ' → both bearings → housing.</li>' + (m.unb.F > 0 ? '<li><strong>Unbalance:</strong> G ' + m.unb.G + ' at ' + f(m.E.n) + ' r/min allows ' + f(m.unb.e, 2) + ' µm offset (' + f(m.unb.e * m.E.mass, 1) + ' g·mm) → ' + f(m.unb.F, 1) + ' N turning with the rotor → both bearings, added at its worst angle.</li>' : '') + '<li><strong>Axial:</strong> ' + nm(m.fla) + ' → shaft → ' + nm(m.fx) + ' → housing.</li><li><strong>Preload:</strong> ' + (pf.length ? pf.map(p => esc(p.o.it.name)).join(', ') + ' (' + pf.map(p => f(p.lo) + '–' + f(p.F) + ' N').join(', ') + ' over temperature) → ' + nm(m.fl) + ' → shaft → ' + nm(m.fx) + '.' : 'none.') + '</li></ul>';
     }
     $('checks').innerHTML = m.checks.length ? msgs(m.checks.slice().sort((a, b) => (a.lvl === 'bad' ? 0 : 1) - (b.lvl === 'bad' ? 0 : 1)), true) : '<div class="ok-note">All mockup checks pass: bearing life, static load, speed, abutments, fillets, spring height, seal limits, key strength, assembly order and safety factor.</div>';
   }
@@ -634,7 +642,7 @@
   function env() {
     const types = MDG_MATERIALS.types.filter(t => GR.some(g => g.type === t.slug)).sort((a, b) => ncmp(a.title, b.title));
     const mats = (k, lab, only) => `<div class="field"><label for="v-${k}">${lab}</label><select id="v-${k}" data-v="${k}">${types.filter(t => !only || only.test(t.slug)).map(t => `<optgroup label="${esc(t.title)}">${GR.filter(g => g.type === t.slug).sort((a, b) => ncmp(a.grade, b.grade)).map(g => opt(g.id, g.grade + ' — ' + g.condition, S.env[k])).join('')}</optgroup>`).join('')}</select></div>`;
-    $('env').innerHTML = mats('mat', 'Shaft material') + mats('hmat', 'Housing material') + mats('kmat', 'Key material', /steel/) + ENV.map(e => `<div class="field"><label for="v-${e[0]}">${e[1]}</label><div class="input-row"><input type="number" step="any" id="v-${e[0]}" data-v="${e[0]}" value="${esc(S.env[e[0]])}"><span class="unit">${e[2]}</span></div></div>`).join('');
+    $('env').innerHTML = mats('mat', 'Shaft material') + mats('hmat', 'Housing material') + mats('kmat', 'Key material', /steel/) + ENV.map(e => (e[0] === 'ump' ? `<div class="field"><label for="v-G">Balance grade (optional)</label><select id="v-G" data-v="G">${opt('', 'None: ignore unbalance', S.env.G || '')}${[0.4, 1, 2.5, 6.3, 16, 40].map(g => opt(g, 'G ' + g, S.env.G)).join('')}</select></div>` : '') + `<div class="field"><label for="v-${e[0]}">${e[1]}</label><div class="input-row"><input type="number" step="any" id="v-${e[0]}" data-v="${e[0]}" value="${esc(S.env[e[0]])}"><span class="unit">${e[2]}</span></div></div>`).join('');
   }
   function views() { $('views').innerHTML = [['stress', 'Stress concentrations'], ['loads', 'Loads and reactions'], ['path', 'Torque, bending and axial']].map(v => `<button type="button" class="pill${view[v[0]] ? ' active' : ''}" data-view="${v[0]}" aria-pressed="${view[v[0]]}">${v[1]}</button>`).join(''); }
 
