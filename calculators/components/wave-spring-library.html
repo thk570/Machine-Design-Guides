@@ -154,7 +154,7 @@
       <div class="field"><label class="lbl" for="shaft">Shaft / inner part diameter</label>
         <div class="input-row"><input type="number" id="shaft" step="1" value="35"><span class="unit">mm</span></div></div>
       <div class="field"><label class="lbl" for="hmin">Installed height, min</label>
-        <div class="input-row"><input type="number" id="hmin" step="0.1" value="1.8"><span class="unit">mm</span></div></div>
+        <div class="input-row"><input type="number" id="hmin" step="0.1" value="1.9"><span class="unit">mm</span></div></div>
       <div class="field"><label class="lbl" for="hmax">Installed height, max</label>
         <div class="input-row"><input type="number" id="hmax" step="0.1" value="2.4"><span class="unit">mm</span></div></div>
       <div class="field"><label class="lbl" for="Freq">Load required at max height</label>
@@ -205,7 +205,7 @@
     <p><strong>References</strong></p>
     <ol class="ref-list" id="ref-list"></ol>
 
-    <p>Last updated: 2026-12-26 &middot; Rev 14</p>
+    <p>Last updated: 2026-12-26 &middot; Rev 15</p>
   </div>
 
 </main>
@@ -261,8 +261,8 @@
   var MATS = Object.keys(L.materials).sort(function (a, b) { return ncmp(L.materials[a].name, L.materials[b].name); });
   var state = { kinds: KINDS.slice(), mat: 'carbon', duty: 'static', sel: null };
 
-  // solid height: wire thickness x layers (turns, plus shim layers)
-  function Hs(s) { return s.t * (s.turns + s.shims); }
+  // solid height: wire thickness x layers (turns, plus shim layers; an overlap spring's ends lie on each other, so 2 layers)
+  function Hs(s) { return s.t * ((s.kind === 'SSB-overlap' ? 2 : s.turns) + s.shims); }
   // load at installed height h, linear through the catalogue point (WH, F) with the reference rate k
   function F(s, h) { if (h >= s.FH) return 0; return Math.max(0, s.F + s.k * (s.WH - h)); }
   // Smalley operating stress (MPa) at load P (N). Nested turns share the load, so Z divides it; series turns each carry it all.
@@ -329,7 +329,7 @@
       ['OD', 'Spring OD ≈ D<sub>s</sub> + 2b (calculated)', sig3(OD), 'mm'], ['b', 'Radial wall', trim(s.b), 'mm'], ['t', 'Wire thickness', trim(s.t), 'mm'],
       ['N', 'Waves per turn', s.waves, ''], ['Z', 'Turns' + (s.shims ? ' (+ shim ends)' : ''), s.turns + (s.shims ? ' + ' + s.shims : ''), ''],
       ['FH', 'Free height (reference)', trim(s.FH, 2), 'mm'], ['WH', 'Work height', trim(s.WH, 2), 'mm'], ['F', 'Load at WH', trim(s.F, 1), 'N'],
-      ['k', 'Spring rate (reference)', trim(s.k, 2), 'N/mm'], ['H<sub>s</sub>', 'Solid height ≈ t × layers (calculated)', sig3(Hs(s)), 'mm']];
+      ['k', 'Spring rate (reference)', trim(s.k, 2), 'N/mm'], ['H<sub>s</sub>', 'Solid height ≈ t × layers' + (s.kind === 'SSB-overlap' ? ', 2 at the overlap' : '') + ' (calculated)', sig3(Hs(s)), 'mm']];
     if (a.Fmin !== null) rows.push(['', 'Load at installed max / min height', sig3(a.Fmin) + ' / ' + sig3(a.Fmax), 'N']);
     var m = L.materials[state.mat], mg = M.grades.filter(function (g) { return g.id === m.matId; })[0], st = strength(s), fr = L.design.maxStressFrac;
     if (st) rows.push(['S<sub>ut</sub>', 'Minimum tensile strength at this t', grp(st.ultimate_MPa), 'MPa'],

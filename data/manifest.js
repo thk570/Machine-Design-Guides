@@ -7,7 +7,7 @@
 // meant to be a short summary, fully visible, not the page's full feature list. Longer detail belongs
 // on the page itself.
 window.MDG_MANIFEST = {
-  "rev": 54,
+  "rev": 55,
   "updated": "2026-12-26",
   "categories": [
     {
@@ -308,7 +308,7 @@ window.MDG_MANIFEST = {
       "description": "Smalley metric wave springs by housing bore, with load at your installed height range, a linear-range check and a stress check.",
       "tags": ["wave spring", "Smalley", "bearing preload", "crest-to-crest", "nested", "single turn", "spring rate", "work height", "COTS"],
       "status": "done",
-      "rev": 14
+      "rev": 15
     },
     {
       "id": "retaining-ring-library",
