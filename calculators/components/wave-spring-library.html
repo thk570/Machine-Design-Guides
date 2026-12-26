@@ -143,7 +143,7 @@
   <div class="mdg-card">
     <p style="margin:0;">Smalley metric stock wave springs for housing bores of 19–280 mm. Enter the bore, the shaft
       and the installed height range to get the spring load at each end of that range. Data comes from the shared
-      library <code>data/wave-springs_smalley.js</code>.</p>
+      library <code>data/wave-springs_smalley.js</code> and material strengths from <code>data/materials.js</code>.</p>
   </div>
 
   <div class="mdg-card mdg-no-print">
@@ -204,17 +204,18 @@
     <p><strong>References</strong></p>
     <ol class="ref-list" id="ref-list"></ol>
 
-    <p>Last updated: 2026-12-26 &middot; Rev 12</p>
+    <p>Last updated: 2026-12-26 &middot; Rev 13</p>
   </div>
 
 </main>
 
+<script src="../../data/materials.js"></script>
 <script src="../../data/wave-springs_smalley.js"></script>
 <script>
 (function () {
-  var L = window.MDG_WAVE_SPRINGS_SMALLEY;
-  if (!L) { document.querySelector('main').insertAdjacentHTML('afterbegin',
-    '<div class="warn">data/wave-springs_smalley.js could not be loaded — this page needs the shared wave spring library.</div>'); return; }
+  var L = window.MDG_WAVE_SPRINGS_SMALLEY, M = window.MDG_MATERIALS;
+  if (!L || !M) { document.querySelector('main').insertAdjacentHTML('afterbegin',
+    '<div class="warn">' + (!L ? 'data/wave-springs_smalley.js' : 'data/materials.js') + ' could not be loaded — this page needs the shared wave spring and material libraries.</div>'); return; }
 
   // ---------- shared helpers ----------
   function $(id) { return document.getElementById(id); }
@@ -321,9 +322,13 @@
       ['FH', 'Free height (reference)', trim(s.FH, 2), 'mm'], ['WH', 'Work height', trim(s.WH, 2), 'mm'], ['F', 'Load at WH', trim(s.F, 1), 'N'],
       ['k', 'Spring rate (reference)', trim(s.k, 2), 'N/mm'], ['H<sub>s</sub>', 'Solid height ≈ t × layers (calculated)', sig3(Hs(s)), 'mm']];
     if (a.Fmin !== null) rows.push(['', 'Load at installed max / min height', sig3(a.Fmin) + ' / ' + sig3(a.Fmax), 'N']);
+    var m = L.materials[state.mat], mg = M.grades.filter(function (g) { return g.id === m.matId; })[0], st = M.strengthAt(m.matId, s.t), fr = L.design.maxStressFrac;
+    if (st) rows.push(['S<sub>ut</sub>', 'Minimum tensile strength at this t', grp(st.ultimate_MPa), 'MPa'],
+      ['', 'Operating stress limit, static / dynamic', grp(Math.floor(st.ultimate_MPa * fr.static)) + ' / ' + grp(Math.floor(st.ultimate_MPa * fr.dynamic)), 'MPa']);
     $('sel-body').innerHTML = rows.map(function (r) { return '<tr><td class="sym">' + r[0] + '</td><td>' + r[1] + '</td><td class="num">' + r[2] + '</td><td>' + (r[3] || '–') + '</td></tr>'; }).join('');
-    var m = L.materials[state.mat];
-    $('sel-note').innerHTML = 'OD and solid height are derived here, not Smalley values. ' + (m.Tmax_C ? m.name + ' keeps its spring properties to ' + m.Tmax_C + '\u00a0°C' + cite(['smalley_mat']) + '.' : '');
+    $('sel-note').innerHTML = 'OD and solid height are derived here, not Smalley values. ' + 'Strength is from the <a href="../materials/material-library.html">Material Library</a>, Smalley minimum values' + cite(['smalley_mat']) +
+      '; limits are ' + fr.static * 100 + ' % (static) and ' + fr.dynamic * 100 + ' % (dynamic) of it' + cite(['smalley_perf']) + '.' +
+      (mg && mg.max_temp_C ? ' Maximum recommended temperature ' + mg.max_temp_C + '\u00a0°C' + cite(['smalley_mat']) + '.' : '');
     diagram(s, a);
   }
   function diagram(s, a) {

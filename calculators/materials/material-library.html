@@ -238,7 +238,7 @@
       <li id="ref3"><a href="https://webstore.ansi.org/standards/astm/astme14012b" target="_blank" rel="noopener">ASTM E140</a> — webstore.ansi.org (hardness conversion for the ≈ values).</li>
     </ol>
     <p>Per-grade sources are listed in each row's detail view.</p>
-    <p>Last updated: 2026-12-17 &middot; Rev 18</p>
+    <p>Last updated: 2026-12-26 &middot; Rev 19</p>
   </div>
 
 </main>
@@ -407,6 +407,11 @@
       ];
       if (g.core_hardness_HB) rows.splice(8, 0, ['Core hardness', rng(g.core_hardness_HB, 'HB'), '']);
       if (g.case_depth_mm) rows.splice(g.core_hardness_HB ? 9 : 8, 0, ['Case depth', ital(g, 'case_depth_mm', rng(g.case_depth_mm, '').trim()) + cond('process-dependent'), 'mm']);
+      if (typeof g.shear_MPa === 'number') rows.push(['Ultimate shear strength', num(g.shear_MPa, 0), 'MPa']);
+      (g.strength_vs_t || []).forEach(function (b, i, a) {
+        var band = b.t_max_mm === null ? 'over ' + a[i - 1].t_max_mm.toFixed(2) + ' mm' : 'up to ' + b.t_max_mm.toFixed(2) + ' mm';
+        rows.push(['Min tensile / shear, thickness ' + band, num(b.ultimate_MPa, 0) + ' / ' + num(b.shear_MPa, 0), 'MPa']);
+      });
       if (typeof g.specific_heat_J_per_kgK === 'number') rows.push(['Specific heat', g.specific_heat_J_per_kgK, 'J/kg·K']);
       if (typeof g.max_temp_C === 'number') rows.push(['Max temperature, mechanical', g.max_temp_C + cond(g.max_temp_basis || ''), '°C']);
       if (typeof g.max_temp_corrosion_C === 'number') rows.push(['Max temperature, corrosion', g.max_temp_corrosion_C, '°C']);

@@ -76,6 +76,11 @@
 // them. Read by the Material Library and O-ring pages. Each carries a typical `cte_um_per_mK` (Parker, ASTM E831)
 // and `cte_range_um_per_mK` [min, max] across the cited sources, `min_temp_C` / `max_service_C` (`temp_basis`), `hardness_ShA` [min, max] (default 70 Shore A);
 // mechanical keys are null. Values are family typicals; a specific compound's datasheet wins.
+// Spring materials: `shear_MPa` (optional) is the ultimate shear strength. `strength_vs_t` (optional) lists minimum strength
+// by material thickness, ascending: `t_max_mm` is the band's upper limit (null = no limit), rounded to 0.01 mm to match
+// catalogue wire thicknesses. `ultimate_MPa` / `shear_MPa` on the grade then hold the lowest band, so pages that ignore the
+// bands stay conservative. Read strengths with MDG_MATERIALS.strengthAt(id, t_mm), defined at the end of this file; it returns
+// { ultimate_MPa, shear_MPa } for that thickness, the grade's single values if it has no bands, or null for an unknown id.
 window.MDG_MATERIALS = {
   "types": [
     { "slug": "steel-carbon-alloy", "title": "Steel (Carbon & Alloy)" },
@@ -1361,6 +1366,37 @@ window.MDG_MATERIALS = {
       ]
     },
     {
+      "id": "steel-spring-1070-1090-ot",
+      "type": "steel-carbon-alloy",
+      "grade": "SAE 1070–1090 spring steel",
+      "condition": "Oil tempered flat wire (Smalley carbon steel)",
+      "designation": "SAE 1070 to 1090",
+      "basis": "Spec min",
+      "density_kg_m3": 7850,
+      "E_GPa": 206.8,
+      "G_GPa": 80.2,
+      "poisson": 0.29,
+      "yield_MPa": null,
+      "ultimate_MPa": 1455,
+      "shear_MPa": 827,
+      "strength_vs_t": [
+        {"t_max_mm": 0.36, "ultimate_MPa": 1855, "shear_MPa": 1055},
+        {"t_max_mm": 0.53, "ultimate_MPa": 1758, "shear_MPa": 1000},
+        {"t_max_mm": 1.09, "ultimate_MPa": 1524, "shear_MPa": 869},
+        {"t_max_mm": null, "ultimate_MPa": 1455, "shear_MPa": 827}
+      ],
+      "k_W_per_mK": 48.1,
+      "max_temp_C": 121,
+      "max_temp_basis": "Smalley max recommended, 250 °F; more relaxation above",
+      "typical": ["density_kg_m3", "G_GPa", "poisson", "k_W_per_mK"],
+      "notes": "Smalley standard carbon steel for wave springs and spiral rings. Minimum strength depends on wire thickness; the single UTS and shear values are the lowest band (over 1.09 mm). No yield published: Smalley uses the minimum tensile strength in its place for static spring stress. Low corrosion resistance, supplied oil-dipped.",
+      "props_note": "Density and ν are mid-range AISI 1080 values, G is derived from E and ν, k is at 100 °C. No CTE entered: the source gives only a 20 to 700 °C mean.",
+      "refs": [
+        {"label": "Smalley, materials table (min tensile, shear, E, max temperature)", "url": "https://www.smalley.com/engineering-support/materials"},
+        {"label": "AZoM, AISI 1080 (density, ν, k)", "url": "https://www.azom.com/article.aspx?ArticleID=6570", "typical": true}
+      ]
+    },
+    {
       "id": "ss-15-5ph-h1025",
       "type": "stainless-steel",
       "grade": "15-5PH",
@@ -1497,6 +1533,44 @@ window.MDG_MATERIALS = {
       "refs": [
         {"label": "MMPDS-14 Table 2.6.9.0(e)", "url": "https://www.mmpds.org/"},
         {"label": "Service Steel Aerospace, 17-4 AMS 5643 data sheet (hardness)", "url": "https://www.ssa-corp.com/documents/Data Sheet 17-4-Stainless-Steel-AMS-5643-UNSS17400.pdf"}
+      ]
+    },
+    {
+      "id": "ss-17-7ph-ch900",
+      "type": "stainless-steel",
+      "grade": "17-7PH",
+      "condition": "CH900, cold rolled and aged (AMS 5529)",
+      "designation": "UNS S17700",
+      "basis": "Spec min",
+      "aka": "UNS S17700; AISI 631; 1.4568 (X7CrNiAl17-7); Smalley suffix -S17",
+      "density_kg_m3": 7670,
+      "E_GPa": 203.4,
+      "G_GPa": 79.5,
+      "poisson": 0.28,
+      "yield_MPa": 1586,
+      "ultimate_MPa": 1655,
+      "shear_MPa": 945,
+      "hardness_HRC": [46, null],
+      "hardness_note": "Specification minimum; typical 52.",
+      "cte_um_per_mK": 11.0,
+      "cte_mean_vs_T": {
+        "points": [[93, 11.0], [204, 11.2], [316, 11.5], [427, 11.9]],
+        "basis": "Cleveland-Cliffs 17-7 PH Table 7, Condition CH 900, means from 21 °C",
+        "ref": {"label": "Cleveland-Cliffs, 17-7 PH product data", "url": "https://www.clevelandcliffs.com/_assets/_eb15314af477616a40b17eafbaeabe27/clevelandcliffs/db/1190/10504/file/CLF_ProductData_17-7-PH+Stainless+Steel_72024.pdf"}
+      },
+      "k_W_per_mK": 16.4,
+      "max_temp_C": 343,
+      "max_temp_basis": "Smalley max recommended, 650 °F; more relaxation above",
+      "typical": ["G_GPa", "poisson"],
+      "cost_band": 4,
+      "cost_est": true,
+      "cost_note": "Estimate, taken as the library TH1050 band.",
+      "notes": "Smalley standard stainless for wave springs. Strengths are after precipitation hardening and apply at all wire thicknesses.",
+      "props_note": "E, UTS and shear are Smalley values; yield, hardness, density, CTE and k (at 149 °C) are from Cleveland-Cliffs. ν is the library TH1050 value and G is derived from E and ν.",
+      "refs": [
+        {"label": "Smalley, materials table (min tensile, shear, E, max temperature)", "url": "https://www.smalley.com/engineering-support/materials"},
+        {"label": "Cleveland-Cliffs, 17-7 PH product data (yield, hardness, physical)", "url": "https://www.clevelandcliffs.com/_assets/_eb15314af477616a40b17eafbaeabe27/clevelandcliffs/db/1190/10504/file/CLF_ProductData_17-7-PH+Stainless+Steel_72024.pdf"},
+        {"label": "ATI 17-7 technical data sheet (min yield and tensile check)", "url": "https://www.atimaterials.com/Products/Documents/datasheets/stainless-specialty-steel/precipitationhardening/ati_17-7_tds_en_v2.pdf"}
       ]
     },
     {
@@ -3745,4 +3819,11 @@ window.MDG_MATERIALS = {
       "temp_basis": "GAPI temperature range"
     }
   ]
+};
+
+window.MDG_MATERIALS.strengthAt = function (id, t) {
+  var g = this.grades.filter(function (x) { return x.id === id; })[0];
+  if (!g) return null;
+  var b = (typeof t === 'number' && g.strength_vs_t || []).filter(function (x) { return x.t_max_mm === null || t <= x.t_max_mm + 1e-9; })[0] || g;
+  return { ultimate_MPa: b.ultimate_MPa, shear_MPa: typeof b.shear_MPa === 'number' ? b.shear_MPa : null };
 };

@@ -148,6 +148,10 @@ flagged as a typical/generic value with its own source), and the caveat that thi
 of MMPDS (the real handbook is a paywalled, statistically-derived allowables reference — this is a much
 smaller, typical-properties starting set modelled on its type→grade layout).
 
+Spring steels can carry `strength_vs_t`, minimum strength by wire thickness. Read strengths for a part with
+`MDG_MATERIALS.strengthAt(id, t_mm)`; a component library links to its grade with `matId` (see
+`wave-springs_smalley.js`) instead of holding its own strengths.
+
 ## Shared fluid library (`data/fluids.js`)
 
 Same shared-data exception as `materials.js`, for temperature-dependent liquid properties (density, dynamic and

@@ -7,7 +7,7 @@
 // meant to be a short summary, fully visible, not the page's full feature list. Longer detail belongs
 // on the page itself.
 window.MDG_MANIFEST = {
-  "rev": 52,
+  "rev": 53,
   "updated": "2026-12-26",
   "categories": [
     {
@@ -66,7 +66,7 @@ window.MDG_MANIFEST = {
       "description": "Density, modulus, strength, thermal and electrical properties by material and grade, basis stated — shared by other calculators.",
       "tags": ["materials", "MMPDS", "properties", "density", "elastic modulus", "yield strength", "CTE", "thermal conductivity", "cost", "compare", "insulating", "polymer", "dielectric strength", "steel", "tool steel", "aluminum", "titanium", "copper"],
       "status": "done",
-      "rev": 18
+      "rev": 19
     },
     {
       "id": "supplier-library",
@@ -308,7 +308,7 @@ window.MDG_MANIFEST = {
       "description": "Smalley metric wave springs by housing bore, with load at your installed height range and a linear-range check.",
       "tags": ["wave spring", "Smalley", "bearing preload", "crest-to-crest", "nested", "single turn", "spring rate", "work height", "COTS"],
       "status": "done",
-      "rev": 12
+      "rev": 13
     },
     {
       "id": "retaining-ring-library",
