@@ -124,6 +124,21 @@
   /* Save PDF / compact PDF / window.mdg: assets/js/mdg-pdf.js (adds the shared print CSS). Only page-specific
      PDF-mode rules stay here; the print header is hidden inline so it never flashes before the script loads. */
   .mdg-print-header { display: none; }
+  .pill-row { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.9rem; }
+  .pill { border: 1px solid var(--mdg-border); border-radius: 999px; padding: 5.6px 13.6px; font-size: 13.6px; font-family: var(--mdg-font);
+    background: var(--mdg-surface); color: var(--mdg-text); cursor: pointer; min-height: 24px; }
+  .pill.active { background: var(--mdg-accent); border-color: var(--mdg-accent); color: #fff; }
+  .btn-sm { border: 1px solid var(--mdg-border); border-radius: 999px; padding: 2px 10px; font-size: 11.52px; font-family: var(--mdg-font);
+    background: var(--mdg-surface); color: var(--mdg-text-muted); cursor: pointer; min-height: 24px; }
+  .btn-sm:hover { color: var(--mdg-text); border-color: var(--mdg-accent); }
+  .geo { display: flex; gap: 1rem; flex-wrap: wrap; align-items: flex-end; }
+  .geo > .geo-fields { flex: 1 1 320px; min-width: 0; }
+  .geo > figure { flex: 0 0 150px; margin: 0 auto 0.85rem; }
+  .row[hidden], .field[hidden], .geo svg[hidden] { display: none; }
+  #fit-table td:first-child { min-width: 9rem; }
+  #fit-builder { margin: 0.6rem 0 0; }
+  #fit-table input { width: 5.5rem; text-align: right; }
+  #fit-table th, #fit-table td { padding: 0.3rem 0.5rem; }
   .mdg-scroll { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }  /* wide tables side-scroll on narrow screens (REQ-0019) */
 </style>
 </head>
@@ -153,11 +168,11 @@
   <div class="mdg-card">
     <div class="intro-grid">
       <div>
-        <p class="lede">Frictional pressure loss and flow velocity for liquid flow in a straight round pipe, with
-          temperature-dependent fluid properties<sup><a href="#ref1">1</a></sup>.</p>
+        <p class="lede">Frictional pressure loss and flow velocity for liquid flow in a straight round pipe,
+          rectangular duct or annulus, with temperature-dependent fluid properties<sup><a href="#ref1">1</a></sup>.</p>
         <ul class="method">
           <li>Darcy&ndash;Weisbach &middot; Swamee&ndash;Jain friction factor</li>
-          <li>round pipe only</li>
+          <li>round, rectangular or annular section</li>
           <li>steady, fully-developed, single-phase liquid</li>
         </ul>
       </div>
@@ -213,20 +228,76 @@
 
     <hr class="divider">
 
-    <div class="row">
-      <div class="field">
-        <label for="d">Internal diameter, D</label>
-        <div class="input-row"><input type="number" id="d" value="12" min="0" step="0.1"><span class="unit">mm</span></div>
-      </div>
-      <div class="field">
-        <label for="len">Pipe length, L</label>
-        <div class="input-row"><input type="number" id="len" value="2" min="0" step="0.1"><span class="unit">m</span></div>
-      </div>
-      <div class="field">
-        <label for="q">Flow rate, Q</label>
-        <div class="input-row"><input type="number" id="q" value="8" min="0" step="0.5"><span class="unit">L/min</span></div>
-      </div>
+    <div class="pill-row" id="shape" role="group" aria-label="Cross-section">
+      <button type="button" class="pill" data-shape="annulus">Annulus</button>
+      <button type="button" class="pill" data-shape="rect">Rectangular</button>
+      <button type="button" class="pill active" data-shape="round">Round pipe</button>
     </div>
+    <div class="geo">
+      <div class="geo-fields">
+        <div class="row">
+          <div class="field" data-shapes="round">
+            <label for="d">Internal diameter, D</label>
+            <div class="input-row"><input type="number" id="d" value="12" min="0" step="0.1"><span class="unit">mm</span></div>
+          </div>
+          <div class="field" data-shapes="rect" hidden>
+            <label for="ra">Width, a</label>
+            <div class="input-row"><input type="number" id="ra" value="20" min="0" step="0.1"><span class="unit">mm</span></div>
+          </div>
+          <div class="field" data-shapes="rect" hidden>
+            <label for="rb">Height, b</label>
+            <div class="input-row"><input type="number" id="rb" value="5" min="0" step="0.1"><span class="unit">mm</span></div>
+          </div>
+          <div class="field" data-shapes="annulus" hidden>
+            <label for="do">Outer bore diameter, D<sub>o</sub></label>
+            <div class="input-row"><input type="number" id="do" value="20" min="0" step="0.1"><span class="unit">mm</span></div>
+          </div>
+          <div class="field" data-shapes="annulus" hidden>
+            <label for="di">Inner body diameter, D<sub>i</sub></label>
+            <div class="input-row"><input type="number" id="di" value="12" min="0" step="0.1"><span class="unit">mm</span></div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="len">Length, L</label>
+            <div class="input-row"><input type="number" id="len" value="2" min="0" step="0.1"><span class="unit">m</span></div>
+          </div>
+          <div class="field">
+            <label for="q">Flow rate, Q</label>
+            <div class="input-row"><input type="number" id="q" value="8" min="0" step="0.5"><span class="unit">L/min</span></div>
+          </div>
+        </div>
+      </div>
+      <figure class="diagram-wrap mdg-diagram">
+        <svg id="sec-round" viewBox="0 0 150 110" role="img" aria-label="Round section of internal diameter D">
+          <circle cx="75" cy="55" r="36" fill="var(--pipe-fill)" stroke="var(--mdg-text)" stroke-width="1.6"/>
+          <line x1="39" y1="55" x2="111" y2="55" stroke="var(--mdg-text-muted)" stroke-width="1"/>
+          <text x="75" y="50" font-size="11" font-style="italic" fill="var(--mdg-text)" text-anchor="middle">D</text>
+        </svg>
+        <svg id="sec-rect" viewBox="0 0 150 110" role="img" aria-label="Rectangular section of width a and height b" hidden>
+          <rect x="25" y="30" width="100" height="44" fill="var(--pipe-fill)" stroke="var(--mdg-text)" stroke-width="1.6"/>
+          <line x1="25" y1="88" x2="125" y2="88" stroke="var(--mdg-text-muted)" stroke-width="1"/>
+          <line x1="25" y1="82" x2="25" y2="94" stroke="var(--mdg-text-muted)" stroke-width="1"/>
+          <line x1="125" y1="82" x2="125" y2="94" stroke="var(--mdg-text-muted)" stroke-width="1"/>
+          <text x="75" y="103" font-size="11" font-style="italic" fill="var(--mdg-text)" text-anchor="middle">a</text>
+          <line x1="137" y1="30" x2="137" y2="74" stroke="var(--mdg-text-muted)" stroke-width="1"/>
+          <line x1="132" y1="30" x2="142" y2="30" stroke="var(--mdg-text-muted)" stroke-width="1"/>
+          <line x1="132" y1="74" x2="142" y2="74" stroke="var(--mdg-text-muted)" stroke-width="1"/>
+          <text x="145" y="56" font-size="11" font-style="italic" fill="var(--mdg-text)" text-anchor="middle">b</text>
+        </svg>
+        <svg id="sec-annulus" viewBox="0 0 150 128" role="img" aria-label="Annular section between outer diameter Do and inner diameter Di" hidden>
+          <circle cx="75" cy="55" r="44" fill="var(--pipe-fill)" stroke="var(--mdg-text)" stroke-width="1.6"/>
+          <circle cx="75" cy="55" r="22" fill="var(--mdg-surface)" stroke="var(--mdg-text)" stroke-width="1.6"/>
+          <line x1="53" y1="55" x2="97" y2="55" stroke="var(--mdg-text-muted)" stroke-width="1"/>
+          <text x="75" y="50" font-size="11" font-style="italic" fill="var(--mdg-text)" text-anchor="middle">D<tspan font-size="8" dy="2">i</tspan></text>
+          <line x1="31" y1="110" x2="119" y2="110" stroke="var(--mdg-text-muted)" stroke-width="1"/>
+          <line x1="31" y1="55" x2="31" y2="116" stroke="var(--mdg-text-muted)" stroke-width="1"/>
+          <line x1="119" y1="55" x2="119" y2="116" stroke="var(--mdg-text-muted)" stroke-width="1"/>
+          <text x="75" y="123" font-size="11" font-style="italic" fill="var(--mdg-text)" text-anchor="middle">D<tspan font-size="8" dy="2">o</tspan></text>
+        </svg>
+      </figure>
+    </div>
+    <p class="note" id="geo-out" hidden></p>
     <div class="row">
       <div class="field wide">
         <label for="rough">Pipe roughness<sup><a href="#ref2">2</a></sup></label>
@@ -237,11 +308,19 @@
         <div class="input-row"><input type="number" id="eps" value="0.002" min="0" step="0.001"><span class="unit">mm</span></div>
       </div>
       <div class="field">
-        <label for="k">Minor losses, &Sigma;K (optional)</label>
+        <label for="k">Minor losses, &Sigma;K (direct entry)</label>
         <div class="input-row"><input type="number" id="k" value="0" min="0" step="0.1"><span class="unit">&mdash;</span></div>
       </div>
     </div>
-    <p class="note">&Sigma;K covers fittings, bends, valves and entry/exit losses along the line &mdash; leave at 0 to see pipe friction alone. Typical K values are in the table below<sup><a href="#ref3">3</a></sup>.</p>
+    <p class="note">&Sigma;K covers fittings, bends, valves and entry/exit losses along the line. The total used is the direct entry plus any fittings counted below<sup><a href="#ref3">3</a></sup>.</p>
+    <details class="mdg-collapsible" id="fit-builder">
+      <summary>&Sigma;K by Fitting Count <span class="hint" id="fit-sum">no fittings counted</span></summary>
+      <div class="mdg-collapsible-body">
+        <div class="mdg-scroll"><table class="mdg-table" id="fit-table"></table></div>
+        <p class="note">Enter the quantity of each fitting by connection type; &ldquo;&ndash;&rdquo; means the table gives no K. The values are pipe-fitting coefficients, so apply them to non-round ducts as a rough estimate only<sup><a href="#ref3">3</a></sup>.</p>
+        <button type="button" class="btn-sm mdg-no-print" id="fit-clear">Clear quantities</button>
+      </div>
+    </details>
     <div id="input-warnings"></div>
   </div>
 
@@ -269,7 +348,7 @@
       <div class="result"><div class="k">Total pressure drop</div><div class="v"><span id="r-pt">&mdash;</span><span class="unit-sm">kPa</span></div><div class="s" id="r-pt-s">&mdash;</div></div>
       <div class="result"><div class="k">Total head loss</div><div class="v"><span id="r-h">&mdash;</span><span class="unit-sm">m</span></div><div class="s" id="r-h-s">&mdash;</div></div>
     </div>
-    <p class="note">&Delta;p = (f&thinsp;L/D + &Sigma;K)&thinsp;&rho;v&sup2;/2; head h = &Delta;p/(&rho;g)<sup><a href="#ref1">1</a></sup>.</p>
+    <p class="note">&Delta;p = (f&thinsp;L/D<sub>h</sub> + &Sigma;K)&thinsp;&rho;v&sup2;/2; head h = &Delta;p/(&rho;g)<sup><a href="#ref1">1</a></sup>. D<sub>h</sub> = D for a round pipe.</p>
   </div>
 
   <!-- ============ REFERENCE TABLES ============ -->
@@ -291,8 +370,12 @@
   <div class="mdg-card">
     <h2>4. Assumptions</h2>
     <ul class="assume">
-      <li>Steady, fully-developed, single-phase incompressible liquid flow in a straight round pipe (no fittings other than the lumped &Sigma;K term).</li>
-      <li>Darcy friction factor: laminar <code>f = 64/Re</code> below Re 2300; Swamee&ndash;Jain explicit approximation above Re 4000; linear blend between<sup><a href="#ref11">11</a></sup>.</li>
+      <li>Steady, fully-developed, single-phase incompressible liquid flow in a straight duct of constant section (no fittings other than the &Sigma;K term).</li>
+      <li>Hydraulic diameter D<sub>h</sub> = 4 &times; area / wetted perimeter: rectangle 2ab/(a+b), annulus D<sub>o</sub> &minus; D<sub>i</sub><sup><a href="#ref13">13</a></sup>. Velocity uses the true flow area, and Re and &epsilon;/D use D<sub>h</sub>.</li>
+      <li>Laminar <code>f = C/Re</code>: C = 64 round. Rectangle, with &alpha; = short side / long side: C = 96(1 &minus; 1.3553&alpha; + 1.9467&alpha;&sup2; &minus; 1.7012&alpha;&sup3; + 0.9564&alpha;<sup>4</sup> &minus; 0.2537&alpha;<sup>5</sup>)<sup><a href="#ref14">14</a></sup>.</li>
+      <li>Concentric annulus, with &kappa; = D<sub>i</sub>/D<sub>o</sub>: C = 64(1&minus;&kappa;)&sup2; / [1 + &kappa;&sup2; + (1&minus;&kappa;&sup2;)/ln&nbsp;&kappa;], from the exact laminar flow rate<sup><a href="#ref15">15</a>,<a href="#ref16">16</a></sup>. An eccentric inner body is not covered.</li>
+      <li>Turbulent flow in non-round sections uses D<sub>h</sub> in Swamee&ndash;Jain, an engineering approximation; the roughness applies to all walls.</li>
+      <li>Darcy friction factor: laminar <code>f = C/Re</code> below Re 2300; Swamee&ndash;Jain explicit approximation above Re 4000; linear blend between<sup><a href="#ref11">11</a></sup>.</li>
       <li>Water and glycol mixes interpolated from tables (linear for density, log-linear for viscosity); oils from the ASTM D341 (Walther) relation fitted to datasheet 40/100&nbsp;°C viscosities.</li>
       <li>Elevation change and fittings beyond &Sigma;K are not included &mdash; add static head separately if the line isn&rsquo;t level.</li>
     </ul>
@@ -320,15 +403,22 @@
       <li id="ref10"><a href="https://pdf4pro.com/view/shell-tellus-s2-m-46-shell-livedocs-com-5751db.html" target="_blank" rel="noopener">Shell Tellus S2 M 46 TDS</a> &mdash; pdf4pro.com mirror (VG 46: 46 / 6.8&nbsp;mm&sup2;/s at 40 / 100&nbsp;°C, 580 at 0&nbsp;°C, 879&nbsp;kg/m&sup3;).</li>
       <li id="ref11"><a href="https://en.wikipedia.org/wiki/Darcy_friction_factor_formulae" target="_blank" rel="noopener">Darcy friction factor formulae</a> &mdash; Wikipedia (f = 64/Re laminar; Swamee&ndash;Jain, valid 5000 &le; Re &le; 10<sup>8</sup>, 10<sup>&minus;6</sup> &le; &epsilon;/D &le; 0.05; transition Re 2300&ndash;4000).</li>
       <li id="ref12"><a href="https://www.engineeringtoolbox.com/cubical-expansion-coefficients-d_1262.html" target="_blank" rel="noopener">Volumetric (Cubical) Expansion Coefficients</a> &mdash; engineeringtoolbox.com (oil &beta; &asymp; 0.00070&nbsp;1/K, used for oil density vs temperature).</li>
+      <li id="ref13"><a href="https://en.wikipedia.org/wiki/Hydraulic_diameter" target="_blank" rel="noopener">Hydraulic diameter</a> &mdash; Wikipedia (D<sub>h</sub> for rectangular and annular sections).</li>
+      <li id="ref14"><a href="https://repository.up.ac.za/server/api/core/bitstreams/3c74bd44-f72d-4a53-baa2-87b24ce7fdfc/content" target="_blank" rel="noopener">Electronic Supplementary Information, microchannel flow</a> &mdash; repository.up.ac.za (laminar rectangular-channel polynomial, Darcy form).</li>
+      <li id="ref15"><a href="https://en.wikipedia.org/wiki/Hagen%E2%80%93Poiseuille_equation" target="_blank" rel="noopener">Hagen&ndash;Poiseuille equation</a> &mdash; Wikipedia (laminar flow rate in an annular pipe; rectangular channel series).</li>
+      <li id="ref16"><a href="https://archive.nptel.ac.in/content/storage2/courses/112101002/downloads/l15.pdf" target="_blank" rel="noopener">A. W. Date, ME-662 Lecture 15, Fully-Developed Laminar Flows</a> &mdash; archive.nptel.ac.in (annulus friction constant, Fanning form).</li>
+      <li id="ref17"><a href="https://cdn.shopify.com/s/files/1/0299/3356/8138/files/DOWFROST_Inhibited_Food_Grade_Propylene_Glycol_Heat_Transfer_Fluid_Technical_Data_Sheet.pdf" target="_blank" rel="noopener">DOWFROST Heat Transfer Fluid TDS, Form 180-01314-1019</a> &mdash; cdn.shopify.com distributor copy (propylene glycol 30 and 50&nbsp;vol% density and viscosity).</li>
+      <li id="ref18"><a href="https://id3459.securedata.net/arttec/Solar/1-13-04/DowFrost_HD.pdf" target="_blank" rel="noopener">DOWFROST HD Product Information, Form 180-01315-1101</a> &mdash; id3459.securedata.net (confirms the 30&nbsp;vol% viscosity at 10&nbsp;°C).</li>
+      <li id="ref19"><a href="https://colonialchemicals.com/wp2017/wp-content/uploads/DOWFROST-Engineering-Specifications-CCS-1.pdf" target="_blank" rel="noopener">DOWFROST Engineering Specifications, Form 180-01272-402</a> &mdash; colonialchemicals.com (30 and 50&nbsp;vol% values at 40&nbsp;°F).</li>
     </ol>
-    <p>Last updated: 2026-12-17 &middot; Rev 9</p>
+    <p>Last updated: 2026-12-27 &middot; Rev 10</p>
   </div>
 </main>
 
 <script src="../../data/fluids.js"></script>
 <script>
   // Fluid data comes from the shared library (data/fluids.js). Citation numbers per fluid, in order of first appearance on the page (default fluid first; oil-only ref 12 last):
-  var REF = { 'water': [5, 6], 'eg50': [4], 'eg30': [4], 'vg32': [9, 12], 'vg46': [10, 12], 'atf': [7, 12], 'gear-75w90': [8, 12] };
+  var REF = { 'water': [5, 6], 'eg50': [4], 'eg30': [4], 'pg50': [17, 19], 'pg30': [17, 18, 19], 'vg32': [9, 12], 'vg46': [10, 12], 'atf': [7, 12], 'gear-75w90': [8, 12] };
   var CUSTOM = '__custom';
   var LIB = window.MDG_FLUIDS;
   var FLUIDS = LIB ? LIB.fluids : [];
@@ -359,13 +449,64 @@
   function cmp(a, b) { return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' }); }
   var FLUIDS_SORTED = FLUIDS.slice().sort(function (a, b) { return cmp(a.name, b.name); });
 
-  function frictionFactor(Re, rr) {
-    function lam(r) { return 64 / r; }
+  // Laminar constant C in f = C/Re (Darcy): 64 round; rectangle from the aspect ratio (ref 14); concentric annulus from the diameter ratio (refs 15, 16).
+  function rectC(a) { return 96 * (1 - 1.3553 * a + 1.9467 * a * a - 1.7012 * a * a * a + 0.9564 * Math.pow(a, 4) - 0.2537 * Math.pow(a, 5)); }
+  function annulusC(k) { if (k > 0.999) return 96; return 64 * (1 - k) * (1 - k) / (1 + k * k + (1 - k * k) / Math.log(k)); }
+
+  var shape = 'round';
+  function setShape(v) {
+    if (v !== 'round' && v !== 'rect' && v !== 'annulus') return;
+    shape = v;
+    document.querySelectorAll('#shape .pill').forEach(function (b) { var on = b.dataset.shape === v; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); });
+    document.querySelectorAll('[data-shapes]').forEach(function (n) { n.hidden = n.dataset.shapes !== v; });
+    ['round', 'rect', 'annulus'].forEach(function (x) { el('sec-' + x).toggleAttribute('hidden', x !== v); });
+  }
+  window.mdgPage = { state: { shape: { get: function () { return shape; }, set: function (v) { setShape(v); update(); } } } };
+
+  // Returns { A: m², Dh: mm, C } for the selected section, or null if the dimensions are invalid.
+  function section() {
+    if (shape === 'round') { var D = num('d'); return D > 0 ? { A: Math.PI * (D / 1000) * (D / 1000) / 4, Dh: D, C: 64 } : null; }
+    if (shape === 'rect') {
+      var a = num('ra'), b = num('rb');
+      return (a > 0 && b > 0) ? { A: a * b / 1e6, Dh: 2 * a * b / (a + b), C: rectC(Math.min(a, b) / Math.max(a, b)) } : null;
+    }
+    var Do = num('do'), Di = num('di');
+    return (Di > 0 && Do > Di) ? { A: Math.PI * (Do * Do - Di * Di) / 4e6, Dh: Do - Di, C: annulusC(Di / Do) } : null;
+  }
+
+  // Fitting-count builder: one quantity box per (fitting, connection) that the K table covers.
+  var FITS = KTAB.slice().sort(function (a, b) { return cmp(a[0], b[0]); });
+  function fitId(k, col) { return 'n-' + k[0].toLowerCase().replace(/[^a-z0-9]+/g, '-') + (col === 1 ? '-flanged' : '-threaded'); }
+  function buildFits() {
+    el('fit-table').innerHTML = '<thead><tr><th>Fitting</th><th class="num">K flanged</th><th>Qty flanged</th><th class="num">K threaded</th><th>Qty threaded</th></tr></thead><tbody>' +
+      FITS.map(function (k) {
+        return '<tr><td>' + k[0] + '</td>' + [1, 2].map(function (c) {
+          return k[c] == null ? '<td class="num">&ndash;</td><td>&ndash;</td>' : '<td class="num">' + k[c] + '</td><td><input type="number" id="' + fitId(k, c) + '" min="0" step="1" placeholder="0" aria-label="' + k[0] + (c === 1 ? ', flanged' : ', threaded') + ' quantity" data-mdg-label="' + k[0] + (c === 1 ? ', flanged' : ', threaded') + ' qty"></td>';
+        }).join('') + '</tr>';
+      }).join('') + '</tbody>';
+  }
+  // { sum: ΣK from quantities, n: fittings counted, bad: a negative or fractional quantity }
+  function fitTotal() {
+    var sum = 0, n = 0, bad = false;
+    FITS.forEach(function (k) {
+      [1, 2].forEach(function (c) {
+        if (k[c] == null) return;
+        var q = num(fitId(k, c));
+        if (q == null) return;
+        if (q < 0 || q % 1) { bad = true; return; }
+        sum += q * k[c]; n += q;
+      });
+    });
+    return { sum: sum, n: n, bad: bad };
+  }
+
+  function frictionFactor(Re, rr, C) {
+    function lam(r) { return C / r; }
     function sj(r) { var x = Math.log10(rr / 3.7 + 5.74 / Math.pow(r, 0.9)); return 0.25 / (x * x); }
-    if (Re < 2300) return { f: lam(Re), m: 'Laminar, 64/Re' };
+    if (Re < 2300) return { f: lam(Re), m: 'Laminar, ' + (C === 64 ? '64' : sig(C, 3)) + '/Re' };
     if (Re > 4000) return { f: sj(Re), m: 'Swamee–Jain' };
     var t = (Re - 2300) / 1700;
-    return { f: lam(2300) + t * (sj(4000) - lam(2300)), m: 'Blend 64/Re ↔ Swamee–Jain' };
+    return { f: lam(2300) + t * (sj(4000) - lam(2300)), m: 'Blend ' + (C === 64 ? '64' : sig(C, 3)) + '/Re ↔ Swamee–Jain' };
   }
 
   function populate() {
@@ -380,6 +521,7 @@
     r.value = 'drawn';
     el('k-table').innerHTML = '<thead><tr><th>Fitting</th><th class="num">K, flanged</th><th class="num">K, threaded</th></tr></thead><tbody>' +
       KTAB.slice().sort(function (a, b) { return cmp(a[0], b[0]); }).map(function (k) { return '<tr><td>' + k[0] + '</td><td class="num">' + (k[1] == null ? '–' : k[1]) + '</td><td class="num">' + (k[2] == null ? '–' : k[2]) + '</td></tr>'; }).join('') + '</tbody>';
+    buildFits();
     var html = '';
     FLUIDS_SORTED.forEach(function (f) {
       if (f.model === 'table') {
@@ -427,16 +569,23 @@
       setText('p-rho', sig(p.rho, 4)); setText('p-mu', sig(p.mu, 3)); setText('p-nu', sig(p.nu, 3));
     } else { setText('p-rho', '—'); setText('p-mu', '—'); setText('p-nu', '—'); }
 
-    var D = num('d'), L = num('len'), Q = num('q'), eps = num('eps'), K = num('k');
-    if (K == null) K = 0;
-    var ok = p && p.mu > 0 && D > 0 && L >= 0 && Q > 0 && eps >= 0 && K >= 0;
+    var sec = section(), L = num('len'), Q = num('q'), eps = num('eps'), Kd = num('k'), fit = fitTotal();
+    if (Kd == null) Kd = 0;
+    var K = Kd + fit.sum;
+    el('fit-sum').textContent = fit.n ? fit.n + ' fitting' + (fit.n === 1 ? '' : 's') + ', ΣK = ' + sig(fit.sum, 3) : 'no fittings counted';
+    if (fit.bad) warn += '<div class="warn">Fitting quantities must be whole numbers of 0 or more; invalid entries are ignored.</div>';
+    var go = el('geo-out');
+    go.hidden = shape === 'round' || !sec;
+    if (!go.hidden) go.innerHTML = 'D<sub>h</sub> = ' + sig(sec.Dh, 4) + ' mm &middot; flow area ' + sig(sec.A * 1e6, 4) + ' mm&sup2; &middot; laminar f = ' + sig(sec.C, 4) + '/Re';
+    var ok = p && p.mu > 0 && sec && L >= 0 && Q > 0 && eps >= 0 && Kd >= 0;
     if (!ok) {
-      warn += '<div class="warn">Enter a positive diameter and flow rate, non-negative length, roughness and &Sigma;K' + (custom ? ', and positive &rho; and &mu;' : '') + '.</div>';
+      var dims = { round: 'a positive diameter', rect: 'a positive width and height', annulus: 'an inner diameter above 0 and an outer diameter larger than it' }[shape];
+      warn += '<div class="warn">Enter ' + dims + ', a positive flow rate, non-negative length, roughness and &Sigma;K' + (custom ? ', and positive &rho; and &mu;' : '') + '.</div>';
       el('input-warnings').innerHTML = warn; blank(); return;
     }
-    var Dm = D / 1000, A = Math.PI * Dm * Dm / 4, Qm = Q / 60000, v = Qm / A;
+    var D = sec.Dh, Dm = D / 1000, A = sec.A, Qm = Q / 60000, v = Qm / A;
     var Re = p.rho * v * Dm / (p.mu / 1000), rr = eps / D;
-    var ff = frictionFactor(Re, rr), q = p.rho * v * v / 2;
+    var ff = frictionFactor(Re, rr, sec.C), q = p.rho * v * v / 2;
     var dpf = ff.f * (L / Dm) * q, dpm = K * q, dpt = dpf + dpm, h = dpt / (p.rho * 9.80665);
     if (Re > 4000 && (rr > 0.05 || (rr > 0 && rr < 1e-6) || Re > 1e8))
       warn += '<div class="caution">&epsilon;/D or Re is outside the Swamee&ndash;Jain validity range' + sups([11]) + '.</div>';
@@ -446,14 +595,17 @@
     setText('r-re', sig(Re, 3));
     var pill = Re < 2300 ? '<span class="badge lam">Laminar</span>' : Re <= 4000 ? '<span class="badge tra">Transitional</span>' : '<span class="badge tur">Turbulent</span>';
     el('r-re-s').innerHTML = pill;
-    setText('r-f', sig(ff.f, 3)); setText('r-f-s', ff.m + ' · ε/D = ' + sig(rr, 2));
+    setText('r-f', sig(ff.f, 3)); setText('r-f-s', ff.m + ' · ε/D' + (shape === 'round' ? '' : 'h') + ' = ' + sig(rr, 2));
     setText('r-pf', sig(dpf / 1000, 3)); setText('r-pf-s', sig(L > 0 ? dpf / 1000 / L : 0, 3) + ' kPa per metre');
-    setText('r-pm', sig(dpm / 1000, 3)); setText('r-pm-s', 'ΣK = ' + sig(K, 3));
+    setText('r-pm', sig(dpm / 1000, 3)); setText('r-pm-s', 'ΣK = ' + sig(K, 3) + (fit.n ? ' (fittings ' + sig(fit.sum, 3) + ' + direct ' + sig(Kd, 3) + ')' : ''));
     setText('r-pt', sig(dpt / 1000, 3)); setText('r-pt-s', sig(dpt / 1e5, 3) + ' bar');
     setText('r-h', sig(h, 3)); setText('r-h-s', 'of the working fluid');
   }
 
   populate();
+  setShape('round');
+  document.querySelectorAll('#shape .pill').forEach(function (b) { b.addEventListener('click', function () { setShape(b.dataset.shape); update(); }); });
+  el('fit-clear').addEventListener('click', function () { el('fit-table').querySelectorAll('input').forEach(function (i) { i.value = ''; }); update(); });
   document.querySelectorAll('main input, main select').forEach(function (n) {
     n.addEventListener('input', update); n.addEventListener('change', update);
   });

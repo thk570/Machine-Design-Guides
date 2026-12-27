@@ -12,6 +12,7 @@
     --mdg-text: #1c1c1a; --mdg-text-muted: #6b6b64; --mdg-accent: #5b5b5b;
     --input-bg: #eeeeec; --input-border: #c9c9c3; --row-hover: #f1f1ee; --detail-bg: #fafaf8;
     --cmp-better: #0f6b3a; --cmp-worse: #e8603c;
+    --cmp-a: #3d6a9e; --cmp-b: #a86f12;
     --mdg-radius: 8px;
     --mdg-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   }
@@ -20,14 +21,14 @@
       --mdg-bg: #17181a; --mdg-surface: #201f22; --mdg-border: #35353a;
       --mdg-text: #e9e9e6; --mdg-text-muted: #9c9c96;
       --input-bg: #2a2a2d; --input-border: #4a4a4f; --row-hover: #28272b; --detail-bg: #1b1b1d;
-    --cmp-better: #6fdc96; --cmp-worse: #d9533a;
+    --cmp-better: #6fdc96; --cmp-worse: #d9533a; --cmp-a: #7fa9dc; --cmp-b: #dca64a;
     }
   }
   :root[data-theme="dark"] {
     --mdg-bg: #17181a; --mdg-surface: #201f22; --mdg-border: #35353a;
     --mdg-text: #e9e9e6; --mdg-text-muted: #9c9c96;
     --input-bg: #2a2a2d; --input-border: #4a4a4f; --row-hover: #28272b; --detail-bg: #1b1b1d;
-    --cmp-better: #6fdc96; --cmp-worse: #d9533a;
+    --cmp-better: #6fdc96; --cmp-worse: #d9533a; --cmp-a: #7fa9dc; --cmp-b: #dca64a;
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--mdg-bg); color: var(--mdg-text); font-family: var(--mdg-font); }
@@ -156,6 +157,20 @@
   .cmp-key { display: inline-flex; align-items: center; gap: 0.2rem; white-space: nowrap; }
   .cmp-key .arr { width: 0.8rem; height: 0.9rem; }
   .props.cmp td.dir.eq { color: var(--mdg-text-muted); font-size: 0.85rem; }
+  .bars-head { margin: 1.1rem 0 0.2rem; font-size: 0.92rem; }
+  .bars { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr)); gap: 0.6rem 1.5rem; margin-top: 0.6rem; }
+  .bar-item { break-inside: avoid; min-width: 0; }
+  .bar-item h4 { margin: 0 0 0.2rem; font-size: 0.8rem; font-weight: 600; }
+  .bar-item h4 span { font-weight: 400; color: var(--mdg-text-muted); }
+  .bar-row { display: grid; grid-template-columns: 0.9rem minmax(0, 1fr) 6.8rem; gap: 0.5rem; align-items: center; min-height: 1.15rem; font-size: 0.78rem; }
+  .bar-row > b { font-weight: 600; color: var(--mdg-text-muted); }
+  .bar-row svg { display: block; width: 100%; height: 0.7rem; }
+  .bar-row .val { text-align: right; font-variant-numeric: tabular-nums; }
+  .bar-row .track { fill: var(--input-bg); }
+  .bar-row .fill-a { fill: var(--cmp-a); }
+  .bar-row .fill-b { fill: var(--cmp-b); }
+  .bar-row .zero { fill: var(--mdg-text-muted); }
+  .bar-na { grid-column: 2 / 4; color: var(--mdg-text-muted); font-style: italic; }
   .key { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 0.7rem; font-size: 0.76rem; color: var(--mdg-text-muted); }
   @media print { tr.detail-row { break-inside: avoid; } }  /* page-specific; shared print rules in mdg-pdf.js */
   /* Save PDF / compact PDF / window.mdg: assets/js/mdg-pdf.js (adds the shared print CSS). Only page-specific
@@ -213,6 +228,7 @@
       </div>
       <div class="mdg-scroll" id="cmpTable"></div>
       <p class="note">Add to Compare on a row fills A first, then B. Arrows show B against A: <span class="cmp-key"><svg class="arr" viewBox="0 0 14 16" aria-hidden="true" style="fill:var(--cmp-better)"><path d="M7 1 L13 8 H9.2 V15 H4.8 V8 H1 Z"/></svg>green = better</span>, <span class="cmp-key"><svg class="arr" viewBox="0 0 14 16" aria-hidden="true" style="fill:var(--cmp-worse)"><path d="M7 1 L13 8 H9.2 V15 H4.8 V8 H1 Z"/></svg>red = worse</span>, grey = depends on the application (ν, CTE, conductivity, specific heat, permittivity). Better means higher strength, stiffness, temperature and insulation limits, lower density and cost.</p>
+      <div id="cmpBars"></div>
     </div>
     <div class="key"><span>Italic value = typical, not from the grade's own data</span><span>≈ hardness = converted from UTS (estimate)</span><span>N/A = no value published</span><span>&gt; = source prints a minimum</span><span>– = not entered</span><span>Click a column header to sort (ascending, descending, off); click more headers to add tie-break sorts</span><span>Cost band = approximate £/kg of a small-lot stock piece, ex VAT: £ under 6, ££ 6 to 12, £££ 12 to 30, ££££ 30 to 70, £££££ over 70. ~ italic = estimate. Not live</span></div>
   </div>
@@ -223,6 +239,7 @@
     <p><strong>Not a substitute for MMPDS.</strong> Values were re-keyed by hand from MMPDS-14 design tables<sup><a href="#ref1">1</a></sup> and manufacturer datasheets, converted to metric. MMPDS values are shown for the L (longitudinal) direction with the basis stated (S, A or B); the handbook's full allowables, directions and conditions are not reproduced. For certified or safety-critical structure use MMPDS or the material specification itself.</p>
     <p>Where a grade's own data gives no value (most often G, ν, density, CTE or melting range), a typical value for the material family is used, shown in <span class="typical">italics</span> with its source. CTI values for insulating materials are typical figures per IEC 60112<sup><a href="#ref2">2</a></sup>; verify against the grade's datasheet before relying on a material group. Insulating-material properties are typical datasheet values for the unfilled or named grade at about 23 °C (sources per row); filled and flame-retardant grades differ, and dielectric strength and permittivity depend on thickness and frequency, shown where stated. Elastomers are O-ring family typicals (CTE from Parker, ASTM E831), with the CTE range across sources in the detail view.</p>
     <p>Hardness is for the stated condition, at the surface on case-hardened and nitrided rows (core and case depth in the detail view). Values marked ≈ are converted from the UTS with ASTM E140<sup><a href="#ref3">3</a></sup> and are estimates; the column sorts by an approximate HB equivalent.</p>
+    <p>Fatigue strength (detail view and Compare, where sourced) is for a polished smooth specimen in fully reversed stress at the cycle count shown, with no surface, size, notch or reliability factors. Yield at temperature is the source's ratio to its room value applied to the grade's yield, straight-line between points; <span class="typical">≈</span> marks a ratio borrowed from a close EN equivalent.</p>
     <p>Metal temperature limits (detail view, where entered): above the mechanical limit the stated condition loses strength or hardness; the corrosion and minimum limits are as labelled. The basis is given per grade.</p>
     <p>Cost bands are approximate, small-lot UK stock prices from shop listings where one was found, otherwise estimates (shown with ~). They are a relative guide to material and form, not quotes, and are not live.</p>
     <p><strong>Applicable design standards</strong></p>
@@ -238,7 +255,7 @@
       <li id="ref3"><a href="https://webstore.ansi.org/standards/astm/astme14012b" target="_blank" rel="noopener">ASTM E140</a> — webstore.ansi.org (hardness conversion for the ≈ values).</li>
     </ol>
     <p>Per-grade sources are listed in each row's detail view.</p>
-    <p>Last updated: 2026-12-26 &middot; Rev 19</p>
+    <p>Last updated: 2026-12-27 &middot; Rev 20</p>
   </div>
 
 </main>
@@ -344,6 +361,8 @@
 
   function sources(g) {
     var refs = (g.refs || []).slice();
+    if (g.yield_vs_T) refs.push({ label: g.yield_vs_T.ref.label + ' (yield at temperature)', url: g.yield_vs_T.ref.url });
+    if (g.endurance) refs.push({ label: g.endurance.ref.label + ' (fatigue strength)', url: g.endurance.ref.url });
     if (g.cost_ref) refs.push({ label: g.cost_ref.label + ' (cost)', url: g.cost_ref.url });
     if (!refs.length) return '';
     return '<h4 style="margin-top:0.7rem;">Sources</h4><ul class="ref-list">' + refs.map(function (r) {
@@ -357,6 +376,8 @@
       '<h4>Similar, Not Interchangeable</h4><p>' + (g.similar ? esc(g.similar) : '<span class="na">–</span>') + '</p>' +
       (g.notes ? '<p class="note" style="margin-top:0;">' + esc(g.notes) + '</p>' : '') +
       (g.props_note ? '<p class="note"><strong>Properties:</strong> ' + esc(g.props_note) + '</p>' : '') +
+      (g.yield_vs_T ? '<p class="note"><strong>Yield at temperature:</strong> ' + esc(g.yield_vs_T.basis + '. ' + g.yield_vs_T.note) + '</p>' : '') +
+      (g.endurance ? '<p class="note"><strong>Fatigue strength:</strong> ' + esc(g.endurance.note) + '</p>' : '') +
       (g.cost_note ? '<p class="note"><strong>Cost:</strong> ' + esc(g.cost_note) + '</p>' : '') + sources(g);
   }
 
@@ -364,6 +385,21 @@
     return '<table class="props"><thead><tr><th>Property</th><th class="num">Value</th><th>Unit</th></tr></thead><tbody>' +
       rows.map(function (r) { return '<tr><th>' + r[0] + '</th><td class="num">' + r[1] + '</td><td>' + (r[2] || '') + '</td></tr>'; }).join('') + '</tbody></table>';
   }
+
+  // Sourced fatigue strength and yield against temperature (data/materials.js); estimates from UTS are not shown here.
+  var HOT_T = [100, 200, 300, 400, 500];
+  function hotRows(g) {
+    var rows = [], d = g.yield_vs_T;
+    if (d) HOT_T.forEach(function (T) {
+      var r = LIB.yieldAt(g.id, T); if (!r.inRange || r.yield_MPa === null) return;
+      var v = num(r.yield_MPa, 0);
+      rows.push(['Yield strength at ' + T + ' °C', /^Estimate/.test(d.basis) ? '<span class="typical">≈ ' + v + '</span>' : v, 'MPa']);
+    });
+    var e = g.endurance;
+    if (e) rows.push(['Fatigue strength, fully reversed', e.Se_MPa + cond(cycTxtPlain(e.cycles) + ' cycles'), 'MPa']);
+    return rows;
+  }
+  function cycTxtPlain(c) { var e = Math.floor(Math.log10(c)), m = +(c / Math.pow(10, e)).toFixed(2), sup = '⁰¹²³⁴⁵⁶⁷⁸⁹'; return (m === 1 ? '10' : m + ' × 10') + String(e).split('').map(function (x) { return sup[+x]; }).join(''); }
 
   // Each row is [label, value, unit]; the unit sits in its own column, never inside the value cell.
   function detailRows(g) {
@@ -420,6 +456,8 @@
       if (typeof g.conductivity_pct_IACS === 'number') rows.push(['Electrical conductivity', g.conductivity_pct_IACS, '% IACS']);
       rows.push(['Cost band', typeof g.cost_band === 'number' ? g.cost_band + ' of 5, ' + BANDS[g.cost_band - 1] + (g.cost_est ? ' (estimate)' : '') : '–', '']);
     }
+    var at = -1; rows.forEach(function (r, i) { if (r[0] === 'Ultimate tensile strength') at = i; });
+    Array.prototype.splice.apply(rows, [at + 1, 0].concat(hotRows(g)));
     rows.forEach(function (r) { if (/^(<span class="na">)?(–|N\/A)(<\/span>)?$/.test(r[1])) r[2] = ''; });   // no unit beside an empty value
     return rows;
   }
@@ -594,6 +632,7 @@
   var CMP_ALIAS = { 'Melting point / range': 'Melting range' };
   function cmpNum(g, lbl) {
     if (!g) return null;
+    if (/^Yield strength at /.test(lbl) || lbl === 'Fatigue strength, fully reversed') return barNum(g, lbl);
     if (lbl === 'Melting range') return g.melting_C ? g.melting_C[0] : null;
     var k = CMP_NUM[lbl]; return (k && typeof g[k] === 'number') ? g[k] : null;
   }
@@ -608,27 +647,80 @@
     'Dielectric strength': 1, 'Volume resistivity': 1, 'Electrical conductivity': 1, 'Cost band': -1,
     'Max temperature, mechanical': 1, 'Max temperature, corrosion': 1, 'Min temperature': -1
   };
+  function isMissing(v) { return v === undefined || /^(<span class="na">)?(–|N\/A)(<\/span>)?$/.test(v); }
+
+  // Bars (REQ-0004): one pair per numeric property, both on the same linear scale from zero. Length shows size only, not which is better.
+  function barNum(g, lbl) {
+    var m = /^Yield strength at (\d+) °C$/.exec(lbl);
+    if (m) { if (!g.yield_vs_T) return null; var r = LIB.yieldAt(g.id, +m[1]); return r.inRange ? r.yield_MPa : null; }
+    if (lbl === 'Fatigue strength, fully reversed') return g.endurance ? g.endurance.Se_MPa : null;
+    if (lbl === 'Ultimate shear strength') return typeof g.shear_MPa === 'number' ? g.shear_MPa : null;
+    if (lbl === 'Hardness') return hbEq(g) !== null ? hbEq(g) : low(g.hardness_ShA);
+    return cmpNum(g, lbl);
+  }
+  function isBarRow(lbl) { return lbl in CMP_NUM || lbl === 'Melting range' || lbl === 'Hardness' || lbl === 'Ultimate shear strength' || lbl === 'Fatigue strength, fully reversed' || /^Yield strength at /.test(lbl); }
+  function barSvg(x, lo, hi, cls) {
+    var w = hi - lo, z = -lo / w * 100, len = Math.abs(x) / w * 100;
+    return '<svg aria-hidden="true"><rect class="track" width="100%" height="100%" rx="2"/><rect class="' + cls + '" x="' + (x < 0 ? z - len : z) + '%" width="' + len + '%" height="100%" rx="2"/>' +
+      (lo < 0 ? '<rect class="zero" x="' + z + '%" width="1" height="100%"/>' : '') + '</svg>';
+  }
+  function barValue(g, lbl, v) {
+    if (lbl === 'Hardness') return hbEq(g) !== null ? (g.hardness_HB && !g.hardness_est ? '' : '≈ ') + num(hbEq(g), 0) + ' HB' : low(g.hardness_ShA) + ' Shore A';
+    if (lbl === 'Cost band') return g.cost_band + ' of 5' + (g.cost_est ? ' (est.)' : '');
+    return String(v).replace(/<span class="na">\s*\([\s\S]*?\)<\/span>/g, '').replace(' (typical)', '') + (lbl === 'Fatigue strength, fully reversed' ? ' <span class="na">at ' + cycTxtPlain(g.endurance.cycles) + '</span>' : '');
+  }
+  function barsHtml(a, b, order, va, vb, un) {
+    var items = order.filter(isBarRow).map(function (lbl) {
+      var x = barNum(a, lbl), y = barNum(b, lbl), unit = lbl === 'Hardness' ? 'HB equivalent' : (un[lbl] || '');
+      // Brinell-type and Shore A hardness are different scales: no shared bar.
+      var mixed = lbl === 'Hardness' && x !== null && y !== null && (hbEq(a) === null) !== (hbEq(b) === null);
+      if (x === null && y === null) return '';
+      if (lbl === 'Hardness' && hbEq(a) === null && hbEq(b) === null) unit = 'Shore A';
+      if (x < 0 || y < 0) unit += ', below zero runs left: longer is colder';
+      var lo = Math.min(0, x || 0, y || 0), hi = Math.max(0, x || 0, y || 0);
+      if (hi === lo) hi = lo + 1;
+      function row(slot, g, v, n) {
+        return '<div class="bar-row"><b>' + slot + '</b>' + (n === null ? '<span class="bar-na">Not available</span>' :
+          (mixed ? '<span></span>' : barSvg(n, lo, hi, 'fill-' + slot.toLowerCase())) + '<span class="val">' + barValue(g, lbl, v[lbl]) + '</span>') + '</div>';
+      }
+      return '<div class="bar-item"><h4>' + lbl + (unit ? ' <span>(' + unit + ')</span>' : '') + '</h4>' + row('A', a, va, x) + row('B', b, vb, y) + '</div>';
+    }).join('');
+    return '<h3 class="bars-head">Property bars</h3><p class="note">A longer bar means a larger value, not a better one. Each pair has its own scale from zero; a range is drawn at its lower value.</p>' +
+      '<p class="note"><b style="color:var(--cmp-a)">A</b> ' + esc(gLabel(a)) + ' · <b style="color:var(--cmp-b)">B</b> ' + esc(gLabel(b)) + '</p><div class="bars">' + items + '</div>';
+  }
+
   function dirCell(a, b, lbl) {
     var x = cmpNum(a, lbl), y = cmpNum(b, lbl);
+    if (lbl === 'Fatigue strength, fully reversed' && x !== null && y !== null && a.endurance.cycles !== b.endurance.cycles) return '<td class="dir" title="Different cycle counts, not compared"></td>';
     if (x === null || y === null) return '<td class="dir"></td>';
     if (y === x) return '<td class="dir eq" aria-label="B equals A">=</td>';
-    var pref = CMP_BETTER[lbl], up = y > x, cls = pref ? ((up ? 1 : -1) === pref ? ' better' : ' worse') : '';
+    var pref = /^(Yield strength at |Fatigue strength)/.test(lbl) ? 1 : CMP_BETTER[lbl], up = y > x, cls = pref ? ((up ? 1 : -1) === pref ? ' better' : ' worse') : '';
     var say = 'B ' + (up ? 'higher' : 'lower') + ' than A' + (cls ? ', ' + cls.trim() : '');
     return '<td class="dir' + cls + '" title="' + say + '" aria-label="' + say + '">' + (up ? ARROW_UP : ARROW_DN) + '</td>';
   }
 
   function renderCompare() {
-    var a = BYID[sel.A], b = BYID[sel.B], out = document.getElementById('cmpTable');
+    var a = BYID[sel.A], b = BYID[sel.B], out = document.getElementById('cmpTable'), bars = document.getElementById('cmpBars');
+    bars.innerHTML = '';
     if (!a && !b) { out.innerHTML = '<div class="empty">Search for two grades, or use Add to Compare on a row.</div>'; return; }
     var ra = a ? detailRows(a) : [], rb = b ? detailRows(b) : [], order = [], va = {}, vb = {}, un = {};
-    function add(rows, into) { rows.forEach(function (r) { var l = CMP_ALIAS[r[0]] || r[0]; if (order.indexOf(l) < 0) order.push(l); into[l] = r[1]; if (r[2] && !un[l]) un[l] = r[2]; }); }
+    // Union of both grades' rows; a row only B has goes after the row before it in B's list.
+    function add(rows, into) {
+      var prev = -1;
+      rows.forEach(function (r) {
+        var l = CMP_ALIAS[r[0]] || r[0], i = order.indexOf(l);
+        if (i < 0) { i = prev + 1; order.splice(i, 0, l); }
+        prev = i; into[l] = r[1]; if (r[2] && !un[l]) un[l] = r[2];
+      });
+    }
     add(ra, va); add(rb, vb);
-    function cell(g, v, lbl) { return g ? (v[lbl] !== undefined ? v[lbl] : '<span class="na">–</span>') : ''; }
+    function cell(g, v, lbl) { return g ? (isMissing(v[lbl]) ? '<span class="na">Not available</span>' : v[lbl]) : ''; }
     out.innerHTML = '<table class="props cmp"><thead><tr><th>Property</th><th class="u">Unit</th><th class="num">A' + (a ? ': ' + esc(gLabel(a)) : '') + '</th><th class="num">B' + (b ? ': ' + esc(gLabel(b)) : '') + '</th><th class="dir" title="B relative to A">B vs A</th></tr></thead><tbody>' +
       '<tr><th>Material type</th><td class="u"></td><td class="num">' + (a ? esc(typeOf(a)) : '') + '</td><td class="num">' + (b ? esc(typeOf(b)) : '') + '</td><td class="dir"></td></tr>' +
       '<tr><th>Basis</th><td class="u"></td><td class="num">' + (a ? '<span class="basis">' + esc(basisOf(a)) + '</span>' : '') + '</td><td class="num">' + (b ? '<span class="basis">' + esc(basisOf(b)) + '</span>' : '') + '</td><td class="dir"></td></tr>' +
       order.map(function (lbl) { return '<tr><th>' + lbl + '</th><td class="u">' + (un[lbl] || '') + '</td><td class="num">' + cell(a, va, lbl) + '</td><td class="num">' + cell(b, vb, lbl) + '</td>' + dirCell(a, b, lbl) + '</tr>'; }).join('') +
       '</tbody></table>';
+    bars.innerHTML = (a && b) ? barsHtml(a, b, order, va, vb, un) : '';
   }
   function addToCompare(id) {
     if (sel.A === id || sel.B === id) { setCompare(true); return; }

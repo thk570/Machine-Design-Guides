@@ -141,6 +141,27 @@
   .mdg-collapsible > summary .hint { font-weight: 400; font-size: 0.78rem; color: var(--mdg-text-muted); }
   .mdg-collapsible-body { padding: 0 0.9rem 0.9rem; }
 
+  /* size-vs-temperature plot and the Fits hand-off */
+  .pill-row { display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: center; }
+  .pill { border: 1px solid var(--mdg-border); border-radius: 999px; padding: 5.6px 13.6px; font-size: 13.6px; font-family: var(--mdg-font);
+    background: var(--mdg-surface); color: var(--mdg-text); cursor: pointer; min-height: 24px; }
+  .pill.active { background: var(--mdg-accent); border-color: var(--mdg-accent); color: #fff; }
+  .btn { border: 1px solid var(--mdg-border); border-radius: 6px; padding: 6px 11.2px; font-size: 13.12px; font-family: var(--mdg-font);
+    background: var(--mdg-surface); color: var(--mdg-text-muted); cursor: pointer; min-height: 24px; }
+  .btn:hover { color: var(--mdg-text); border-color: var(--mdg-accent); }
+  a.btn { display: inline-block; text-decoration: none; }  /* anchor styled as the shared .btn */
+  a.btn.disabled { opacity: 0.5; pointer-events: none; }
+  .fits-box { border-top: 1px solid var(--mdg-border); margin-top: 0.9rem; padding-top: 0.75rem; }
+  .fits-box .pill-row { margin: 0 0 0.6rem; }
+  .fits-box .lab { font-size: 0.85rem; font-weight: 600; margin-right: 0.2rem; }
+  .pl-legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1.1rem; font-size: 0.8rem; margin-bottom: 0.4rem; }
+  .pl-legend span { display: inline-flex; align-items: center; gap: 0.35rem; }
+  .pl-legend svg { flex: none; }
+  #pl-svg { display: block; width: 100%; height: auto; margin: 0 auto; touch-action: pan-y; }
+  #pl-svg text { font-family: var(--mdg-font); font-size: 11px; fill: var(--mdg-text-muted); font-variant-numeric: tabular-nums; }
+  #pl-svg text.strong { fill: var(--mdg-text); font-weight: 600; paint-order: stroke; stroke: var(--mdg-surface); stroke-width: 3px; }
+  .pl-readout { font-size: 0.8rem; min-height: 1.3em; color: var(--mdg-text); font-variant-numeric: tabular-nums; }
+
   /* Save PDF / condensed / window.mdg: assets/js/mdg-pdf.js (adds its own print CSS). Hidden here so the
      print header never flashes before that script loads. */
   .mdg-print-header { display: none; }
@@ -291,11 +312,48 @@
     <p class="note">&Delta;L&nbsp;=&nbsp;&alpha;&thinsp;L<sub>0</sub>&thinsp;(T&nbsp;&minus;&nbsp;T<sub>0</sub>) with &alpha;(T) from the library where available<sup><a href="#ref1">1</a>,<a href="#ref2">2</a>,<a href="#ref3">3</a></sup>.
       &sigma;&nbsp;=&nbsp;&minus;E&middot;&epsilon; for a part fully restrained along one axis; negative is compression on heating<sup><a href="#ref4">4</a>,<a href="#ref5">5</a></sup>.
       E and yield are the library&rsquo;s room-temperature values and both fall when hot, so treat large &Delta;T as approximate.</p>
+
+    <!-- hand-off to Fits (Hole Basis): URL parameters d, hub, shaft, t1h, t1s, t1n, t2h, t2s, t2n -->
+    <div class="fits-box mdg-no-print">
+      <div class="pill-row" id="fits-role" role="group" aria-label="Which part is the hub">
+        <span class="lab">In Fits:</span>
+        <button type="button" class="pill active" data-role="a" aria-pressed="true">A is the hub (bore), B the shaft</button>
+        <button type="button" class="pill" data-role="b" aria-pressed="false">B is the hub (bore), A the shaft</button>
+      </div>
+      <a class="btn" id="fits-link" href="../fits-tolerances/hole-basis-fits.html">Open Fits (Hole Basis) &rarr;</a>
+      <p class="note" id="fits-note"></p>
+    </div>
   </div>
 
-  <!-- ============ 3. COMPARISON ============ -->
+  <!-- ============ 3. SIZE VS TEMPERATURE ============ -->
+  <div class="mdg-card" id="plot-card" data-mdg-condensed="keep">
+    <h2>3. Size vs Temperature</h2>
+    <div class="row mdg-no-print">
+      <div class="field">
+        <label for="pl-from">Plot from <span class="sub">(blank = auto)</span></label>
+        <div class="input-row"><input type="number" id="pl-from" step="10" placeholder="Auto"><span class="unit">&deg;C</span></div>
+      </div>
+      <div class="field">
+        <label for="pl-to">Plot to <span class="sub">(blank = auto)</span></label>
+        <div class="input-row"><input type="number" id="pl-to" step="10" placeholder="Auto"><span class="unit">&deg;C</span></div>
+      </div>
+      <div class="pill-row hidden" id="pl-dim" role="group" aria-label="Dimension plotted">
+        <button type="button" class="pill active" data-dim="x" aria-pressed="true">X</button>
+        <button type="button" class="pill" data-dim="y" aria-pressed="false">Y</button>
+      </div>
+    </div>
+    <div id="pl-warn"></div>
+    <div id="pl-body">
+      <div class="pl-legend" id="pl-legend"></div>
+      <svg id="pl-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Size of each material against temperature"></svg>
+      <div class="pl-readout mdg-no-print" id="pl-readout" aria-live="off"></div>
+      <p class="note" id="pl-caption"></p>
+    </div>
+  </div>
+
+  <!-- ============ 4. COMPARISON ============ -->
   <div class="mdg-card" id="compare-card">
-    <h2>3. Material A vs Material B</h2>
+    <h2>4. Material A vs Material B</h2>
     <div class="mdg-scroll" id="compare-table"></div>
     <p class="note"><em>Size difference</em> is B&nbsp;&minus;&nbsp;A at that temperature. <em>Differential growth</em>
       is how much more B has changed than A since T<sub>0</sub> &mdash; for the same nominal size, a positive value
@@ -342,7 +400,7 @@
   </details>
 
   <div class="mdg-card">
-    <h2>4. Limits of This Method</h2>
+    <h2>5. Limits of This Method</h2>
     <p class="note" style="margin-top:0;">&alpha; normally rises with temperature, so one constant value degrades for large &Delta;T<sup><a href="#ref1">1</a>,<a href="#ref3">3</a></sup>.
       Grades with &alpha;(T) data use a mean from 20&nbsp;°C, interpolated between the tabulated points and held at the nearest end value outside them.
       Not covered: phase changes, partial restraint (the stress shown is the fully restrained upper bound) and anisotropic materials such as laminates and filled polymers.</p>
@@ -365,7 +423,7 @@
       <li id="ref4"><a href="https://www.purdue.edu/freeform/me323/thermal-strains-and-stresses/" target="_blank" rel="noopener">Thermal strains and stresses</a> &mdash; Purdue University ME 323 (fixed-fixed rod, &sigma;<sub>x</sub>&nbsp;=&nbsp;&minus;E&alpha;&Delta;T, compressive on heating).</li>
       <li id="ref5"><a href="https://www.engineeringtoolbox.com/stress-restricting-thermal-expansion-d_1756.html" target="_blank" rel="noopener">Restricted Thermal Expansion &mdash; Force and Stress</a> &mdash; engineeringtoolbox.com (&sigma;&nbsp;=&nbsp;E&alpha;&Delta;t and axial force for restricted expansion).</li>
     </ol>
-    <p>Last updated: 2026-12-17 &middot; Rev 12</p>
+    <p>Last updated: 2026-12-27 &middot; Rev 13</p>
   </div>
 
 </main>
@@ -643,6 +701,8 @@
       tables.innerHTML = ''; head.innerHTML = ''; el('diagram-fig').style.display = 'none';
       el('compare-card').style.display = 'none'; el('compare-table').innerHTML = '';
       el('warnings').innerHTML = warns; el('inv-out').innerHTML = ''; el('inv-warn').innerHTML = '';
+      el('plot-card').hidden = true; PLOT = null;
+      renderFitsLink(null, null);
       return;
     }
     [a].concat(bOn ? [b] : []).forEach(function (s) {
@@ -680,7 +740,251 @@
       el('compare-card').style.display = 'none';
     }
     renderInverse(a, bOn ? b : null);
+    PLOT = { a: a, b: bOn ? b : null };
+    renderPlot();
+    renderFitsLink(a, bOn ? b : null);
   }
+
+  // ---------- size vs temperature plot ----------
+  var PLOT = null, plotDim = 'x', PL_GEO = null;
+  // Library temperature limits that flag a grade (same set as limitMsgs); null where none is held
+  function limitList(s) {
+    var g = s.grade, hi = [], lo = [];
+    if (!g) return { hi: hi, lo: lo };
+    var add = function (l, v, t) { if (typeof v === 'number') l.push({ T: v, txt: t }); };
+    add(hi, g.max_service_C, 'service limit');
+    add(hi, g.max_temp_C, 'strength or hardness limit');
+    add(hi, g.max_temp_corrosion_C, 'corrosion-resistance limit');
+    if (g.tg_C > 20) add(hi, g.tg_C, 'glass transition');
+    add(lo, g.min_temp_C, 'minimum temperature');
+    return { hi: hi, lo: lo };
+  }
+  function pastLimit(l, T) {
+    return l.hi.some(function (x) { return T > x.T; }) || l.lo.some(function (x) { return T < x.T; });
+  }
+  function niceStep(span, n) {
+    var raw = span / n, p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p;
+    return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p;
+  }
+  function plotRange(sets) {
+    var ts = [];
+    sets.forEach(function (s) { pointsOf(s).forEach(function (pt) { ts.push(pt.T); }); });
+    var mn = Math.min.apply(null, ts), mx = Math.max.apply(null, ts), pad = Math.max(20, (mx - mn) * 0.2);
+    var lo = Math.max(INV_TMIN, Math.floor((mn - pad) / 10) * 10), hi = Math.min(INV_TMAX, Math.ceil((mx + pad) / 10) * 10);
+    var f = num('pl-from'), t = num('pl-to');
+    return { lo: f == null ? lo : f, hi: t == null ? hi : t };
+  }
+  // Temperatures where the two sizes are equal; { same: true } if they are equal everywhere in the samples
+  function crossings(fa, fb, Ts) {
+    var d = function (T) { return fb(T) - fa(T); }, EPS = 1e-9, v = Ts.map(d);
+    if (v.every(function (x) { return Math.abs(x) < EPS; })) return { same: true, at: [] };
+    var at = [];
+    for (var i = 0; i < Ts.length; i++) {
+      if (Math.abs(v[i]) < EPS) { if (i === 0 || Math.abs(v[i - 1]) >= EPS) at.push(Ts[i]); continue; }
+      if (i && Math.abs(v[i - 1]) >= EPS && (v[i - 1] < 0) !== (v[i] < 0)) {
+        var lo = Ts[i - 1], hi = Ts[i];
+        for (var k = 0; k < 50; k++) { var mid = (lo + hi) / 2; if ((d(mid) < 0) === (v[i - 1] < 0)) lo = mid; else hi = mid; }
+        at.push((lo + hi) / 2);
+      }
+    }
+    return { same: false, at: at };
+  }
+  function r1(T) { return fmtT(Math.round(T * 10) / 10); }
+
+  function renderPlot() {
+    var card = el('plot-card');
+    if (!PLOT) return;
+    var a = PLOT.a, b = PLOT.b, yOn = a.yOn;
+    if (!yOn) plotDim = 'x';
+    el('pl-dim').classList.toggle('hidden', !yOn);
+    el('pl-dim').querySelectorAll('.pill').forEach(function (p) {
+      var on = p.getAttribute('data-dim') === plotDim; p.classList.toggle('active', on); p.setAttribute('aria-pressed', on);
+    });
+    var dim = plotDim, D = dim.toUpperCase();
+    var sets = [a].concat(b ? [b] : []);
+    if (!sets.every(function (s) { return s[dim] > 0; })) { card.hidden = true; return; }
+    card.hidden = false;
+    var R = plotRange(sets), warn = el('pl-warn'), body = el('pl-body');
+    if (!(R.lo >= INV_TMIN && R.hi <= INV_TMAX && R.hi - R.lo >= 1)) {
+      warn.innerHTML = '<div class="warn">Set a plot range between &minus;273.15 and 1500&nbsp;°C with &ldquo;to&rdquo; at least 1&nbsp;°C above &ldquo;from&rdquo;.</div>';
+      body.classList.add('hidden'); return;
+    }
+    warn.innerHTML = ''; body.classList.remove('hidden');
+    var inR = function (T) { return T >= R.lo && T <= R.hi; };
+    var lims = sets.map(limitList);
+    // sample temperatures: even steps plus every kink or marked point inside the range
+    var Ts = [];
+    for (var i = 0; i <= 240; i++) Ts.push(R.lo + (R.hi - R.lo) * i / 240);
+    sets.forEach(function (s, j) {
+      var extra = [20].concat(s.pts ? s.pts.map(function (q) { return q[0]; }) : [], pointsOf(s).map(function (p) { return p.T; }),
+        lims[j].hi.concat(lims[j].lo).map(function (l) { return l.T; }));
+      extra.forEach(function (T) { if (inR(T)) Ts.push(T); });
+    });
+    Ts.sort(function (x, y) { return x - y; });
+    Ts = Ts.filter(function (T, i) { return !i || T - Ts[i - 1] > 1e-7; });
+    var fns = sets.map(function (s) { return function (T) { return size(s[dim], s, T); }; });
+    var all = [];
+    fns.forEach(function (f) { Ts.forEach(function (T) { all.push(f(T)); }); });
+    var vmin = Math.min.apply(null, all), vmax = Math.max.apply(null, all);
+    var pad = (vmax - vmin) * 0.08 || Math.max(0.005, vmax * 1e-5);
+    vmin -= pad; vmax += pad;
+
+    var svg = el('pl-svg');
+    var W = Math.max(280, Math.min(1100, el('pl-body').clientWidth || 680));
+    var H = W < 480 ? 280 : 340;
+    var yStep = niceStep(vmax - vmin, 5), dp = Math.max(3, Math.ceil(-Math.log10(yStep) - 1e-9));
+    var yTicks = [];
+    for (var v = Math.ceil(vmin / yStep) * yStep; v <= vmax + yStep * 1e-6; v += yStep) yTicks.push(v);
+    var ml = Math.max.apply(null, yTicks.map(function (v) { return fmt(v, dp).length; })) * 6.4 + 14, mr = 14, mt = 34, mb = 36;
+    var pw = W - ml - mr, ph = H - mt - mb;
+    var X = function (T) { return ml + (T - R.lo) / (R.hi - R.lo) * pw; };
+    var Y = function (v) { return mt + (vmax - v) / (vmax - vmin) * ph; };
+    var f2 = function (n) { return n.toFixed(2); };
+    var line = function (x1, y1, x2, y2, col, w, dash) {
+      return '<line x1="' + f2(x1) + '" y1="' + f2(y1) + '" x2="' + f2(x2) + '" y2="' + f2(y2) + '" stroke="' + col + '" stroke-width="' + w + '"' + (dash ? ' stroke-dasharray="' + dash + '"' : '') + '/>';
+    };
+    var text = function (x, y, anchor, t, cls) { return '<text x="' + f2(x) + '" y="' + f2(y) + '" text-anchor="' + anchor + '"' + (cls ? ' class="' + cls + '"' : '') + '>' + t + '</text>'; };
+    var out = '';
+    yTicks.forEach(function (v) { out += line(ml, Y(v), W - mr, Y(v), 'var(--mdg-border)', 1) + text(ml - 6, Y(v) + 4, 'end', fmt(v, dp)); });
+    var xStep = niceStep(R.hi - R.lo, Math.max(3, Math.floor(pw / 70)));
+    for (var t = Math.ceil(R.lo / xStep) * xStep; t <= R.hi + 1e-9; t += xStep) {
+      var tv = Math.round(t * 1000) / 1000 || 0;   // no '-0' label
+      out += line(X(tv), mt + ph, X(tv), mt + ph + 4, 'var(--mdg-text-muted)', 1) + text(X(tv), mt + ph + 16, 'middle', fmtT(tv));
+    }
+    out += line(ml, mt + ph, W - mr, mt + ph, 'var(--mdg-text-muted)', 1);
+    out += text(ml + pw / 2, H - 4, 'middle', 'Temperature (°C)') + text(4, 11, 'start', D + ' (mm)');
+
+    // reference and target temperatures: one vertical rule per temperature, labels merged when shared
+    var marks = [];
+    sets.forEach(function (s, j) {
+      pointsOf(s).forEach(function (pt) {
+        if (!inR(pt.T)) return;
+        var m = marks.filter(function (q) { return Math.abs(q.T - pt.T) < 1e-9 && q.k === pt.k; })[0];
+        if (!m) marks.push(m = { T: pt.T, k: pt.k, who: [] });
+        m.who.push(j ? 'B' : 'A');
+      });
+    });
+    var rows = [-1e9, -1e9];
+    marks.sort(function (p, q) { return p.T - q.T; }).forEach(function (m) {
+      var lab = 'T' + m.k.slice(1) + (b && m.who.length === 1 && m.k !== 't0' ? ' ' + m.who[0] : ''), x = X(m.T), half = lab.length * 3.4;
+      var row = x - half > rows[1] ? 1 : (x - half > rows[0] ? 0 : 1);
+      rows[row] = x + half + 4;
+      out += line(x, mt, x, mt + ph, 'var(--mdg-text-muted)', 1, m.k === 't0' ? '2,4' : '5,4');
+      out += text(Math.max(ml + half, Math.min(W - mr - half, x)), row ? mt - 6 : mt - 18, 'middle', lab, 'strong');
+    });
+
+    // curves: solid inside library limits, dashed past them (A drawn wider so both stay visible if they coincide)
+    var cols = ['var(--col-a)', 'var(--col-b)'], widths = b ? [3.5, 2] : [2.5];
+    sets.forEach(function (s, j) {
+      var runs = [], cur = null;
+      for (var i = 1; i < Ts.length; i++) {
+        var past = pastLimit(lims[j], (Ts[i - 1] + Ts[i]) / 2);
+        if (!cur || cur.past !== past) runs.push(cur = { past: past, p: [Ts[i - 1]] });
+        cur.p.push(Ts[i]);
+      }
+      runs.forEach(function (r) {
+        out += '<polyline class="pl-curve ' + s.p + (r.past ? ' past' : '') + '" fill="none" stroke="' + cols[j] + '" stroke-width="' + widths[j] + '"' + (r.past ? ' stroke-dasharray="3,4"' : '') +
+          ' stroke-linejoin="round" points="' + r.p.map(function (T) { return f2(X(T)) + ',' + f2(Y(fns[j](T))); }).join(' ') + '"/>';
+      });
+      // tick across the curve at each limit inside the range
+      lims[j].hi.concat(lims[j].lo).forEach(function (l) {
+        if (inR(l.T)) out += line(X(l.T), Y(fns[j](l.T)) - 8, X(l.T), Y(fns[j](l.T)) + 8, cols[j], 2);
+      });
+    });
+    sets.forEach(function (s, j) {
+      pointsOf(s).forEach(function (pt) {
+        if (inR(pt.T)) out += '<circle class="pl-pt ' + s.p + '" cx="' + f2(X(pt.T)) + '" cy="' + f2(Y(fns[j](pt.T))) + '" r="' + (j ? 3.5 : 4.5) + '" fill="' + cols[j] + '" stroke="var(--mdg-surface)" stroke-width="1.5"/>';
+      });
+    });
+
+    var notes = [];
+    if (b) {
+      var c = crossings(fns[0], fns[1], Ts);
+      if (c.same) notes.push('A and B are the same size at every temperature shown.');
+      else if (!c.at.length) notes.push('A and B do not cross between ' + r1(R.lo) + ' and ' + r1(R.hi) + '&nbsp;°C.');
+      else {
+        c.at.forEach(function (T) {
+          var x = X(T), y = Y(fns[0](T)), lab = 'A = B, ' + r1(T) + ' °C', half = lab.length * 3.3;
+          out += '<circle class="pl-cross" data-t="' + T + '" cx="' + f2(x) + '" cy="' + f2(y) + '" r="8" fill="none" stroke="var(--mdg-text)" stroke-width="1.5"/>';
+          out += text(Math.max(ml + half, Math.min(W - mr - half, x)), y > mt + ph - 26 ? y - 14 : y + 22, 'middle', lab, 'strong');
+        });
+        notes.push('A and B are the same ' + D + ' size at ' + c.at.map(function (T) { return r1(T) + '&nbsp;°C'; }).join(' and ') + ' (both at that temperature).');
+      }
+    }
+    sets.forEach(function (s, j) {
+      var nm = j ? 'B' : 'A', hit = [];
+      lims[j].hi.forEach(function (l) { if (R.hi > l.T) hit.push('above ' + fmtT(l.T) + '&nbsp;°C (' + l.txt + ')'); });
+      lims[j].lo.forEach(function (l) { if (R.lo < l.T) hit.push('below ' + fmtT(l.T) + '&nbsp;°C (' + l.txt + ')'); });
+      if (hit.length) notes.push(nm + ' is dashed ' + hit.join(', ') + '.');
+      var top = s.pts ? s.pts[s.pts.length - 1][0] : 0, held = [];
+      if (s.pts && R.lo < 20) held.push('below 20&nbsp;°C');
+      if (s.pts && R.hi > top) held.push('above ' + top + '&nbsp;°C');
+      if (held.length) notes.push(nm + ': &alpha; is held at its end value ' + held.join(' and ') + '.');
+    });
+    out += '<line id="pl-cursor" x1="0" x2="0" y1="' + mt + '" y2="' + (mt + ph) + '" stroke="var(--mdg-text)" stroke-width="1" visibility="hidden"/>';
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.style.maxWidth = W + 'px';
+    svg.innerHTML = out;
+    el('pl-legend').innerHTML = sets.map(function (s, j) {
+      return '<span><svg width="22" height="8" aria-hidden="true"><line x1="0" y1="4" x2="22" y2="4" stroke="' + cols[j] + '" stroke-width="' + widths[j] + '"/></svg>' + (j ? 'B' : 'A') + ': ' + esc(s.name) + '</span>';
+    }).join('');
+    el('pl-caption').innerHTML = notes.join(' ');
+    el('pl-caption').classList.toggle('hidden', !notes.length);
+    el('pl-readout').textContent = 'Point at the plot to read sizes.';
+    PL_GEO = { R: R, W: W, ml: ml, pw: pw, fns: fns, dim: D };
+  }
+
+  function plotHover(ev) {
+    var g = PL_GEO, svg = el('pl-svg'), cur = el('pl-cursor');
+    if (!g || !cur) return;
+    var box = svg.getBoundingClientRect(), x = (ev.clientX - box.left) * g.W / box.width;
+    if (x < g.ml - 6 || x > g.ml + g.pw + 6) return;
+    var T = g.R.lo + Math.max(0, Math.min(1, (x - g.ml) / g.pw)) * (g.R.hi - g.R.lo);
+    T = Math.max(g.R.lo, Math.min(g.R.hi, Math.round(T)));
+    var px = g.ml + (T - g.R.lo) / (g.R.hi - g.R.lo) * g.pw;
+    cur.setAttribute('x1', px); cur.setAttribute('x2', px); cur.setAttribute('visibility', 'visible');
+    var v = g.fns.map(function (f) { return f(T); });
+    var t = fmtT(T) + ' °C · A ' + g.dim + ' = ' + fmt(v[0], 3) + ' mm';
+    if (v.length > 1) t += ' · B ' + g.dim + ' = ' + fmt(v[1], 3) + ' mm · B − A = ' + umLen((v[1] - v[0]) * 1000) + ' µm';
+    el('pl-readout').textContent = t;
+  }
+
+  // ---------- hand-off to Fits (Hole Basis) ----------
+  var fitsRole = 'a';   // which material is the hub
+  function renderFitsLink(a, b) {
+    el('fits-role').querySelectorAll('.pill').forEach(function (p) {
+      var on = p.getAttribute('data-role') === fitsRole; p.classList.toggle('active', on); p.setAttribute('aria-pressed', on);
+    });
+    var link = el('fits-link'), note = el('fits-note');
+    link.classList.toggle('disabled', !a);
+    if (!a) { link.removeAttribute('href'); note.textContent = 'Fix the inputs above to open Fits with them.'; return; }
+    var hub = fitsRole === 'a' ? a : b, shaft = fitsRole === 'a' ? b : a;
+    var q = new URLSearchParams(), skipped = [];
+    // nominal size: X, when both parts share it and it is inside the Fits range
+    var dOk = (!b || a.x === b.x) && a.x >= 1 && a.x <= 500;
+    if (dOk) q.set('d', a.x);
+    else skipped.push('size (' + (b && a.x !== b.x ? 'A and B differ in X' : 'X is outside 1 to 500 mm') + ')');
+    [['hub', hub, 'hub'], ['shaft', shaft, 'shaft']].forEach(function (r) {
+      var s = r[1];
+      if (!s) return;
+      if (s.grade && !s.grade.spring_only) q.set(r[0], s.grade.id);
+      else skipped.push(r[2] + ' material (' + (s.custom ? 'custom CTE' : 'spring wire or strip only') + ')');
+    });
+    ['t1', 't2'].forEach(function (k) {
+      if (k === 't2' && !a.t2on) return;
+      var h = (hub || shaft)[k], sh = (shaft || hub)[k];
+      q.set(k + 'h', h); q.set(k + 's', sh);
+      var nm = el('n-' + k).value.trim();
+      if (nm) q.set(k + 'n', nm);
+    });
+    link.href = '../fits-tolerances/hole-basis-fits.html?' + q.toString();
+    var t = 'Opens Fits with the target temperatures' + (dOk ? ', X = ' + fmtT(a.x) + '&nbsp;mm as the nominal diameter' : '') + ' and the materials.';
+    if (!b) t += ' Without material B, only the ' + (hub ? 'hub' : 'shaft') + ' material is sent; both parts get A&rsquo;s temperatures.';
+    if (skipped.length) t += ' Not sent: ' + skipped.join(', ') + '.';
+    t += ' Fits uses one constant mean CTE per material, so growth can differ slightly from the &alpha;(T) results here.';
+    note.innerHTML = t;
+  }
+
 
   // ---------- required temperature (collapsed section) ----------
   var INV_TMIN = -273.15, INV_TMAX = 1500;
@@ -761,6 +1065,26 @@
       update();
     });
   });
+  el('pl-dim').addEventListener('click', function (e) {
+    var p = e.target.closest('.pill'); if (p) { plotDim = p.getAttribute('data-dim'); renderPlot(); }
+  });
+  el('fits-role').addEventListener('click', function (e) {
+    var p = e.target.closest('.pill'); if (p) { fitsRole = p.getAttribute('data-role'); update(); }
+  });
+  el('pl-svg').addEventListener('pointermove', plotHover);
+  el('pl-svg').addEventListener('pointerdown', plotHover);
+  // redraw at the new width; beforeprint covers Save PDF (PDF mode is already set when it fires)
+  var plW = 0;
+  window.addEventListener('resize', function () { var w = el('pl-body').clientWidth; if (w !== plW) { plW = w; renderPlot(); } });
+  window.addEventListener('beforeprint', renderPlot);
+  window.addEventListener('afterprint', function () { setTimeout(renderPlot, 0); });
+  // state held outside form inputs, for window.mdg (assets/js/mdg-pdf.js)
+  window.mdgPage = { state: {
+    plotDim: { label: 'Dimension plotted', group: '3. Size vs Temperature', get: function () { return plotDim; },
+      set: function (v) { if (v !== 'x' && v !== 'y') throw new Error('plotDim'); plotDim = v; update(); } },
+    fitsRole: { label: 'Hub material in Fits', group: '2. Results', get: function () { return fitsRole; }, display: function () { return fitsRole.toUpperCase(); },
+      set: function (v) { if (v !== 'a' && v !== 'b') throw new Error('fitsRole'); fitsRole = v; update(); } }
+  } };
   document.querySelectorAll('main input, main select').forEach(function (n) {
     n.addEventListener('input', update);
     n.addEventListener('change', update);

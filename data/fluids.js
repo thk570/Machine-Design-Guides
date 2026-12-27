@@ -1,7 +1,7 @@
 // Machine Design Guides — shared fluid property library (liquids), temperature-dependent.
 // Same shared-data exception as data/materials.js (see structure-and-conventions.md): pages load it with
 // <script src="../../data/fluids.js"> instead of holding their own fluid tables. Used by
-// calculators/thermal/pipe-pressure-drop.html.
+// calculators/thermal/pipe-pressure-drop.html and calculators/thermal/fluid-library.html.
 //
 // Two property models:
 //   "table"   — tabulated points. Density interpolated linearly, dynamic viscosity log-linearly (ln μ linear in T);
@@ -13,7 +13,7 @@
 // Units: °C, kg/m³, cP (= mPa·s), mm²/s (= cSt).
 // Don't hand-edit numbers without re-checking the cited source; add a new fluid as a new entry with its own refs.
 window.MDG_FLUIDS = {
-  "updated": "2026-10-07",
+  "updated": "2026-12-27",
   "oil_beta_per_K": 0.0007,
   "oil_beta_ref": { "label": "Volumetric (Cubical) Expansion Coefficients", "url": "https://www.engineeringtoolbox.com/cubical-expansion-coefficients-d_1262.html", "domain": "engineeringtoolbox.com", "backs": "engine oil β = 0.00070 1/K" },
   "types": [
@@ -46,6 +46,27 @@ window.MDG_FLUIDS = {
       "notes": "Viscosity at 30 % by volume (source gives none below freezing at −17.8 °C); density at mass fraction 0.3.",
       "refs": [
         { "label": "Ethylene Glycol Heat-Transfer Fluid", "url": "https://www.engineeringtoolbox.com/ethylene-glycol-d_146.html", "domain": "engineeringtoolbox.com", "backs": "viscosity by vol %, density by mass fraction" }
+      ]
+    },
+    {
+      "id": "pg50", "type": "aqueous", "name": "Water / propylene glycol 50/50", "model": "table", "range_C": [-30, 120],
+      "rho": [[-30,1064.83],[-20,1061.71],[4.4,1051.9],[10,1049.25],[40,1032.17],[65,1014.40],[90,993.42],[120,964.00]],
+      "mu":  [[-30,172.83],[-20,73.02],[4.4,14.28],[10,10.65],[40,3.11],[65,1.55],[90,0.93],[120,0.60]],
+      "notes": "DOWFROST (inhibited propylene glycol) at 50 % glycol by volume; density and viscosity both by volume. The 4.4 °C point is from the 2002 specification (40 °F, converted). Values above about 100 °C apply to a pressurised system.",
+      "refs": [
+        { "label": "DOWFROST Heat Transfer Fluid TDS (Dow Form 180-01314-1019)", "url": "https://cdn.shopify.com/s/files/1/0299/3356/8138/files/DOWFROST_Inhibited_Food_Grade_Propylene_Glycol_Heat_Transfer_Fluid_Technical_Data_Sheet.pdf", "domain": "cdn.shopify.com", "backs": "ρ and μ at 50 % by volume, −30 to 120 °C" },
+        { "label": "DOWFROST Engineering Specifications (Dow Form 180-01272-402)", "url": "https://colonialchemicals.com/wp2017/wp-content/uploads/DOWFROST-Engineering-Specifications-CCS-1.pdf", "domain": "colonialchemicals.com", "backs": "ρ and μ at 40 °F (4.4 °C)" }
+      ]
+    },
+    {
+      "id": "pg30", "type": "aqueous", "name": "Water / propylene glycol 30/70", "model": "table", "range_C": [4.4, 120],
+      "rho": [[4.4,1035.9],[10,1033.71],[40,1019.56],[65,1004.26],[90,985.77],[120,959.35]],
+      "mu":  [[4.4,5.75],[10,4.51],[40,1.63],[65,0.91],[90,0.60],[120,0.42]],
+      "notes": "DOWFROST (inhibited propylene glycol) at 30 % glycol by volume; density and viscosity both by volume. The source table prints its first row as −10 °C (50 °F); 10 °C is used, as in the DOWFROST HD sheet. The 4.4 °C point is from the 2002 specification (40 °F, converted).",
+      "refs": [
+        { "label": "DOWFROST Heat Transfer Fluid TDS (Dow Form 180-01314-1019)", "url": "https://cdn.shopify.com/s/files/1/0299/3356/8138/files/DOWFROST_Inhibited_Food_Grade_Propylene_Glycol_Heat_Transfer_Fluid_Technical_Data_Sheet.pdf", "domain": "cdn.shopify.com", "backs": "ρ and μ at 30 % by volume, 10 to 120 °C" },
+        { "label": "DOWFROST HD Product Information (Dow Form 180-01315-1101)", "url": "https://id3459.securedata.net/arttec/Solar/1-13-04/DowFrost_HD.pdf", "domain": "id3459.securedata.net", "backs": "first 30 % row at 10 °C (same viscosity)" },
+        { "label": "DOWFROST Engineering Specifications (Dow Form 180-01272-402)", "url": "https://colonialchemicals.com/wp2017/wp-content/uploads/DOWFROST-Engineering-Specifications-CCS-1.pdf", "domain": "colonialchemicals.com", "backs": "ρ and μ at 40 °F (4.4 °C)" }
       ]
     },
     {

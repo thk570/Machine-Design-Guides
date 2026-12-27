@@ -58,15 +58,21 @@ window.MDG_FASTENERS = {
       M24: [25, 26, 28], M27: [28, 30, 32], M30: [31, 33, 35]
     }
   },
-  counterbore: {  // DIN 974-1, series for ISO 4762 / ISO 1207 / DIN 7984 heads
-    refs: ['schraube974', 'neuephysik'],
+  counterbore: {  // DIN 974-1 series 1 (ISO 4762 / ISO 1207 / DIN 7984 heads): DIN 974-1 lists d1 only
+    refs: ['tabellenbuch974', 'schraube974', 'neuephysik'],
     d1: { M3: 6.5, M4: 8, M5: 10, M6: 11, M8: 15, M10: 18, M12: 20, M14: 24, M16: 26, M18: 30,
           M20: 33, M22: 36, M24: 40, M27: 46, M30: 50 },
-    // depth for ISO 4762-height heads. M27/M30 are as tabulated by both sources but break the
-    // k + 0.6–0.8 pattern of the smaller sizes — flagged on the page.
+    // Depths are not fixed by DIN 974-1 (it gives a method: head height + washer + allowance).
+    // ISO 4762 heads: k + 0.4 (M3–M6), 0.6 (M8–M20), 0.8 (M22–M27), 1.0 (M30) mm. M27 (27.8) and M30 (31.0)
+    // are calculated that way; many copied tables print 31 and 34, which break the rule.
     t_iso4762: { M3: 3.4, M4: 4.4, M5: 5.4, M6: 6.4, M8: 8.6, M10: 10.6, M12: 12.6, M14: 14.6,
-                 M16: 16.6, M18: 18.6, M20: 20.6, M22: 22.8, M24: 24.8, M27: 31.0, M30: 34.0 },
-    t_flag: ['M27', 'M30']
+                 M16: 16.6, M18: 18.6, M20: 20.6, M22: 22.8, M24: 24.8, M27: 27.8, M30: 31.0 },
+    t_calc: ['M27', 'M30'],
+    refs_iso4762: ['dswerk912', 'cadde974'],
+    // DIN 7984 (low head) depths as published; M14, M18 and M22 appear in one table only but equal k + allowance.
+    t_din7984: { M3: 2.4, M4: 3.2, M5: 3.9, M6: 4.4, M8: 5.4, M10: 6.4, M12: 7.6, M14: 8.6,
+                 M16: 9.6, M18: 10.6, M20: 11.6, M22: 12.8, M24: 13.8 },
+    refs_din7984: ['schraube974', 'ik974']
   },
   countersink: {
     // 90° countersink for ISO 10642 heads — DIN 74 recommended diameter (with clearance)
@@ -150,17 +156,19 @@ window.MDG_FASTENERS = {
           }
         },
         torx: {
-          // ISO 7380-1:2022 has no hexalobular variant (now ISO 7380-3, not accessed) — distributor data.
-          std: 'ISO 7380 TX', name: 'Hexalobular socket button head screw', distributor: true,
-          refs: ['accu7380tx', 'westfield7380_2'],
+          // ISO 7380-3:2026 (first edition), read from two published reproductions, not the standard itself.
+          // Minimum breaking load is 80 % of the full-thread value (loadability: 0.8). Stock screws may
+          // still follow the older ISO 7380-1 head (k 1.65 / 2.2 / 2.75 / 4.4 at M3–M5 / M8, T40 at M8).
+          std: 'ISO 7380-3', name: 'Hexalobular socket button head screw', reproduced: true, loadability: 0.8,
+          refs: ['gf7380_3', 'cb7380_3'],
           sizes: {
-            M3:  { dk: 5.70, k: 1.65, T: 'T10', t: 1.01 },
-            M4:  { dk: 7.60, k: 2.20, T: 'T20', t: 1.42 },
-            M5:  { dk: 9.50, k: 2.75, T: 'T25', t: 1.65 },
-            M6:  { dk: 10.50, k: 3.30, T: 'T30', t: 2.02 },
-            M8:  { dk: 14.00, k: 4.40, T: 'T40', t: 2.8 },
-            M10: { dk: 17.50, k: 5.50, T: 'T50', t: 3.62 },
-            M12: { dk: 21.00, k: 6.60, T: 'T55', t: 4.16 }
+            M3:  { dk: 5.70, dk_min: 5.40, k: 1.80, T: 'T10', t: 0.80 },
+            M4:  { dk: 7.60, dk_min: 7.24, k: 2.45, T: 'T20', t: 1.24 },
+            M5:  { dk: 9.50, dk_min: 9.14, k: 3.00, T: 'T25', t: 1.32 },
+            M6:  { dk: 10.50, dk_min: 10.07, k: 3.30, T: 'T30', t: 1.48 },
+            M8:  { dk: 14.00, dk_min: 13.57, k: 4.50, T: 'T45', t: 2.15 },
+            M10: { dk: 17.50, dk_min: 17.07, k: 5.50, T: 'T50', t: 2.65 },
+            M12: { dk: 21.00, dk_min: 20.48, k: 6.60, T: 'T55', t: 3.35 }
           }
         }
       }
@@ -265,7 +273,7 @@ window.MDG_FASTENERS = {
       id: 'flange', title: 'Hex flange', counterbore: null,
       variants: {
         ext: {
-          std: 'ISO 4162', name: 'Hexagon flange bolt — small series', refs: ['aft4162', 'jignesh4162', 'globalfastener4162'],
+          std: 'ISO 4162', name: 'Hexagon flange bolt — small series', refs: ['aft4162', 'jignesh4162', 'globalfastener4162', 'iso4162_2012'],
           sizes: {
             M5:  { s: 7, k: 5.6, dc: 11.4, c: 1.0, e: 7.44 },
             M6:  { s: 8, k: 6.8, dc: 13.6, c: 1.1, e: 8.56 },
@@ -324,8 +332,6 @@ window.MDG_FASTENERS = {
     inoxmare14579: { label: 'ISO 14579 datasheet', url: 'https://www.inoxmare.com/media/wysiwyg/schede_tecniche/14579.pdf', domain: 'inoxmare.com', backs: 'ISO 14579 cross-check M3–M8' },
     iso7380:       { label: 'ISO 7380-1:2022 (sample)', url: 'https://cdn.standards.iteh.ai/samples/78699/a175805085534f98983d6c8aa583a5b0/ISO-7380-1-2022.pdf', domain: 'standards.iteh.ai', backs: 'ISO 7380-1 button head dimensions and size range' },
     fuller7380:    { label: 'ISO 7380-1 Specifications', url: 'https://fullerfasteners.com/tech/iso-7380-1-specifications-hex-socket-button-head-screws/', domain: 'fullerfasteners.com', backs: 'ISO 7380-1 cross-check' },
-    accu7380tx:    { label: 'Torx Button Screws (ISO 7380) — product pages M3–M12', url: 'https://accu-components.com/us/torx-button-screws/14533-SHB-M6-30-A2', domain: 'accu-components.com', backs: 'Torx button head T-size and recess depth (distributor data)' },
-    westfield7380_2: { label: 'ISO 7380-2 Torx Drive Button Head Screws with Flange', url: 'https://www.westfieldfasteners.co.uk/Standards/ScrewBolt-TXBtnFlg-M.pdf', domain: 'westfieldfasteners.co.uk', backs: 'button head T-size cross-check M3–M10' },
     iso10642:      { label: 'ISO 10642:2004 (sample)', url: 'https://cdn.standards.iteh.ai/samples/34454/32dec7e84d974361b85f744935ab2175/ISO-10642-2004.pdf', domain: 'standards.iteh.ai', backs: 'ISO 10642 countersunk dimensions, 90° head angle' },
     fuller10642:   { label: 'ISO 10642 Specifications', url: 'https://fullerfasteners.com/tech/iso-10642-specifications-hex-socket-countersunk-head-screws/', domain: 'fullerfasteners.com', backs: 'ISO 10642 cross-check' },
     iso14581:      { label: 'ISO 14581:2013 (sample)', url: 'https://cdn.standards.iteh.ai/samples/56219/1ae60f07e2a24bb691e8e71ff0a064f4/ISO-14581-2013.pdf', domain: 'standards.iteh.ai', backs: 'ISO 14581 Torx countersunk dimensions' },
@@ -340,6 +346,13 @@ window.MDG_FASTENERS = {
     aft4162:       { label: 'Metric Hex Flange Bolt ISO 4162 Size Chart', url: 'https://www.aftfasteners.com/metric-hex-flange-bolt-iso-4162-mechanical-technical-information/', domain: 'aftfasteners.com', backs: 'ISO 4162 s, k, dc, e' },
     jignesh4162:   { label: 'ISO 4162 Flange Bolts — Dimensions', url: 'https://www.jigneshsteel.com/din-6921-iso-4162-flange-bolts.html', domain: 'jigneshsteel.com', backs: 'ISO 4162 cross-check' },
     globalfastener4162: { label: 'ISO 4162-1990 Hexagon Flange Bolts — Small Series', url: 'https://www.globalfastener.com/standards/detail_151.html', domain: 'globalfastener.com', backs: 'ISO 4162 flange thickness c; M5–M16 scope' },
+    tabellenbuch974: { label: 'Tabellenbuch Schrauben, Muttern und Zubehör (Beuth, 2014) — preview, DIN 974-1 extract', url: 'https://api.pageplace.de/preview/DT0400.9783410231622_A34075842/preview-9783410231622_A34075842.pdf', domain: 'api.pageplace.de', backs: 'DIN 974-1:2008 counterbore diameters; depths not fixed by the standard' },
+    dswerk912:     { label: 'Zylinderschraube DIN 912 / ISO 4762: Maße, Senkung', url: 'https://dswerk.de/zylinderschrauben-din-912-iso-4762/', domain: 'dswerk.de', backs: 'counterbore depth allowance above head height, M3–M24' },
+    cadde974:      { label: 'Forum thread quoting the DIN 974 depth allowance table', url: 'https://ww3.cad.de/foren/ubb/Forum3/HTML/010914.shtml', domain: 'cad.de', backs: 't = k + washer + allowance, allowance by size up to M100' },
+    ik974:         { label: 'Senkungen für Schrauben mit Zylinderkopf', url: 'https://www.ingenieurkurse.de/technische-darstellungen-maschienenbau/normgerechtes-bemassen-in-einer-technischen-zeichnung/hinweise-zu-speziellen-schrauben-und-gewindebedingungen.html', domain: 'ingenieurkurse.de', backs: 'DIN 7984 counterbore depths (row printed as "ISO 7984")' },
+    gf7380_3:      { label: 'ISO 7380-3:2026 Hexalobular socket button head screws', url: 'https://www.globalfastener.com/standards/detail.php?sid=MjY0Mzg%3D', domain: 'globalfastener.com', backs: 'ISO 7380-3 head, drive and depth; 80 % loadability' },
+    cb7380_3:      { label: 'ISO 7380-3 Torx Button Head Screw', url: 'https://china-bolts.com/iso-7380-3-torx-button-head-screw/', domain: 'china-bolts.com', backs: 'ISO 7380-3 dimension cross-check' },
+    iso4162_2012:  { label: 'ISO 4162:2012 (sample)', url: 'https://cdn.standards.iteh.ai/samples/56451/10d71b8d8c634e9790d4ddcf4c296cc2/ISO-4162-2012.pdf', domain: 'standards.iteh.ai', backs: 'ISO 4162 scope: M5 to M16, classes 8.8–10.9 and A2-70' },
     bossard898:    { label: 'Screws property class 4.6 to 12.9 (01-2025)', url: 'https://assets.eu.ctfassets.net/0vp0u5uh75zd/1VPwGxSRcAQdDRArMtTqeY/8fe01cf6ef692e134b45f895fb69fe97/012_016_Screws_property_class46_Fastening_EN_01_2025.pdf', domain: 'Bossard (assets.eu.ctfassets.net)', backs: 'ISO 898-1 Rm, Rp0.2, Sp, elongation, hardness' },
     kova898:       { label: 'ISO 898 Part 1 – 2013 (Extract)', url: 'https://www.kova.in/technical-information/iso898-1/', domain: 'kova.in', backs: 'ISO 898-1 cross-check' },
     bssa3506:      { label: 'Stainless Steel Fasteners to BS EN ISO 3506', url: 'https://bssa.org.uk/wp-content/uploads/2022/08/Microsoft-Word-SSAS2.31-Fastener-Grades-A1A2_A3_-A4_A5_-to-BS-EN-ISO-3506-1.pdf', domain: 'bssa.org.uk', backs: 'A2-70 / A4-80 Rm, Rp0.2, elongation' },

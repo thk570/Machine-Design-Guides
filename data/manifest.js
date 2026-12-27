@@ -7,7 +7,7 @@
 // meant to be a short summary, fully visible, not the page's full feature list. Longer detail belongs
 // on the page itself.
 window.MDG_MANIFEST = {
-  "rev": 58,
+  "rev": 59,
   "updated": "2026-12-27",
   "categories": [
     {
@@ -66,7 +66,7 @@ window.MDG_MANIFEST = {
       "description": "Density, modulus, strength, thermal and electrical properties by material and grade, basis stated — shared by other calculators.",
       "tags": ["materials", "MMPDS", "properties", "density", "elastic modulus", "yield strength", "CTE", "thermal conductivity", "cost", "compare", "insulating", "polymer", "dielectric strength", "steel", "tool steel", "aluminum", "titanium", "copper"],
       "status": "done",
-      "rev": 19
+      "rev": 20
     },
     {
       "id": "supplier-library",
@@ -121,7 +121,7 @@ window.MDG_MANIFEST = {
       "description": "Hole-basis fit classes and limit dimensions to ISO 286, plus an interference-fit assembly and press-off force estimate.",
       "tags": ["fit", "tolerance", "ISO 286", "limits", "clearance", "interference", "press fit", "force estimate"],
       "status": "done",
-      "rev": 18
+      "rev": 19
     },
     {
       "id": "iso2768-general-tolerances",
@@ -205,11 +205,11 @@ window.MDG_MANIFEST = {
       "title": "Fastener Library",
       "category": "libraries",
       "path": "calculators/fasteners/fastener-library.html",
-      "standard": "ISO 898-1 / ISO 3506-1 / ISO 4762 / ISO 7380-1 / ISO 10642 / ISO 10664",
-      "description": "Metric screw reference, M3–M30: head/drive dimensions, thread geometry, tap drills, clearance holes and strengths.",
+      "standard": "ISO 898-1 / ISO 3506-1 / ISO 4762 / ISO 7380-1 / ISO 7380-3 / ISO 10642 / ISO 10664",
+      "description": "Metric screw reference, M3–M30: head/drive dimensions, thread geometry, tap drills, holes and strengths, with a 2–3 fastener comparison.",
       "tags": ["fastener", "screw", "bolt", "socket head cap screw", "button head", "countersunk", "low head", "hex head", "flange bolt", "Torx", "hexalobular", "hex key", "property class", "ISO 898", "ISO 3506", "ISO 4762", "ISO 7380", "ISO 10642", "DIN 7984", "ISO 4017", "ISO 4162", "ISO 10664", "clearance hole", "counterbore", "countersink", "tap drill", "fine pitch"],
       "status": "done",
-      "rev": 15
+      "rev": 16
     },
     {
       "id": "din76-thread-undercuts",
@@ -221,6 +221,17 @@ window.MDG_MANIFEST = {
       "tags": ["DIN 76", "thread undercut", "thread relief", "thread run-out", "groove", "neck", "shaft end", "tapped hole"],
       "status": "done",
       "rev": 11
+    },
+    {
+      "id": "bsp-threads",
+      "title": "BSP Pipe Threads",
+      "category": "fasteners",
+      "path": "calculators/fasteners/bsp-threads.html",
+      "standard": "ISO 228-1 / ISO 7-1",
+      "description": "BSPP (G) and BSPT (R, Rc, Rp) pipe threads 1/16 to 6: diameters, pitch, drill size, tolerances and mating pairs.",
+      "tags": ["BSP", "BSPP", "BSPT", "G thread", "R thread", "Rc", "Rp", "pipe thread", "Whitworth", "ISO 228", "ISO 7-1", "EN 10226", "tap drill"],
+      "status": "done",
+      "rev": 1
     },
     {
       "id": "hv-cable-sizing",
@@ -272,10 +283,10 @@ window.MDG_MANIFEST = {
       "category": "thermal",
       "path": "calculators/thermal/thermal-expansion.html",
       "standard": "ASTM E228 (CTE basis)",
-      "description": "Size at one or two target temperatures, restrained-expansion stress, required-temperature solver, optional second material.",
+      "description": "Size at one or two temperatures with a size-vs-temperature plot, restrained stress, required-temperature solver and optional second material.",
       "tags": ["thermal expansion", "CTE", "linear expansion", "temperature", "shrink fit", "differential expansion", "ASTM E228", "material comparison", "thermal stress"],
       "status": "done",
-      "rev": 12
+      "rev": 13
     },
     {
       "id": "pipe-pressure-drop",
@@ -283,10 +294,10 @@ window.MDG_MANIFEST = {
       "category": "thermal",
       "path": "calculators/thermal/pipe-pressure-drop.html",
       "standard": "Darcy–Weisbach · Swamee–Jain",
-      "description": "Pressure drop, velocity and Reynolds number for liquid flow in a round pipe, with water, glycol and oil properties by temperature.",
-      "tags": ["pressure drop", "pipe flow", "Darcy-Weisbach", "Swamee-Jain", "friction factor", "Reynolds number", "head loss", "minor losses", "coolant", "ethylene glycol", "water", "hydraulic oil", "ATF", "gear oil", "viscosity", "ASTM D341"],
+      "description": "Pressure drop, velocity and Reynolds number for liquid flow in round, rectangular and annular ducts, with ΣK by fitting count.",
+      "tags": ["pressure drop", "pipe flow", "Darcy-Weisbach", "Swamee-Jain", "friction factor", "Reynolds number", "head loss", "minor losses", "fittings", "hydraulic diameter", "rectangular duct", "annulus", "coolant", "ethylene glycol", "propylene glycol", "water", "hydraulic oil", "ATF", "gear oil", "viscosity", "ASTM D341"],
       "status": "done",
-      "rev": 9
+      "rev": 10
     },
     {
       "id": "bearing-library",
@@ -298,6 +309,17 @@ window.MDG_MANIFEST = {
       "tags": ["bearing", "rolling bearing", "SKF", "deep groove", "cylindrical roller", "angular contact", "four-point contact", "thrust bearing", "load rating", "limiting speed", "abutment", "2RS", "2Z", "COTS"],
       "status": "done",
       "rev": 13
+    },
+    {
+      "id": "clinch-nut-library",
+      "title": "Clinch Nut Library",
+      "category": "libraries",
+      "path": "calculators/components/clinch-nut-library.html",
+      "standard": "PEM catalogue data",
+      "description": "PEM metric self-clinching nuts M2–M12: axial strength and mating-screw tightening torque by screw class.",
+      "tags": ["clinch nut", "self-clinching nut", "PEM", "PennEngineering", "sheet metal", "axial strength", "tightening torque", "COTS"],
+      "status": "done",
+      "rev": 1
     },
     {
       "id": "driveshaft-library",
@@ -353,6 +375,17 @@ window.MDG_MANIFEST = {
       "tags": ["shaft seal", "radial shaft seal", "rotary seal", "oil seal", "lip seal", "SKF", "HMS5", "HMSA10", "CRW1", "NBR", "FKM", "DIN 3760", "ISO 6194", "COTS"],
       "status": "done",
       "rev": 12
+    },
+    {
+      "id": "fluid-library",
+      "title": "Fluid Library",
+      "category": "libraries",
+      "path": "calculators/thermal/fluid-library.html",
+      "standard": "Datasheet values · ASTM D341",
+      "description": "Density and viscosity of water, glycol mixes and oils at any temperature, with property plots and sources.",
+      "tags": ["fluid", "coolant", "glycol", "ethylene glycol", "propylene glycol", "water", "oil", "hydraulic oil", "ATF", "gear oil", "viscosity", "density", "ISO VG"],
+      "status": "done",
+      "rev": 1
     },
     {
       "id": "drawing-notes-library",
