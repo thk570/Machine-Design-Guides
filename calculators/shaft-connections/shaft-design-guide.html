@@ -258,6 +258,7 @@
     <h2>6. Load Path and Bearings</h2>
     <div class="mdg-scroll"><table class="mdg-table" id="b-table"></table></div>
     <div id="path"></div>
+    <p class="note">A flange can also have its bolted joint checked in the item editor: friction holds torque and radial load, and bolts take axial load and moment<sup><a href="#ref15">15</a></sup>; face friction and the 1.5 d head size are assumptions.</p>
     <p class="note">The fixed bearing takes all external axial load plus spring preload; the floating bearing takes preload only. Life is basic L<sub>10h</sub><sup><a href="#ref8">8</a></sup> with SKF ratings<sup><a href="#ref1">1</a></sup> and Normal-clearance X and Y factors<sup><a href="#ref9">9</a></sup>. Angular contact bearings and matched pairs (one support position) use SKF’s pair ratings, factors and pressure points, with adjusted singles set to zero clearance<sup><a href="#ref13">13</a></sup>. Optional unbalance is the residual the balance grade allows at max speed<sup><a href="#ref10">10</a></sup>.</p>
   </div>
 
@@ -300,6 +301,7 @@
       <li>DIN 5480-1 / DIN 5480-2 — Involute splines based on reference diameters.</li>
       <li>ISO 286-1 / ISO 286-2 — ISO code system for tolerances on linear sizes.</li>
       <li>DIN 6885-1 — Parallel keys and keyways, deep pattern.</li>
+      <li>ISO 898-1 — Mechanical properties of fasteners of carbon steel and alloy steel (proof stress of the flange bolts).</li>
       <li>DIN 743 — Calculation of load capacity of shafts and axles (candidate method for the fatigue check).</li>
     </ul>
     <p>This page does not reproduce the standards; conformance-critical work should refer to the standard itself.</p>
@@ -319,6 +321,7 @@
       <li id="ref12"><a href="https://www.skf.com/group/products/rolling-bearings/principles-of-rolling-bearing-selection/bearing-selection-process/bearing-interfaces/seat-tolerances-for-standard-conditions" target="_blank" rel="noopener">SKF, Seat tolerances for standard conditions</a> — skf.com (abutment axial run-out grades; via data/bearings_skf.js).</li>
       <li id="ref13"><a href="https://www.lager-techniek.eu/catalogi/skf-hoekcontact.pdf" target="_blank" rel="noopener">SKF Rolling bearings catalogue, chapter 3, Angular contact ball bearings</a> — lager-techniek.eu (pair ratings C = 1.62 C, 2 C for Explorer tandem, C<sub>0</sub> = 2 C<sub>0</sub>; P and P<sub>0</sub> factors; induced axial load cases and R; pressure points; universally matchable versions).</li>
       <li id="ref14"><a href="https://docs.rs-online.com/954c/A700000009712188.pdf" target="_blank" rel="noopener">SKF General Catalog (USA), technical features of the bearing types</a> — docs.rs-online.com (permissible misalignment: deep groove 2 to 10 arcmin, single row angular contact 2 arcmin, cylindrical roller 3 or 4 arcmin by series).</li>
+      <li id="ref15">Screw Torques page and data/fasteners.js (thread pitch and stress area, ISO 273 clearance holes, ISO 898-1 proof stress, T = K·F·d and K values, preload as a share of proof load; sources listed there).</li>
     </ol>
     <p>Last updated: 2026-12-27 &middot; Rev 1</p>
   </div>
@@ -333,6 +336,7 @@
 </dialog>
 
 <script src="../../data/materials.js"></script>
+<script src="../../data/fasteners.js"></script>
 <script src="../../data/bearings_skf.js"></script>
 <script src="../../data/locknuts_skf.js"></script>
 <script src="../../data/wave-springs_smalley.js"></script>
@@ -345,7 +349,7 @@
 <script>
 (function () {
   'use strict';
-  const miss = ['MDG_MATERIALS', 'MDG_BEARINGS_SKF', 'MDG_LOCKNUTS_SKF', 'MDG_WAVE_SPRINGS_SMALLEY', 'MDG_SHAFT_SEALS_SKF', 'MDG_SPLINES_DIN5480', 'MDG_FITS', 'MDG_KEYWAYS', 'MDG_SPLINES', 'MDG_BEAM'].filter(k => !window[k]);
+  const miss = ['MDG_MATERIALS', 'MDG_FASTENERS', 'MDG_BEARINGS_SKF', 'MDG_LOCKNUTS_SKF', 'MDG_WAVE_SPRINGS_SMALLEY', 'MDG_SHAFT_SEALS_SKF', 'MDG_SPLINES_DIN5480', 'MDG_FITS', 'MDG_KEYWAYS', 'MDG_SPLINES', 'MDG_BEAM'].filter(k => !window[k]);
   if (miss.length) { // e.g. a single-file preview that cannot reach ../data and ../assets
     document.querySelectorAll('main > .mdg-card, main > .cols, main > .caution').forEach(e => { e.style.display = 'none'; });
     document.querySelector('main').insertAdjacentHTML('beforeend', '<div class="warn"><strong>The shared library files did not load, so this page cannot run here.</strong> This viewer opens the page on its own, without the data and assets folders. Open it in a normal web browser from the Machine Design Guides folder.</div>');
@@ -367,6 +371,9 @@
   const SC = MDG_WAVE_SPRINGS_SMALLEY.columns, SPR = MDG_WAVE_SPRINGS_SMALLEY.springs.map(r => Object.fromEntries(SC.map((c, i) => [c, r[i]]))).sort((a, b) => a.Db - b.Db || ncmp(a.pn, b.pn));
   const LC = MDG_SHAFT_SEALS_SKF.columns, SEAL = MDG_SHAFT_SEALS_SKF.seals.map(r => Object.fromEntries(LC.map((c, i) => [c, r[i]]))).sort((a, b) => ncmp(a.des, b.des));
   const by = (list, k, v) => list.find(x => x[k] === v) || null;
+  // flange bolts: coarse ISO metric screws, ISO 273 medium holes and ISO 898-1 proof stress from the fastener library
+  const BOLT = MDG_FASTENERS.threads.sizes.filter(t => MDG_FASTENERS.clearance.values[t.size]), BCLS = MDG_FASTENERS.classes.filter(c => c.group === 'steel');
+  const flangeDef = od => ({ bpcd: Math.round(od * 0.8), bn: 6, bsize: 'M8', bcls: '8.8', bpct: 75, bmu: 0.15, bk: 0.2, pd: '', ps: 'h6', ph: 'H7', pl: 3, mmat: '' });
 
   // ---------- item types ----------
   const KIND = {
@@ -732,6 +739,31 @@
       if (o.sLv !== 'good') add(o.sLv, 'interference fit holds at least ' + f(mn) + ' N·m; ' + f(need) + ' N·m is needed' + (o.sLv === 'warn' ? ' and the slip safety target is ' + f(E.ss, 2) : ''), it.id);
       if (o.hLv !== 'good') add(o.hLv, 'core stress reaches ' + f(hv) + ' MPa against a yield of ' + f(C.yield_MPa) + ' MPa', it.id);
     });
+    // output flange bolted joint and pilot (only where asked for): friction carries torque and radial load, bolts also take the axial load and the overturning moment
+    flg.forEach(g => {
+      const it = g.it; if (!it.bolt) return;
+      const q = Object.assign(flangeDef(g.OD), it), t = by(BOLT, 'size', q.bsize) || BOLT[0], d = t.d, pitch = t.coarse, hole = MDG_FASTENERS.clearance.values[t.size][1];
+      const cl = BCLS.find(c => c.id === q.bcls) || BCLS[0], Sp = (cl.bySize.find(z => d <= z.maxD) || cl.bySize[cl.bySize.length - 1]).Sp, As = Math.PI / 4 * Math.pow(d - 0.9382 * pitch, 2);
+      const n = Math.max(1, Math.round(n0(q.bn))), pcd = n0(q.bpcd), Fp = Sp * As, FM = n0(q.bpct) / 100 * Fp, T = Tq / fla.length, w = g.load ? g.load.w : 0, Fr = Math.abs(E.Fr) * w, Fa = Math.abs(E.Fa) * w, Mo = Fr * Math.abs(E.off);
+      const Fx = Fa / n + 4 * Mo / (n * pcd), S = 2 * T * 1000 / pcd + Fr, cap = n0(q.bmu) * Math.max(0, n * FM - Fa), ssl = S > 0 ? cap / S : Infinity, util = (FM + Fx) / Fp * 100;
+      g.bolt = { n, size: t.size, FM, torque: n0(q.bk) * FM * d / 1000, ss: ssl, util, Fx, S, cap, hole };
+      if (!(pcd > 0)) add('bad', 'bolt circle diameter must be above zero', it.id);
+      if (ssl < 1) add('bad', 'flange joint slips: friction holds ' + f(cap) + ' N against ' + f(S) + ' N of torque and radial shear', it.id);
+      else if (ssl < E.ss) add('warn', 'flange joint safety against slip is ' + f(ssl, 2) + ', below the ' + f(E.ss, 2) + ' target', it.id);
+      if (util > 100) add('bad', 'flange bolt preload plus external tension is ' + f(util) + ' % of proof load', it.id);
+      if (pcd + 1.5 * d > g.OD + 1e-9) add('warn', 'bolt heads or washers (about 1.5 d) overhang the flange: bolt circle Ø' + f(pcd, 1) + ' on a flange Ø' + f(g.OD, 1), it.id);
+      if (Math.PI * pcd / n < 1.5 * d) add('warn', 'bolt heads or washers (about 1.5 d) touch each other on this circle', it.id);
+      const pd = n0(q.pd);
+      if (pd > 0) {
+        const MM = grade(q.mmat) || M, sh = MDG_FITS.classLimits(q.ps, pd), ho = MDG_FITS.classLimits(q.ph, pd);
+        const o = joint(it, 'Flange pilot in mating bore', pd, ho, sh, MM.cte_um_per_mK, M.cte_um_per_mK, 'Ø' + f(pd, 1) + ' ' + q.ph + '/' + q.ps);
+        if (o.c) { const loose = Math.max(...o.c.map(z => z.mx)), tight = Math.min(...o.c.map(z => z.mn)); o.lv = 'good'; o.say = loose > 0 ? 'Locates within ' + f(loose / 2) + ' µm of centre' : 'Interference throughout'; g.bolt.loose = loose; g.bolt.tight = tight;
+          if (tight < 0) { o.lv = 'warn'; o.say += '; can need force to assemble'; add('warn', 'flange pilot can be an interference of up to ' + f(-tight) + ' µm (' + o.cls + ')', it.id); } }
+        if (pcd - hole <= pd) add('bad', 'flange bolt holes (Ø' + hole + ') break into the Ø' + f(pd, 1) + ' pilot', it.id);
+        if (pd >= g.OD) add('bad', 'pilot Ø' + f(pd, 1) + ' is not inside the flange Ø' + f(g.OD, 1), it.id);
+        const L = n0(q.pl); if (L > 0 && Fr > 0) { g.bolt.bearing = Fr / (pd * L); if (g.bolt.bearing > Math.min(M.yield_MPa, MM.yield_MPa) / E.sf) add('bad', 'pilot bearing stress ' + f(g.bolt.bearing) + ' MPa is above yield / safety factor if the joint slips', it.id); }
+      }
+    });
     // keep the worse end of each keyway, spline and thread
     const L2 = loc.filter(a => /^Shoulder/.test(a.type) || !loc.some(b => b !== a && b.id === a.id && !/^Shoulder/.test(b.type) && (b.pk > a.pk + 1e-9 || (Math.abs(b.pk - a.pk) <= 1e-9 && b.x < a.x))));
     L2.sort((a, b) => a.x - b.x).forEach((l, i) => { l.no = i + 1; l.lvl = l.sf < 1 ? 'bad' : l.sf < E.sf ? 'warn' : 'good'; if (l.lvl !== 'good') add(l.lvl, 'location ' + l.no + ' peaks at ' + f(l.pk) + ' MPa, safety factor ' + f(l.sf, 2), l.id); });
@@ -851,6 +883,7 @@
   const num = (it, k, lab, u, ph) => `<div class="field"><label for="e-${k}">${lab}</label><div class="input-row"><input type="number" step="any" id="e-${k}" data-mdg-state="off" data-k="${k}" value="${esc(it[k] === undefined ? '' : it[k])}"${ph ? ` placeholder="${esc(ph)}"` : ''}><span class="unit">${u}</span></div></div>`;
   const pick = (it, k, lab, o) => `<div class="field"><label for="e-${k}">${lab}</label><select id="e-${k}" data-mdg-state="off" data-k="${k}">${o.map(q => opt(q[0], q[1], it[k])).join('')}</select></div>`;
   const tick = (it, k, lab) => `<label class="check"><input type="checkbox" id="e-${k}" data-mdg-state="off" data-k="${k}"${it[k] ? ' checked' : ''}>${lab}</label>`;
+  const eg0 = it => R.seg.find(q => q.it === it);
   function editor() {
     const it = S.items.find(q => q.id === S.sel); if (!it) { $('editor').innerHTML = '<p class="note">Select an item in the list or diagram.</p>'; return; }
     let h = `<div class="fields two"><div class="field"><label for="e-name">Name</label><input type="text" id="e-name" data-mdg-state="off" data-k="name" maxlength="40" value="${esc(it.name)}"></div>`; const k = it.kind;
@@ -859,6 +892,8 @@
       if (p.type === 'acbb') { h += pick({ arr }, 'arr', 'Mounting', [['', 'Single bearing'], ...Object.entries(ARR)]); if (!arr || arr === 'tandem') h += pick({ face: it.face || '' }, 'face', 'Resists a push towards', [['', 'Auto (back-to-back)'], ['L', 'Left'], ['R', 'Right']]); } }
     if (k === 'nut') h += pick(it, 'des', 'Lock nut', NUTS.map(b => [b.des, b.des + ' — ' + b.thread]));
     if (k === 'seal') h += pick(it, 'des', 'Seal', SEAL.map(b => [b.des, b.des]));
+    if (k === 'flange' && it.bolt) { const q = Object.assign(flangeDef(eg0(it).OD), it);
+      h += num(q, 'bpcd', 'Bolt circle Ø', 'mm') + num(q, 'bn', 'Number of bolts', '') + pick(q, 'bsize', 'Bolt size (coarse)', BOLT.map(t => [t.size, t.size])) + pick(q, 'bcls', 'Property class', BCLS.map(c => [c.id, c.id])) + num(q, 'bpct', 'Preload, share of proof load', '%') + num(q, 'bk', 'Nut factor K', '') + num(q, 'bmu', 'Face friction (assumed)', '') + num(q, 'pd', 'Pilot Ø (blank = none)', 'mm') + num(q, 'pl', 'Pilot engagement', 'mm') + pick(q, 'ps', 'Pilot spigot tolerance', ['g6', 'h6', 'h7', 'js6', 'k6'].map(v => [v, v])) + pick(q, 'ph', 'Mating bore tolerance', ['H6', 'H7', 'H8', 'JS7', 'K7'].map(v => [v, v])) + pick(q, 'mmat', 'Mating part material', [['', 'Same as shaft'], ...GR.slice().sort((a, b) => ncmp(a.grade + a.condition, b.grade + b.condition)).map(g => [g.id, g.grade + ' — ' + g.condition])]); }
     if (k === 'spring') { const o = R.over.find(q => q.it === it), D = o && o.b ? o.b.p.D : null, fit = SPR.filter(q => q.Db === D), l = fit.some(q => q.pn === it.pn) ? fit : [by(SPR, 'pn', it.pn), ...fit]; h += pick(it, 'pn', 'Spring' + (D ? ' for Ø' + D + ' bore' : ''), l.map(q => [q.pn, q.pn + ' — ' + q.F + ' N at ' + q.WH + ' mm'])) + num(it, 'wh', 'Fitted height at 20 °C', 'mm', by(SPR, 'pn', it.pn).WH + ' (catalogue)'); }
     if (k === 'spacer') { h += pick(it, 'pos', 'Position', [['housing', 'Housing side (outer rings)'], ['shaft', 'Shaft side (inner rings)']]) + num(it, 'L', 'Length', 'mm') + num(it, 'od', 'Outside Ø', 'mm'); h += it.pos === 'housing' ? num(it, 'idH', 'Inside Ø', 'mm') : num(it, 'seat', 'Shaft Ø under spacer', 'mm', 'same as item to the left') + num(it, 'clr', 'Radial clearance to shaft', 'mm'); }
     if (/section|rotor|flange/.test(k)) h += num(it, 'L', 'Length', 'mm') + (hasSpl(it) ? '' : num(it, 'od', k === 'rotor' ? 'Shaft seat Ø' : it.taper ? 'Outside Ø, left' : 'Outside Ø', 'mm'));
@@ -870,6 +905,7 @@
     if (!isOver(it)) h += num(it, 'wall', 'Wall thickness here (0 = solid)', 'mm', 'default bore Ø' + S.env.bore);
     const eg = R.seg.find(q => q.it === it), lib = eg && eg.p && eg.p.tol_B; if (k !== 'spring') h += num(it, 'tol', 'Length tolerance ±', 'mm', lib ? 'SKF ' + lib[0] + ' / ' + lib[1] : 'default ' + S.env.ltol) + num(it, 'geo', /bearing|spacer|rotor/.test(k) ? 'Face parallelism' : 'Face squareness to axis', 'mm', 'default ' + (/bearing|spacer|rotor/.test(k) ? S.env.par : S.env.perp));
     h += '</div>'; if (k === 'section') h += (it.spl ? '<p class="note">DIN 5480 splines are straight, so taper and keyway are off here.</p>' : tick(it, 'taper', 'Taper (ramp)') + tick(it, 'key', 'Keyway in this section')) + tick(it, 'spl', 'Spline in this section') + (it.key || it.spl ? tick(it, 'out', 'Torque output here') : '');
+    if (k === 'flange') h += tick(it, 'bolt', 'Check flange bolts and pilot');
     h += `<div id="ed-info"></div><div class="pill-row mdg-no-print" style="margin:0.8rem 0 0">${PICK[k] ? `<button type="button" class="btn primary" data-ed="find">Find suitable ${PICK[k].noun}</button>` : ''}<button type="button" class="btn" data-ed="dup">Duplicate</button><button type="button" class="btn" data-ed="del">Delete item</button></div>`;
     $('editor').innerHTML = h; info();
   }
@@ -884,6 +920,7 @@
     if (g && g.v) t.push(['Lip speed', f(g.v, 1) + ' of ' + g.p.v + ' m/s']);
     const q1 = g && R.react.find(q => q.g === g);
     if (g && g.p && g.p.type === 'acbb') { t.push(['Load centre from left face', f((q1 ? q1.x : R.lc(g)) - g.x0, 1) + ' mm'], ['Pressure point a', g.p.a + ' mm']); if (q1) t.push(['Rating C' + (g.arr ? ', pair' : ''), f(q1.C, 1) + ' kN']); }
+    if (g && g.bolt) { const b = g.bolt; t.push(['Bolt preload', f(b.FM / 1000, 1) + ' kN'], ['Tightening torque', f(b.torque, 1) + ' N·m'], ['Safety against slip', b.ss > 100 ? '&gt; 100' : f(b.ss, 2)], ['Bolt, share of proof load', f(b.util) + ' %']); if (b.bearing !== undefined) t.push(['Pilot bearing stress', f(b.bearing, 1) + ' MPa']); }
     const p = o && R.pre.find(q => q.o === o); if (p) p.c.forEach(c => t.push(['Preload at ' + c.T + ' °C', f(c.F) + ' N, ' + f(c.h, 2) + ' mm'])); if (p) t.push(['Preload with tolerances', f(p.lo) + '–' + f(p.F) + ' N']);
     el.innerHTML = '<div class="result-grid">' + t.map(q => `<div class="result"><div class="k">${q[0]}</div><div class="v">${q[1]}</div></div>`).join('') + '</div>' + msgs(R.checks.filter(c => c.id === it.id), false);
   }
