@@ -7,8 +7,8 @@
 // meant to be a short summary, fully visible, not the page's full feature list. Longer detail belongs
 // on the page itself.
 window.MDG_MANIFEST = {
-  "rev": 57,
-  "updated": "2026-12-26",
+  "rev": 58,
+  "updated": "2026-12-27",
   "categories": [
     {
       "slug": "fits",
@@ -166,6 +166,17 @@ window.MDG_MANIFEST = {
       "tags": ["spline", "involute spline", "DIN 5480", "module", "pin diameter", "base tangent", "Wk", "M1", "M2", "profile shift", "flank centred", "shaft connection", "torque capacity", "shear stress", "wear", "size finder", "drawing data"],
       "status": "done",
       "rev": 11
+    },
+    {
+      "id": "shaft-design-guide",
+      "title": "Shaft Design Guide",
+      "category": "shafts",
+      "path": "calculators/shaft-connections/shaft-design-guide.html",
+      "standard": "ISO 281 · DIN 5480 · DIN 6885-1 · ISO 286",
+      "description": "Lay out a two-bearing shaft from library parts: scale drawing, peak stresses, bearing life, fits at temperature and tolerance stack.",
+      "tags": ["shaft", "shaft design", "stress concentration", "shoulder", "fillet", "keyway", "spline", "bearing life", "bearing seat", "lock nut", "wave spring", "shaft seal", "spacer", "interference fit", "tolerance stack", "RSS", "unbalance", "rotor"],
+      "status": "done",
+      "rev": 1
     },
     {
       "id": "cardan-shaft-bearing-loads",

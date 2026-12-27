@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>(function(){try{var s=null,t=0,m;try{s=localStorage.getItem('mdg-theme');t=+localStorage.getItem('mdg-theme-ts')||0;}catch(e){}m=/^mdg-theme=(auto|light|dark)@(\d+)$/.exec(window.name||'');if(m&&+m[2]>t){s=m[1];}if(s==='light'||s==='dark'){document.documentElement.setAttribute('data-theme',s);}}catch(e){}})();</script>
-<title>Shaft Design Guide (mockup) — Machine Design Guides</title>
+<title>Shaft Design Guide — Machine Design Guides</title>
 <style>
   /* --- shared tokens (copy of assets/css/style.css — keep pages self-contained) --- */
   :root {
@@ -16,12 +16,12 @@
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       --mdg-bg: #17181a; --mdg-surface: #201f22; --mdg-border: #35353a;
-      --mdg-text: #e9e9e6; --mdg-text-muted: #9c9c96; --input-bg: #252b1c; --input-border: #46542f;
+      --mdg-text: #e9e9e6; --mdg-text-muted: #9c9c96; --mdg-accent: #9cbd57; --input-bg: #252b1c; --input-border: #46542f;
     }
   }
   :root[data-theme="dark"] {
     --mdg-bg: #17181a; --mdg-surface: #201f22; --mdg-border: #35353a;
-    --mdg-text: #e9e9e6; --mdg-text-muted: #9c9c96; --input-bg: #252b1c; --input-border: #46542f;
+    --mdg-text: #e9e9e6; --mdg-text-muted: #9c9c96; --mdg-accent: #9cbd57; --input-bg: #252b1c; --input-border: #46542f;
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--mdg-bg); color: var(--mdg-text); font-family: var(--mdg-font); }
@@ -30,7 +30,7 @@
   .mdg-header a.mdg-home { color: var(--mdg-text-muted); text-decoration: none; font-size: 0.9rem; }
   .mdg-header a.mdg-home:hover { color: var(--mdg-text); }
   .mdg-tag { display: inline-block; padding: 0.15rem 0.55rem; border-radius: 999px;
-    font-size: 0.75rem; font-weight: 600; color: #fff; background: var(--mdg-accent); }
+    font-size: 0.75rem; font-weight: 600; color: #fff; background: #5f7f1f; }
   .mdg-theme-toggle { border: 1px solid var(--mdg-border); border-radius: 999px; padding: 0.3rem 0.75rem;
     font-size: 0.78rem; cursor: pointer; background: var(--mdg-surface); color: var(--mdg-text-muted);
     font-family: var(--mdg-font); min-height: 24px; }
@@ -63,7 +63,7 @@
   .lib-note { font-size: 0.8rem; color: var(--mdg-text-muted); margin: 0.5rem 0 0.75rem; }
   table.mdg-table .num, .num { text-align: right; font-family: var(--mdg-font); font-variant-numeric: tabular-nums; }
   .unit-sm { font-size: 0.7rem; color: var(--mdg-text-muted); font-family: var(--mdg-font); margin-left: 0.25rem; }
-  .badge { display: inline-block; padding: 0.2rem 0.65rem; border-radius: 999px; font-size: 0.82rem; font-weight: 600; color: #fff; background: var(--mdg-accent); }
+  .badge { display: inline-block; padding: 0.2rem 0.65rem; border-radius: 999px; font-size: 0.82rem; font-weight: 600; color: #fff; background: #5f7f1f; }
   .check { min-height: 24px; display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; font-weight: 400; color: var(--mdg-text); cursor: pointer; }
   .check input { width: 13px; height: 13px; margin: 0; flex: none; }
   /* Status boxes — one look each (red warning, amber caution, blue ok-note); translucent fill works in light and dark. */
@@ -74,11 +74,11 @@
   .pill-row { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.9rem; }
   .pill { border: 1px solid var(--mdg-border); border-radius: 999px; padding: 5.6px 13.6px; font-size: 13.6px; font-family: var(--mdg-font);
     background: var(--mdg-surface); color: var(--mdg-text); cursor: pointer; min-height: 24px; }
-  .pill.active { background: var(--mdg-accent); border-color: var(--mdg-accent); color: #fff; }
+  .pill.active { background: #5f7f1f; border-color: var(--mdg-accent); color: #fff; }
   .btn { border: 1px solid var(--mdg-border); border-radius: 6px; padding: 6px 11.2px; font-size: 13.12px; font-family: var(--mdg-font);
     background: var(--mdg-surface); color: var(--mdg-text-muted); cursor: pointer; min-height: 24px; }
   .btn:hover { color: var(--mdg-text); border-color: var(--mdg-accent); }
-  .btn.primary { background: var(--mdg-accent); border-color: var(--mdg-accent); color: #fff; }
+  .btn.primary { background: #5f7f1f; border-color: var(--mdg-accent); color: #fff; }
   .btn-sm { border: 1px solid var(--mdg-border); border-radius: 999px; padding: 2px 10px; font-size: 11.52px; font-family: var(--mdg-font);
     background: var(--mdg-surface); color: var(--mdg-text-muted); cursor: pointer; min-height: 24px; }
   .btn-sm:hover { color: var(--mdg-text); border-color: var(--mdg-accent); }
@@ -174,7 +174,7 @@
   .pick .nm { display: block; font-weight: 600; } .pick .sz { display: block; font-size: 0.78rem; color: var(--mdg-text-muted); }
   .flag { display: inline-block; color: #fff; border-radius: 999px; padding: 0.05rem 0.5rem; font-size: 0.74rem; font-weight: 600; }
   .bin { display: inline-flex; align-items: center; justify-content: center; flex: none; } .bin svg { fill: none; stroke: currentColor; stroke-width: 1.4; } .bin:hover { color: var(--red); border-color: var(--red); }
-  .lk { text-align: center; margin: 2px 0; } .lk .on { background: var(--mdg-accent); border-color: var(--mdg-accent); color: #fff; }
+  .lk { text-align: center; margin: 2px 0; } .lk .on { background: #5f7f1f; border-color: var(--mdg-accent); color: #fff; }
   .drop { height: 4px; border-radius: 2px; margin: 1px 0; } .drop.on { background: var(--mdg-accent); }
   .path { font-size: 0.88rem; padding-left: 1.2rem; margin: 0.8rem 0 0; } .path li { margin-bottom: 0.25rem; }
   .fil { fill: #b9bec4; stroke: #4c5157; stroke-width: 0.8; }
@@ -187,14 +187,14 @@
 
 <div class="mdg-header">
   <div>
-    <a class="mdg-home" href="../index.html">&larr; Machine Design Guides</a>
+    <a class="mdg-home" href="../../index.html">&larr; Machine Design Guides</a>
     <div style="margin-top:0.25rem; display:flex; align-items:center; gap:0.5rem;">
       <strong>Shaft Design Guide</strong>
-      <span class="mdg-tag">Shafts</span>
-      <span class="mdg-tag" style="background:#8a5a00">Mockup</span>
+      <span class="mdg-tag">Shafts &amp; Bearings</span>
     </div>
   </div>
   <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+    <div style="font-size:0.85rem; color:var(--mdg-text-muted);">ISO 281 &middot; DIN 5480 &middot; DIN 6885-1 &middot; ISO 286</div>
     <button type="button" id="mdg-save-pdf" class="mdg-theme-toggle mdg-no-print" aria-label="Save this page as a one-page PDF">Save PDF</button>
     <button type="button" id="mdg-theme-toggle" class="mdg-theme-toggle" aria-label="Toggle color theme">Auto</button>
   </div>
@@ -202,11 +202,11 @@
 
 <main>
   <div class="mdg-print-header">
-    <div class="mdg-print-title">Shaft Design Guide (mockup)<span class="mdg-print-tag">Shafts</span></div>
-    <div class="mdg-print-meta"><span id="mdg-print-date"></span></div>
+    <div class="mdg-print-title">Shaft Design Guide<span class="mdg-print-tag">Shafts &amp; Bearings</span></div>
+    <div class="mdg-print-meta">ISO 281 &middot; DIN 5480 &middot; DIN 6885-1 &middot; ISO 286 &middot; <span id="mdg-print-date"></span></div>
   </div>
 
-  <div class="caution" style="margin:0 0 1rem">Mockup for layout and method approval. Example values throughout. Not checked for design use.</div>
+  <div class="caution" style="margin:0 0 1rem">Preliminary sizing only: static strength and basic bearing life for a two-bearing shaft. Fatigue, deflection and critical speed are not checked. The layout shown first is an example.</div>
 
   <div class="mdg-card">
     <h2>1. Envelope and Loads</h2>
@@ -214,7 +214,7 @@
     <p class="note">Materials, bearings, lock nuts, springs and seals come from the shared libraries. Rotor weight and magnetic pull are taken as acting together, straight down; the flange load angle is measured from there.</p>
   </div>
 
-  <div class="mdg-card">
+  <div class="mdg-card" data-mdg-condensed="keep">
     <h2>2. Shaft Layout</h2>
     <div class="pill-row mdg-no-print" id="views" role="group" aria-label="Diagram overlays"></div>
     <div class="mdg-scroll"><div id="diagram"></div></div>
@@ -223,7 +223,7 @@
       <summary>Shoulder fillets <span class="hint" id="f-hint"></span></summary>
       <div class="mdg-collapsible-body">
     <div class="mdg-scroll"><table class="mdg-table" id="f-table"></table></div>
-    <p class="note">Leave a fillet blank to use the default from section 1, reduced to the bearing’s limit r<sub>a</sub> at a bearing seat<sup><a href="#ref7">7</a></sup>. Each value belongs to the step between those two items and returns if they are put back together.</p>
+    <p class="note">Leave a fillet blank to use the default from section 1, reduced to the bearing’s limit r<sub>a</sub> at a bearing seat<sup><a href="#ref1">1</a></sup>. Each value belongs to the step between those two items and returns if they are put back together.</p>
       </div>
     </details>
     <p class="note">Drawn to scale from the item list below. Numbered markers are stress concentrations with their peak stress; select an item or marker to edit it.</p>
@@ -233,7 +233,7 @@
     <div class="mdg-card">
       <h2>3. Items, Left to Right</h2>
       <div class="pill-row mdg-no-print" style="align-items:center">
-        <select id="add-kind" aria-label="Item type to add"></select>
+        <select id="add-kind" data-mdg-state="off" aria-label="Item type to add"></select>
         <button type="button" class="btn primary" id="add">Add item</button>
         <button type="button" class="btn" id="undo">Undo</button>
         <button type="button" class="btn" id="reset">Reset example</button>
@@ -251,21 +251,21 @@
     <h2>5. Stress Concentrations</h2>
     <div class="result-grid" id="s-tiles"></div>
     <div class="mdg-scroll" style="margin-top:0.75rem"><table class="mdg-table" id="s-table"></table></div>
-    <p class="note">Peak = K<sub>t</sub> × nominal stress in bending, axial and torsion, combined as von Mises; shoulder<sup><a href="#ref1">1</a></sup> and keyway<sup><a href="#ref3">3</a>,<a href="#ref4">4</a>,<a href="#ref5">5</a></sup> factors are for solid shafts. Published FEA found the classic shoulder curves up to 24 % low<sup><a href="#ref2">2</a></sup>, so keep margin. Static check only: fatigue is not covered yet. Spline strength uses the Involute Splines method for a fixed, uncrowned 8H/8f spline<sup><a href="#ref11">11</a></sup>; thread and spline K<sub>t</sub> are assumptions to edit.</p>
+    <p class="note">Peak = K<sub>t</sub> × nominal stress in bending, axial and torsion, combined as von Mises; shoulder<sup><a href="#ref2">2</a></sup> and keyway<sup><a href="#ref3">3</a>,<a href="#ref4">4</a>,<a href="#ref5">5</a></sup> factors are for solid shafts. Published FEA found the classic shoulder curves up to 24 % low<sup><a href="#ref6">6</a></sup>, so keep margin. Static check only: fatigue is not covered yet. Spline strength uses the Involute Splines method for a fixed, uncrowned 8H/8f spline<sup><a href="#ref7">7</a></sup>; thread and spline K<sub>t</sub> are assumptions to edit.</p>
   </div>
 
   <div class="mdg-card">
     <h2>6. Load Path and Bearings</h2>
     <div class="mdg-scroll"><table class="mdg-table" id="b-table"></table></div>
     <div id="path"></div>
-    <p class="note">The fixed bearing takes all external axial load plus spring preload; the floating bearing takes preload only. Life is basic L<sub>10h</sub><sup><a href="#ref6">6</a></sup> with SKF ratings<sup><a href="#ref7">7</a></sup> and Normal-clearance X and Y factors<sup><a href="#ref8">8</a></sup>. Optional unbalance is the residual the balance grade allows at max speed<sup><a href="#ref9">9</a></sup>.</p>
+    <p class="note">The fixed bearing takes all external axial load plus spring preload; the floating bearing takes preload only. Life is basic L<sub>10h</sub><sup><a href="#ref8">8</a></sup> with SKF ratings<sup><a href="#ref1">1</a></sup> and Normal-clearance X and Y factors<sup><a href="#ref9">9</a></sup>. Optional unbalance is the residual the balance grade allows at max speed<sup><a href="#ref10">10</a></sup>.</p>
   </div>
 
   <div class="mdg-card">
     <h2>7. Fits at Temperature</h2>
     <div class="mdg-scroll"><table class="mdg-table" id="x-table"></table></div>
     <div id="x-torque"></div>
-    <p class="note">Gap = hole − shaft in µm; negative is interference. Every part is taken at the same temperature, using the method and shared calculations of the <a href="../calculators/fits-tolerances/hole-basis-fits.html" id="x-link">Fits page</a><sup><a href="#ref12">12</a></sup>. Speed is not included: centrifugal growth loosens a rotor or inner ring further.</p>
+    <p class="note">Gap = hole − shaft in µm; negative is interference. Every part is taken at the same temperature, using the method and shared calculations of the <a href="../fits-tolerances/hole-basis-fits.html" id="x-link">Fits page</a><sup><a href="#ref11">11</a></sup>. Speed is not included: centrifugal growth loosens a rotor or inner ring further.</p>
   </div>
 
   <div class="mdg-card">
@@ -275,7 +275,7 @@
     <div class="mdg-scroll" style="margin-top:0.75rem"><table class="mdg-table" id="t-table"></table></div>
     <h3>Assembly results</h3>
     <div class="mdg-scroll"><table class="mdg-table" id="t-asm"></table></div>
-    <p class="note">Worst case adds every tolerance; RSS is the root sum of squares, for independent, centred dimensions. Each face adds ± half its parallelism or squareness on top of the length tolerance, so enter 0 where the length tolerance already covers it. Run-out limits are SKF’s for the shaft abutment<sup><a href="#ref10">10</a></sup>.</p>
+    <p class="note">Worst case adds every tolerance; RSS is the root sum of squares, for independent, centred dimensions. Each face adds ± half its parallelism or squareness on top of the length tolerance, so enter 0 where the length tolerance already covers it. Run-out limits are SKF’s for the shaft abutment<sup><a href="#ref12">12</a></sup>.</p>
   </div>
 
   <div class="mdg-card">
@@ -297,20 +297,20 @@
     <p>This page does not reproduce the standards; conformance-critical work should refer to the standard itself.</p>
     <p><strong>References</strong></p>
     <ol class="ref-list">
-      <li id="ref1"><a href="https://amesweb.info/StressConcentrationFactor/SteppedShaftWithShoulderFillet.aspx" target="_blank" rel="noopener">Stepped shaft with shoulder fillet</a> — amesweb.info (K<sub>t</sub> coefficients and h/r ranges, after Pilkey 2005).</li>
-      <li id="ref2"><a href="https://www.machinedesign.com/additive-3d-printing/fea-and-simulation/article/21832451/shoulder-fillet-stresses-finesse" target="_blank" rel="noopener">Shoulder-Fillet Stresses Finesse</a> — machinedesign.com (up to 24 % underestimate).</li>
+      <li id="ref1">SKF rolling bearing data — data/bearings_skf.js (C, C<sub>0</sub>, f<sub>0</sub>, abutments, speeds).</li>
+      <li id="ref2"><a href="https://amesweb.info/StressConcentrationFactor/SteppedShaftWithShoulderFillet.aspx" target="_blank" rel="noopener">Stepped shaft with shoulder fillet</a> — amesweb.info (K<sub>t</sub> coefficients and h/r ranges, after Pilkey 2005).</li>
       <li id="ref3"><a href="https://scielo.org.za/pdf/rd/v41/01.pdf" target="_blank" rel="noopener">Case Study: Evaluation of Stress Concentration Factors in Shaft Keyways Through FE Analysis</a> — scielo.org.za (Peterson keyway torsion fit).</li>
       <li id="ref4"><a href="https://calcengines.com/mechanical/shafts-keys-couplings/shaft-fillet-and-stress-concentration-calculator/" target="_blank" rel="noopener">Shaft Fillet and Stress Concentration Calculator</a> — calcengines.com (Peterson keyway bending fit; secondary source).</li>
       <li id="ref5"><a href="https://peer.asee.org/stress-concentration-factors-due-to-typical-geometric-discontinuities-for-shaft-design-by-numerical-simulation.pdf" target="_blank" rel="noopener">Stress Concentration Factors due to Typical Geometric Discontinuities for Shaft Design</a> — peer.asee.org (keyway axial fit, eq. 6).</li>
-      <li id="ref6"><a href="https://nsk.com/content/dam/nsk/eu/en_gb/documents/bearings-europe/P_TI-0102_EN.pdf" target="_blank" rel="noopener">NSK Technical Insight TI/E/0102, Bearing life</a> — nsk.com (life exponent; as used on Cardan Shaft Bearing Loads).</li>
-      <li id="ref7">SKF rolling bearing data — data/bearings_skf.js (C, C<sub>0</sub>, f<sub>0</sub>, abutments, speeds).</li>
-      <li id="ref8"><a href="https://help.bdsbearing.com/hubfs/Knowledge%20Base/SKF/SKF%20Deep%20Groove%20Ball%20Bearings.pdf" target="_blank" rel="noopener">SKF General Catalogue, Single row deep groove ball bearings, p. 299</a> — bdsbearing.com (e, X, Y, P<sub>0</sub>; as used on Cardan Shaft Bearing Loads).</li>
-      <li id="ref9"><a href="https://www.dcma.mil/Portals/31/Documents/NPP/Forms/ISO_1940-1.pdf" target="_blank" rel="noopener">ISO 1940-1:2003, clauses 5.3 and 6.2</a> — dcma.mil (G = e<sub>per</sub>·Ω; as used on Cardan Shaft Bearing Loads).</li>
-      <li id="ref10"><a href="https://www.skf.com/group/products/rolling-bearings/principles-of-rolling-bearing-selection/bearing-selection-process/bearing-interfaces/seat-tolerances-for-standard-conditions" target="_blank" rel="noopener">SKF, Seat tolerances for standard conditions</a> — skf.com (abutment axial run-out grades; via data/bearings_skf.js).</li>
-      <li id="ref11">Involute Splines (DIN 5480) page and assets/js/mdg-splines.js (spline geometry, stress check and allowables; sources listed there).</li>
-      <li id="ref12">Fits (Hole Basis) page and assets/js/mdg-fits.js (ISO 286 limits, fit at temperature, interference pressure and torque; sources listed there).</li>
+      <li id="ref6"><a href="https://www.machinedesign.com/additive-3d-printing/fea-and-simulation/article/21832451/shoulder-fillet-stresses-finesse" target="_blank" rel="noopener">Shoulder-Fillet Stresses Finesse</a> — machinedesign.com (up to 24 % underestimate).</li>
+      <li id="ref7">Involute Splines (DIN 5480) page and assets/js/mdg-splines.js (spline geometry, stress check and allowables; sources listed there).</li>
+      <li id="ref8"><a href="https://nsk.com/content/dam/nsk/eu/en_gb/documents/bearings-europe/P_TI-0102_EN.pdf" target="_blank" rel="noopener">NSK Technical Insight TI/E/0102, Bearing life</a> — nsk.com (life exponent; as used on Cardan Shaft Bearing Loads).</li>
+      <li id="ref9"><a href="https://help.bdsbearing.com/hubfs/Knowledge%20Base/SKF/SKF%20Deep%20Groove%20Ball%20Bearings.pdf" target="_blank" rel="noopener">SKF General Catalogue, Single row deep groove ball bearings, p. 299</a> — bdsbearing.com (e, X, Y, P<sub>0</sub>; as used on Cardan Shaft Bearing Loads).</li>
+      <li id="ref10"><a href="https://www.dcma.mil/Portals/31/Documents/NPP/Forms/ISO_1940-1.pdf" target="_blank" rel="noopener">ISO 1940-1:2003, clauses 5.3 and 6.2</a> — dcma.mil (G = e<sub>per</sub>·Ω; as used on Cardan Shaft Bearing Loads).</li>
+      <li id="ref11">Fits (Hole Basis) page and assets/js/mdg-fits.js (ISO 286 limits, fit at temperature, interference pressure and torque; sources listed there).</li>
+      <li id="ref12"><a href="https://www.skf.com/group/products/rolling-bearings/principles-of-rolling-bearing-selection/bearing-selection-process/bearing-interfaces/seat-tolerances-for-standard-conditions" target="_blank" rel="noopener">SKF, Seat tolerances for standard conditions</a> — skf.com (abutment axial run-out grades; via data/bearings_skf.js).</li>
     </ol>
-    <p>Last updated: 2026-12-27 &middot; Mockup J</p>
+    <p>Last updated: 2026-12-27 &middot; Rev 1</p>
   </div>
 </main>
 
@@ -322,31 +322,31 @@
   <p class="note" id="p-count" role="status"></p>
 </dialog>
 
-<script src="../data/materials.js"></script>
-<script src="../data/bearings_skf.js"></script>
-<script src="../data/locknuts_skf.js"></script>
-<script src="../data/wave-springs_smalley.js"></script>
-<script src="../data/shaft-seals_skf.js"></script>
-<script src="../assets/js/mdg-fits.js"></script>
-<script src="../assets/js/mdg-keyways.js"></script>
-<script src="../data/splines_din5480.js"></script>
-<script src="../assets/js/mdg-splines.js"></script>
+<script src="../../data/materials.js"></script>
+<script src="../../data/bearings_skf.js"></script>
+<script src="../../data/locknuts_skf.js"></script>
+<script src="../../data/wave-springs_smalley.js"></script>
+<script src="../../data/shaft-seals_skf.js"></script>
+<script src="../../assets/js/mdg-fits.js"></script>
+<script src="../../assets/js/mdg-keyways.js"></script>
+<script src="../../data/splines_din5480.js"></script>
+<script src="../../assets/js/mdg-splines.js"></script>
 <script>
 (function () {
   'use strict';
   const miss = ['MDG_MATERIALS', 'MDG_BEARINGS_SKF', 'MDG_LOCKNUTS_SKF', 'MDG_WAVE_SPRINGS_SMALLEY', 'MDG_SHAFT_SEALS_SKF', 'MDG_SPLINES_DIN5480', 'MDG_FITS', 'MDG_KEYWAYS', 'MDG_SPLINES'].filter(k => !window[k]);
   if (miss.length) { // e.g. a single-file preview that cannot reach ../data and ../assets
     document.querySelectorAll('main > .mdg-card, main > .cols, main > .caution').forEach(e => { e.style.display = 'none'; });
-    document.querySelector('main').insertAdjacentHTML('beforeend', '<div class="warn"><strong>The shared library files did not load, so the mockup cannot run here.</strong> This viewer opens the page on its own, without the data and assets folders. Open the file in a normal web browser from the repo folder, or use the artifact.</div>');
+    document.querySelector('main').insertAdjacentHTML('beforeend', '<div class="warn"><strong>The shared library files did not load, so this page cannot run here.</strong> This viewer opens the page on its own, without the data and assets folders. Open it in a normal web browser from the Machine Design Guides folder.</div>');
     return;
   }
-  const $ = id => document.getElementById(id), KEY = 'mdg-shaft-mockup-j';
+  const $ = id => document.getElementById(id), KEY = 'mdg-shaft-design-guide';
   const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
   const ncmp = (a, b) => String(a).localeCompare(String(b), 'en', { numeric: true });
   const f = (v, n = 0) => v === null || !isFinite(v) ? '–' : v.toLocaleString('en-GB', { minimumFractionDigits: n, maximumFractionDigits: n });
   const clone = o => JSON.parse(JSON.stringify(o));
 
-  // ---------- shared libraries, narrowed to what the mockup can check ----------
+  // ---------- shared libraries, narrowed to what this page can check ----------
   const GR = MDG_MATERIALS.grades.filter(g => !g.spring_only && g.type !== 'insulating-materials' && g.yield_MPa && g.cte_um_per_mK);
   const grade = id => GR.find(g => g.id === id);
   // Deep groove with f0 (needed for the axial check), and NU / N rollers, which can only float.
@@ -745,12 +745,12 @@
 
   // ---------- editor ----------
   const opt = (v, t, c) => `<option value="${esc(v)}"${String(v) === String(c) ? ' selected' : ''}>${esc(t)}</option>`;
-  const num = (it, k, lab, u, ph) => `<div class="field"><label for="e-${k}">${lab}</label><div class="input-row"><input type="number" step="any" id="e-${k}" data-k="${k}" value="${esc(it[k] === undefined ? '' : it[k])}"${ph ? ` placeholder="${esc(ph)}"` : ''}><span class="unit">${u}</span></div></div>`;
-  const pick = (it, k, lab, o) => `<div class="field"><label for="e-${k}">${lab}</label><select id="e-${k}" data-k="${k}">${o.map(q => opt(q[0], q[1], it[k])).join('')}</select></div>`;
-  const tick = (it, k, lab) => `<label class="check"><input type="checkbox" id="e-${k}" data-k="${k}"${it[k] ? ' checked' : ''}>${lab}</label>`;
+  const num = (it, k, lab, u, ph) => `<div class="field"><label for="e-${k}">${lab}</label><div class="input-row"><input type="number" step="any" id="e-${k}" data-mdg-state="off" data-k="${k}" value="${esc(it[k] === undefined ? '' : it[k])}"${ph ? ` placeholder="${esc(ph)}"` : ''}><span class="unit">${u}</span></div></div>`;
+  const pick = (it, k, lab, o) => `<div class="field"><label for="e-${k}">${lab}</label><select id="e-${k}" data-mdg-state="off" data-k="${k}">${o.map(q => opt(q[0], q[1], it[k])).join('')}</select></div>`;
+  const tick = (it, k, lab) => `<label class="check"><input type="checkbox" id="e-${k}" data-mdg-state="off" data-k="${k}"${it[k] ? ' checked' : ''}>${lab}</label>`;
   function editor() {
     const it = S.items.find(q => q.id === S.sel); if (!it) { $('editor').innerHTML = '<p class="note">Select an item in the list or diagram.</p>'; return; }
-    let h = `<div class="fields two"><div class="field"><label for="e-name">Name</label><input type="text" id="e-name" data-k="name" maxlength="40" value="${esc(it.name)}"></div>`; const k = it.kind;
+    let h = `<div class="fields two"><div class="field"><label for="e-name">Name</label><input type="text" id="e-name" data-mdg-state="off" data-k="name" maxlength="40" value="${esc(it.name)}"></div>`; const k = it.kind;
     if (k === 'bearing') h += pick(it, 'role', 'Role', [['fixed', 'Fixed (locating)'], ['floating', 'Floating']]) + pick(it, 'des', 'Bearing', BRG.map(b => [b.des, 'Ø' + b.d + ' — ' + b.des + ' (' + b.D + ' × ' + b.B + ')']));
     if (k === 'nut') h += pick(it, 'des', 'Lock nut', NUTS.map(b => [b.des, b.des + ' — ' + b.thread]));
     if (k === 'seal') h += pick(it, 'des', 'Seal', SEAL.map(b => [b.des, b.des]));
@@ -844,12 +844,12 @@
       const nm = a => a.map(g => esc(g.it.name)).join(', ') || 'none', pf = m.pre.filter(p => p.o.b === m.fl[0]);
       $('path').innerHTML = '<ul class="path"><li><strong>Torque:</strong> ' + nm(m.rot) + ' → shaft → ' + nm(m.fla) + '. Bearings carry none.</li><li><strong>Radial:</strong> ' + nm(m.rot) + ' and ' + nm(m.fla) + ' → both bearings → housing.</li>' + (m.unb.F > 0 ? '<li><strong>Unbalance:</strong> G ' + m.unb.G + ' at ' + f(m.E.n) + ' r/min allows ' + f(m.unb.e, 2) + ' µm offset (' + f(m.unb.e * m.E.mass, 1) + ' g·mm) → ' + f(m.unb.F, 1) + ' N turning with the rotor → both bearings, added at its worst angle.</li>' : '') + '<li><strong>Axial:</strong> ' + nm(m.fla) + ' → shaft → ' + nm(m.fx) + ' → housing.</li><li><strong>Preload:</strong> ' + (pf.length ? pf.map(p => esc(p.o.it.name)).join(', ') + ' (' + pf.map(p => f(p.lo) + '–' + f(p.F) + ' N').join(', ') + ' over temperature and tolerance) → ' + nm(m.fl) + ' → shaft → ' + nm(m.fx) + '.' : 'none.') + '</li></ul>';
     }
-    $('checks').innerHTML = m.checks.length ? msgs(m.checks.slice().sort((a, b) => (a.lvl === 'bad' ? 0 : 1) - (b.lvl === 'bad' ? 0 : 1)), true) : '<div class="ok-note">All mockup checks pass: bearing life, static load, speed, abutments, fillets, spring height, seal limits, key and spline strength, assembly order, lock nut threading, fits at temperature, tolerance stack and safety factor.</div>';
+    $('checks').innerHTML = m.checks.length ? msgs(m.checks.slice().sort((a, b) => (a.lvl === 'bad' ? 0 : 1) - (b.lvl === 'bad' ? 0 : 1)), true) : '<div class="ok-note">All checks on this page pass: bearing life, static load, speed, abutments, fillets, spring height, seal limits, key and spline strength, assembly order, lock nut threading, fits at temperature, tolerance stack and safety factor.</div>';
   }
   function tolerance() {
     const u = R.run, T = S.tol, pm = v => '±' + f(v, 3), sg = v => (v > 0 ? '+' : v < 0 ? '−' : '') + f(Math.abs(v), 3), o = c => R.seg.map((g, i) => opt(g.it.id, (i + 1) + '. ' + g.it.name, c)).join('');
-    const fld = (k, lab, ph) => `<div class="field"><label for="t-${k}">${lab}</label><div class="input-row"><input type="number" step="any" id="t-${k}" data-t="${k}" value="${esc(T[k])}" placeholder="${ph}"><span class="unit">mm</span></div></div>`;
-    $('t-in').innerHTML = `<div class="field"><label for="t-a">From item</label><select id="t-a" data-t="a">${o(u.a)}</select></div><div class="field"><label for="t-b">To item</label><select id="t-b" data-t="b">${o(u.b)}</select></div>` + fld('gap', 'Space to fit into (optional)', 'none') + fld('gt', 'Space tolerance ±', '0');
+    const fld = (k, lab, ph) => `<div class="field"><label for="t-${k}">${lab}</label><div class="input-row"><input type="number" step="any" id="t-${k}" data-mdg-state="off" data-t="${k}" value="${esc(T[k])}" placeholder="${ph}"><span class="unit">mm</span></div></div>`;
+    $('t-in').innerHTML = `<div class="field"><label for="t-a">From item</label><select id="t-a" data-mdg-state="off" data-t="a">${o(u.a)}</select></div><div class="field"><label for="t-b">To item</label><select id="t-b" data-mdg-state="off" data-t="b">${o(u.b)}</select></div>` + fld('gap', 'Space to fit into (optional)', 'none') + fld('gt', 'Space tolerance ±', '0');
     const mid = u.nom + u.shift, rng = w => f(mid - w, 3) + ' – ' + f(mid + w, 3) + ' mm';
     $('t-tiles').innerHTML = tile('Nominal length', f(u.nom, 3) + ' mm') + tile('Worst case, ' + pm(u.W), rng(u.W)) + tile('RSS, ' + pm(u.R), rng(u.R)) + (u.cW ? tile('Clearance, worst case', sg(u.cW[0]) + ' to ' + sg(u.cW[1]) + ' mm') + tile('Clearance, RSS', sg(u.cR[0]) + ' to ' + sg(u.cR[1]) + ' mm') : '');
     const big = Math.max(...u.rows.map(z => (z.hi - z.lo) / 2 + z.g / 2), 1e-9);
@@ -870,7 +870,7 @@
     const l = R.loc.filter(q => q.key), set = l.filter(q => q.src === 'Set here').length, big = l.filter(q => (q.ra && q.r > q.ra) || q.r > (q.D - q.d) / 2 + 1e-9).length;
     $('f-hint').innerHTML = l.length + (l.length === 1 ? ' shoulder, ' : ' shoulders, ') + set + ' set individually' + (big ? ' ' + badge(l.some(q => q.ra && q.r > q.ra) ? 'bad' : 'warn', big + ' too large') : '');
     $('f-table').innerHTML = l.length ? '<thead><tr><th>#</th><th>Between</th><th class="num">Diameters (mm)</th><th class="num">Step height (mm)</th><th>Fillet radius (mm)</th><th>Source</th><th class="num">Max at bearing (mm)</th><th class="num">K<sub>t</sub> bend</th><th class="num">Peak (MPa)</th></tr></thead><tbody>' + l.map(q => {
-      const bad = q.ra && q.r > q.ra ? 'bad' : q.r > (q.D - q.d) / 2 + 1e-9 ? 'warn' : ''; return `<tr><td>${badge(q.lvl, q.no)}</td><td>${esc(q.name)}</td><td class="num">Ø${f(q.d, 1)} / Ø${f(q.D, 1)}</td><td class="num">${f((q.D - q.d) / 2, 2)}</td><td><input type="number" step="0.1" min="0" id="f-${q.key}" data-f="${q.key}" value="${esc(blank(S.fil[q.key]) ? '' : S.fil[q.key])}" placeholder="${q.r}" aria-label="Fillet between ${esc(q.name)}, mm"></td><td>${q.src}${bad ? ' ' + badge(bad, bad === 'bad' ? 'Too large' : 'Over step') : ''}</td><td class="num">${q.ra || '–'}</td><td class="num">${f(q.k.b, 2)}</td><td class="num">${R.ok ? f(q.pk, 1) : '–'}</td></tr>`; }).join('') + '</tbody>' : '<tbody><tr><td>No shoulders: all neighbouring diameters match.</td></tr></tbody>';
+      const bad = q.ra && q.r > q.ra ? 'bad' : q.r > (q.D - q.d) / 2 + 1e-9 ? 'warn' : ''; return `<tr><td>${badge(q.lvl, q.no)}</td><td>${esc(q.name)}</td><td class="num">Ø${f(q.d, 1)} / Ø${f(q.D, 1)}</td><td class="num">${f((q.D - q.d) / 2, 2)}</td><td><input type="number" step="0.1" min="0" id="f-${q.key}" data-mdg-state="off" data-f="${q.key}" value="${esc(blank(S.fil[q.key]) ? '' : S.fil[q.key])}" placeholder="${q.r}" aria-label="Fillet between ${esc(q.name)}, mm"></td><td>${q.src}${bad ? ' ' + badge(bad, bad === 'bad' ? 'Too large' : 'Over step') : ''}</td><td class="num">${q.ra || '–'}</td><td class="num">${f(q.k.b, 2)}</td><td class="num">${R.ok ? f(q.pk, 1) : '–'}</td></tr>`; }).join('') + '</tbody>' : '<tbody><tr><td>No shoulders: all neighbouring diameters match.</td></tr></tbody>';
   }
   function refresh(ed) { R = model(); draw(); list(); if (ed) editor(); else info(); results(); tolerance(); fillets(); fitTable(); $('undo').disabled = !past.length; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage unavailable */ } }
 
@@ -931,10 +931,19 @@
   $('reset').addEventListener('click', () => { snap(); S = clone(EXAMPLE); env(); refresh(true); });
 
   env(); views(); refresh(true);
+  // script API (mdg.getState / setState): the item list with its fillets and stack selection travels as one value
+  window.mdgPage = { state: { layout: { label: 'Item layout', group: '3. Items, Left to Right',
+    display: () => S.items.map(i => i.name).join(' → '),
+    get: () => { const c = clone(S); delete c.env; return c; },
+    set: v => {
+      if (!v || !Array.isArray(v.items) || !v.items.length || v.items.some(i => !KIND[i.kind] || !Number.isInteger(i.id))) throw new Error('layout');
+      const c = clone(v); snap(); S = { ...clone(EXAMPLE), ...c, env: S.env, tol: c.tol || clone(EXAMPLE.tol), fil: c.fil || {}, next: Math.max(...c.items.map(i => i.id)) + 1 }; refresh(true);
+    } } } };
   window.__shaft.model = () => R; window.__shaft.state = () => S;
 })();
 </script>
-<script src="../assets/js/mdg-theme.js"></script>
-<script src="../assets/js/mdg-pdf.js"></script>
+<script src="../../assets/js/mdg-theme.js"></script>
+<script src="../../assets/js/mdg-pdf.js"></script>
+<script src="../../assets/js/requests.js" data-mdg-request="change"></script>
 </body>
 </html>

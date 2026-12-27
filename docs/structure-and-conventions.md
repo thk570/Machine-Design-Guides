@@ -373,9 +373,9 @@ its purpose is to define the parameters, not to visualise the specific numbers e
 
 Calculations used by more than one page live in one shared script instead of being copied, the same exception as `data/materials.js`. Each is plain JS loaded with `<script src>`, holds no DOM code, and assigns one `window` object:
 
-- `mdg-fits.js` (`MDG_FITS`): ISO 286 limits IT3–IT11 up to 500 mm (`classLimits('k6', d)`), fit at temperature, interference fit (Lamé). Used by Fits and Bearing Library.
-- `mdg-keyways.js` (`MDG_KEYWAYS`): DIN 6885-1 sizes, fits and key strength. Used by Keyways.
-- `mdg-splines.js` (`MDG_SPLINES`): DIN 5480 geometry, stress check and torque capability. Used by Involute Splines.
+- `mdg-fits.js` (`MDG_FITS`): ISO 286 limits IT3–IT11 up to 500 mm (`classLimits('k6', d)`), fit at temperature, interference fit (Lamé). Used by Fits, Bearing Library and Shaft Design Guide.
+- `mdg-keyways.js` (`MDG_KEYWAYS`): DIN 6885-1 sizes, fits and key strength. Used by Keyways and Shaft Design Guide.
+- `mdg-splines.js` (`MDG_SPLINES`): DIN 5480 geometry, stress check and torque capability. Used by Involute Splines and Shaft Design Guide.
 
 A class or size a script doesn't cover returns `null`; the page must say so rather than show a number. A change to one of these affects every page listed, so re-check them all.
 
