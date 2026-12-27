@@ -283,10 +283,10 @@ window.MDG_MANIFEST = {
       "category": "thermal",
       "path": "calculators/thermal/pipe-pressure-drop.html",
       "standard": "Darcy–Weisbach · Swamee–Jain",
-      "description": "Pressure drop, velocity and Reynolds number for liquid flow in a round pipe, with water, glycol and oil properties by temperature.",
-      "tags": ["pressure drop", "pipe flow", "Darcy-Weisbach", "Swamee-Jain", "friction factor", "Reynolds number", "head loss", "minor losses", "coolant", "ethylene glycol", "water", "hydraulic oil", "ATF", "gear oil", "viscosity", "ASTM D341"],
+      "description": "Pressure drop, velocity and Reynolds number for liquid flow in round, rectangular and annular ducts, with ΣK by fitting count.",
+      "tags": ["pressure drop", "pipe flow", "Darcy-Weisbach", "Swamee-Jain", "friction factor", "Reynolds number", "head loss", "minor losses", "fittings", "hydraulic diameter", "rectangular duct", "annulus", "coolant", "ethylene glycol", "propylene glycol", "water", "hydraulic oil", "ATF", "gear oil", "viscosity", "ASTM D341"],
       "status": "done",
-      "rev": 9
+      "rev": 10
     },
     {
       "id": "bearing-library",
@@ -353,6 +353,17 @@ window.MDG_MANIFEST = {
       "tags": ["shaft seal", "radial shaft seal", "rotary seal", "oil seal", "lip seal", "SKF", "HMS5", "HMSA10", "CRW1", "NBR", "FKM", "DIN 3760", "ISO 6194", "COTS"],
       "status": "done",
       "rev": 12
+    },
+    {
+      "id": "fluid-library",
+      "title": "Fluid Library",
+      "category": "libraries",
+      "path": "calculators/thermal/fluid-library.html",
+      "standard": "Datasheet values · ASTM D341",
+      "description": "Density and viscosity of water, glycol mixes and oils at any temperature, with property plots and sources.",
+      "tags": ["fluid", "coolant", "glycol", "ethylene glycol", "propylene glycol", "water", "oil", "hydraulic oil", "ATF", "gear oil", "viscosity", "density", "ISO VG"],
+      "status": "done",
+      "rev": 1
     },
     {
       "id": "drawing-notes-library",

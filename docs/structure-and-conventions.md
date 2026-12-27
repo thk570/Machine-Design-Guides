@@ -80,7 +80,7 @@ the hub doesn't fragment into a long list of near-empty groups as pages are adde
 - `fasteners` — Fasteners & Torque (screw torques, thread standards, washers)
 - `seals` — Seals & O-Rings (sizing, material/compound selection, groove design)
 - `electrical` — Electrical (creepage/clearance per IEC 60664, HV/LV cable sizing and current rating, and future electrical topics — busbars, connectors, etc.)
-- `libraries` — Libraries (browsable reference libraries backed by shared data: Material, Fastener, Bearing, Wave Spring, Lock Nut, Shaft Seal). Colour `#5b5b5b` (the Material Library grey), always the last section on the home page. Page files stay in their existing folders (`calculators/materials/`, `calculators/components/`, `calculators/fasteners/`, `calculators/seals/`). Replaces the former `materials` and `components` categories (retired 2026-10-16).
+- `libraries` — Libraries (browsable reference libraries backed by shared data: Material, Fastener, Bearing, Wave Spring, Lock Nut, Shaft Seal, Fluid). Colour `#5b5b5b` (the Material Library grey), always the last section on the home page. Page files stay in their existing folders (`calculators/materials/`, `calculators/components/`, `calculators/fasteners/`, `calculators/seals/`, `calculators/thermal/`). Replaces the former `materials` and `components` categories (retired 2026-10-16).
 - `thermal` — Thermal & Fluids (thermal expansion, pipe/coolant flow and pressure drop, and future heat-transfer topics). Colour `#2b8799`, folder `calculators/thermal/`. Added 2026-10-07; Thermal Expansion moved here from `materials`.
 
 New categories get added to this list in this doc (and mirrored in `style.css` if they carry a colour tag) before the first page in them is built, so the taxonomy stays a deliberate decision rather than drifting. Prefer folding a new narrow topic into an existing general category over minting a new one, unless it's genuinely a different subject area.
@@ -166,9 +166,9 @@ re-implemented per page. Two models per fluid:
   from ρ15 with a single volumetric expansion coefficient (`oil_beta_per_K`).
 
 Each fluid carries `range_C` (pages warn outside it), `notes` and `refs` (`label`, `url`, `domain`, `backs`).
-Units: °C, kg/m³, cP, mm²/s. Current set: water, 50/50 and 30/70 water–ethylene glycol, ISO VG 32 and VG 46
+Units: °C, kg/m³, cP, mm²/s. Current set: water, 50/50 and 30/70 water–ethylene glycol and water–propylene glycol, ISO VG 32 and VG 46
 hydraulic oil, ATF (Dexron VI type), SAE 75W-90 gear oil. Used by `calculators/thermal/pipe-pressure-drop.html`;
-no browsable page yet.
+browsable page `calculators/thermal/fluid-library.html`.
 
 ## Shared component libraries (`data/<item type>_<supplier>.js`)
 
