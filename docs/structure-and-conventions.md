@@ -18,6 +18,8 @@ Machine Design Guides/
     js/mdg-fits.js               Shared calculations (see "Shared calculation scripts" below)
     js/mdg-keyways.js
     js/mdg-splines.js
+    js/mdg-beam.js
+    js/mdg-fatigue.js
   data/
     manifest.js                  Registry of every calculator/page — source of truth for the hub's nav
     materials.js                 Shared material property library (see below)
@@ -379,6 +381,10 @@ Calculations used by more than one page live in one shared script instead of bei
 - `mdg-fits.js` (`MDG_FITS`): ISO 286 limits IT3–IT11 up to 500 mm (`classLimits('k6', d)`), fit at temperature, interference fit (Lamé). Used by Fits, Bearing Library and Shaft Design Guide.
 - `mdg-keyways.js` (`MDG_KEYWAYS`): DIN 6885-1 sizes, fits and key strength. Used by Keyways and Shaft Design Guide.
 - `mdg-splines.js` (`MDG_SPLINES`): DIN 5480 geometry, stress check and torque capability. Used by Involute Splines and Shaft Design Guide.
+- `mdg-beam.js` (`MDG_BEAM`): stepped-shaft deflection, slope and first critical speed. Used by Shaft Design Guide.
+- `mdg-fatigue.js` (`MDG_FATIGUE`): surface, size, temperature and reliability factors, notch sensitivity, Goodman. Used by Shaft Design Guide.
+
+Standard tables used by more than one page sit in `data/`: `din76.js` (`MDG_DIN76`, thread run-outs and undercuts; DIN 76 page and Shaft Design Guide) and `bearing_iso.js` (`MDG_BEARING_ISO`, ISO 492 ring tolerances, CN clearance, ring CTE; Shaft Design Guide).
 
 A class or size a script doesn't cover returns `null`; the page must say so rather than show a number. A change to one of these affects every page listed, so re-check them all.
 

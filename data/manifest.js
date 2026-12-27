@@ -173,10 +173,10 @@ window.MDG_MANIFEST = {
       "category": "shafts",
       "path": "calculators/shaft-connections/shaft-design-guide.html",
       "standard": "ISO 281 · DIN 5480 · DIN 6885-1 · ISO 286",
-      "description": "Lay out a two-bearing shaft from library parts: scale drawing, peak stresses, bearing life, fits at temperature and tolerance stack.",
-      "tags": ["shaft", "shaft design", "stress concentration", "shoulder", "fillet", "keyway", "spline", "bearing life", "bearing seat", "lock nut", "wave spring", "shaft seal", "spacer", "interference fit", "tolerance stack", "RSS", "unbalance", "rotor"],
+      "description": "Lay out a shaft on two bearing positions: yield and fatigue safety, bearing life, deflection, critical speed, fits and tolerance stack.",
+      "tags": ["shaft", "shaft design", "stress concentration", "fatigue", "Goodman", "shoulder", "fillet", "undercut", "keyway", "spline", "bearing life", "angular contact", "matched pair", "bearing clearance", "bearing seat", "lock nut", "clamp load", "wave spring", "shaft seal", "spacer", "interference fit", "tolerance stack", "datum", "RSS", "unbalance", "deflection", "critical speed", "flange bolts", "retaining ring groove", "rotor"],
       "status": "done",
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "cardan-shaft-bearing-loads",
@@ -220,7 +220,7 @@ window.MDG_MANIFEST = {
       "description": "Thread run-out and undercut reference: pick a size, pitch and relief form for a dimensioned diagram and standard values.",
       "tags": ["DIN 76", "thread undercut", "thread relief", "thread run-out", "groove", "neck", "shaft end", "tapped hole"],
       "status": "done",
-      "rev": 11
+      "rev": 12
     },
     {
       "id": "bsp-threads",
