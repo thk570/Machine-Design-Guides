@@ -7,7 +7,7 @@
 // meant to be a short summary, fully visible, not the page's full feature list. Longer detail belongs
 // on the page itself.
 window.MDG_MANIFEST = {
-  "rev": 59,
+  "rev": 60,
   "updated": "2026-12-27",
   "categories": [
     {
@@ -36,8 +36,13 @@ window.MDG_MANIFEST = {
       "color": "#6b5ba5"
     },
     {
-      "slug": "libraries",
-      "title": "Libraries",
+      "slug": "component-libraries",
+      "title": "Component Libraries",
+      "color": "#5b5b5b"
+    },
+    {
+      "slug": "reference-libraries",
+      "title": "Reference Libraries",
       "color": "#5b5b5b"
     },
     {
@@ -60,24 +65,24 @@ window.MDG_MANIFEST = {
     {
       "id": "material-library",
       "title": "Material Library",
-      "category": "libraries",
+      "category": "reference-libraries",
       "path": "calculators/materials/material-library.html",
       "standard": "MMPDS-14 (hand re-keyed) / datasheets",
       "description": "Density, modulus, strength, thermal and electrical properties by material and grade, basis stated — shared by other calculators.",
       "tags": ["materials", "MMPDS", "properties", "density", "elastic modulus", "yield strength", "CTE", "thermal conductivity", "cost", "compare", "insulating", "polymer", "dielectric strength", "steel", "tool steel", "aluminum", "titanium", "copper"],
       "status": "done",
-      "rev": 20
+      "rev": 21
     },
     {
       "id": "supplier-library",
       "title": "Supplier Library",
-      "category": "libraries",
+      "category": "reference-libraries",
       "path": "calculators/components/supplier-library.html",
       "standard": "Supplier homepages",
       "description": "Searchable UK and online suppliers by supply type: fasteners, mechanical, hydraulic and pneumatic, materials, tooling.",
       "tags": ["suppliers", "vendors", "sourcing", "distributor", "fasteners", "bearings", "springs", "seals", "O-rings", "pneumatic", "electrical components", "raw materials", "stockholder", "tooling", "lifting", "plating"],
       "status": "done",
-      "rev": 5
+      "rev": 6
     },
     {
       "id": "hardness-converter",
@@ -203,13 +208,13 @@ window.MDG_MANIFEST = {
     {
       "id": "fastener-library",
       "title": "Fastener Library",
-      "category": "libraries",
+      "category": "component-libraries",
       "path": "calculators/fasteners/fastener-library.html",
       "standard": "ISO 898-1 / ISO 3506-1 / ISO 4762 / ISO 7380-1 / ISO 7380-3 / ISO 10642 / ISO 10664",
       "description": "Metric screw reference, M3–M30: head/drive dimensions, thread geometry, tap drills, holes and strengths, with a 2–3 fastener comparison.",
       "tags": ["fastener", "screw", "bolt", "socket head cap screw", "button head", "countersunk", "low head", "hex head", "flange bolt", "Torx", "hexalobular", "hex key", "property class", "ISO 898", "ISO 3506", "ISO 4762", "ISO 7380", "ISO 10642", "DIN 7984", "ISO 4017", "ISO 4162", "ISO 10664", "clearance hole", "counterbore", "countersink", "tap drill", "fine pitch"],
       "status": "done",
-      "rev": 16
+      "rev": 17
     },
     {
       "id": "din76-thread-undercuts",
@@ -302,101 +307,101 @@ window.MDG_MANIFEST = {
     {
       "id": "bearing-library",
       "title": "Bearing Library",
-      "category": "libraries",
+      "category": "component-libraries",
       "path": "calculators/components/bearing-library.html",
       "standard": "SKF catalogue data · ISO 15 / ISO 104 / ISO 281",
       "description": "SKF bearings d 10–130 mm: deep groove, cylindrical roller, angular contact, four-point and thrust — dimensions, ratings, speeds, seat fits.",
       "tags": ["bearing", "rolling bearing", "SKF", "deep groove", "cylindrical roller", "angular contact", "four-point contact", "thrust bearing", "load rating", "limiting speed", "abutment", "2RS", "2Z", "COTS"],
       "status": "done",
-      "rev": 13
+      "rev": 14
     },
     {
       "id": "clinch-nut-library",
       "title": "Clinch Nut Library",
-      "category": "libraries",
+      "category": "component-libraries",
       "path": "calculators/components/clinch-nut-library.html",
       "standard": "PEM catalogue data",
       "description": "PEM metric self-clinching nuts M2–M12: axial strength and mating-screw tightening torque by screw class.",
       "tags": ["clinch nut", "self-clinching nut", "PEM", "PennEngineering", "sheet metal", "axial strength", "tightening torque", "COTS"],
       "status": "done",
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "driveshaft-library",
       "title": "Driveshaft Library",
-      "category": "libraries",
+      "category": "component-libraries",
       "path": "calculators/components/driveshaft-library.html",
       "standard": "Manufacturers' catalogue data · GWB (Release 05/2022)",
       "description": "Industrial cardan shafts: torque ratings, joint angle, flange, length, mass, inertia and stiffness. GWB series 390–687/688.",
       "tags": ["driveshaft", "cardan shaft", "universal joint", "propshaft", "GWB", "Dana", "Spicer", "length compensation", "slip spline", "flange", "COTS"],
       "status": "done",
-      "rev": 7
+      "rev": 8
     },
     {
       "id": "wave-spring-library",
       "title": "Wave Spring Library",
-      "category": "libraries",
+      "category": "component-libraries",
       "path": "calculators/components/wave-spring-library.html",
       "standard": "Smalley catalogue data",
       "description": "Smalley metric wave springs by housing bore, with load at your installed height range, a linear-range check and a stress check.",
       "tags": ["wave spring", "Smalley", "bearing preload", "crest-to-crest", "nested", "single turn", "spring rate", "work height", "COTS"],
       "status": "done",
-      "rev": 15
+      "rev": 16
     },
     {
       "id": "retaining-ring-library",
       "title": "Retaining Ring Library",
-      "category": "libraries",
+      "category": "component-libraries",
       "path": "calculators/components/retaining-ring-library.html",
       "standard": "Smalley catalogue data · DIN 471/472",
       "description": "Smalley metric retaining rings by shaft or housing diameter, with thrust capacity, edge margin and groove checks.",
       "tags": ["retaining ring", "circlip", "snap ring", "Spirolox", "Smalley", "DIN 471", "DIN 472", "groove", "thrust load", "COTS"],
       "status": "done",
-      "rev": 6
+      "rev": 7
     },
     {
       "id": "locknut-library",
       "title": "Lock Nut Library",
-      "category": "libraries",
+      "category": "component-libraries",
       "path": "calculators/components/locknut-library.html",
       "standard": "SKF catalogue data · ISO 2982-2 / DIN 981",
       "description": "SKF KM, KMFE and KMT lock nut library, M10–M60, with MB lock washers, shaft-slot size, 6g shaft thread limits and axial load capacity.",
       "tags": ["lock nut", "locknut", "KM", "KMFE", "KMT", "MB", "lock washer", "SKF", "shaft nut", "bearing retention", "DIN 981", "COTS"],
       "status": "done",
-      "rev": 13
+      "rev": 14
     },
     {
       "id": "shaft-seal-library",
       "title": "Shaft Seal Library",
-      "category": "libraries",
+      "category": "component-libraries",
       "path": "calculators/seals/shaft-seal-library.html",
       "standard": "SKF catalogue data · ISO 6194-1 / DIN 3760",
       "description": "SKF radial shaft seals for 10–60 mm shafts, filtered by size, design, lip material, temperature and lip speed, with shaft finish and lead-in chamfer sizes.",
       "tags": ["shaft seal", "radial shaft seal", "rotary seal", "oil seal", "lip seal", "SKF", "HMS5", "HMSA10", "CRW1", "NBR", "FKM", "DIN 3760", "ISO 6194", "COTS"],
       "status": "done",
-      "rev": 12
+      "rev": 13
     },
     {
       "id": "fluid-library",
       "title": "Fluid Library",
-      "category": "libraries",
+      "category": "reference-libraries",
       "path": "calculators/thermal/fluid-library.html",
       "standard": "Datasheet values · ASTM D341",
       "description": "Density and viscosity of water, glycol mixes and oils at any temperature, with property plots and sources.",
       "tags": ["fluid", "coolant", "glycol", "ethylene glycol", "propylene glycol", "water", "oil", "hydraulic oil", "ATF", "gear oil", "viscosity", "density", "ISO VG"],
       "status": "done",
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "drawing-notes-library",
       "title": "Drawing Notes Library",
-      "category": "libraries",
+      "category": "reference-libraries",
       "path": "calculators/drawing-notes/drawing-notes-library.html",
       "standard": "BS 8888 style · internal drawing notes",
       "description": "Copy-ready drawing notes by process, with types, comments, applicable materials and cost. Search by phrase, keyword or material.",
       "tags": ["drawing notes", "notes", "drawing", "BS 8888", "coating", "anodise", "plating", "heat treatment", "NDT", "part marking", "engraving", "casting", "3D printing", "VPI", "composites", "laminations", "magnets", "pressure test", "e-coat", "laser cutting", "welding"],
       "status": "done",
-      "rev": 9
+      "rev": 10
     },
     {
       "id": "drawing-notes-generator",

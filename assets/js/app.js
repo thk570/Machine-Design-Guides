@@ -5,7 +5,7 @@
 //
 // Categories and the cards within them are always rendered in alphabetical order (by title),
 // regardless of the order they're listed in manifest.js — that file's ordering doesn't matter.
-// The one exception is the 'libraries' category, which is always pinned last (bottom of the page).
+// The exceptions are the two library categories, always pinned last: Component Libraries, then Reference Libraries.
 //
 // The header shows "Last updated: <date>" from manifest.updated (YYYY-MM-DD), set at each export.
 
@@ -52,16 +52,16 @@ function mdgRender(manifest, query) {
     return;
   }
 
-  const PINNED_LAST = 'libraries';
+  const PINNED_LAST = ['component-libraries', 'reference-libraries'];  // bottom of the page, in this order
   const sortedCategories = [...manifest.categories].sort((a, b) =>
-    (a.slug === PINNED_LAST) - (b.slug === PINNED_LAST) || a.title.localeCompare(b.title));
+    PINNED_LAST.indexOf(a.slug) - PINNED_LAST.indexOf(b.slug) || a.title.localeCompare(b.title));
 
   for (const cat of sortedCategories) {
     const pages = byCat[cat.slug];
     if (!pages || pages.length === 0) continue;
     const sortedPages = [...pages].sort((a, b) => a.title.localeCompare(b.title));
     const section = document.createElement('div');
-    section.className = 'category' + (cat.slug === PINNED_LAST ? ' libraries' : '');
+    section.className = 'category' + (PINNED_LAST.includes(cat.slug) ? ' libraries' : '');
     section.style.setProperty('--cat', cat.color);  // card borders take the category colour
     section.innerHTML = `<h2><span class="dot" style="background:${cat.color}"></span>${cat.title}</h2>`;
     const cards = document.createElement('div');

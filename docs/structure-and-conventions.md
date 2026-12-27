@@ -82,7 +82,9 @@ the hub doesn't fragment into a long list of near-empty groups as pages are adde
 - `fasteners` — Fasteners & Torque (screw torques, thread standards, washers)
 - `seals` — Seals & O-Rings (sizing, material/compound selection, groove design)
 - `electrical` — Electrical (creepage/clearance per IEC 60664, HV/LV cable sizing and current rating, and future electrical topics — busbars, connectors, etc.)
-- `libraries` — Libraries (browsable reference libraries backed by shared data: Material, Fastener, Bearing, Wave Spring, Lock Nut, Shaft Seal, Fluid, Clinch Nut). Colour `#5b5b5b` (the Material Library grey), always the last section on the home page. Page files stay in their existing folders (`calculators/materials/`, `calculators/components/`, `calculators/fasteners/`, `calculators/seals/`, `calculators/thermal/`). Replaces the former `materials` and `components` categories (retired 2026-10-16).
+- `component-libraries` — Component Libraries (a discrete part picked by size or part number: Bearing, Clinch Nut, Driveshaft, Fastener, Lock Nut, Retaining Ring, Shaft Seal, Wave Spring).
+- `reference-libraries` — Reference Libraries (information that applies across many parts: Drawing Notes, Fluid, Material, Supplier).
+  - Both library categories: colour `#5b5b5b` (the Material Library grey), always the last two sections on the home page, Component first. Page files stay in their existing folders. Split from the single `libraries` category on 2026-12-27, which had replaced the former `materials` and `components` categories on 2026-10-16.
 - `thermal` — Thermal & Fluids (thermal expansion, pipe/coolant flow and pressure drop, and future heat-transfer topics). Colour `#2b8799`, folder `calculators/thermal/`. Added 2026-10-07; Thermal Expansion moved here from `materials`.
 
 New categories get added to this list in this doc (and mirrored in `style.css` if they carry a colour tag) before the first page in them is built, so the taxonomy stays a deliberate decision rather than drifting. Prefer folding a new narrow topic into an existing general category over minting a new one, unless it's genuinely a different subject area.
@@ -126,7 +128,7 @@ The small `<p class="note">` under each section explains the figures above it �
 - **Selection buttons**: any set of choose-one or toggle-on/off options uses the shared `.pill` buttons (rounded outline, accent fill when `.active`) in a `.pill-row` or an equivalent flex container with a 0.4rem gap, on calculator and library pages alike. The old square grey `.tab` style was retired on 2026-12-26; don't reintroduce it. A tall icon tile (e.g. Fastener Library head type) may keep 8 px corners.
 - **Typography**: one system font stack, no per-page font choices.
 - **Print-friendly**: pages should print sensibly (results table visible, nav/chrome hidden) since these often get printed and pinned up or dropped into a drawing pack. See also "Save as PDF" below for the dedicated one-click export.
-- **Libraries**: any new library page must be registered under the `libraries` category so it appears in the Libraries section at the bottom of the home page (that section is pinned last, whatever the alphabetical order).
+- **Libraries**: any new library page must be registered under `component-libraries` or `reference-libraries` (rule in the category taxonomy above), and its header and print tags must show that category's title. Both sections are pinned to the bottom of the home page, whatever the alphabetical order.
 - **Drop-downs, lists**: all drop-downs, lists, and items within a category shall be listed alphanumerically in ascending order.
 
 ## Shared material library (`data/materials.js`)
@@ -400,7 +402,7 @@ Users suggest changes to a page ("Change request", in every page header before S
 
 ## The hub (`index.html`)
 
-Reads `window.MDG_MANIFEST`, groups entries by category, and renders a card/list per category with links to each page. Sections are alphabetical, except Libraries, which is always pinned to the bottom. Includes a simple text filter across title/tags. This is the "select a topic or standard, land on the right page" entry point the project brief asks for.
+Reads `window.MDG_MANIFEST`, groups entries by category, and renders a card/list per category with links to each page. Sections are alphabetical, except Component Libraries and Reference Libraries, which are always pinned to the bottom in that order. Includes a simple text filter across title/tags. This is the "select a topic or standard, land on the right page" entry point the project brief asks for.
 
 The manifest is deliberately `data/manifest.js` (loaded via `<script src="data/manifest.js">`) rather than `data/manifest.json` (loaded via `fetch()`), specifically so `index.html` works by double-clicking it straight off the filesystem — a `<script src>` tag isn't subject to the same same-origin/CORS block that `fetch()` hits under `file://`. Don't reintroduce a `fetch()`-based JSON load for the manifest; it would bring that failure back. (A future app/Electron wrapper can still read `data/manifest.js` just as easily — this isn't a workaround that needs undoing later.)
 
