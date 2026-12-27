@@ -158,7 +158,7 @@
   #diagram { min-width: 720px; } #diagram svg { display: block; width: 100%; height: auto; }
   #diagram text { font: 12px var(--mdg-font); fill: var(--mdg-text); } #diagram .lab { fill: var(--mdg-text-muted); } #diagram .lt { font-weight: 600; paint-order: stroke; stroke: var(--mdg-surface); stroke-width: 3px; }
   #diagram [data-id] { cursor: pointer; }
-  .shaft { fill: #b9bec4; stroke: #4c5157; stroke-width: 1; } .bore { fill: var(--mdg-surface); } .key { fill: #6d4a86; } .spl { fill: #d9c7e6; stroke: #6d4a86; } .splr { stroke: #6d4a86; fill: none; } .thr { stroke: #4c5157; stroke-dasharray: 3 2; fill: none; }
+  .shaft { fill: #b9bec4; stroke: #4c5157; stroke-width: 1; } .bore { fill: var(--mdg-surface); } .key { fill: #6d4a86; } .spl { fill: #b596cc; stroke: #4f3266; } .splr { stroke: #6d4a86; fill: none; } .thr { stroke: #4c5157; stroke-dasharray: 3 2; fill: none; }
   .c-rotor { fill: #d9a27c; stroke: #8a5230; } .c-bearing { fill: #8fb4d9; stroke: #2f5d8a; } .c-nut { fill: #c9b45c; stroke: #7a6a1f; } .c-spacer { fill: #a3c585; stroke: #4f7a2a; } .c-seal { fill: #6f6f76; stroke: #3b3b40; }
   .c-spring { fill: none; stroke: #14898c; stroke-width: 2.5; }
   .sel { stroke: var(--mdg-accent) !important; stroke-width: 3 !important; }
@@ -310,7 +310,7 @@
       <li id="ref11">Involute Splines (DIN 5480) page and assets/js/mdg-splines.js (spline geometry, stress check and allowables; sources listed there).</li>
       <li id="ref12">Fits (Hole Basis) page and assets/js/mdg-fits.js (ISO 286 limits, fit at temperature, interference pressure and torque; sources listed there).</li>
     </ol>
-    <p>Last updated: 2026-12-27 &middot; Mockup I</p>
+    <p>Last updated: 2026-12-27 &middot; Mockup J</p>
   </div>
 </main>
 
@@ -334,7 +334,13 @@
 <script>
 (function () {
   'use strict';
-  const $ = id => document.getElementById(id), KEY = 'mdg-shaft-mockup-d';
+  const miss = ['MDG_MATERIALS', 'MDG_BEARINGS_SKF', 'MDG_LOCKNUTS_SKF', 'MDG_WAVE_SPRINGS_SMALLEY', 'MDG_SHAFT_SEALS_SKF', 'MDG_SPLINES_DIN5480', 'MDG_FITS', 'MDG_KEYWAYS', 'MDG_SPLINES'].filter(k => !window[k]);
+  if (miss.length) { // e.g. a single-file preview that cannot reach ../data and ../assets
+    document.querySelectorAll('main > .mdg-card, main > .cols, main > .caution').forEach(e => { e.style.display = 'none'; });
+    document.querySelector('main').insertAdjacentHTML('beforeend', '<div class="warn"><strong>The shared library files did not load, so the mockup cannot run here.</strong> This viewer opens the page on its own, without the data and assets folders. Open the file in a normal web browser from the repo folder, or use the artifact.</div>');
+    return;
+  }
+  const $ = id => document.getElementById(id), KEY = 'mdg-shaft-mockup-j';
   const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
   const ncmp = (a, b) => String(a).localeCompare(String(b), 'en', { numeric: true });
   const f = (v, n = 0) => v === null || !isFinite(v) ? '–' : v.toLocaleString('en-GB', { minimumFractionDigits: n, maximumFractionDigits: n });
@@ -381,7 +387,7 @@
       { kind: 'spring', name: 'Preload spring', pn: 'SSB-0284', wh: '', lock: true },
       { kind: 'bearing', name: 'NDE bearing', des: '6207', role: 'floating', fit: 'k6', lock: false },
       { kind: 'spacer', name: 'Rotor spacer', L: 14, od: 46, seat: '', pos: 'shaft', idH: 72, clr: 0.1, lock: false },
-      { kind: 'rotor', name: 'Rotor', L: 110, od: 40, coreOD: 120, conn: 'key', keyL: 90, fit: 'h6', lock: false },
+      { kind: 'rotor', name: 'Rotor', L: 110, od: 40, coreOD: 120, conn: 'spline', sD: 40, sM: 2, keyL: 90, fit: 'h6', lock: false },
       { kind: 'section', name: 'Rotor stop', L: 12, od: 48, taper: false, odR: 48, key: false, keyL: 8, lock: false },
       { kind: 'nut', name: 'DE lock nut', des: 'KM 10', lock: true },
       { kind: 'bearing', name: 'DE bearing', des: '6210', role: 'fixed', fit: 'k6', lock: false },
@@ -680,6 +686,7 @@
     m.loc.filter(l => l.key).forEach(l => { const q = Math.min(l.r, (l.D - l.d) / 2), e = l.right ? -1 : 1; [1, -1].forEach(k => { const y = Y(k * l.d / 2), c = q * sc; s += `<path class="fil" d="M${X(l.x) + e * c} ${Y(k * (l.d + l.sl * q) / 2)} Q${X(l.x)} ${y} ${X(l.x)} ${y - k * c} V${y} Z"/>`; }); });
     s += `<path class="cl" d="M${X(0) - 25} ${cy} H${X(m.Ltot) + 25}"/>`;
     const bot = cy + Dm * sc / 2;
+    m.seg.filter(g => g.sp && (g.sp.x1 - g.sp.x0) * sc > 110 && (g.sp.geo.df1 - g.bore) * sc / 2 > 18).forEach(g => { s += text(X((g.sp.x0 + g.sp.x1) / 2), Y(g.sp.geo.df1 / 2) + 14, 'Spline W' + g.sp.dB + ' × ' + g.sp.m + ' × ' + g.sp.row.z, 'lt'); });
     m.B.forEach(g => { s += text(X((g.x0 + g.x1) / 2), bot + 16, g.it.role === 'fixed' ? 'Fixed' : 'Floating', 'lab'); });
     const arrow = (x, y1, y2, t, cls) => `<path class="${cls}" marker-end="url(#ah)" d="M${x} ${y1} V${y2}"/>` + text(x + 6, (y1 + y2) / 2 + 4, t, 'lt', 'start');
     if (view.loads) {
