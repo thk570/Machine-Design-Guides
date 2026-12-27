@@ -223,7 +223,7 @@
       <summary>Shoulder fillets and undercuts <span class="hint" id="f-hint"></span></summary>
       <div class="mdg-collapsible-body">
     <div class="mdg-scroll"><table class="mdg-table" id="f-table"></table></div>
-    <p class="note">Leave a fillet blank to use the default from section 1, reduced to the bearing’s limit r<sub>a</sub> at a bearing seat<sup><a href="#ref1">1</a></sup>. Each value belongs to the step between those two items and returns if they are put back together. An undercut is taken as a U groove in the larger diameter<sup><a href="#ref16">16</a></sup>, which is on the high side.</p>
+    <p class="note">Leave a fillet blank to use the default from section 1, reduced to the bearing’s limit r<sub>a</sub> at a bearing seat<sup><a href="#ref1">1</a></sup>. Each value belongs to the step between those two items and returns if they are put back together. An undercut is taken as a U groove in the larger diameter<sup><a href="#ref16">16</a></sup>, which is on the high side. Thread run-outs and DIN 76 undercuts are from the <a href="../fasteners/din76-thread-undercuts.html">DIN 76 page</a>.</p>
       </div>
     </details>
     <p class="note">Drawn to scale from the item list below. Numbered markers are stress concentrations with their peak stress; select an item or marker to edit it.</p>
@@ -340,6 +340,7 @@
 <script src="../../data/fasteners.js"></script>
 <script src="../../data/bearings_skf.js"></script>
 <script src="../../data/locknuts_skf.js"></script>
+<script src="../../data/din76.js"></script>
 <script src="../../data/wave-springs_smalley.js"></script>
 <script src="../../data/shaft-seals_skf.js"></script>
 <script src="../../assets/js/mdg-fits.js"></script>
@@ -350,7 +351,7 @@
 <script>
 (function () {
   'use strict';
-  const miss = ['MDG_MATERIALS', 'MDG_FASTENERS', 'MDG_BEARINGS_SKF', 'MDG_LOCKNUTS_SKF', 'MDG_WAVE_SPRINGS_SMALLEY', 'MDG_SHAFT_SEALS_SKF', 'MDG_SPLINES_DIN5480', 'MDG_FITS', 'MDG_KEYWAYS', 'MDG_SPLINES', 'MDG_BEAM'].filter(k => !window[k]);
+  const miss = ['MDG_MATERIALS', 'MDG_FASTENERS', 'MDG_BEARINGS_SKF', 'MDG_DIN76', 'MDG_LOCKNUTS_SKF', 'MDG_WAVE_SPRINGS_SMALLEY', 'MDG_SHAFT_SEALS_SKF', 'MDG_SPLINES_DIN5480', 'MDG_FITS', 'MDG_KEYWAYS', 'MDG_SPLINES', 'MDG_BEAM'].filter(k => !window[k]);
   if (miss.length) { // e.g. a single-file preview that cannot reach ../data and ../assets
     document.querySelectorAll('main > .mdg-card, main > .cols, main > .caution').forEach(e => { e.style.display = 'none'; });
     document.querySelector('main').insertAdjacentHTML('beforeend', '<div class="warn"><strong>The shared library files did not load, so this page cannot run here.</strong> This viewer opens the page on its own, without the data and assets folders. Open it in a normal web browser from the Machine Design Guides folder.</div>');
@@ -697,6 +698,8 @@
       }
       if (small.it.kind === 'bearing' && big.it.kind !== 'spacer' && small.p.da_min && D < small.p.da_min) add('warn', 'shoulder Ø' + f(D, 1) + ' is below the minimum abutment Ø' + small.p.da_min, small.it.id);
     }
+    // the end a lock nut goes on from: the one with the smaller largest diameter in the way
+    const sideOf = i => { const es = q => { const c = q.it.fit && MDG_FITS.classLimits(q.it.fit, q.dl); return c ? Math.max(0, c.es) / 1000 : 0; }, side = (a, n) => ({ n, w: a.reduce((m, q) => { const v = Math.max(q.dl, q.dr) + es(q); return v > m.v ? { v, q } : m; }, { v: 0, q: null }) }); return [side(seg.slice(0, i), 'left'), side(seg.slice(i + 1), 'right')].sort((a, b) => a.w.v - b.w.v)[0]; };
     const hubG = it => it.kind === 'section' && grade(it.hubMat) || C; // the part on a section spline can have its own material; a rotor hub is the rotor core
     seg.forEach(g => {
       const it = g.it, i = seg.indexOf(g);
@@ -713,7 +716,21 @@
           if (!q || q.util > 100) add('bad', q ? 'key is at ' + f(q.util) + ' % of allowable (' + q.governedBy + ')' : 'key is too short', it.id);
         }
       }
-      if (it.kind === 'nut') { const d = g.p.G - 1.22687 * g.p.P, k = { b: E.ktT, a: E.ktT, t: E.ktT }; [g.x0, g.x1].forEach((q, j) => stress({ type: 'Thread ' + g.p.thread + ' root, ' + (j ? 'right' : 'left') + ' end', x: q, id: it.id, name: it.name, y: g.dl / 2, th: 1 }, d, g.bore, k)); }
+      if (it.kind === 'nut') { const d = g.p.G - 1.22687 * g.p.P, k = { b: E.ktT, a: E.ktT, t: E.ktT }; // inboard end of the thread (the far side from the end the nut goes on from): run-out or DIN 76 external undercut, where chosen
+        const inR = sideOf(i).n === 'left', nb = seg[inR ? i + 1 : i - 1], end = it.end || '';
+        if (end) {
+          const row = MDG_DIN76[Object.keys(MDG_DIN76).map(Number).sort((a, b) => Math.abs(a - g.p.P) - Math.abs(b - g.p.P))[0]].ext, uc = end !== 'run';
+          const len = !uc ? row.x1 : end === 'A' ? row.g2A : row.g2B, dg = g.p.G + row.dgOff;
+          g.end = { x: inR ? g.x1 : g.x0, dir: inR ? 1 : -1, len, dg: uc ? dg : null, r: row.r, form: end };
+          const say = uc ? 'DIN 76 Form ' + end + ' undercut (up to ' + f(len, 2) + ' mm long, Ø' + f(dg, 2) + ')' : 'thread run-out (up to ' + f(len, 2) + ' mm)';
+          if (nb && /bearing|rotor|seal/.test(nb.it.kind)) add('warn', 'the ' + say + ' lies under ' + nb.it.name + ', which loses that much of its seat: add a spacer, or lengthen the seat', it.id);
+          else if (!nb || nb.L < len) add('warn', 'the ' + say + ' is longer than the space next to the nut', it.id);
+          if (uc && dg <= g.bore) add('bad', 'the thread undercut Ø' + f(dg, 2) + ' leaves no wall over the Ø' + f(g.bore, 1) + ' bore', it.id);
+        }
+        [g.x0, g.x1].forEach((q, j) => {
+          const u = g.end && g.end.dg && g.end.x === q && g.end.dg > g.bore ? g.end : null, D = u && nb ? Math.max(g.p.G, inR ? nb.dl : nb.dr) : g.p.G;
+          stress({ type: u ? 'Thread undercut Ø' + f(u.dg, 2) + ' (DIN 76-' + u.form + '), r ' + u.r : 'Thread ' + g.p.thread + ' root, ' + (j ? 'right' : 'left') + ' end', x: q, id: it.id, name: it.name, y: g.dl / 2, th: 1 }, u ? u.dg : d, g.bore, u ? ktGroove(D, u.dg, u.r) : k);
+        }); }
       if (it.kind === 'seal') { const v = Math.PI * g.dl * E.n / 60000; g.v = v; if (v > g.p.v) add('bad', 'lip speed ' + f(v, 1) + ' m/s exceeds ' + g.p.v + ' m/s', it.id); if (E.Tmax > g.p.Tmax || E.Tmin < g.p.Tmin) add('bad', 'temperature range is outside the seal’s ' + g.p.Tmin + ' to ' + g.p.Tmax + ' °C', it.id); }
       if (it.kind === 'spacer') {
         if (g.OD <= g.dl + 2 * n0(it.clr)) add('bad', 'spacer has no wall: OD Ø' + f(g.OD, 1) + ' on a Ø' + f(g.dl, 1) + ' seat', it.id);
@@ -738,8 +755,7 @@
       if (it.kind === 'section' && it.out && !hasKey(it) && !hasSpl(it)) add('warn', 'is ticked as the torque output but has no keyway or spline', it.id);
       if (it.kind === 'nut') {
         // passing over needs every outboard section below the nut's minor Ø D1; threading in from that end needs them below the thread root d3
-        const D1 = g.p.G - 1.08253 * g.p.P, d3 = g.p.G - 1.22687 * g.p.P, es = q => { const c = q.it.fit && MDG_FITS.classLimits(q.it.fit, q.dl); return c ? Math.max(0, c.es) / 1000 : 0; };
-        const side = (a, n) => ({ n, w: a.reduce((m, q) => { const v = Math.max(q.dl, q.dr) + es(q); return v > m.v ? { v, q } : m; }, { v: 0, q: null }) }), sd = [side(seg.slice(0, i), 'left'), side(seg.slice(i + 1), 'right')].sort((a, b) => a.w.v - b.w.v)[0], v = sd.w.v, on = sd.w.q && sd.w.q.it.name;
+        const D1 = g.p.G - 1.08253 * g.p.P, d3 = g.p.G - 1.22687 * g.p.P, sd = sideOf(i), v = sd.w.v, on = sd.w.q && sd.w.q.it.name;
         g.nut = { D1, d3, side: sd.n, v };
         if (v >= D1) add('bad', 'nut cannot be threaded on: from the ' + sd.n + ' it must pass ' + on + ' at Ø' + f(v, 3) + ', but its minor Ø is ' + f(D1, 3), it.id);
         if (v > d3) add(v >= D1 ? 'bad' : 'warn', 'thread cannot be cut clear: the ' + g.p.thread + ' root is Ø' + f(d3, 3) + ', so a tool run in from the ' + sd.n + ' cuts into ' + on + ' at Ø' + f(v, 3) + '. Reduce it or add an undercut', it.id);
@@ -841,6 +857,7 @@
       if (g.kw) { const q = g.kw, t = q.row.t1; s += `<path class="key" data-id="${g.it.id}" d="M${X(q.x0)} ${Y(q.d0 / 2)} L${X(q.x1)} ${Y(q.d1 / 2)} V${Y(q.d1 / 2 - t)} L${X(q.x0)} ${Y(q.d0 / 2 - t)} Z"/>`; }
       if (g.sp && g.sp.x1 > g.sp.x0) [1, -1].forEach(k => { const a = g.sp.geo.da1 / 2, b = g.sp.geo.df1 / 2, y0 = Math.min(Y(k * a), Y(k * b)), hh = (a - b) * sc; s += `<rect class="spl" data-id="${g.it.id}" x="${X(g.sp.x0)}" y="${y0}" width="${(g.sp.x1 - g.sp.x0) * sc}" height="${hh}"/><path class="splr" d="M${X(g.sp.x0)} ${y0 + hh / 2} H${X(g.sp.x1)}"/>`; });
       if (g.it.kind === 'nut') [1, -1].forEach(k => { s += `<path class="thr" d="M${X(g.x0)} ${Y(k * (g.dl / 2 - 0.613 * g.p.P))} H${X(g.x1)}"/>`; }); });
+    m.seg.filter(g => g.end && g.end.dg).forEach(g => { const u = g.end; [1, -1].forEach(k => { s += `<path class="fil" d="M${X(u.x)} ${Y(k * g.p.G / 2)} Q${X(u.x + u.dir * u.len / 2)} ${Y(k * (u.dg - g.p.G / 2))} ${X(u.x + u.dir * u.len)} ${Y(k * g.p.G / 2)} Z" style="fill:var(--mdg-surface)"/>`; }); });
     m.loc.filter(l => l.und).forEach(l => { const e = l.right ? -1 : 1, w = 2 * l.r * sc; [1, -1].forEach(k => { const y = Y(k * l.d / 2 + k * l.t), x = X(l.x); s += `<path class="fil" d="M${x + e * w} ${y} Q${x} ${Y(k * l.d / 2)} ${x} ${y} Z" style="fill:var(--mdg-surface)"/>`; }); });
     m.loc.filter(l => l.key && !l.und).forEach(l => { const q = Math.min(l.r, (l.D - l.d) / 2), e = l.right ? -1 : 1; [1, -1].forEach(k => { const y = Y(k * l.d / 2), c = q * sc; s += `<path class="fil" d="M${X(l.x) + e * c} ${Y(k * (l.d + l.sl * q) / 2)} Q${X(l.x)} ${y} ${X(l.x)} ${y - k * c} V${y} Z"/>`; }); });
     s += `<path class="cl" d="M${X(0) - 25} ${cy} H${X(m.Ltot) + 25}"/>`;
@@ -918,7 +935,7 @@
       h += pick(it, 'role', 'Role', [['fixed', 'Fixed (locating)'], ['floating', 'Floating']]) + pick({ des: base.des }, 'des', 'Bearing', BRG.filter(b => !b.base).map(b => [b.des, 'Ø' + b.d + ' — ' + b.des + ' (' + b.D + ' × ' + b.B + ')']));
       if (base.variants) h += pick({ sv: it.des }, 'sv', 'Shields / seals', [[base.des, 'Open'], ...base.variants.map(v => [v.des, v.suffix + ' — ' + v.sealing]).sort((a, b) => ncmp(a[1], b[1]))]);
       if (p.type === 'acbb') { h += pick({ arr }, 'arr', 'Mounting', [['', 'Single bearing'], ...Object.entries(ARR)]); if (!arr || arr === 'tandem') h += pick({ face: it.face || '' }, 'face', 'Resists a push towards', [['', 'Auto (back-to-back)'], ['L', 'Left'], ['R', 'Right']]); } }
-    if (k === 'nut') h += pick(it, 'des', 'Lock nut', NUTS.map(b => [b.des, b.des + ' — ' + b.thread]));
+    if (k === 'nut') h += pick(it, 'des', 'Lock nut', NUTS.map(b => [b.des, b.des + ' — ' + b.thread])) + pick({ end: it.end || '' }, 'end', 'Inboard end of thread', [['', 'Not specified'], ['run', 'Thread run-out'], ['A', 'DIN 76 undercut, Form A'], ['B', 'DIN 76 undercut, Form B (short)']]);
     if (k === 'seal') h += pick(it, 'des', 'Seal', SEAL.map(b => [b.des, b.des]));
     if (k === 'flange' && it.bolt) { const q = Object.assign(flangeDef(eg0(it).OD), it);
       h += num(q, 'bpcd', 'Bolt circle Ø', 'mm') + num(q, 'bn', 'Number of bolts', '') + pick(q, 'bsize', 'Bolt size (coarse)', BOLT.map(t => [t.size, t.size])) + pick(q, 'bcls', 'Property class', BCLS.map(c => [c.id, c.id])) + num(q, 'bpct', 'Preload, share of proof load', '%') + num(q, 'bk', 'Nut factor K', '') + num(q, 'bmu', 'Face friction (assumed)', '') + num(q, 'pd', 'Pilot Ø (blank = none)', 'mm') + num(q, 'pl', 'Pilot engagement', 'mm') + pick(q, 'ps', 'Pilot spigot tolerance', ['g6', 'h6', 'h7', 'js6', 'k6'].map(v => [v, v])) + pick(q, 'ph', 'Mating bore tolerance', ['H6', 'H7', 'H8', 'JS7', 'K7'].map(v => [v, v])) + pick(q, 'mmat', 'Mating part material', [['', 'Same as shaft'], ...GR.slice().sort((a, b) => ncmp(a.grade + a.condition, b.grade + b.condition)).map(g => [g.id, g.grade + ' — ' + g.condition])]); }
@@ -941,6 +958,7 @@
     const it = S.items.find(q => q.id === S.sel), el = $('ed-info'); if (!it || !el) return; const g = R.seg.find(q => q.it === it), o = R.over.find(q => q.it === it), t = [];
     if (g) t.push(['Wall thickness', g.bore ? f((Math.min(g.dl, g.dr) - g.bore) / 2, 1) + ' mm' : 'Solid']);
     if (g && it.fit && !g.sp) { const c = MDG_FITS.classLimits(it.fit, g.dl); t.push(['Shaft Ø' + f(g.dl, 0) + ' ' + it.fit, c ? (c.ei > 0 ? '+' : '') + f(c.ei) + ' / ' + (c.es > 0 ? '+' : '') + f(c.es) + ' µm' : 'Not covered']); }
+    if (g && g.end) t.push(g.end.dg ? ['Undercut', 'Ø' + f(g.end.dg, 2) + ' × ' + f(g.end.len, 2) + ' mm max'] : ['Thread run-out', f(g.end.len, 2) + ' mm max']);
     if (g && g.nut) t.push(['Nut minor Ø D₁', f(g.nut.D1, 3) + ' mm'], ['Thread root Ø d₃', f(g.nut.d3, 3) + ' mm'], ['Goes on from the ' + g.nut.side + ', over', g.nut.v ? 'Ø' + f(g.nut.v, 3) : 'Nothing']);
     if (g && g.kw) t.push(['Keyway b × t₁', g.kw.row.b + ' × ' + g.kw.row.t1 + ' mm']);
     if (g && g.sp) { t.push(['Spline', g.sp.geo.designShaft.replace('DIN 5480 - ', '')], ['Tip / root Ø', f(g.sp.geo.da1, 2) + ' / ' + f(g.sp.geo.df1, 2) + ' mm']); if (g.sp.w) t.push(['Spline utilisation', f(100 / g.sp.w.sf) + ' %'], ['Torque capability', f(g.sp.cap) + ' N·m']); }
