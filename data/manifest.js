@@ -223,6 +223,17 @@ window.MDG_MANIFEST = {
       "rev": 11
     },
     {
+      "id": "bsp-threads",
+      "title": "BSP Pipe Threads",
+      "category": "fasteners",
+      "path": "calculators/fasteners/bsp-threads.html",
+      "standard": "ISO 228-1 / ISO 7-1",
+      "description": "BSPP (G) and BSPT (R, Rc, Rp) pipe threads 1/16 to 6: diameters, pitch, drill size, tolerances and mating pairs.",
+      "tags": ["BSP", "BSPP", "BSPT", "G thread", "R thread", "Rc", "Rp", "pipe thread", "Whitworth", "ISO 228", "ISO 7-1", "EN 10226", "tap drill"],
+      "status": "done",
+      "rev": 1
+    },
+    {
       "id": "hv-cable-sizing",
       "title": "HV Cable Sizing",
       "category": "electrical",
