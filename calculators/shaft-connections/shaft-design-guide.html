@@ -733,6 +733,12 @@
         }); }
       if (it.kind === 'seal') { const v = Math.PI * g.dl * E.n / 60000; g.v = v; if (v > g.p.v) add('bad', 'lip speed ' + f(v, 1) + ' m/s exceeds ' + g.p.v + ' m/s', it.id); if (E.Tmax > g.p.Tmax || E.Tmin < g.p.Tmin) add('bad', 'temperature range is outside the seal’s ' + g.p.Tmin + ' to ' + g.p.Tmax + ' °C', it.id); }
       if (it.kind === 'spacer') {
+        // a step under the joint with another loose part: the part on the smaller seat can bear on the shaft step and on that part at once, and only one of them will locate it
+        [seg[i - 1], seg[i + 1]].forEach((b, j) => {
+          if (!b || !loose(b.it.kind) || (b.it.kind === 'spacer' && j === 0)) return;
+          const da = j ? g.dr : g.dl, db = j ? b.dl : b.dr, small = da < db ? g : b, step = Math.max(da, db), reach = small.it.kind === 'bearing' ? small.p.d1 || small.p.D : small.OD, bore = Math.min(da, db) + 2 * (small.it.kind === 'spacer' ? n0(small.it.clr) : 0);
+          if (Math.abs(da - db) > 0.02 && reach > step + 0.02 && bore < step) add('warn', (small === g ? 'can' : small.it.name + ' can') + ' touch the shaft step to Ø' + f(step, 1) + ' and ' + (small === g ? b.it.name : g.it.name) + ' at once, so tolerance decides which one locates it: end the step inside ' + (small === g ? b.it.name : g.it.name) + '’s bore, or keep the outside diameter below the step', it.id);
+        });
         if (g.OD <= g.dl + 2 * n0(it.clr)) add('bad', 'spacer has no wall: OD Ø' + f(g.OD, 1) + ' on a Ø' + f(g.dl, 1) + ' seat', it.id);
         [seg[i - 1], seg[i + 1]].forEach(b => { if (b && b.it.kind === 'bearing') { if (b.p.d1 && g.OD > b.p.d1) add('warn', 'OD Ø' + f(g.OD, 1) + ' is above the inner-ring shoulder Ø' + b.p.d1 + ' of ' + b.it.name + ' and may touch the cage or seal', it.id); if (b.p.da_min && g.OD < b.p.da_min) add('warn', 'OD Ø' + f(g.OD, 1) + ' is below the minimum abutment Ø' + b.p.da_min + ' of ' + b.it.name, it.id); } });
       }
