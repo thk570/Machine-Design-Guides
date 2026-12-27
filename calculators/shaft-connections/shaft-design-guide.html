@@ -259,6 +259,7 @@
     <div class="mdg-scroll"><table class="mdg-table" id="b-table"></table></div>
     <div id="path"></div>
     <p class="note">A flange can also have its bolted joint checked in the item editor: friction holds torque and radial load, and bolts take axial load and moment<sup><a href="#ref15">15</a></sup>; face friction and the 1.5 d head size are assumptions.</p>
+    <p class="note">A lock nut with a tightening torque entered is checked for clamp load F = T / (K·d) against its capacity, the bearing’s axial load and the stress in the spacers<sup><a href="#ref15">15</a></sup>.</p>
     <p class="note">The fixed bearing takes all external axial load plus spring preload; the floating bearing takes preload only. Life is basic L<sub>10h</sub><sup><a href="#ref8">8</a></sup> with SKF ratings<sup><a href="#ref1">1</a></sup> and Normal-clearance X and Y factors<sup><a href="#ref9">9</a></sup>. Angular contact bearings and matched pairs (one support position) use SKF’s pair ratings, factors and pressure points, with adjusted singles set to zero clearance<sup><a href="#ref13">13</a></sup>. Optional unbalance is the residual the balance grade allows at max speed<sup><a href="#ref10">10</a></sup>.</p>
   </div>
 
@@ -811,6 +812,25 @@
         const L = n0(q.pl); if (L > 0 && Fr > 0) { g.bolt.bearing = Fr / (pd * L); if (g.bolt.bearing > Math.min(M.yield_MPa, MM.yield_MPa) / E.sf) add('bad', 'pilot bearing stress ' + f(g.bolt.bearing) + ' MPa is above yield / safety factor if the joint slips', it.id); }
       }
     });
+    // lock nut clamp load from the tightening torque, through the loose parts to the shoulder they are clamped against (only where a torque is entered)
+    seg.forEach((g, i) => {
+      if (g.it.kind !== 'nut' || !(n0(g.it.torque) > 0)) return;
+      const k = blank(g.it.nk) ? 0.2 : n0(g.it.nk), Fc = k > 0 ? n0(g.it.torque) * 1000 / (k * g.p.G) : 0, dir = sideOf(i).n === 'left' ? 1 : -1, parts = [];
+      let prev = g.p.G, to = null;
+      for (let j = i + dir; seg[j]; j += dir) { const q = seg[j], d = dir > 0 ? q.dl : q.dr; if (d > prev + 0.02 && !loose(q.it.kind)) { to = q.it.name; break; } if (!loose(q.it.kind)) break; parts.push(q); prev = Math.max(prev, dir > 0 ? q.dr : q.dl); }
+      const sep = Math.max(0, ...react.filter(z => parts.includes(z.g)).map(z => z.Fa)), d3 = g.p.G - 1.22687 * g.p.P, sig = Fc / (Math.PI / 4 * (d3 * d3 - g.bore * g.bore));
+      g.clamp = { F: Fc, sep, sf: sep > 0 ? Fc / sep : Infinity, sig, to, spacer: null };
+      if (!(k > 0)) add('bad', 'nut factor K must be above zero', g.it.id);
+      if (Fc > g.p.Fax * 1000) add('bad', 'clamp load ' + f(Fc / 1000, 1) + ' kN exceeds the nut’s axial capacity of ' + f(g.p.Fax, 1) + ' kN', g.it.id);
+      if (sep > 0 && Fc < E.ss * sep) add(Fc < sep ? 'bad' : 'warn', 'clamp load ' + f(Fc) + ' N is ' + f(Fc / sep, 2) + ' × the ' + f(sep) + ' N axial load on the clamped bearing; ' + (Fc < sep ? 'the joint can open' : 'below the ' + f(E.ss, 2) + ' target'), g.it.id);
+      if (sig > M.yield_MPa / E.sf) add('bad', 'clamp load puts ' + f(sig) + ' MPa on the thread root section, above yield / safety factor', g.it.id);
+      parts.filter(q => q.it.kind === 'spacer').forEach(q => {
+        const id = q.dl + 2 * n0(q.it.clr), A = Math.PI / 4 * (q.OD * q.OD - id * id), s = A > 0 ? Fc / A : Infinity;
+        if (!g.clamp.spacer || s > g.clamp.spacer.s) g.clamp.spacer = { s, name: q.it.name };
+        if (s > M.yield_MPa / E.sf) add('bad', 'clamp load puts ' + f(s) + ' MPa on ' + q.it.name + ', above shaft-material yield / safety factor', g.it.id);
+      });
+      if (!to) add('warn', 'clamp load does not reach a shaft shoulder through the loose parts next to the nut', g.it.id);
+    });
     // keep the worse end of each keyway, spline and thread
     const L2 = loc.filter(a => /^(Shoulder|Undercut)/.test(a.type) || !loc.some(b => b !== a && b.id === a.id && !/^(Shoulder|Undercut)/.test(b.type) && (b.pk > a.pk + 1e-9 || (Math.abs(b.pk - a.pk) <= 1e-9 && b.x < a.x))));
     L2.sort((a, b) => a.x - b.x).forEach((l, i) => { l.no = i + 1; l.lvl = l.sf < 1 ? 'bad' : l.sf < E.sf ? 'warn' : 'good'; if (l.lvl !== 'good') add(l.lvl, 'location ' + l.no + ' peaks at ' + f(l.pk) + ' MPa, safety factor ' + f(l.sf, 2), l.id); });
@@ -941,7 +961,7 @@
       h += pick(it, 'role', 'Role', [['fixed', 'Fixed (locating)'], ['floating', 'Floating']]) + pick({ des: base.des }, 'des', 'Bearing', BRG.filter(b => !b.base).map(b => [b.des, 'Ø' + b.d + ' — ' + b.des + ' (' + b.D + ' × ' + b.B + ')']));
       if (base.variants) h += pick({ sv: it.des }, 'sv', 'Shields / seals', [[base.des, 'Open'], ...base.variants.map(v => [v.des, v.suffix + ' — ' + v.sealing]).sort((a, b) => ncmp(a[1], b[1]))]);
       if (p.type === 'acbb') { h += pick({ arr }, 'arr', 'Mounting', [['', 'Single bearing'], ...Object.entries(ARR)]); if (!arr || arr === 'tandem') h += pick({ face: it.face || '' }, 'face', 'Resists a push towards', [['', 'Auto (back-to-back)'], ['L', 'Left'], ['R', 'Right']]); } }
-    if (k === 'nut') h += pick(it, 'des', 'Lock nut', NUTS.map(b => [b.des, b.des + ' — ' + b.thread])) + pick({ end: it.end || '' }, 'end', 'Inboard end of thread', [['', 'Not specified'], ['run', 'Thread run-out'], ['A', 'DIN 76 undercut, Form A'], ['B', 'DIN 76 undercut, Form B (short)']]);
+    if (k === 'nut') h += pick(it, 'des', 'Lock nut', NUTS.map(b => [b.des, b.des + ' — ' + b.thread])) + pick({ end: it.end || '' }, 'end', 'Inboard end of thread', [['', 'Not specified'], ['run', 'Thread run-out'], ['A', 'DIN 76 undercut, Form A'], ['B', 'DIN 76 undercut, Form B (short)']]) + num(it, 'torque', 'Tightening torque (blank = not checked)', 'N·m') + num(it, 'nk', 'Nut factor K', '', 'default 0.2');
     if (k === 'seal') h += pick(it, 'des', 'Seal', SEAL.map(b => [b.des, b.des]));
     if (k === 'flange' && it.bolt) { const q = Object.assign(flangeDef(eg0(it).OD), it);
       h += num(q, 'bpcd', 'Bolt circle Ø', 'mm') + num(q, 'bn', 'Number of bolts', '') + pick(q, 'bsize', 'Bolt size (coarse)', BOLT.map(t => [t.size, t.size])) + pick(q, 'bcls', 'Property class', BCLS.map(c => [c.id, c.id])) + num(q, 'bpct', 'Preload, share of proof load', '%') + num(q, 'bk', 'Nut factor K', '') + num(q, 'bmu', 'Face friction (assumed)', '') + num(q, 'pd', 'Pilot Ø (blank = none)', 'mm') + num(q, 'pl', 'Pilot engagement', 'mm') + pick(q, 'ps', 'Pilot spigot tolerance', ['g6', 'h6', 'h7', 'js6', 'k6'].map(v => [v, v])) + pick(q, 'ph', 'Mating bore tolerance', ['H6', 'H7', 'H8', 'JS7', 'K7'].map(v => [v, v])) + pick(q, 'mmat', 'Mating part material', [['', 'Same as shaft'], ...GR.slice().sort((a, b) => ncmp(a.grade + a.condition, b.grade + b.condition)).map(g => [g.id, g.grade + ' — ' + g.condition])]); }
@@ -964,6 +984,7 @@
     const it = S.items.find(q => q.id === S.sel), el = $('ed-info'); if (!it || !el) return; const g = R.seg.find(q => q.it === it), o = R.over.find(q => q.it === it), t = [];
     if (g) t.push(['Wall thickness', g.bore ? f((Math.min(g.dl, g.dr) - g.bore) / 2, 1) + ' mm' : 'Solid']);
     if (g && it.fit && !g.sp) { const c = MDG_FITS.classLimits(it.fit, g.dl); t.push(['Shaft Ø' + f(g.dl, 0) + ' ' + it.fit, c ? (c.ei > 0 ? '+' : '') + f(c.ei) + ' / ' + (c.es > 0 ? '+' : '') + f(c.es) + ' µm' : 'Not covered']); }
+    if (g && g.clamp) { const c = g.clamp; t.push(['Clamp load', f(c.F / 1000, 1) + ' kN'], ['Axial load to hold', f(c.sep) + ' N'], ['Clamp / axial load', c.sf > 100 ? '&gt; 100' : f(c.sf, 2)], ['Clamped to', c.to ? esc(c.to) : '–']); if (c.spacer) t.push(['Spacer compressive stress', f(c.spacer.s, 1) + ' MPa']); }
     if (g && g.end) t.push(g.end.dg ? ['Undercut', 'Ø' + f(g.end.dg, 2) + ' × ' + f(g.end.len, 2) + ' mm max'] : ['Thread run-out', f(g.end.len, 2) + ' mm max']);
     if (g && g.nut) t.push(['Nut minor Ø D₁', f(g.nut.D1, 3) + ' mm'], ['Thread root Ø d₃', f(g.nut.d3, 3) + ' mm'], ['Goes on from the ' + g.nut.side + ', over', g.nut.v ? 'Ø' + f(g.nut.v, 3) : 'Nothing']);
     if (g && g.kw) t.push(['Keyway b × t₁', g.kw.row.b + ' × ' + g.kw.row.t1 + ' mm']);
