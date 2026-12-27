@@ -7,7 +7,7 @@
 // meant to be a short summary, fully visible, not the page's full feature list. Longer detail belongs
 // on the page itself.
 window.MDG_MANIFEST = {
-  "rev": 58,
+  "rev": 59,
   "updated": "2026-12-27",
   "categories": [
     {
@@ -121,7 +121,7 @@ window.MDG_MANIFEST = {
       "description": "Hole-basis fit classes and limit dimensions to ISO 286, plus an interference-fit assembly and press-off force estimate.",
       "tags": ["fit", "tolerance", "ISO 286", "limits", "clearance", "interference", "press fit", "force estimate"],
       "status": "done",
-      "rev": 18
+      "rev": 19
     },
     {
       "id": "iso2768-general-tolerances",
@@ -272,10 +272,10 @@ window.MDG_MANIFEST = {
       "category": "thermal",
       "path": "calculators/thermal/thermal-expansion.html",
       "standard": "ASTM E228 (CTE basis)",
-      "description": "Size at one or two target temperatures, restrained-expansion stress, required-temperature solver, optional second material.",
+      "description": "Size at one or two temperatures with a size-vs-temperature plot, restrained stress, required-temperature solver and optional second material.",
       "tags": ["thermal expansion", "CTE", "linear expansion", "temperature", "shrink fit", "differential expansion", "ASTM E228", "material comparison", "thermal stress"],
       "status": "done",
-      "rev": 12
+      "rev": 13
     },
     {
       "id": "pipe-pressure-drop",
