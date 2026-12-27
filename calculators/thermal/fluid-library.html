@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(){try{var s=null,t=0,m;try{s=localStorage.getItem('mdg-theme');t=+localStorage.getItem('mdg-theme-ts')||0;}catch(e){}m=/^mdg-theme=(auto|light|dark)@(\d+)$/.exec(window.name||'');if(m&&+m[2]>t){s=m[1];}if(s==='light'||s==='dark'){document.documentElement.setAttribute('data-theme',s);}}catch(e){}})();</script>
+<title>Fluid Library — Machine Design Guides</title>
+<style>
+  /* --- shared tokens (copy of assets/css/style.css — keep pages self-contained) --- */
+  :root {
+    --mdg-bg: #f7f7f5; --mdg-surface: #ffffff; --mdg-border: #dcdcd6;
+    --mdg-text: #1c1c1a; --mdg-text-muted: #6b6b64; --mdg-accent: #5b5b5b;
+    --input-bg: #eeeeec; --input-border: #c9c9c3; --row-hover: #f1f1ee; --detail-bg: #fafaf8;
+    --cmp-better: #0f6b3a; --cmp-worse: #e8603c;
+    --mdg-radius: 8px;
+    --mdg-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --mdg-bg: #17181a; --mdg-surface: #201f22; --mdg-border: #35353a;
+      --mdg-text: #e9e9e6; --mdg-text-muted: #9c9c96;
+      --input-bg: #2a2a2d; --input-border: #4a4a4f; --row-hover: #28272b; --detail-bg: #1b1b1d;
+    --cmp-better: #6fdc96; --cmp-worse: #d9533a;
+    }
+  }
+  :root[data-theme="dark"] {
+    --mdg-bg: #17181a; --mdg-surface: #201f22; --mdg-border: #35353a;
+    --mdg-text: #e9e9e6; --mdg-text-muted: #9c9c96;
+    --input-bg: #2a2a2d; --input-border: #4a4a4f; --row-hover: #28272b; --detail-bg: #1b1b1d;
+    --cmp-better: #6fdc96; --cmp-worse: #d9533a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--mdg-bg); color: var(--mdg-text); font-family: var(--mdg-font); }
+  .mdg-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+    padding: 0.9rem 1.25rem; border-bottom: 1px solid var(--mdg-border); }
+  .mdg-header a.mdg-home { color: var(--mdg-text-muted); text-decoration: none; font-size: 0.9rem; }
+  .mdg-header a.mdg-home:hover { color: var(--mdg-text); }
+  .mdg-tag { display: inline-block; padding: 0.15rem 0.55rem; border-radius: 999px;
+    font-size: 0.75rem; font-weight: 600; color: #fff; background: var(--mdg-accent); }
+  .mdg-theme-toggle { border: 1px solid var(--mdg-border); border-radius: 999px; padding: 0.3rem 0.75rem;
+    font-size: 0.78rem; cursor: pointer; background: var(--mdg-surface); color: var(--mdg-text-muted);
+    font-family: var(--mdg-font); min-height: 24px; }
+  .mdg-theme-toggle:hover { border-color: var(--mdg-accent); color: var(--mdg-text); }
+  /* 1100 px (not the 900 px default): wide property tables */
+  main { max-width: 1100px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }  /* wider main: dense data tables (intended difference) */
+  .mdg-card { background: var(--mdg-surface); border: 1px solid var(--mdg-border);
+    border-radius: var(--mdg-radius); padding: 1rem 1.25rem; margin-bottom: 1rem; }
+  .mdg-card p { margin: 0 0 0.6rem; font-size: 0.9rem; line-height: 1.5; }
+  .mdg-footer { margin-top: 2rem; padding-top: 0.75rem; border-top: 1px solid var(--mdg-border);
+    font-size: 0.8rem; line-height: 1.5; color: var(--mdg-text-muted); }
+  .mdg-footer p { font-size: 0.8rem; }
+  sup a, .ref-list a { color: var(--mdg-accent); text-decoration: none; }
+  sup a:hover, .ref-list a:hover { text-decoration: underline; }
+  .ref-list { margin: 0; padding-left: 1.25rem; font-size: 0.8rem; color: var(--mdg-text-muted); }
+  .ref-list li { margin-bottom: 0.35rem; }
+  /* Shared controls and tiles — see structure-and-conventions.md ("Buttons and controls", "Result tiles",
+     "Tickboxes and collapsible bands", "Numeric table columns"). One definition each; pages use no other style. */
+  :root { --mdg-grey: #e9e9e4; --mdg-grey-active: #5b5b5b; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --mdg-grey: #2e2e32; --mdg-grey-active: #6b6b70; } }
+  :root[data-theme="dark"] { --mdg-grey: #2e2e32; --mdg-grey-active: #6b6b70; }
+  .note { font-size: 0.8rem; color: var(--mdg-text-muted); margin: 0.5rem 0 0; }
+  table.mdg-table .num, .num { text-align: right; font-family: var(--mdg-font); font-variant-numeric: tabular-nums; }
+  .check { min-height: 24px; display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; font-weight: 400; color: var(--mdg-text); cursor: pointer; }
+  .check input { width: 13px; height: 13px; margin: 0; flex: none; }
+  /* Status boxes — one look each (red warning, amber caution, blue ok-note); translucent fill works in light and dark. */
+  .btn { border: 1px solid var(--mdg-border); border-radius: 6px; padding: 6px 11.2px; font-size: 13.12px; font-family: var(--mdg-font);
+    background: var(--mdg-surface); color: var(--mdg-text-muted); cursor: pointer; min-height: 24px; }
+  .btn:hover { color: var(--mdg-text); border-color: var(--mdg-accent); }
+  .btn.primary { background: var(--mdg-accent); border-color: var(--mdg-accent); color: #fff; }
+  .btn-sm { border: 1px solid var(--mdg-border); border-radius: 999px; padding: 2px 10px; font-size: 11.52px; font-family: var(--mdg-font);
+    background: var(--mdg-surface); color: var(--mdg-text-muted); cursor: pointer; min-height: 24px; }
+  .btn-sm:hover { color: var(--mdg-text); border-color: var(--mdg-accent); }
+  .link-btn { border: 0; background: none; padding: 0; font-size: 12.5px; font-family: var(--mdg-font); color: var(--mdg-accent); cursor: pointer; min-height: 24px; }
+  .link-btn:hover { text-decoration: underline; }
+  .sort-btn { padding: 7.2px 10.4px; font-size: 12.48px; }
+  select { font-size: 14.4px; padding: 6.4px 8.8px; border-radius: 6px; border: 1px solid var(--mdg-border); font-family: var(--mdg-font); }
+  :is(button, select, input, summary, a.btn, .check):focus-visible { outline: 2px solid var(--mdg-accent); outline-offset: 2px; }
+  :is(button, select, input):disabled { opacity: 0.5; cursor: not-allowed; }
+
+
+
+  h2 { font-size: 1.05rem; margin: 0 0 0.75rem; }
+  .mdg-card .note { font-size: 0.8rem; margin: 0.5rem 0 0; }
+  :root { --caution-c: #8a5f16; --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #c98500; --s5: #d55181; --s6: #008300; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --caution-c: #d6a650; --s1: #3987e5; --s2: #e5703c; --s3: #22b37f; --s4: #d99a14; --s5: #e0668f; --s6: #35a835; } }
+  :root[data-theme="dark"] { --caution-c: #d6a650; --s1: #3987e5; --s2: #e5703c; --s3: #22b37f; --s4: #d99a14; --s5: #e0668f; --s6: #35a835; }
+  :root.mdg-pdf-mode { --caution-c: #8a5f16; --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #c98500; --s5: #d55181; --s6: #008300; }
+  .filters { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: end; }
+  .filters div > label { display: block; font-size: 0.78rem; color: var(--mdg-text-muted); margin-bottom: 0.25rem; }
+  input[type=search], input[type=number] { padding: 0.4rem 0.55rem; border-radius: 6px; font-size: 0.9rem; font-family: var(--mdg-font); }
+  select, input[type=search], input[type=number] { border: 1px solid var(--input-border); background: var(--input-bg); color: var(--mdg-text); }
+  select:focus, input:focus { border-color: var(--mdg-accent); }
+  input[type=search] { width: min(20rem, 100%); }
+  input[type=number] { width: 6.5rem; }
+  .input-row { display: flex; align-items: center; gap: 0.4rem; }
+  .input-row .unit { font-size: 0.85rem; color: var(--mdg-text-muted); }
+  .count { font-size: 0.8rem; color: var(--mdg-text-muted); margin-left: auto; align-self: center; }
+  .warn { border-radius: 6px; padding: 0.55rem 0.8rem; font-size: 0.85rem; margin-top: 0.6rem; background: rgba(181,72,77,0.12); border: 1px solid #b5484d; }
+  .type-group { margin-bottom: 1.5rem; }
+  .type-group h3 { font-size: 0.92rem; margin: 0 0 0.5rem; display: flex; gap: 0.5rem; align-items: baseline; }
+  .type-group h3 span { font-size: 0.78rem; font-weight: 400; color: var(--mdg-text-muted); }
+  .mdg-scroll { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }  /* wide tables side-scroll on narrow screens (REQ-0019) */
+  .type-group .mdg-scroll { border: 1px solid var(--mdg-border); border-radius: var(--mdg-radius); background: var(--mdg-surface); }
+  table.mdg-table { border-collapse: collapse; width: 100%; min-width: 700px; table-layout: fixed; }
+  table.mdg-table th, table.mdg-table td { padding: 0.45rem 0.65rem; text-align: left; font-size: 0.85rem; border-bottom: 1px solid var(--mdg-border); }
+  table.mdg-table thead th { background: var(--mdg-bg); font-weight: 600; font-size: 0.78rem; }
+  table.mdg-table tr:last-child > td { border-bottom: none; }
+  th.sortable { padding: 0 !important; }
+  .sort-btn { box-sizing: border-box; display: flex; align-items: center; gap: 0.3rem; width: 100%; border: 0; background: none; color: inherit; font-family: inherit; font-weight: inherit; text-align: left; cursor: pointer; }
+  th.num .sort-btn { justify-content: flex-end; text-align: right; }
+  .sort-btn:hover { color: var(--mdg-accent); }
+  .sort-ind { font-size: 0.68rem; color: var(--mdg-accent); }
+  tr.grade-row { cursor: pointer; }
+  tr.grade-row:hover { background: var(--row-hover); }
+  tr.grade-row:focus-visible { outline: 2px solid var(--mdg-accent); outline-offset: -2px; }
+  .chev { display: inline-block; width: 0; height: 0; border-left: 5px solid var(--mdg-text-muted); border-top: 4px solid transparent; border-bottom: 4px solid transparent; margin-right: 0.5rem; transition: transform 0.18s ease; }
+  tr.grade-row[aria-expanded="true"] .chev { transform: rotate(90deg); }
+  .gname { font-weight: 600; }
+  .extrap { color: var(--caution-c); font-style: italic; }
+  .plot-check { display: flex; justify-content: center; min-height: 24px; align-items: center; cursor: pointer; }
+  tr.detail-row > td { background: var(--detail-bg); padding: 0.9rem 1rem 1rem 2.1rem; }
+  .detail { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.25rem; position: sticky; left: 0; width: min(100%, calc(100vw - 4.5rem)); }
+  @media (max-width: 760px) { .detail { grid-template-columns: minmax(0, 1fr); } tr.detail-row > td { padding-left: 1rem; } }
+  .props { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .props th, .props td { padding: 0.25rem 0.5rem; font-size: 0.82rem; border: 1px solid var(--mdg-border); background: var(--mdg-surface); }
+  .props th { background: var(--mdg-bg); font-weight: 600; text-align: left; }
+  .props th.num { text-align: right; }
+  .detail h4 { margin: 0 0 0.25rem; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--mdg-text-muted); }
+  sup a { color: var(--mdg-text-muted); }  /* grey accent is too faint on the dark surface */
+  .detail .ref-list a, .mdg-footer .ref-list a { color: var(--mdg-text); }
+  .empty { padding: 1.5rem; text-align: center; color: var(--mdg-text-muted); font-size: 0.88rem; }
+  .pill-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .pill { border: 1px solid var(--mdg-border); border-radius: 999px; padding: 5.6px 13.6px; font-size: 13.6px; font-family: var(--mdg-font); background: var(--mdg-surface); color: var(--mdg-text); cursor: pointer; min-height: 24px; }
+  .pill.active { background: var(--mdg-accent); border-color: var(--mdg-accent); color: #fff; }
+  .plot-ctl { display: flex; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.6rem; }
+  #plot svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
+  #plot svg text { font-size: 11px; fill: var(--mdg-text-muted); font-family: var(--mdg-font); }
+  .legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1.2rem; font-size: 0.82rem; margin-top: 0.5rem; }
+  .legend i { display: inline-block; width: 1.1rem; height: 3px; vertical-align: middle; margin-right: 0.4rem; }
+  .legend b { font-weight: 600; font-variant-numeric: tabular-nums; }
+  /* Save PDF / compact PDF / window.mdg: assets/js/mdg-pdf.js (adds the shared print CSS). */
+  .mdg-print-header { display: none; }
+</style>
+</head>
+<body>
+
+<div class="mdg-header">
+  <div>
+    <a class="mdg-home" href="../../index.html">&larr; Machine Design Guides</a>
+    <div style="margin-top:0.25rem; display:flex; align-items:center; gap:0.5rem;">
+      <strong>Fluid Library</strong>
+      <span class="mdg-tag">Libraries</span>
+    </div>
+  </div>
+  <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+    <div style="font-size:0.85rem; color:var(--mdg-text-muted);">Liquid properties from datasheets and tables</div>
+    <button type="button" id="mdg-save-pdf" class="mdg-theme-toggle mdg-no-print" aria-label="Save this page as a one-page PDF">Save PDF</button>
+    <button type="button" id="mdg-theme-toggle" class="mdg-theme-toggle" aria-label="Toggle color theme">Auto</button>
+  </div>
+</div>
+
+<main>
+
+  <div class="mdg-print-header">
+    <div class="mdg-print-title">Fluid Library<span class="mdg-print-tag">Libraries</span></div>
+    <div class="mdg-print-meta">Liquid properties from datasheets and tables &middot; <span id="mdg-print-date"></span></div>
+  </div>
+
+  <div class="mdg-card">
+    <p>Density and viscosity of common machine liquids at a chosen temperature, from the shared fluid library used by Pipe Pressure Drop. Click a row for data points, notes and sources; tick Plot to compare fluids.</p>
+    <div class="filters">
+      <div class="mdg-no-print">
+        <label for="search">Search fluid</label>
+        <input type="search" id="search" placeholder="e.g. glycol, VG 46" autocomplete="off">
+      </div>
+      <div class="mdg-no-print">
+        <label for="typeFilter">Fluid type</label>
+        <select id="typeFilter"><option value="">All types</option></select>
+      </div>
+      <div>
+        <label for="temp">Temperature</label>
+        <div class="input-row"><input type="number" id="temp" value="40" step="5"><span class="unit">°C</span></div>
+      </div>
+      <div class="count" id="count"></div>
+    </div>
+    <div id="temp-warn"></div>
+  </div>
+
+  <div id="library"></div>
+  <p class="note" style="margin:-0.75rem 0 1rem;"><span class="extrap">Italic amber*</span> = the temperature is outside the fluid&rsquo;s data range, so the value is extrapolated (a liquid may be frozen or boiling there). Beyond 50&nbsp;°C outside the range no value is shown.</p>
+
+  <div class="mdg-card">
+    <h2>Property vs Temperature</h2>
+    <div class="plot-ctl mdg-no-print">
+      <div class="pill-row" id="prop" role="group" aria-label="Property">
+        <button type="button" class="pill" data-v="rho">Density</button>
+        <button type="button" class="pill active" data-v="mu">Dynamic viscosity</button>
+        <button type="button" class="pill" data-v="nu">Kinematic viscosity</button>
+      </div>
+      <div class="pill-row" id="scale" role="group" aria-label="Vertical scale">
+        <button type="button" class="pill" data-v="lin">Linear</button>
+        <button type="button" class="pill active" data-v="log">Log</button>
+      </div>
+    </div>
+    <div id="plot" data-mdg-condensed="keep"></div>
+    <div class="legend" id="legend"></div>
+    <p class="note" id="plot-note">Curves cover each fluid&rsquo;s data range only; the dashed line is the chosen temperature. Up to six fluids.</p>
+  </div>
+
+  <div class="mdg-card mdg-footer">
+    <p><strong>Typical values, not specifications.</strong> Water and glycol mixes are interpolated between tabulated points (linear for density, log-linear for viscosity). Oils use the ASTM D341 (Walther) relation through the datasheet viscosities at 40 and 100&nbsp;°C, with density from the 15&nbsp;°C value and one expansion coefficient<sup id="beta-sup"></sup>. Check the datasheet of the actual product for design-critical work.</p>
+    <p><strong>Applicable design standards</strong></p>
+    <ul class="ref-list">
+      <li><a href="https://store.astm.org/d0341-20e01.html" target="_blank" rel="noopener">ASTM D341</a> &mdash; Standard Practice for Viscosity-Temperature Equations and Charts for Liquid Petroleum or Hydrocarbon Products.</li>
+      <li><a href="https://www.iso.org/standard/8774.html" target="_blank" rel="noopener">ISO 3448</a> &mdash; Industrial liquid lubricants &mdash; ISO viscosity classification.</li>
+    </ul>
+    <p>This page does not reproduce either standard; conformance-critical work should refer to the standards themselves.</p>
+    <p><strong>References</strong></p>
+    <ol class="ref-list" id="refs"></ol>
+    <p>Last updated: 2026-12-27 &middot; Rev 1</p>
+  </div>
+
+</main>
+
+<script src="../../data/fluids.js"></script>
+<script>
+(function () {
+  var LIB = window.MDG_FLUIDS;
+  var el = function (id) { return document.getElementById(id); };
+  if (!LIB) { el('library').innerHTML = '<div class="mdg-card warn">Fluid library not found: data/fluids.js did not load.</div>'; return; }
+  function cmp(a, b) { return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' }); }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+  function sig(n, s) {
+    if (!isFinite(n)) return '–'; if (n === 0) return '0';
+    n = Number(n.toPrecision(s)); var dp = Math.min(6, Math.max(0, s - 1 - Math.floor(Math.log10(Math.abs(n)))));
+    return n.toLocaleString(undefined, { minimumFractionDigits: dp, maximumFractionDigits: dp });
+  }
+  var PROPS = { rho: ['Density, ρ', 'kg/m³', 4], mu: ['Dynamic viscosity, μ', 'cP', 3], nu: ['Kinematic viscosity, ν', 'mm²/s', 3] };
+  var TYPES = LIB.types.slice().sort(function (a, b) { return cmp(a.title, b.title); });
+  var BYID = {}; LIB.fluids.forEach(function (f) { BYID[f.id] = f; });
+  function ofType(slug) { return LIB.fluids.filter(function (f) { return f.type === slug; }).sort(function (a, b) { return cmp(a.name, b.name); }); }
+
+  // References: numbered in order of first appearance (table order), one entry per URL.
+  var REFS = [], refNo = {};
+  function addRef(r) {
+    if (!refNo[r.url]) { REFS.push({ r: r, backs: [] }); refNo[r.url] = REFS.length; }
+    var e = REFS[refNo[r.url] - 1]; if (r.backs && e.backs.indexOf(r.backs) < 0) e.backs.push(r.backs);
+    return refNo[r.url];
+  }
+  TYPES.forEach(function (t) { ofType(t.slug).forEach(function (f) { f.refs.forEach(addRef); }); });
+  var betaNo = addRef(LIB.oil_beta_ref);
+  function sups(nos) { return '<sup>' + nos.map(function (n) { return '<a href="#ref' + n + '">' + n + '</a>'; }).join(',') + '</sup>'; }
+  el('beta-sup').outerHTML = sups([betaNo]);
+  el('refs').innerHTML = REFS.map(function (e, i) {
+    return '<li id="ref' + (i + 1) + '"><a href="' + esc(e.r.url) + '" target="_blank" rel="noopener">' + esc(e.r.label) + '</a> &mdash; ' + esc(e.r.domain) + ' (' + esc(e.backs.join('; ')) + ').</li>';
+  }).join('');
+
+  var open = {}, sort = null, prop = 'mu', scale = 'log';
+  var SLOTS = 6, picked = { eg50: 1, pg50: 2, vg46: 3, water: 4 };   // id → colour slot (kept while ticked)
+
+  TYPES.forEach(function (t) { var o = document.createElement('option'); o.value = t.slug; o.textContent = t.title; el('typeFilter').appendChild(o); });
+
+  function temp() { var v = parseFloat(el('temp').value); return isFinite(v) && v > -273.15 ? v : null; }
+  function at(id, T) { return T === null ? null : LIB.props(id, T); }
+  function rangeTxt(f) { return String(f.range_C[0]).replace('-', '−') + ' to ' + f.range_C[1]; }
+
+  // Values more than FAR °C beyond the data range are not shown: the extrapolation is meaningless there.
+  var FAR = 50;
+  function valCell(p, k, tooFar) {
+    if (!p || !isFinite(p[k]) || p[k] <= 0 || tooFar) return '<td class="num">–</td>';
+    return '<td class="num">' + (p.inRange ? sig(p[k], PROPS[k][2]) : '<span class="extrap" title="Extrapolated: outside the data range">' + sig(p[k], PROPS[k][2]) + '*</span>') + '</td>';
+  }
+  function pointTable(f) {
+    var rows;
+    if (f.model === 'table') {
+      var ts = f.rho.map(function (p) { return p[0]; });
+      f.mu.forEach(function (p) { if (ts.indexOf(p[0]) < 0) ts.push(p[0]); });
+      ts.sort(function (a, b) { return a - b; });
+      var find = function (tab, t) { var m = tab.filter(function (p) { return p[0] === t; })[0]; return m ? m[1] : '–'; };
+      rows = '<thead><tr><th class="num">T (°C)</th><th class="num">ρ (kg/m³)</th><th class="num">μ (cP)</th></tr></thead><tbody>' +
+        ts.map(function (t) { return '<tr><td class="num">' + t + '</td><td class="num">' + find(f.rho, t) + '</td><td class="num">' + find(f.mu, t) + '</td></tr>'; }).join('');
+    } else {
+      var pts = [['ν at 40 °C', f.nu40, 'mm²/s'], ['ν at 100 °C', f.nu100, 'mm²/s'], ['ρ at 15 °C', f.rho15, 'kg/m³']];
+      if (f.check) pts.push(['ν at ' + f.check.T + ' °C, datasheet', f.check.nu, 'mm²/s'], ['ν at ' + f.check.T + ' °C, Walther fit', sig(LIB.props(f.id, f.check.T).nu, 3), 'mm²/s']);
+      rows = '<thead><tr><th>Datasheet point</th><th class="num">Value</th><th>Unit</th></tr></thead><tbody>' +
+        pts.map(function (p) { return '<tr><th>' + p[0] + '</th><td class="num">' + p[1] + '</td><td>' + p[2] + '</td></tr>'; }).join('');
+    }
+    return '<table class="props">' + rows + '</tbody></table>';
+  }
+  function detail(f) {
+    return '<div class="detail"><div><h4>Data points</h4>' + pointTable(f) + '</div><div>' +
+      (f.notes ? '<h4>Notes</h4><p>' + esc(f.notes) + '</p>' : '') +
+      '<h4>Model</h4><p>' + (f.model === 'walther' ? 'ASTM D341 (Walther) viscosity; density from ρ15.' : 'Interpolated table: linear density, log-linear viscosity.') + '</p>' +
+      '<h4>Sources</h4><ul class="ref-list">' + f.refs.map(function (r) {
+        return '<li><a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.label) + '</a></li>';
+      }).join('') + '</ul></div></div>';
+  }
+
+  var COLS = [['name', 'Fluid', 0], ['rho', 'Density ρ (kg/m³)', 1], ['mu', 'Dynamic viscosity μ (cP)', 1], ['nu', 'Kinematic viscosity ν (mm²/s)', 1], ['range', 'Data range (°C)', 1]];
+  function sorted(list, T) {
+    if (!sort) return list;
+    var val = function (f) {
+      if (sort.k === 'name') return f.name;
+      if (sort.k === 'range') return f.range_C[0];
+      var p = at(f.id, T), far = T !== null && (T < f.range_C[0] - FAR || T > f.range_C[1] + FAR); return p && !far && isFinite(p[sort.k]) ? p[sort.k] : null;
+    };
+    return list.slice().sort(function (a, b) {
+      var x = val(a), y = val(b);
+      if (x === null || y === null) return x === null ? (y === null ? 0 : 1) : -1;
+      var c = typeof x === 'number' ? x - y : cmp(x, y);
+      return sort.dir === 'desc' ? -c : c;
+    });
+  }
+  function render() {
+    var T = temp(), q = el('search').value.toLowerCase().replace(/[\s\-\/]/g, ''), tf = el('typeFilter').value, shown = 0, html = '';
+    el('temp-warn').innerHTML = T === null ? '<div class="warn">Enter a temperature above −273.15 °C.</div>' : '';
+    var full = Object.keys(picked).length >= SLOTS;
+    TYPES.forEach(function (t) {
+      if (tf && tf !== t.slug) return;
+      var list = sorted(ofType(t.slug), T).filter(function (f) { return f.name.toLowerCase().replace(/[\s\-\/]/g, '').indexOf(q) >= 0; });
+      if (!list.length) return;
+      shown += list.length;
+      html += '<div class="type-group"><h3>' + esc(t.title) + '<span>' + list.length + ' shown</span></h3><div class="mdg-scroll"><table class="mdg-table" data-mdg-result="' + esc(t.title) + '">' +
+        '<colgroup><col style="width:32%"><col style="width:13%"><col style="width:15%"><col style="width:16%"><col style="width:16%"><col style="width:8%"></colgroup><thead><tr>' +
+        COLS.map(function (c) {
+          var on = sort && sort.k === c[0];
+          return '<th class="sortable' + (c[2] ? ' num' : '') + '" aria-sort="' + (on ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none') + '"><button type="button" class="sort-btn" data-k="' + c[0] + '" title="Sort by ' + esc(c[1]) + '">' + c[1] + '<span class="sort-ind">' + (on ? (sort.dir === 'asc' ? '▲' : '▼') : '') + '</span></button></th>';
+        }).join('') + '<th class="mdg-no-print">Plot</th></tr></thead><tbody>' +
+        list.map(function (f) {
+          var p = at(f.id, T), o = !!open[f.id], far = T !== null && (T < f.range_C[0] - FAR || T > f.range_C[1] + FAR);
+          return '<tr class="grade-row" tabindex="0" role="button" data-id="' + f.id + '" aria-expanded="' + o + '"><td><span class="chev"></span><span class="gname">' + esc(f.name) + '</span>' + sups(f.refs.map(function (r) { return refNo[r.url]; })) + '</td>' +
+            valCell(p, 'rho', far) + valCell(p, 'mu', far) + valCell(p, 'nu', far) + '<td class="num">' + rangeTxt(f) + '</td>' +
+            '<td class="mdg-no-print"><label class="plot-check"><input type="checkbox" data-plot="' + f.id + '" data-mdg-state="off" aria-label="Plot ' + esc(f.name) + '"' + (picked[f.id] ? ' checked' : (full ? ' disabled' : '')) + '></label></td></tr>' +
+            (o ? '<tr class="detail-row"><td colspan="6">' + detail(f) + '</td></tr>' : '');
+        }).join('') + '</tbody></table></div></div>';
+    });
+    el('library').innerHTML = html || '<div class="mdg-card empty">No fluid matches.</div>';
+    el('count').textContent = shown + ' of ' + LIB.fluids.length + ' fluids';
+    plot();
+  }
+
+  function niceStep(span, n) {
+    var raw = span / n, m = Math.pow(10, Math.floor(Math.log10(raw))), r = raw / m;
+    return (r <= 1 ? 1 : r <= 2 ? 2 : r <= 5 ? 5 : 10) * m;
+  }
+  function tickTxt(v) { return Number(v.toPrecision(6)).toLocaleString(); }
+  function plot() {
+    var ids = Object.keys(picked).sort(function (a, b) { return cmp(BYID[a].name, BYID[b].name); }), box = el('plot'), T = temp();
+    if (!ids.length) { box.innerHTML = '<div class="empty">Tick Plot on one or more fluids.</div>'; el('legend').innerHTML = ''; return; }
+    var series = ids.map(function (id) {
+      var f = BYID[id], lo = f.range_C[0], hi = f.range_C[1], pts = [];
+      for (var i = 0; i <= 120; i++) { var t = lo + (hi - lo) * i / 120; pts.push([t, LIB.props(id, t)[prop]]); }
+      return { f: f, col: 'var(--s' + picked[id] + ')', pts: pts };
+    });
+    var x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    series.forEach(function (s) { s.pts.forEach(function (p) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }); });
+    var xs = niceStep(x1 - x0, 10); x0 = Math.floor(x0 / xs) * xs; x1 = Math.ceil(x1 / xs) * xs;
+    var yt = [], log = scale === 'log';
+    if (log && y1 / y0 > 2) {
+      var d0 = Math.floor(Math.log10(y0)), d1 = Math.ceil(Math.log10(y1)), all = [];
+      for (var d = d0; d <= d1; d++) [1, 2, 5].forEach(function (m) { all.push(m * Math.pow(10, d)); });
+      var lo = all.filter(function (v) { return v <= y0; }).pop(), hi = all.filter(function (v) { return v >= y1; })[0];
+      y0 = lo; y1 = hi; yt = all.filter(function (v) { return v >= lo && v <= hi; });
+    } else {
+      var ys = niceStep((y1 - y0) || 1, 6); y0 = Math.floor(y0 / ys) * ys; y1 = Math.ceil(y1 / ys) * ys || y0 + ys;
+      for (var v = y0; v <= y1 + ys / 2; v += ys) if (!log || v > 0) yt.push(v);
+      if (log && y0 <= 0) y0 = yt[0];
+    }
+    var W = Math.max(300, Math.min(1060, box.clientWidth || 800)), H = Math.round(Math.max(260, Math.min(420, W * 0.45)));
+    var L = 56, R = 14, Tp = 18, B = 36;
+    function X(t) { return L + (t - x0) / (x1 - x0) * (W - L - R); }
+    function Y(v) { var u = log ? (Math.log(v) - Math.log(y0)) / (Math.log(y1) - Math.log(y0)) : (v - y0) / (y1 - y0); return H - B - u * (H - B - Tp); }
+    var g = '', xstep = W < 500 ? xs * 2 : xs;
+    yt.forEach(function (v) { g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="var(--mdg-border)"/><text x="' + (L - 6) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + tickTxt(v) + '</text>'; });
+    for (var t = x0; t <= x1 + xs / 2; t += xstep) g += '<line x1="' + X(t) + '" x2="' + X(t) + '" y1="' + Tp + '" y2="' + (H - B) + '" stroke="var(--mdg-border)"/><text x="' + X(t) + '" y="' + (H - B + 15) + '" text-anchor="middle">' + tickTxt(t).replace('-', '−') + '</text>';
+    g += '<text x="' + ((L + W - R) / 2) + '" y="' + (H - 4) + '" text-anchor="middle">Temperature (°C)</text><text x="4" y="11">' + PROPS[prop][0] + ' (' + PROPS[prop][1] + ')</text>';
+    series.forEach(function (s) {
+      g += '<polyline fill="none" stroke="' + s.col + '" stroke-width="2" stroke-linejoin="round" points="' + s.pts.map(function (p) { return X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1); }).join(' ') + '"/>';
+    });
+    function marks(t) {
+      return series.filter(function (s) { return t >= s.f.range_C[0] && t <= s.f.range_C[1]; }).map(function (s) {
+        return '<circle cx="' + X(t) + '" cy="' + Y(LIB.props(s.f.id, t)[prop]) + '" r="4" fill="' + s.col + '" stroke="var(--mdg-surface)" stroke-width="1.5"/>';
+      }).join('');
+    }
+    if (T !== null && T >= x0 && T <= x1) g += '<line x1="' + X(T) + '" x2="' + X(T) + '" y1="' + Tp + '" y2="' + (H - B) + '" stroke="var(--mdg-text-muted)" stroke-dasharray="4 3"/>' + marks(T);
+    box.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + PROPS[prop][0] + ' against temperature">' + g + '<g id="hover"></g></svg>';
+    function legend(t) {
+      el('legend').innerHTML = (t === null ? '' : '<span>At <b>' + tickTxt(t).replace('-', '−') + ' °C</b>:</span>') + series.map(function (s) {
+        var inR = t !== null && t >= s.f.range_C[0] && t <= s.f.range_C[1];
+        return '<span><i style="background:' + s.col + '"></i>' + esc(s.f.name) + ' <b>' + (inR ? sig(LIB.props(s.f.id, t)[prop], PROPS[prop][2]) + ' ' + PROPS[prop][1] : '–') + '</b></span>';
+      }).join('');
+    }
+    legend(T);
+    var svg = box.querySelector('svg'), hov = svg.querySelector('#hover');
+    svg.addEventListener('pointermove', function (e) {
+      var r = svg.getBoundingClientRect(), t = x0 + ((e.clientX - r.left) * W / r.width - L) / (W - L - R) * (x1 - x0);
+      if (t < x0 || t > x1) return;
+      t = Math.round(t);
+      hov.innerHTML = '<line x1="' + X(t) + '" x2="' + X(t) + '" y1="' + Tp + '" y2="' + (H - B) + '" stroke="var(--mdg-text)" stroke-width="0.8"/>' + marks(t);
+      legend(t);
+    });
+    svg.addEventListener('pointerleave', function () { hov.innerHTML = ''; legend(T); });
+  }
+
+  function togglePlot(id, on) {
+    if (!on) delete picked[id];
+    else if (!picked[id]) {
+      var used = Object.keys(picked).map(function (k) { return picked[k]; });
+      for (var s = 1; s <= SLOTS; s++) if (used.indexOf(s) < 0) { picked[id] = s; break; }
+    }
+  }
+  function setPills(group, v) {
+    el(group).querySelectorAll('.pill').forEach(function (b) { var on = b.dataset.v === v; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); });
+  }
+  function setProp(v) { if (PROPS[v]) { prop = v; setPills('prop', v); } }
+  function setScale(v) { if (v === 'lin' || v === 'log') { scale = v; setPills('scale', v); } }
+  el('prop').addEventListener('click', function (e) { var b = e.target.closest('.pill'); if (b) { setProp(b.dataset.v); plot(); } });
+  el('scale').addEventListener('click', function (e) { var b = e.target.closest('.pill'); if (b) { setScale(b.dataset.v); plot(); } });
+  setProp(prop); setScale(scale);
+
+  window.mdgPage = { state: {
+    property: { get: function () { return prop; }, set: function (v) { setProp(v); plot(); } },
+    scale: { get: function () { return scale; }, set: function (v) { setScale(v); plot(); } },
+    plot: { get: function () { return Object.keys(picked).join(','); }, set: function (v) {
+      picked = {}; String(v).split(',').forEach(function (id) { if (BYID[id]) togglePlot(id, true); }); render(); } }
+  } };
+
+  var lib = el('library');
+  lib.addEventListener('click', function (e) {
+    if (e.target.closest('a') || e.target.closest('.plot-check')) return;
+    var sb = e.target.closest('.sort-btn');
+    if (sb) {
+      var k = sb.dataset.k;
+      sort = !sort || sort.k !== k ? { k: k, dir: 'asc' } : sort.dir === 'asc' ? { k: k, dir: 'desc' } : null;
+      render(); var again = lib.querySelector('.sort-btn[data-k="' + k + '"]'); if (again) again.focus(); return;
+    }
+    var row = e.target.closest('tr.grade-row'); if (!row) return;
+    open[row.dataset.id] = !open[row.dataset.id]; render();
+  });
+  lib.addEventListener('change', function (e) {
+    var id = e.target.dataset.plot; if (!id) return;
+    togglePlot(id, e.target.checked); render();
+    var c = lib.querySelector('input[data-plot="' + id + '"]'); if (c) c.focus();
+  });
+  lib.addEventListener('keydown', function (e) {
+    if ((e.key !== 'Enter' && e.key !== ' ') || e.target.closest('button, input, a')) return;
+    var row = e.target.closest('tr.grade-row'); if (!row) return;
+    e.preventDefault(); var id = row.dataset.id; open[id] = !open[id]; render();
+    var again = lib.querySelector('tr.grade-row[data-id="' + id + '"]'); if (again) again.focus();
+  });
+  ['search', 'temp', 'typeFilter'].forEach(function (i) { el(i).addEventListener('input', render); el(i).addEventListener('change', render); });
+  var lastW = 0;
+  window.addEventListener('resize', function () { var w = el('plot').clientWidth; if (w !== lastW) { lastW = w; plot(); } });
+  render();
+})();
+</script>
+
+<script src="../../assets/js/mdg-theme.js"></script>
+
+<script src="../../assets/js/mdg-pdf.js"></script>
+<script src="../../assets/js/requests.js" data-mdg-request="change"></script>
+</body>
+</html>
