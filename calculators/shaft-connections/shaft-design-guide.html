@@ -258,7 +258,7 @@
     <h2>6. Load Path and Bearings</h2>
     <div class="mdg-scroll"><table class="mdg-table" id="b-table"></table></div>
     <div id="path"></div>
-    <p class="note">The fixed bearing takes all external axial load plus spring preload; the floating bearing takes preload only. Life is basic L<sub>10h</sub><sup><a href="#ref8">8</a></sup> with SKF ratings<sup><a href="#ref1">1</a></sup> and Normal-clearance X and Y factors<sup><a href="#ref9">9</a></sup>. Optional unbalance is the residual the balance grade allows at max speed<sup><a href="#ref10">10</a></sup>.</p>
+    <p class="note">The fixed bearing takes all external axial load plus spring preload; the floating bearing takes preload only. Life is basic L<sub>10h</sub><sup><a href="#ref8">8</a></sup> with SKF ratings<sup><a href="#ref1">1</a></sup> and Normal-clearance X and Y factors<sup><a href="#ref9">9</a></sup>. Angular contact bearings and matched pairs (one support position) use SKF’s pair ratings, factors and pressure points, with adjusted singles set to zero clearance<sup><a href="#ref13">13</a></sup>. Optional unbalance is the residual the balance grade allows at max speed<sup><a href="#ref10">10</a></sup>.</p>
   </div>
 
   <div class="mdg-card">
@@ -309,6 +309,7 @@
       <li id="ref10"><a href="https://www.dcma.mil/Portals/31/Documents/NPP/Forms/ISO_1940-1.pdf" target="_blank" rel="noopener">ISO 1940-1:2003, clauses 5.3 and 6.2</a> — dcma.mil (G = e<sub>per</sub>·Ω; as used on Cardan Shaft Bearing Loads).</li>
       <li id="ref11">Fits (Hole Basis) page and assets/js/mdg-fits.js (ISO 286 limits, fit at temperature, interference pressure and torque; sources listed there).</li>
       <li id="ref12"><a href="https://www.skf.com/group/products/rolling-bearings/principles-of-rolling-bearing-selection/bearing-selection-process/bearing-interfaces/seat-tolerances-for-standard-conditions" target="_blank" rel="noopener">SKF, Seat tolerances for standard conditions</a> — skf.com (abutment axial run-out grades; via data/bearings_skf.js).</li>
+      <li id="ref13"><a href="https://www.lager-techniek.eu/catalogi/skf-hoekcontact.pdf" target="_blank" rel="noopener">SKF Rolling bearings catalogue, chapter 3, Angular contact ball bearings</a> — lager-techniek.eu (pair ratings C = 1.62 C, 2 C for Explorer tandem, C<sub>0</sub> = 2 C<sub>0</sub>; P and P<sub>0</sub> factors; induced axial load cases and R; pressure points; universally matchable versions).</li>
     </ol>
     <p>Last updated: 2026-12-27 &middot; Rev 1</p>
   </div>
@@ -349,8 +350,8 @@
   // ---------- shared libraries, narrowed to what this page can check ----------
   const GR = MDG_MATERIALS.grades.filter(g => !g.spring_only && g.type !== 'insulating-materials' && g.yield_MPa && g.cte_um_per_mK);
   const grade = id => GR.find(g => g.id === id);
-  // Deep groove with f0 (needed for the axial check), and NU / N rollers, which can only float.
-  const BRG = MDG_BEARINGS_SKF.bearings.filter(b => (b.type === 'dgbb' && b.f0) || (b.type === 'crb' && /^(NU|N) /.test(b.series))).sort((a, b) => a.d - b.d || ncmp(a.des, b.des));
+  // Deep groove with f0 (needed for the axial check), NU / N rollers, which can only float, and 40° angular contact with pressure-point distance a.
+  const BRG = MDG_BEARINGS_SKF.bearings.filter(b => (b.type === 'dgbb' && b.f0) || (b.type === 'crb' && /^(NU|N) /.test(b.series)) || (b.type === 'acbb' && b.a && b.e)).sort((a, b) => a.d - b.d || ncmp(a.des, b.des));
   const NUTS = MDG_LOCKNUTS_SKF.series.flatMap(s => s.items).sort((a, b) => ncmp(a.des, b.des));
   
   const SC = MDG_WAVE_SPRINGS_SMALLEY.columns, SPR = MDG_WAVE_SPRINGS_SMALLEY.springs.map(r => Object.fromEntries(SC.map((c, i) => [c, r[i]]))).sort((a, b) => a.Db - b.Db || ncmp(a.pn, b.pn));
@@ -447,6 +448,21 @@
     return { P: Fr > 0 && Fa / Fr <= e ? Fr : 0.56 * Fr + Y * Fa, P0: Math.max(0.6 * Fr + 0.5 * Fa, Fr), p: 3 };
   }
 
+  // ---------- angular contact bearings, singly or as a matched pair (one support position): SKF 40° B / BE factors ----------
+  const ARR = { bb: 'Back-to-back pair', ff: 'Face-to-face pair', tandem: 'Tandem pair' };
+  const arrOf = (b, it) => b && b.type === 'acbb' && ARR[it.arr] ? it.arr : '';
+  const oneWay = g => g.p.type === 'acbb' && (g.arr === '' || g.arr === 'tandem'); // takes axial load in one direction only
+  const AC_R = 1; // induced axial force Fa = R·Fr for adjusted bearings. SKF's R is 1 at Ka = 0 and lower otherwise, so 1 is on the high side
+  function ratings(b, arr) {
+    const k = !arr ? 1 : arr === 'tandem' && b.perf === 'SKF Explorer' ? 2 : 1.62;
+    return { C: b.C * k, C0: b.C0 * (arr ? 2 : 1), nl: b.nLim ? b.nLim * (arr ? 0.8 : 1) : null };
+  }
+  function equivAC(Fr, Fa, arr) {
+    const r = Fr > 0 ? Fa / Fr : Infinity, hi = r > 1.14;
+    if (arr === 'bb' || arr === 'ff') return { P: hi ? 0.57 * Fr + 0.93 * Fa : Fr + 0.55 * Fa, P0: Fr + 0.52 * Fa, p: 3 };
+    return { P: hi ? 0.35 * Fr + 0.57 * Fa : Fr, P0: Math.max(Fr, 0.5 * Fr + 0.26 * Fa), p: 3 };
+  }
+
   // ---------- model: items -> shaft segments, loads, reactions, stresses, checks ----------
   const isOver = x => x.kind === 'spring' || (x.kind === 'spacer' && x.pos === 'housing');
   function model() {
@@ -457,7 +473,7 @@
     const on = S.items.filter(x => !isOver(x)), seg = []; let x = 0;
     on.forEach(it => {
       const g = { it, x0: x }, prev = seg[seg.length - 1];
-      if (it.kind === 'bearing') { g.p = by(BRG, 'des', it.des); g.L = g.p.B; g.dl = g.dr = g.p.d; g.OD = g.p.D; }
+      if (it.kind === 'bearing') { g.p = by(BRG, 'des', it.des); g.arr = arrOf(g.p, it); g.n = g.arr ? 2 : 1; g.L = g.p.B * g.n; g.dl = g.dr = g.p.d; g.OD = g.p.D; }
       else if (it.kind === 'nut') { g.p = by(NUTS, 'des', it.des); g.L = g.p.B; g.dl = g.dr = g.p.G; g.OD = g.p.d3; }
       else if (it.kind === 'seal') { g.p = by(SEAL, 'des', it.des); g.L = g.p.b; g.dl = g.dr = g.p.d; g.OD = g.p.D; }
       else if (it.kind === 'spacer') { g.L = n0(it.L); g.auto = blank(it.seat); g.dl = g.dr = g.auto ? (prev ? prev.dr : null) : n0(it.seat); g.OD = n0(it.od); }
@@ -490,14 +506,28 @@
 
     // supports
     const B = seg.filter(g => g.it.kind === 'bearing'), fx = B.filter(g => g.it.role === 'fixed'), fl = B.filter(g => g.it.role !== 'fixed');
-    const ok = B.length === 2 && fx.length === 1;
-    if (!ok) add('bad', 'Load path needs exactly two bearings, one fixed and one floating (now ' + fx.length + ' fixed, ' + fl.length + ' floating). More supports are statically indeterminate.');
-    if (ok && fx[0].p.type === 'crb') add('bad', 'NU and N roller bearings cannot be the fixed bearing', fx[0].it.id);
+    // two one-way angular contact supports locate each other (adjusted pair): each takes axial load one way, set by its "face" (+1 = resists a push to the right)
+    const cross = B.length === 2 && B.every(oneWay);
+    if (cross) {
+      B.forEach((g, i) => { g.face = g.it.face === 'R' ? 1 : g.it.face === 'L' ? -1 : i ? -1 : 1; });
+      // the preload sums below need a "floating" (spring-loaded) and a reference bearing
+      const sp = B.find(g => over.some(o => o.p && o.b === g)) || B[0]; fl.splice(0, fl.length, sp); fx.splice(0, fx.length, B.find(g => g !== sp));
+    }
+    let ok = B.length === 2 && (cross || fx.length === 1);
+    if (!ok) add('bad', 'Load path needs exactly two bearing positions, one fixed and one floating (now ' + fx.length + ' fixed, ' + fl.length + ' floating). A matched pair counts as one; more positions are statically indeterminate.');
+    else if (cross && B[0].face === B[1].face) { ok = false; add('bad', 'both angular contact bearings resist the same axial direction: face them opposite ways', B[1].it.id); }
+    else if (!cross) {
+      if (fx[0].p.type === 'crb') add('bad', 'NU and N roller bearings cannot be the fixed bearing', fx[0].it.id);
+      B.filter(oneWay).forEach(g => add('bad', 'an angular contact bearing (or tandem pair) takes axial load one way only and needs load to keep it seated: use a back-to-back or face-to-face pair here, or an opposed angular contact bearing at the other end', g.it.id));
+    }
+    B.filter(g => g.arr && !/CB|CA|CC|GA|GB|GC/.test(g.p.des)).forEach(g => add('warn', g.p.des + ' is not a universally matchable version: a pair needs a matched set or a CB / GA type', g.it.id));
+    // effective load centre: a single (or tandem) angular contact bearing reacts at its pressure point, a − B/2 off its middle; a pair in the middle
+    const lc = g => (g.x0 + g.x1) / 2 - (oneWay(g) ? (cross ? g.face : g.it.face === 'L' ? -1 : 1) * (g.p.a - g.p.B / 2) : 0);
 
     // tolerances: each item is one dimension in the chain. Length band plus ± half its face tolerance; asymmetric library widths shift the mean
     const loose = k => /bearing|spacer|rotor/.test(k);
-    const band = (it, p) => { const lib = blank(it.tol) && p && p.tol_B, t = blank(it.tol) ? E.ltol : Math.abs(n0(it.tol)); return { it, lo: lib ? p.tol_B[0] : -t, hi: lib ? p.tol_B[1] : t, src: lib ? 'SKF' : blank(it.tol) ? 'default' : 'set', g: blank(it.geo) ? (loose(it.kind) ? E.par : E.perp) : Math.abs(n0(it.geo)), loose: loose(it.kind) }; };
-    seg.forEach(g => { g.tb = Object.assign(band(g.it, g.p), { L: g.L }); });
+    const band = (it, p, n = 1) => { const lib = blank(it.tol) && p && p.tol_B, t = blank(it.tol) ? E.ltol : Math.abs(n0(it.tol)); return { it, lo: lib ? p.tol_B[0] * n : -t, hi: lib ? p.tol_B[1] * n : t, src: lib ? 'SKF' : blank(it.tol) ? 'default' : 'set', g: blank(it.geo) ? (loose(it.kind) ? E.par : E.perp) : Math.abs(n0(it.geo)), loose: loose(it.kind) }; };
+    seg.forEach(g => { g.tb = Object.assign(band(g.it, g.p, g.n || 1), { L: g.L }); });
     const stack = a => ({ rows: a, nom: a.reduce((q, z) => q + z.L, 0), shift: a.reduce((q, z) => q + (z.lo + z.hi) / 2, 0), W: a.reduce((q, z) => q + (z.hi - z.lo) / 2 + z.g / 2, 0), R: Math.sqrt(a.reduce((q, z) => q + ((z.hi - z.lo) / 2) ** 2 + (z.g / 2) ** 2, 0)) });
 
     // spring preload over temperature and tolerance
@@ -516,12 +546,12 @@
       pre.push({ o, c, F, lo, hmin, hmax, st, w });
       if (lo <= 0) add('bad', 'spring can go slack within the temperature and tolerance range', o.it.id);
       if (hmin < 2 * solid) add(hmin <= solid ? 'bad' : 'warn', hmin <= solid ? 'spring goes solid: height falls to ' + f(hmin, 2) + ' mm, solid is ' + f(solid, 2) + ' mm' : 'height falls to ' + f(hmin, 2) + ' mm, below 2 × solid height (' + f(2 * solid, 2) + ' mm), so the calculated preload is approximate', o.it.id);
-      if (ok && o.b === fx[0]) add('warn', 'spring sits against the fixed bearing, so the floating bearing gets no preload', o.it.id);
+      if (ok && !cross && o.b === fx[0]) add('warn', 'spring sits against the fixed bearing, so the floating bearing gets no preload', o.it.id);
       if (ok && o.b === fl[0] && fl[0].p.type === 'crb') add('bad', 'an NU or N roller bearing cannot carry the spring preload', o.it.id);
     });
 
     // loads. v = down, h = sideways, a = axial (+ right), t = torque
-    const F = [], rot = seg.filter(g => g.it.kind === 'rotor'), flg = seg.filter(g => g.it.kind === 'flange'), fla = seg.filter(g => g.it.kind === 'flange' || (g.it.kind === 'section' && g.it.out && (hasKey(g.it) || hasSpl(g.it)))), N = 20, mid = ok ? (center(B[0]) + center(B[1])) / 2 : Ltot / 2;
+    const F = [], rot = seg.filter(g => g.it.kind === 'rotor'), flg = seg.filter(g => g.it.kind === 'flange'), fla = seg.filter(g => g.it.kind === 'flange' || (g.it.kind === 'section' && g.it.out && (hasKey(g.it) || hasSpl(g.it)))), N = 20, mid = ok ? (lc(B[0]) + lc(B[1])) / 2 : Ltot / 2;
     if (!rot.length || !fla.length) add('bad', 'Torque needs a rotor and an output: a flange, or a keyed or splined section ticked as the torque output');
     const Tq = rot.length && fla.length ? E.T : 0, W = E.mass * 9.81 + E.ump;
     rot.forEach(g => { for (let i = 0; i < N; i++) F.push({ x: g.x0 + (i + 0.5) / N * g.L, v: W / rot.length / N, h: 0, a: 0, t: Tq / rot.length / N }); });
@@ -535,19 +565,24 @@
     if (unb.F > 0) rot.forEach(g => UF.push({ x: center(g), f: unb.F / rot.length }));
     const react = [];
     if (ok) {
-      const xa = center(fx[0]), xb = center(fl[0]), sum = (k, x0) => F.reduce((s, q) => s + q[k] * (q.x - x0), 0), tot = k => F.reduce((s, q) => s + q[k], 0);
+      const xa = lc(fx[0]), xb = lc(fl[0]), sum = (k, x0) => F.reduce((s, q) => s + q[k] * (q.x - x0), 0), tot = k => F.reduce((s, q) => s + q[k], 0);
       const fvb = -sum('v', xa) / (xb - xa), fhb = -sum('h', xa) / (xb - xa), fva = -tot('v') - fvb, fha = -tot('h') - fhb;
-      const pf = pre.filter(p => p.o.b === fl[0]), push = pf.reduce((s, p) => s - p.o.side * p.F, 0), aFix = -(tot('a') + push);
+      const K = tot('a'), pf = pre.filter(p => p.o.b === fl[0]), push = cross ? 0 : pf.reduce((s, p) => s - p.o.side * p.F, 0), aFix = cross ? 0 : -(K + push);
       F.push({ x: xb, v: fvb, h: fhb, a: push, t: 0 }, { x: xa, v: fva, h: fha, a: aFix, t: 0 });
       const ub = -UF.reduce((s, q) => s + q.f * (q.x - xa), 0) / (xb - xa), ua = -UF.reduce((s, q) => s + q.f, 0) - ub;
       if (UF.length) UF.push({ x: xa, f: ua }, { x: xb, f: ub });
-      react.push({ g: fx[0], Fr: Math.hypot(fva, fha) + Math.abs(ua), Fa: Math.abs(aFix) + pre.filter(p => p.o.b === fx[0]).reduce((s, p) => s + p.F, 0), v: fva }, { g: fl[0], Fr: Math.hypot(fvb, fhb) + Math.abs(ub), Fa: Math.abs(push), v: fvb });
+      react.push({ g: fx[0], Fr: Math.hypot(fva, fha) + Math.abs(ua), Fa: Math.abs(aFix) + pre.filter(p => p.o.b === fx[0]).reduce((s, p) => s + p.F, 0), v: fva, x: xa }, { g: fl[0], Fr: Math.hypot(fvb, fhb) + Math.abs(ub), Fa: Math.abs(push), v: fvb, x: xb });
+      if (cross) { // adjusted to zero clearance: each takes at least its induced force (and any spring preload); the difference equals the external load K
+        const p = react.find(q => q.g.face > 0), m = react.find(q => q.g !== p.g), Ps = pre.reduce((s, q) => s + q.F, 0);
+        p.Fa = Math.max(AC_R * p.Fr, Ps, Math.max(AC_R * m.Fr, Ps) + K); m.Fa = p.Fa - K;
+        react.forEach(q => F.push({ x: center(q.g), v: 0, h: 0, a: -q.g.face * q.Fa, t: 0 }));
+      }
       react.sort((a, b) => a.g.x0 - b.g.x0).forEach(q => {
-        const b = q.g.p, z = equiv(b, q.Fr, q.Fa), id = q.g.it.id; Object.assign(q, z);
-        q.L10 = E.n > 0 && z.P > 0 ? Math.pow(b.C * 1000 / z.P, z.p) * 1e6 / 60 / E.n : Infinity; q.s0 = z.P0 > 0 ? b.C0 * 1000 / z.P0 : Infinity; q.nr = b.nLim ? E.n / b.nLim : null;
+        const b = q.g.p, k = ratings(b, q.g.arr), z = b.type === 'acbb' ? equivAC(q.Fr, q.Fa, q.g.arr) : equiv(b, q.Fr, q.Fa), id = q.g.it.id; Object.assign(q, z, k);
+        q.L10 = E.n > 0 && z.P > 0 ? Math.pow(k.C * 1000 / z.P, z.p) * 1e6 / 60 / E.n : Infinity; q.s0 = z.P0 > 0 ? k.C0 * 1000 / z.P0 : Infinity; q.nr = k.nl ? E.n / k.nl : null;
         if (q.L10 < E.life) add('bad', 'L10h ' + f(q.L10) + ' h is below the ' + f(E.life) + ' h target', id);
         if (q.s0 < 1) add('bad', 'static load exceeds C₀', id);
-        if (q.nr > 1) add('bad', f(E.n) + ' r/min exceeds the limiting speed of ' + f(b.nLim) + ' r/min', id);
+        if (q.nr > 1) add('bad', f(E.n) + ' r/min exceeds the limiting speed of ' + f(k.nl) + ' r/min', id);
       });
     }
     const at = (x0) => { let v = 0, h = 0, t = 0, a = 0; if (ok) for (const q of F) if (q.x < x0) { v += q.v * (x0 - q.x); h += q.h * (x0 - q.x); t += q.t; a -= q.a; } const u = ok ? Math.abs(UF.reduce((s, q) => q.x < x0 ? s + q.f * (x0 - q.x) : s, 0)) : 0; return { M: (Math.hypot(v, h) + u) / 1000, T: Math.abs(t) < 1e-6 ? 0 : t, N: Math.abs(a) < 1e-6 ? 0 : a }; };
@@ -644,7 +679,7 @@
     // bearing abutment: from the bearing, away from its lock nut, through loose parts to the first shaft shoulder
     const abut = B.map(g => {
       const i = seg.indexOf(g), walk = d => { const a = []; for (let j = i + d; seg[j]; j += d) { const q = seg[j]; if (loose(q.it.kind)) { a.push(q.tb); continue; } if (q.it.kind === 'nut') return { nut: true }; return (d > 0 ? q.dl : q.dr) > g.dl + 0.02 ? { a: a.concat(q.tb), to: q.it.name } : {}; } return {}; };
-      const w = [walk(-1), walk(1)], k = w[0].nut ? w[1] : w[1].nut ? w[0] : w[0].a ? w[0] : w[1], q = react.find(z => z.g === g), pc = q ? q.P / (g.p.C * 1000) : 0.05;
+      const w = [walk(-1), walk(1)], k = w[0].nut ? w[1] : w[1].nut ? w[0] : w[0].a ? w[0] : w[1], q = react.find(z => z.g === g), pc = q ? q.P / (q.C * 1000) : 0.05;
       const row = MDG_BEARINGS_SKF.seatTol.shaft.filter(z => z.bearings === MDG_BEARINGS_SKF.seatTol.typeMap[g.p.type] && /^Rotating/.test(z.load) && (z.over === null || g.dl > z.over) && (z.incl === null || g.dl <= z.incl)), rw = pc <= 0.05 ? row[0] : row.find(z => /^Normal/.test(z.cond)) || row[0], it4 = rw ? +/\d+/.exec(rw.runoutAxial)[0] : null, lim = it4 ? MDG_FITS.itWidth(g.dl, it4) : null;
       if (!k.a) { add('warn', 'has no shaft shoulder to locate against on the side away from its lock nut', g.it.id); return { g }; }
       const W = k.a.reduce((z, t) => z + t.g, 0) * 1000, Rr = Math.sqrt(k.a.reduce((z, t) => z + t.g * t.g, 0)) * 1000, use = E.basis === 'rss' ? Rr : W;
@@ -655,7 +690,7 @@
     const T = S.tol, ia = Math.max(0, seg.findIndex(g => g.it.id === +T.a)), ib0 = seg.findIndex(g => g.it.id === +T.b), ib = ib0 < 0 ? seg.length - 1 : ib0, run = stack(seg.slice(Math.min(ia, ib), Math.max(ia, ib) + 1).map(g => g.tb));
     run.a = seg[ia].it.id; run.b = seg[ib].it.id;
     if (!blank(T.gap)) { const gt = Math.abs(n0(T.gt)), c = n0(T.gap) - run.nom - run.shift; run.cW = [c - run.W - gt, c + run.W + gt]; const q = Math.hypot(run.R, gt); run.cR = [c - q, c + q]; const lo = (E.basis === 'rss' ? run.cR : run.cW)[0]; if (lo < 0) add('bad', 'Tolerance stack: the picked run can interfere with its space by ' + f(-lo, 3) + ' mm'); }
-    return { E, M, H, C, fits, Ts, abut, run, seg, over, B, fx, fl, ok, F, at, react, pre, loc: L2, checks, Ltot, Tq, W, unb, rot, fla };
+    return { E, M, H, C, fits, Ts, abut, run, seg, over, B, fx, fl, cross, lc, ok, F, at, react, pre, loc: L2, checks, Ltot, Tq, W, unb, rot, fla };
   }
 
   // ---------- diagram ----------
@@ -670,10 +705,14 @@
       if (g.it.kind === 'rotor') s += rect(g.x0, g.x1, r, g.OD / 2, c, id);
       if (g.it.kind === 'spacer' || g.it.kind === 'nut') s += rect(g.x0, g.x1, r + (g.it.kind === 'spacer' ? n0(g.it.clr) : 0), g.OD / 2, c, id);
       if (g.it.kind === 'seal') s += rect(g.x0, g.x1, r, g.OD / 2, c, id);
-      if (g.it.kind === 'bearing') { const h = g.OD / 2 - r, i1 = g.p.d1 ? g.p.d1 / 2 : g.p.F ? g.p.F / 2 : r + h * 0.3, o1 = g.p.D2 ? g.p.D2 / 2 : g.p.D1 ? g.p.D1 / 2 : g.OD / 2 - h * 0.25, c1 = (g.x0 + g.x1) / 2, rm = (r + g.OD / 2) / 2;
-        s += rect(g.x0, g.x1, r, i1, c, id) + rect(g.x0, g.x1, o1, g.OD / 2, c, id);
-        [1, -1].forEach(k => { const w = h * 0.3 * sc; s += g.p.type === 'crb' ? `<rect class="${c}" data-id="${id}" x="${X(c1) - w}" y="${Y(k * rm) - w}" width="${2 * w}" height="${2 * w}"/>` : `<circle class="${c}" data-id="${id}" cx="${X(c1)}" cy="${Y(k * rm)}" r="${w}"/>`; });
-        if (g.it.role === 'fixed') [1, -1].forEach(k => [g.x0, g.x1].forEach(q => { const o = q === g.x0 ? -5 : 5; s += `<path class="hs" d="M${X(q) + o / 5} ${Y(k * g.OD / 2)} v${k * h * 0.2 * sc} h${o} V${Y(k * g.OD / 2) - k * 9}"/>`; })); } });
+      if (g.it.kind === 'bearing') { const h = g.OD / 2 - r, i1 = g.p.d1 ? g.p.d1 / 2 : g.p.F ? g.p.F / 2 : r + h * 0.3, o1 = g.p.D2 ? g.p.D2 / 2 : g.p.D1 ? g.p.D1 / 2 : g.OD / 2 - h * 0.25, rm = (r + g.OD / 2) / 2;
+        for (let j = 0; j < g.n; j++) { const x0 = g.x0 + j * g.p.B, x1 = x0 + g.p.B, c1 = (x0 + x1) / 2;
+          s += rect(x0, x1, r, i1, c, id) + rect(x0, x1, o1, g.OD / 2, c, id);
+          [1, -1].forEach(k => { const w = h * 0.3 * sc; s += g.p.type === 'crb' ? `<rect class="${c}" data-id="${id}" x="${X(c1) - w}" y="${Y(k * rm) - w}" width="${2 * w}" height="${2 * w}"/>` : `<circle class="${c}" data-id="${id}" cx="${X(c1)}" cy="${Y(k * rm)}" r="${w}"/>`; });
+          if (g.p.type === 'acbb') { // contact line to the pressure point on the axis
+            const face = g.arr === 'bb' ? (j ? -1 : 1) : g.arr === 'ff' ? (j ? 1 : -1) : m.cross ? g.face : g.it.face === 'L' ? -1 : 1, px = c1 - face * (g.p.a - g.p.B / 2);
+            [1, -1].forEach(k => { s += `<path class="cl" d="M${X(c1)} ${Y(k * rm)} L${X(px)} ${cy}"/>`; }); } }
+        if (g.it.role === 'fixed' && !m.cross) [1, -1].forEach(k => [g.x0, g.x1].forEach(q => { const o = q === g.x0 ? -5 : 5; s += `<path class="hs" d="M${X(q) + o / 5} ${Y(k * g.OD / 2)} v${k * h * 0.2 * sc} h${o} V${Y(k * g.OD / 2) - k * 9}"/>`; })); } });
     m.over.forEach(o => { const id = o.it.id, c = 'c-' + o.it.kind + sel(id);
       if (o.p) { [1, -1].forEach(k => { const a = Y(k * o.p.Db / 2), b = Y(k * (o.p.Db / 2 - Math.max(o.p.b, 2))), n = 4; let d = ''; for (let i = 0; i <= n; i++) d += (i ? 'L' : 'M') + (i % 2 ? X(o.x1) : X(o.x0)) + ' ' + (a + (b - a) * i / n); s += `<path class="${c}" data-id="${id}" d="${d}"/>`; }); s += `<g opacity="0">${rect(o.x0 - 1, o.x1 + 1, o.p.Ds / 2, o.p.Db / 2, 'hit', id)}</g>`; }
       else s += rect(o.x0, o.x1, n0(o.it.idH) / 2, n0(o.it.od) / 2, c, id); });
@@ -687,12 +726,12 @@
     s += `<path class="cl" d="M${X(0) - 25} ${cy} H${X(m.Ltot) + 25}"/>`;
     const bot = cy + Dm * sc / 2;
     m.seg.filter(g => g.sp && (g.sp.x1 - g.sp.x0) * sc > 110 && (g.sp.geo.df1 - g.bore) * sc / 2 > 18).forEach(g => { s += text(X((g.sp.x0 + g.sp.x1) / 2), Y(g.sp.geo.df1 / 2) + 14, 'Spline W' + g.sp.dB + ' × ' + g.sp.m + ' × ' + g.sp.row.z, 'lt'); });
-    m.B.forEach(g => { s += text(X((g.x0 + g.x1) / 2), bot + 16, g.it.role === 'fixed' ? 'Fixed' : 'Floating', 'lab'); });
+    m.B.forEach(g => { s += text(X((g.x0 + g.x1) / 2), bot + 16, m.cross ? 'Adjusted' : g.it.role === 'fixed' ? 'Fixed' : 'Floating', 'lab'); });
     const arrow = (x, y1, y2, t, cls) => `<path class="${cls}" marker-end="url(#ah)" d="M${x} ${y1} V${y2}"/>` + text(x + 6, (y1 + y2) / 2 + 4, t, 'lt', 'start');
     if (view.loads) {
       m.rot.forEach(g => { const x = X((g.x0 + g.x1) / 2); s += arrow(x, cy + 6, cy + 46, f(m.W / m.rot.length) + ' N', 'load') + text(x, cy - 10, 'T ' + f(m.Tq / m.rot.length) + ' N·m', 'lt') + (m.unb.F > 0 ? text(x, cy + 62, 'Unbalance ±' + f(m.unb.F / m.rot.length, 1) + ' N', 'lt') : ''); });
       m.fla.filter(g => g.load.w > 0).forEach(g => { const q = Math.cos(m.E.ang * Math.PI / 180) >= 0 ? 1 : -1, x = Math.min(W - 62, Math.max(12, X(g.load.x))); if (m.E.Fr) s += arrow(x, cy + q * 8, cy + q * 52, f(m.E.Fr) + ' N', 'load'); if (m.E.Fa) { const a = m.E.Fa > 0 ? 1 : -1; s += `<path class="load" marker-end="url(#ah)" d="M${x - a * 16} ${cy} h${a * 32}"/>` + text(x, cy - q * 14 + (q < 0 ? 6 : 0), f(Math.abs(m.E.Fa)) + ' N', 'lt'); } });
-      m.react.forEach(q => { const x = X((q.g.x0 + q.g.x1) / 2), up = q.v < 0; s += up ? arrow(x, bot + 62, bot + 24, 'R ' + f(q.Fr) + ' N', 'load') : arrow(x, bot + 24, bot + 62, 'R ' + f(q.Fr) + ' N', 'load'); });
+      m.react.forEach(q => { const x = X(q.x), up = q.v < 0; s += up ? arrow(x, bot + 62, bot + 24, 'R ' + f(q.Fr) + ' N', 'load') : arrow(x, bot + 24, bot + 62, 'R ' + f(q.Fr) + ' N', 'load'); });
     }
     if (view.stress && m.ok) {
       const w = 74, p = m.loc.map(l => X(l.x)); for (let i = 1; i < p.length; i++) p[i] = Math.max(p[i], p[i - 1] + w);
@@ -725,7 +764,7 @@
   // ---------- item list ----------
   function size(it) {
     const g = R.seg.find(q => q.it === it), o = R.over.find(q => q.it === it); if (o) return (o.p ? o.p.pn : 'Housing side') + ' · ' + f(o.L, 2) + ' mm, no shaft length';
-    const d = g.dl === g.dr ? 'Ø' + f(g.dl, 1) : 'Ø' + f(g.dl, 1) + '→' + f(g.dr, 1); return (g.p ? g.p.des + ' · ' : '') + d + ' × ' + f(g.L, 1) + ' mm' + (it.kind === 'bearing' ? ' · ' + it.role : '');
+    const d = g.dl === g.dr ? 'Ø' + f(g.dl, 1) : 'Ø' + f(g.dl, 1) + '→' + f(g.dr, 1); return (g.p ? (g.n > 1 ? '2 × ' : '') + g.p.des + ' · ' : '') + d + ' × ' + f(g.L, 1) + ' mm' + (it.kind === 'bearing' ? ' · ' + (g.arr ? ARR[g.arr].toLowerCase() + ', ' : '') + (R.cross ? 'adjusted' : it.role) : '');
   }
   function list() {
     const bl = blocks(); let h = '';
@@ -751,7 +790,9 @@
   function editor() {
     const it = S.items.find(q => q.id === S.sel); if (!it) { $('editor').innerHTML = '<p class="note">Select an item in the list or diagram.</p>'; return; }
     let h = `<div class="fields two"><div class="field"><label for="e-name">Name</label><input type="text" id="e-name" data-mdg-state="off" data-k="name" maxlength="40" value="${esc(it.name)}"></div>`; const k = it.kind;
-    if (k === 'bearing') h += pick(it, 'role', 'Role', [['fixed', 'Fixed (locating)'], ['floating', 'Floating']]) + pick(it, 'des', 'Bearing', BRG.map(b => [b.des, 'Ø' + b.d + ' — ' + b.des + ' (' + b.D + ' × ' + b.B + ')']));
+    if (k === 'bearing') { const p = by(BRG, 'des', it.des), arr = arrOf(p, it);
+      h += pick(it, 'role', 'Role', [['fixed', 'Fixed (locating)'], ['floating', 'Floating']]) + pick(it, 'des', 'Bearing', BRG.map(b => [b.des, 'Ø' + b.d + ' — ' + b.des + ' (' + b.D + ' × ' + b.B + ')']));
+      if (p.type === 'acbb') { h += pick({ arr }, 'arr', 'Mounting', [['', 'Single bearing'], ...Object.entries(ARR)]); if (!arr || arr === 'tandem') h += pick({ face: it.face || '' }, 'face', 'Resists a push towards', [['', 'Auto (back-to-back)'], ['L', 'Left'], ['R', 'Right']]); } }
     if (k === 'nut') h += pick(it, 'des', 'Lock nut', NUTS.map(b => [b.des, b.des + ' — ' + b.thread]));
     if (k === 'seal') h += pick(it, 'des', 'Seal', SEAL.map(b => [b.des, b.des]));
     if (k === 'spring') { const o = R.over.find(q => q.it === it), D = o && o.b ? o.b.p.D : null, fit = SPR.filter(q => q.Db === D), l = fit.some(q => q.pn === it.pn) ? fit : [by(SPR, 'pn', it.pn), ...fit]; h += pick(it, 'pn', 'Spring' + (D ? ' for Ø' + D + ' bore' : ''), l.map(q => [q.pn, q.pn + ' — ' + q.F + ' N at ' + q.WH + ' mm'])) + num(it, 'wh', 'Fitted height at 20 °C', 'mm', by(SPR, 'pn', it.pn).WH + ' (catalogue)'); }
@@ -777,6 +818,8 @@
     if (g && g.sp) { t.push(['Spline', g.sp.geo.designShaft.replace('DIN 5480 - ', '')], ['Tip / root Ø', f(g.sp.geo.da1, 2) + ' / ' + f(g.sp.geo.df1, 2) + ' mm']); if (g.sp.w) t.push(['Spline utilisation', f(100 / g.sp.w.sf) + ' %'], ['Torque capability', f(g.sp.cap) + ' N·m']); }
     if (g && g.key) t.push(['Key utilisation', f(g.key.util) + ' %']);
     if (g && g.v) t.push(['Lip speed', f(g.v, 1) + ' of ' + g.p.v + ' m/s']);
+    const q1 = g && R.react.find(q => q.g === g);
+    if (g && g.p && g.p.type === 'acbb') { t.push(['Load centre from left face', f((q1 ? q1.x : R.lc(g)) - g.x0, 1) + ' mm'], ['Pressure point a', g.p.a + ' mm']); if (q1) t.push(['Rating C' + (g.arr ? ', pair' : ''), f(q1.C, 1) + ' kN']); }
     const p = o && R.pre.find(q => q.o === o); if (p) p.c.forEach(c => t.push(['Preload at ' + c.T + ' °C', f(c.F) + ' N, ' + f(c.h, 2) + ' mm'])); if (p) t.push(['Preload with tolerances', f(p.lo) + '–' + f(p.F) + ' N']);
     el.innerHTML = '<div class="result-grid">' + t.map(q => `<div class="result"><div class="k">${q[0]}</div><div class="v">${q[1]}</div></div>`).join('') + '</div>' + msgs(R.checks.filter(c => c.id === it.id), false);
   }
@@ -786,10 +829,10 @@
   const uniq = (l, k) => [...new Set(l.map(q => q[k]))].sort(ncmp), span = (a, b, n, u) => f(a, n) + ' – ' + f(b, n) + ' ' + u;
   const PICK = {
     bearing: { noun: 'bearings', key: 'des', list: BRG, note: 'Filtered to the bore below, then checked for life, static load, speed, fillet and abutment at this position. Smallest passing bearing first.',
-      filters: it => [['d', 'Bore', 'mm', by(BRG, 'des', it.des).d], ['D', 'Max outside Ø', 'mm', ''], ['B', 'Max width', 'mm', ''], ['type', 'Type', [['', 'Any'], ['crb', 'Cylindrical roller (NU/N)'], ['dgbb', 'Deep groove ball']], '']],
+      filters: it => [['d', 'Bore', 'mm', by(BRG, 'des', it.des).d], ['D', 'Max outside Ø', 'mm', ''], ['B', 'Max width', 'mm', ''], ['type', 'Type', [['', 'Any'], ['acbb', 'Angular contact ball'], ['crb', 'Cylindrical roller (NU/N)'], ['dgbb', 'Deep groove ball']], '']],
       test: (b, q) => (blank(q.d) || b.d === n0(q.d)) && (blank(q.D) || b.D <= n0(q.D)) && (blank(q.B) || b.B <= n0(q.B)) && (!q.type || b.type === q.type),
       cols: ['Size (mm)', 'C (kN)', 'L<sub>10h</sub> (h)', 'C<sub>0</sub>/P<sub>0</sub>', 'Speed / limit'],
-      row: (b, m, it) => { const q = m.react.find(z => z.g.it === it); return [b.d + ' × ' + b.D + ' × ' + b.B, f(b.C, 1), q ? (q.L10 > 1e6 ? '&gt; 1,000,000' : f(q.L10)) : '–', q ? f(q.s0, 1) : '–', q && q.nr !== null ? f(q.nr * 100) + ' %' : '–']; }, sort: b => [b.D, b.B] },
+      row: (b, m, it) => { const q = m.react.find(z => z.g.it === it); return [b.d + ' × ' + b.D + ' × ' + b.B, f(q ? q.C : b.C, 1), q ? (q.L10 > 1e6 ? '&gt; 1,000,000' : f(q.L10)) : '–', q ? f(q.s0, 1) : '–', q && q.nr !== null ? f(q.nr * 100) + ' %' : '–']; }, sort: b => [b.D, b.B] },
     seal: { noun: 'seals', key: 'des', list: SEAL, note: 'Filtered to the shaft diameter below, then checked for lip speed and temperature. Smallest passing seal first; pressure is listed but not checked.',
       filters: it => [['d', 'Shaft Ø', 'mm', by(SEAL, 'des', it.des).d], ['D', 'Max outside Ø', 'mm', ''], ['b', 'Max width', 'mm', ''], ['lip', 'Lip material', [['', 'Any'], ...uniq(SEAL, 'lip').map(q => [q, q])], ''], ['design', 'Design', [['', 'Any'], ...uniq(SEAL, 'design').map(q => [q, q])], '']],
       test: (b, q) => (blank(q.d) || b.d === n0(q.d)) && (blank(q.D) || b.D <= n0(q.D)) && (blank(q.b) || b.b <= n0(q.b)) && (!q.lip || b.lip === q.lip) && (!q.design || b.design === q.design),
@@ -834,15 +877,15 @@
   const badge = (lv, t) => `<span class="flag" style="background:${COL[lv]}">${t}</span>`;
   function results() {
     const m = R, w = m.loc.slice().sort((a, b) => b.pk - a.pk)[0];
-    if (!m.ok) { $('s-tiles').innerHTML = $('s-table').innerHTML = $('b-table').innerHTML = $('path').innerHTML = ''; $('s-tiles').innerHTML = '<div class="warn">No stresses: the layout needs one fixed and one floating bearing.</div>'; }
+    if (!m.ok) { $('s-tiles').innerHTML = $('s-table').innerHTML = $('b-table').innerHTML = $('path').innerHTML = ''; $('s-tiles').innerHTML = '<div class="warn">No stresses: the layout needs one fixed and one floating bearing position, or two opposed angular contact bearings.</div>'; }
     else {
       $('s-tiles').innerHTML = w ? tile('Highest peak stress', f(w.pk) + ' MPa') + tile('At', w.no + ' · ' + esc(w.name)) + tile('Lowest safety factor on yield', f(w.sf, 2)) + tile('Shaft yield, ' + esc(m.M.grade), f(m.M.yield_MPa) + ' MPa') : '';
       $('s-table').innerHTML = '<thead><tr><th>#</th><th>Location</th><th>Feature</th><th class="num">x (mm)</th><th class="num">K<sub>t</sub> bend</th><th class="num">K<sub>t</sub> axial</th><th class="num">K<sub>ts</sub> torsion</th><th class="num">M (N·m)</th><th class="num">T (N·m)</th><th class="num">Nominal (MPa)</th><th class="num">Peak (MPa)</th><th class="num">SF</th></tr></thead><tbody>' +
         m.loc.map(l => `<tr data-no="${l.no}" data-id="${l.id}"><td>${badge(l.lvl, l.no)}</td><td>${esc(l.name)}</td><td>${esc(l.type)}${l.th ? ' (assumed K<sub>t</sub>)' : l.k.out ? ' *' : ''}</td><td class="num">${f(l.x, 1)}</td><td class="num">${f(l.k.b, 2)}</td><td class="num">${f(l.k.a, 2)}</td><td class="num">${f(l.k.t, 2)}</td><td class="num">${f(l.l.M, 1)}</td><td class="num">${f(Math.abs(l.l.T))}</td><td class="num">${f(l.nom, 1)}</td><td class="num"><strong>${f(l.pk, 1)}</strong></td><td class="num">${f(l.sf, 1)}</td></tr>`).join('') + '</tbody>' + (m.loc.some(l => l.k.out) ? '<tfoot><tr><td colspan="12">* Geometry is outside the published range of at least one K<sub>t</sub> fit; treat as approximate.</td></tr></tfoot>' : '');
       $('b-table').innerHTML = '<thead><tr><th>Bearing</th><th>Role</th><th class="num">F<sub>r</sub> (N)</th><th class="num">F<sub>a</sub> (N)</th><th class="num">P (N)</th><th class="num">C (kN)</th><th class="num">C<sub>0</sub>/P<sub>0</sub></th><th class="num">L<sub>10h</sub> (h)</th><th class="num">Speed / limit</th><th>Result</th></tr></thead><tbody>' +
-        m.react.map(q => { const c = m.checks.filter(c => c.id === q.g.it.id), lv = c.some(z => z.lvl === 'bad') ? 'bad' : c.length ? 'warn' : 'good'; return `<tr><td>${esc(q.g.it.name)} (${esc(q.g.p.des)})</td><td>${q.g.it.role === 'fixed' ? 'Fixed' : 'Floating'}</td><td class="num">${f(q.Fr)}</td><td class="num">${f(q.Fa)}</td><td class="num">${f(q.P)}</td><td class="num">${f(q.g.p.C, 1)}</td><td class="num">${f(q.s0, 1)}</td><td class="num">${q.L10 > 1e6 ? '&gt; 1,000,000' : f(q.L10)}</td><td class="num">${q.nr === null ? '–' : f(q.nr * 100) + ' %'}</td><td>${badge(lv, lv === 'good' ? 'Pass' : lv === 'warn' ? 'Check' : 'Fail')}</td></tr>`; }).join('') + '</tbody>';
+        m.react.map(q => { const c = m.checks.filter(c => c.id === q.g.it.id), lv = c.some(z => z.lvl === 'bad') ? 'bad' : c.length ? 'warn' : 'good'; return `<tr><td>${esc(q.g.it.name)} (${q.g.n > 1 ? '2 × ' : ''}${esc(q.g.p.des)}${q.g.arr ? ', ' + ARR[q.g.arr].toLowerCase() : ''})</td><td>${m.cross ? 'Adjusted, resists ' + (q.g.face > 0 ? 'right' : 'left') : q.g.it.role === 'fixed' ? 'Fixed' : 'Floating'}</td><td class="num">${f(q.Fr)}</td><td class="num">${f(q.Fa)}</td><td class="num">${f(q.P)}</td><td class="num">${f(q.C, 1)}</td><td class="num">${f(q.s0, 1)}</td><td class="num">${q.L10 > 1e6 ? '&gt; 1,000,000' : f(q.L10)}</td><td class="num">${q.nr === null ? '–' : f(q.nr * 100) + ' %'}</td><td>${badge(lv, lv === 'good' ? 'Pass' : lv === 'warn' ? 'Check' : 'Fail')}</td></tr>`; }).join('') + '</tbody>';
       const nm = a => a.map(g => esc(g.it.name)).join(', ') || 'none', pf = m.pre.filter(p => p.o.b === m.fl[0]);
-      $('path').innerHTML = '<ul class="path"><li><strong>Torque:</strong> ' + nm(m.rot) + ' → shaft → ' + nm(m.fla) + '. Bearings carry none.</li><li><strong>Radial:</strong> ' + nm(m.rot) + ' and ' + nm(m.fla) + ' → both bearings → housing.</li>' + (m.unb.F > 0 ? '<li><strong>Unbalance:</strong> G ' + m.unb.G + ' at ' + f(m.E.n) + ' r/min allows ' + f(m.unb.e, 2) + ' µm offset (' + f(m.unb.e * m.E.mass, 1) + ' g·mm) → ' + f(m.unb.F, 1) + ' N turning with the rotor → both bearings, added at its worst angle.</li>' : '') + '<li><strong>Axial:</strong> ' + nm(m.fla) + ' → shaft → ' + nm(m.fx) + ' → housing.</li><li><strong>Preload:</strong> ' + (pf.length ? pf.map(p => esc(p.o.it.name)).join(', ') + ' (' + pf.map(p => f(p.lo) + '–' + f(p.F) + ' N').join(', ') + ' over temperature and tolerance) → ' + nm(m.fl) + ' → shaft → ' + nm(m.fx) + '.' : 'none.') + '</li></ul>';
+      $('path').innerHTML = '<ul class="path"><li><strong>Torque:</strong> ' + nm(m.rot) + ' → shaft → ' + nm(m.fla) + '. Bearings carry none.</li><li><strong>Radial:</strong> ' + nm(m.rot) + ' and ' + nm(m.fla) + ' → both bearings → housing.</li>' + (m.unb.F > 0 ? '<li><strong>Unbalance:</strong> G ' + m.unb.G + ' at ' + f(m.E.n) + ' r/min allows ' + f(m.unb.e, 2) + ' µm offset (' + f(m.unb.e * m.E.mass, 1) + ' g·mm) → ' + f(m.unb.F, 1) + ' N turning with the rotor → both bearings, added at its worst angle.</li>' : '') + '<li><strong>Axial:</strong> ' + nm(m.fla) + ' → shaft → ' + (m.cross ? 'the angular contact bearing facing the load, which also reacts the other’s induced force (F<sub>a</sub> = R·F<sub>r</sub>, R = ' + AC_R + ') → housing.' : nm(m.fx) + ' → housing.') + '</li><li><strong>Preload:</strong> ' + (pf.length ? pf.map(p => esc(p.o.it.name)).join(', ') + ' (' + pf.map(p => f(p.lo) + '–' + f(p.F) + ' N').join(', ') + ' over temperature and tolerance) → ' + nm(m.fl) + ' → shaft → ' + nm(m.fx) + '.' : 'none.') + '</li></ul>';
     }
     $('checks').innerHTML = m.checks.length ? msgs(m.checks.slice().sort((a, b) => (a.lvl === 'bad' ? 0 : 1) - (b.lvl === 'bad' ? 0 : 1)), true) : '<div class="ok-note">All checks on this page pass: bearing life, static load, speed, abutments, fillets, spring height, seal limits, key and spline strength, assembly order, lock nut threading, fits at temperature, tolerance stack and safety factor.</div>';
   }
