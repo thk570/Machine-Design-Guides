@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(){try{var s=null,t=0,m;try{s=localStorage.getItem('mdg-theme');t=+localStorage.getItem('mdg-theme-ts')||0;}catch(e){}m=/^mdg-theme=(auto|light|dark)@(\d+)$/.exec(window.name||'');if(m&&+m[2]>t){s=m[1];}if(s==='light'||s==='dark'){document.documentElement.setAttribute('data-theme',s);}}catch(e){}})();</script>
+<title>BSP Pipe Threads — Machine Design Guides</title>
+<style>
+  /* --- shared tokens (copy of assets/css/style.css — keep pages self-contained) --- */
+  :root {
+    --mdg-bg: #f7f7f5; --mdg-surface: #ffffff; --mdg-border: #dcdcd6;
+    --mdg-text: #1c1c1a; --mdg-text-muted: #6b6b64; --mdg-accent: #a5623b;
+    --mdg-radius: 8px;
+    --mdg-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mdg-font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+        --input-bg: #fbeee3; --input-border: #d9a679;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --mdg-bg: #17181a; --mdg-surface: #201f22; --mdg-border: #35353a;
+      --mdg-text: #e9e9e6; --mdg-text-muted: #9c9c96;
+      --input-bg: #3a2a1c; --input-border: #8a5a34;
+    }
+  }
+  :root[data-theme="dark"] {
+    --mdg-bg: #17181a; --mdg-surface: #201f22; --mdg-border: #35353a;
+    --mdg-text: #e9e9e6; --mdg-text-muted: #9c9c96;
+    --input-bg: #3a2a1c; --input-border: #8a5a34;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--mdg-bg); color: var(--mdg-text); font-family: var(--mdg-font); }
+  .mdg-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+    padding: 0.9rem 1.25rem; border-bottom: 1px solid var(--mdg-border); }
+  .mdg-header a.mdg-home { color: var(--mdg-text-muted); text-decoration: none; font-size: 0.9rem; }
+  .mdg-header a.mdg-home:hover { color: var(--mdg-text); }
+  .mdg-tag { display: inline-block; padding: 0.15rem 0.55rem; border-radius: 999px;
+    font-size: 0.75rem; font-weight: 600; color: #fff; background: var(--mdg-accent); }
+  .mdg-theme-toggle { border: 1px solid var(--mdg-border); border-radius: 999px; padding: 0.3rem 0.75rem;
+    font-size: 0.78rem; cursor: pointer; background: var(--mdg-surface); color: var(--mdg-text-muted);
+    font-family: var(--mdg-font); min-height: 24px; }
+  .mdg-theme-toggle:hover { border-color: var(--mdg-accent); color: var(--mdg-text); }
+  main { max-width: 900px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
+  h2 { font-size: 1.05rem; margin: 0 0 0.75rem; }
+  h3 { font-size: 0.92rem; margin: 1rem 0 0.4rem; }
+  .mdg-card { background: var(--mdg-surface); border: 1px solid var(--mdg-border);
+    border-radius: var(--mdg-radius); padding: 1rem 1.25rem; margin-bottom: 1rem; }
+  .mdg-footer { margin-top: 2rem; padding-top: 0.75rem; border-top: 1px solid var(--mdg-border);
+    font-size: 0.8rem; color: var(--mdg-text-muted); line-height: 1.5; }
+  table.mdg-table { border-collapse: collapse; width: 100%; }
+  table.mdg-table th, table.mdg-table td { border: 1px solid var(--mdg-border);
+    padding: 0.4rem 0.6rem; text-align: left; font-size: 0.9rem; }
+  table.mdg-table th { background: var(--mdg-bg); font-weight: 600; }
+  .mdg-scroll { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }  /* wide tables side-scroll on narrow screens (REQ-0019) */
+  table.mdg-table tr.boundary td { font-weight: 600; }
+  .mdg-collapsible { border: 1px solid var(--mdg-border); border-radius: var(--mdg-radius);
+    background: var(--mdg-surface); margin: 1rem 0; }
+  .mdg-collapsible > summary { cursor: pointer; list-style: none; display: flex; align-items: center;
+    gap: 0.5rem; padding: 0.65rem 0.9rem; font-size: 0.92rem; font-weight: 600; user-select: none; }
+  .mdg-collapsible > summary::-webkit-details-marker { display: none; }
+  .mdg-collapsible > summary::before { content: ''; flex: none; width: 0; height: 0;
+    border-top: 5px solid transparent; border-bottom: 5px solid transparent;
+    border-left: 6px solid var(--mdg-text-muted); transition: transform 0.18s ease; }
+  .mdg-collapsible[open] > summary::before { transform: rotate(90deg); }
+  .mdg-collapsible > summary .hint { font-weight: 400; font-size: 0.78rem; color: var(--mdg-text-muted); }
+  .mdg-collapsible-body { padding: 0 0.9rem 0.9rem; }
+  /* Shared controls and tiles — copied from assets/css/style.css (structure-and-conventions.md: "Buttons and controls", "Result tiles", "Numeric table columns") */
+  .note { font-size: 0.8rem; color: var(--mdg-text-muted); margin: 0.5rem 0 0; }
+  table.mdg-table .num, .num { text-align: right; font-family: var(--mdg-font); font-variant-numeric: tabular-nums; }
+  .unit-sm { font-size: 0.7rem; color: var(--mdg-text-muted); font-family: var(--mdg-font); margin-left: 0.25rem; }
+  .badge { display: inline-block; padding: 0.2rem 0.65rem; border-radius: 999px; font-size: 0.82rem; font-weight: 600; color: #fff; background: var(--mdg-accent); }
+  .check { min-height: 24px; display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; font-weight: 400; color: var(--mdg-text); cursor: pointer; }
+  .check input { width: 13px; height: 13px; margin: 0; flex: none; }
+  /* Status box — shared .warn look (assets/css/style.css; the caution and ok-note variants are not used on this page) */
+  .warn { border-radius: 6px; padding: 0.55rem 0.8rem; font-size: 0.85rem; margin-top: 0.6rem; background: rgba(181,72,77,0.12); border: 1px solid #b5484d; }
+  .pill-row { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.9rem; }
+  .pill { border: 1px solid var(--mdg-border); border-radius: 999px; padding: 5.6px 13.6px; font-size: 13.6px; font-family: var(--mdg-font);
+    background: var(--mdg-surface); color: var(--mdg-text); cursor: pointer; min-height: 24px; }
+  .pill.active { background: var(--mdg-accent); border-color: var(--mdg-accent); color: #fff; }
+  select { font-size: 14.4px; padding: 6.4px 8.8px; border-radius: 6px; border: 1px solid var(--mdg-border); font-family: var(--mdg-font); }
+  :is(button, select, input, summary, a.btn, .check):focus-visible { outline: 2px solid var(--mdg-accent); outline-offset: 2px; }
+  :is(button, select, input):disabled { opacity: 0.5; cursor: not-allowed; }
+  label, .lbl { font-size: 0.85rem; font-weight: 600; display: block; margin-bottom: 0.25rem; }
+  /* Input tint: editable controls take the page input colours; size and padding of select come from the shared rule above */
+  select, input[type=text], input[type=number] { border-color: var(--input-border); background: var(--input-bg); color: var(--mdg-text); }
+  input[type=text], input[type=number] { font-family: var(--mdg-font); font-size: 14.4px; padding: 6.4px 8.8px; border: 1px solid var(--input-border); border-radius: 6px; }
+  .input-row { display: flex; align-items: center; gap: 0.4rem; }
+  .input-row input { flex: 1 1 auto; min-width: 0; }
+  .input-row .unit { font-size: 0.85rem; color: var(--mdg-text-muted); white-space: nowrap; }
+  [hidden] { display: none !important; }
+  .row { display: flex; gap: 1rem; flex-wrap: wrap; align-items: flex-end; margin-bottom: 0.75rem; }
+  .field { display: flex; flex-direction: column; min-width: 160px; }
+  /* Result tiles — shared component (assets/css/style.css). Grey tile, accent border + 4 px accent stripe; no emphasis modifier. */
+  .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.6rem; margin-top: 0.75rem; }
+  .result { background: var(--mdg-bg); border: 1px solid var(--mdg-accent); border-left: 4px solid var(--mdg-accent); border-radius: 6px; padding: 0.55rem 0.7rem; }
+  .result .k { font-size: 0.72rem; color: var(--mdg-text-muted); }  /* no uppercase: labels carry case-sensitive symbols and units */
+  .result .v { font-family: var(--mdg-font-mono, ui-monospace, Consolas, monospace); font-size: 1.05rem; font-weight: 400; color: var(--mdg-text); margin-top: 0.15rem; }
+  sup a, .ref-list a { color: var(--mdg-accent); text-decoration: none; }
+  sup a:hover, .ref-list a:hover { text-decoration: underline; }
+  .ref-list { margin: 0; padding-left: 1.25rem; font-size: 0.8rem; color: var(--mdg-text-muted); }
+  .ref-list li { margin-bottom: 0.35rem; }
+  .ref-list li:target { color: var(--mdg-text); }  /* highlights the reference a superscript jumps to */
+
+
+  /* Save PDF / condensed / window.mdg: assets/js/mdg-pdf.js (adds its own print CSS). Hidden here so the
+     print header never flashes before that script loads. */
+  .mdg-print-header { display: none; }
+
+  /* Status boxes — shared look (red warning, amber caution, blue ok-note). */
+  .warn, .caution, .ok-note { border-radius: 6px; padding: 0.55rem 0.8rem; font-size: 0.85rem; margin-top: 0.6rem; }
+  .warn { background: rgba(181,72,77,0.12); border: 1px solid #b5484d; }
+  .caution { background: rgba(181,132,42,0.13); border: 1px solid #b5842a; }
+  .ok-note { background: rgba(46,109,165,0.10); border: 1px solid #2e6da5; }
+  /* page-specific */
+  .pill input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+  .pill { position: relative; display: inline-flex; align-items: center; margin: 0; font-weight: 400; }
+  .pill:has(input:checked) { background: var(--mdg-accent); border-color: var(--mdg-accent); color: #fff; }
+  .pill:has(input:focus-visible) { outline: 2px solid var(--mdg-accent); outline-offset: 2px; }
+  .fig svg { width: 100%; height: auto; max-width: 640px; display: block; margin: 0 auto; background: var(--mdg-bg); border: 1px solid var(--mdg-border); border-radius: 6px; }
+  tr.sel td { background: rgba(165,98,59,0.16); font-weight: 600; }
+  #all th, #all td { padding: 0.3rem 0.45rem; font-size: 0.8rem; white-space: nowrap; }
+  .key { font-size: 0.85rem; margin: 0; padding-left: 1.1rem; line-height: 1.55; }
+</style>
+</head>
+<body>
+
+<div class="mdg-header">
+  <div>
+    <a class="mdg-home" href="../../index.html">&larr; Machine Design Guides</a>
+    <div style="margin-top:0.25rem; display:flex; align-items:center; gap:0.5rem;">
+      <strong>BSP Pipe Threads</strong>
+      <span class="mdg-tag">Fasteners &amp; Torque</span>
+    </div>
+  </div>
+  <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+    <div style="font-size:0.85rem; color:var(--mdg-text-muted);">ISO 228-1 &middot; ISO 7-1 / EN 10226</div>
+    <button type="button" id="mdg-save-pdf" class="mdg-theme-toggle mdg-no-print" aria-label="Save this page as a one-page PDF">Save PDF</button>
+    <button type="button" id="mdg-theme-toggle" class="mdg-theme-toggle" aria-label="Toggle color theme">Auto</button>
+  </div>
+</div>
+
+<main>
+
+  <div class="mdg-print-header">
+    <div class="mdg-print-title">BSP Pipe Threads<span class="mdg-print-tag">Fasteners &amp; Torque</span></div>
+    <div class="mdg-print-meta">ISO 228-1 &middot; ISO 7-1 / EN 10226 &middot; <span id="mdg-print-date"></span></div>
+  </div>
+
+<div class="mdg-card">
+  <h2>1. Thread</h2>
+  <span class="lbl" id="type-lbl">Thread type</span>
+  <div class="pill-row" role="radiogroup" aria-labelledby="type-lbl">
+    <label class="pill"><input type="radio" name="ttype" value="G" checked data-mdg-label="Thread type" aria-label="BSPP parallel (G)">BSPP — parallel (G)</label>
+    <label class="pill"><input type="radio" name="ttype" value="R" aria-label="BSPT taper (R, Rc, Rp)">BSPT — taper (R / Rc / Rp)</label>
+  </div>
+  <div class="row">
+    <div class="field">
+      <label for="size">Size</label>
+      <div class="input-row"><select id="size"></select><span class="unit">(inch designation)</span></div>
+    </div>
+    <div id="clsBox">
+      <span class="lbl" id="cls-lbl">External thread tolerance class</span>
+      <div class="pill-row" role="radiogroup" aria-labelledby="cls-lbl" style="margin-bottom:0">
+        <label class="pill"><input type="radio" name="cls" value="A" checked data-mdg-label="External tolerance class" aria-label="Class A">A</label>
+        <label class="pill"><input type="radio" name="cls" value="B" aria-label="Class B">B</label>
+      </div>
+    </div>
+  </div>
+  <p class="note" id="desig"></p>
+  <ul class="key" id="mating"></ul>
+  <p class="note">The size is the name of the thread, not a diameter you can measure. All dimensions are in mm, and threads per inch is quoted because the standards define the pitch by it<sup><a href="#ref1">1</a></sup>.</p>
+</div>
+
+<div class="mdg-card">
+  <h2>2. Dimensions</h2>
+  <div class="result-grid" id="tiles"></div>
+  <p class="note" id="dim-note"></p>
+</div>
+
+<div class="mdg-card" id="limCard">
+  <h2>3. Limits of Size</h2>
+  <div class="mdg-scroll"><table class="mdg-table" id="lim" data-mdg-result="Limits of size"></table></div>
+  <p class="note">Basic size with the ISO 228-1 deviations<sup><a href="#ref1">1</a></sup>. Class A has the same pitch-diameter tolerance as the internal thread and class B twice that; the internal thread has one class only<sup><a href="#ref1">1</a></sup>.</p>
+</div>
+
+<div class="mdg-card">
+  <h2 id="figH">4. Thread Form</h2>
+  <div class="fig"><svg class="mdg-diagram" id="svgP" viewBox="0 0 640 370" role="img" aria-label="55 degree Whitworth thread profile with major, pitch and minor diameters, pitch and thread depth"></svg></div>
+  <div class="fig" id="taperFig" style="margin-top:1rem"><svg class="mdg-diagram" id="svgT" viewBox="0 0 640 320" role="img" aria-label="Taper external thread showing gauge plane, gauge length, assembly length and 1 in 16 taper"></svg></div>
+  <p class="note" id="figNote"></p>
+</div>
+
+<details class="mdg-collapsible">
+  <summary>All Sizes <span class="hint" id="allHint"></span></summary>
+  <div class="mdg-collapsible-body"><div class="mdg-scroll">
+    <table class="mdg-table" id="all"></table>
+  </div></div>
+</details>
+
+  <div class="mdg-card mdg-footer">
+    <p><strong>Applicable design standards</strong></p>
+    <ul class="ref-list">
+      <li><a href="https://www.iso.org/standard/20819.html" target="_blank" rel="noopener">ISO 7-1</a> — Pipe threads where pressure-tight joints are made on the threads — Part 1: Dimensions, tolerances and designation</li>
+      <li><a href="https://www.iso.org/standard/33777.html" target="_blank" rel="noopener">ISO 228-1</a> — Pipe threads where pressure-tight joints are not made on the threads — Part 1: Dimensions, tolerances and designation (current edition 2000; this page was checked against the 1994 edition)</li>
+      <li>EN 10226-1 — Pipe threads where pressure-tight joints are made on the threads — Part 1: Taper external threads and parallel internal threads — Dimensions, tolerances and designation</li>
+      <li>EN 10226-2 — Pipe threads where pressure-tight joints are made on the threads — Part 2: Taper external threads and taper internal threads — Dimensions, tolerances and designation</li>
+      <li><a href="https://standards.iteh.ai/catalog/standards/sist/6988baf8-94ae-4d5e-84e9-81881371f5e4/sist-en-10255-2004" target="_blank" rel="noopener">EN 10255</a> — Non-alloy steel tubes suitable for welding and threading — Technical delivery conditions</li>
+    </ul>
+    <p class="note" style="margin-top:0.5rem;">This page does not reproduce the standards' own text; conformance-critical work should go to the standards themselves.</p>
+
+    <p><strong>References</strong></p>
+    <ol class="ref-list">
+      <li id="ref1"><a href="https://cdn.standards.iteh.ai/samples/20821/1808d3f8410f434fb42a0478fbaae54a/ISO-228-1-1994.pdf" target="_blank" rel="noopener">ISO 228-1:1994 — preview copy</a> — standards.iteh.ai (scope, designation, combinations, thread form, Table 1 G dimensions and tolerances).</li>
+      <li id="ref2"><a href="http://www.roymech.co.uk/Useful_Tables/Flanges/Pipe_Threads.html" target="_blank" rel="noopener">Pipe Threads</a> — roymech.co.uk (R / Rp / Rc designations and pairing, taper-thread sizes, gauge lengths, tolerances, useful and assembly lengths).</li>
+      <li id="ref3"><a href="https://en.wikipedia.org/wiki/British_Standard_Pipe" target="_blank" rel="noopener">British Standard Pipe</a> — en.wikipedia.org (1:16 taper; cross-check of diameters and gauge lengths; 95 % and 80 % depth tapping drills; 1/8 pipe diameter).</li>
+      <li id="ref4"><a href="https://www.valvestubesfittings.com/data/pdf/steel-tube/bs-en10255-steel-tube-technical-specifications-weight-dimensions-pressure.pdf" target="_blank" rel="noopener">BS EN 10255 Steel Tube — Technical Specifications</a> — valvestubesfittings.com (tube outside diameters, 1/4 to 6).</li>
+      <li id="ref5"><a href="https://cdn.standards.iteh.ai/samples/20107/8dacbd8317d94c9bbd24978c599956c9/SIST-EN-10255-2004.pdf" target="_blank" rel="noopener">EN 10255:2004 — preview copy</a> — standards.iteh.ai (tube range 10.2 to 165.1 mm for thread sizes 1/8 to 6).</li>
+      <li id="ref6"><a href="http://www.newmantools.com/taps/bsp.htm" target="_blank" rel="noopener">BSP and BSPT taps</a> — newmantools.com (tapping drills for G and taper threads).</li>
+      <li id="ref7"><a href="https://de.wikipedia.org/wiki/Whitworth-Gewinde" target="_blank" rel="noopener">Whitworth-Gewinde</a> — de.wikipedia.org (G tapping drills 1 1/8 and 2 1/4 to 3; cross-check of the others).</li>
+    </ol>
+
+    <p>Last updated: 2026-12-27 &middot; Rev 1</p>
+  </div>
+
+</main>
+
+<script>
+(function(){
+  // TPI, major d, pitch d2, minor d1, tube OD (EN 10255; null = no tube of that size)  — ISO 228-1 Table 1
+  var G = [
+    ['1/16',28,7.723,7.142,6.561,null],['1/8',28,9.728,9.147,8.566,10.2],['1/4',19,13.157,12.301,11.445,13.5],
+    ['3/8',19,16.662,15.806,14.950,17.2],['1/2',14,20.955,19.793,18.631,21.3],['5/8',14,22.911,21.749,20.587,null],
+    ['3/4',14,26.441,25.279,24.117,26.9],['7/8',14,30.201,29.039,27.877,null],['1',11,33.249,31.770,30.291,33.7],
+    ['1 1/8',11,37.897,36.418,34.939,null],['1 1/4',11,41.910,40.431,38.952,42.4],['1 1/2',11,47.803,46.324,44.845,48.3],
+    ['1 3/4',11,53.746,52.267,50.788,null],['2',11,59.614,58.135,56.656,60.3],['2 1/4',11,65.710,64.231,62.752,null],
+    ['2 1/2',11,75.184,73.705,72.226,76.1],['2 3/4',11,81.534,80.055,78.576,null],['3',11,87.884,86.405,84.926,88.9],
+    ['3 1/2',11,100.330,98.851,97.372,null],['4',11,113.030,111.551,110.072,114.3],['4 1/2',11,125.730,124.251,122.772,null],
+    ['5',11,138.430,136.951,135.472,139.7],['5 1/2',11,151.130,149.651,148.172,null],['6',11,163.830,162.351,160.872,165.1]];
+  // G tolerances by size: [internal pitch = class A, internal minor, class B = external major]
+  function tol(s){
+    if (s==='1/16'||s==='1/8') return [0.107,0.282,0.214];
+    if (s==='1/4'||s==='3/8') return [0.125,0.445,0.250];
+    if (['1/2','5/8','3/4','7/8'].indexOf(s)>=0) return [0.142,0.541,0.284];
+    if (['1','1 1/8','1 1/4','1 1/2','1 3/4','2'].indexOf(s)>=0) return [0.180,0.640,0.360];
+    return [0.217,0.640,0.434];
+  }
+  // ISO 7-1 sizes: [gauge length, ± external, assembly length, ± internal, ± Rp diameter]
+  var TP = {'1/16':[4,0.9,2.5,1.1,0.071],'1/8':[4,0.9,2.5,1.1,0.071],'1/4':[6,1.3,3.7,1.7,0.104],'3/8':[6.4,1.3,3.7,1.7,0.104],
+    '1/2':[8.2,1.8,5.0,2.3,0.104],'3/4':[9.5,1.8,5.0,2.3,0.104],'1':[10.4,2.3,6.4,2.9,0.180],'1 1/4':[12.7,2.3,6.4,2.9,0.180],
+    '1 1/2':[12.7,2.3,6.4,2.9,0.180],'2':[15.9,2.3,7.5,2.9,0.180],'2 1/2':[17.5,3.5,9.2,3.5,0.216],'3':[20.6,3.5,9.2,3.5,0.216],
+    '4':[25.4,3.5,10.4,3.5,0.216],'5':[28.6,3.5,11.5,3.5,0.216],'6':[28.6,3.5,11.5,3.5,0.216]};
+  // Tapping drills: G = tap maker (Newman), else de.wikipedia, else en.wikipedia 80 % depth
+  var DG_TM = {'1/16':6.6,'1/8':8.8,'1/4':11.8,'3/8':15.25,'1/2':19,'5/8':21,'3/4':24.5,'7/8':28.25,'1':30.75,'1 1/4':39.5,'1 1/2':45.5,'1 3/4':51,'2':57};
+  var DG_DE = {'1 1/8':35.3,'2 1/4':63.1,'2 1/2':72.6,'2 3/4':78.9,'3':85.3};
+  var DG_80 = {'3 1/2':98.0,'4':110.7,'4 1/2':123.4,'5':136.1,'5 1/2':148.8,'6':161.5};
+  var DR_TM = {'1/8':8.4,'1/4':11.2,'3/8':14.75,'1/2':18.25,'3/4':23.75,'1':30,'1 1/4':38.5,'1 1/2':44.5,'2':56};
+  var DR_95 = {'1/16':6.6,'1/8':8.6,'1/4':11.5,'3/8':15.0,'1/2':18.7,'3/4':24.2,'1':30.4,'1 1/4':39.1,'1 1/2':45.0,'2':56.8,'2 1/2':72.4,'3':85.1,'4':110.2,'5':135.6,'6':161.0};
+
+  function $(id){ return document.getElementById(id); }
+  function sup(n){ return '<sup><a href="#ref'+n+'">'+n+'</a></sup>'; }
+  function sups(a,b){ return '<sup><a href="#ref'+a+'">'+a+'</a>,<a href="#ref'+b+'">'+b+'</a></sup>'; }
+  function f3(v){ return v.toFixed(3); }
+  function pitch(tpi){ return 25.4/tpi; }
+  function gDrill(s){
+    if (DG_TM[s]!==undefined) return [DG_TM[s],6];
+    if (DG_DE[s]!==undefined) return [DG_DE[s],7];
+    return [DG_80[s],3];
+  }
+  function type(){ return document.querySelector('input[name=ttype]:checked').value; }
+  function cls(){ return document.querySelector('input[name=cls]:checked').value; }
+  function list(t){ return t==='G' ? G : G.filter(function(r){ return TP[r[0]]; }); }
+
+  function fillSizes(){
+    var sel=$('size'), keep=sel.value||'1/2', rows=list(type());
+    sel.innerHTML=rows.map(function(r){ return '<option value="'+r[0]+'">'+(type()==='G'?'G ':'R ')+r[0]+'</option>'; }).join('');
+    // a size with no taper thread drops to the next one below it
+    var i=G.map(function(r){return r[0];}).indexOf(keep);
+    while (i>0 && !rows.some(function(r){return r[0]===G[i][0];})) i--;
+    sel.value=G[Math.max(i,0)][0];
+  }
+  function tile(k,v,u){ return '<div class="result"><div class="k">'+k+'</div><div class="v">'+v+(u?'<span class="unit-sm">'+u+'</span>':'')+'</div></div>'; }
+
+  function render(){
+    var t=type(), s=$('size').value, r=G.filter(function(x){return x[0]===s;})[0];
+    var P=pitch(r[1]), h=0.640327*P, g=TP[s], c=cls(), tl=tol(s);
+    var isG=t==='G';
+    $('figH').textContent=(isG?4:3)+'. Thread Form';
+    $('clsBox').hidden=!isG; $('limCard').hidden=!isG; $('taperFig').hidden=isG;
+
+    $('desig').innerHTML = isG
+      ? 'Designation: <b>G '+s+'</b> internal, <b>G '+s+' '+c+'</b> external; add LH for left-hand'+sup(1)+'.'
+      : 'Designation: <b>R '+s+'</b> taper external, <b>Rc '+s+'</b> taper internal, <b>Rp '+s+'</b> parallel internal'+sup(2)+'.';
+    $('mating').innerHTML = (isG ? [
+        '<b>G external with G internal.</b> Both parallel; the thread does not seal. For a tight joint, clamp a seal between two faces outside the thread'+sup(1)+'.',
+        '<b>G external into Rp internal</b> needs special consideration and may not be leak-tight'+sup(1)+'.',
+        '<b>R external into G internal</b>: the G thread then needs full-form crests and at least the ISO 7-1 thread length'+sup(1)+'.'
+      ] : [
+        '<b>R external into Rp internal</b> (taper into parallel), EN 10226-1'+sup(2)+'.',
+        '<b>R external into Rc internal</b> (taper into taper), EN 10226-2'+sup(2)+'.',
+        'The joint seals on the threads'+sup(1)+'. The taper is 1:16 on diameter'+sup(3)+'.'
+      ]).map(function(x){return '<li>'+x+'</li>';}).join('');
+
+    var od = r[5]===null ? '—' : r[5].toFixed(1);
+    var h2 = tile('Pipe OD, EN 10255 steel tube'+(r[5]===null?' (none this size)':sups(s==='1/8'?3:4,5)), od, r[5]===null?'':'mm')
+      + tile('Threads per inch', r[1], 'TPI')
+      + tile('Pitch, P', f3(P), 'mm')
+      + tile('Major diameter, d = D'+(isG?'':' (gauge plane)'), f3(r[2]), 'mm')
+      + tile('Pitch diameter, d₂ = D₂', f3(r[3]), 'mm')
+      + tile('Minor diameter, d₁ = D₁', f3(r[4]), 'mm')
+      + tile('Thread depth, h = 0.640327 P', f3(h), 'mm');
+    var note;
+    if (isG) {
+      var d=gDrill(s);
+      h2 += tile('Tapping drill'+sup(d[1]), d[0], 'mm');
+      note = 'Diameters are the basic sizes of ISO 228-1 Table 1'+sup(1)+'. The tapping drill is a starting value: check it against your tap maker\'s figure and the material.';
+    } else {
+      h2 += tile('Tapping drill, taper tap (Rc)'+sup(6), DR_TM[s]===undefined?'—':DR_TM[s], DR_TM[s]===undefined?'':'mm')
+        + tile('Tapping drill, 95 % thread depth'+sup(3), DR_95[s].toFixed(1), 'mm')
+        + tile('Gauge length (external)', g[0].toFixed(1)+' ± '+g[1], 'mm')
+        + tile('Assembly length', g[2].toFixed(1), 'mm')
+        + tile('Useful thread, min. at basic gauge length', (g[0]+g[2]).toFixed(1), 'mm')
+        + tile('Major Ø at small end (calculated)', f3(r[2]-g[0]/16), 'mm')
+        + tile('Gauge plane tolerance, internal', '± '+g[3], 'mm')
+        + tile('Rp diameter tolerance', '± '+f3(g[4]), 'mm');
+      note = 'Diameters apply at the gauge plane, one gauge length from the small end of the external thread; lengths and tolerances are from ISO 7-1 / EN 10226'+sup(2)+'. The two drill figures come from different sources and differ by up to 0.8 mm, so follow your tap maker.';
+    }
+    $('tiles').innerHTML=h2; $('dim-note').innerHTML=note;
+
+    if (isG) {
+      var Tp=tl[0], Te=c==='A'?tl[0]:tl[2];
+      var rows=[['Major diameter',r[2]-tl[2],r[2],r[2],null],['Pitch diameter',r[3]-Te,r[3],r[3],r[3]+Tp],['Minor diameter',null,null,r[4],r[4]+tl[1]]];
+      var cell=function(v){ return '<td class="num">'+(v===null?'—':f3(v))+'</td>'; };
+      $('lim').innerHTML='<thead><tr><th>mm</th><th class="num">External '+c+', min</th><th class="num">External '+c+', max</th><th class="num">Internal, min</th><th class="num">Internal, max</th></tr></thead><tbody>'+
+        rows.map(function(x){ return '<tr><td>'+x[0]+'</td>'+x.slice(1).map(cell).join('')+'</tr>'; }).join('')+'</tbody>';
+    } else $('lim').innerHTML='';
+
+    drawProfile(r,P,h);
+    if (!isG) drawTaper(r,g);
+    $('figNote').innerHTML = isG
+      ? 'Schematic, not to scale. Whitworth form: 55° flanks, crests and roots rounded with r = 0.137329 P'+sup(1)+'.'
+      : 'Schematic, not to scale; the taper is exaggerated. The thread form is 55° Whitworth, as for G threads'+sup(1)+'.';
+
+    renderAll(t,s);
+  }
+
+  function renderAll(t,s){
+    var head, rows=list(t);
+    if (t==='G') head=['Size','TPI','Pitch','Major','Pitch Ø','Minor','Pipe OD','Drill'];
+    else head=['Size','TPI','Pitch','Major','Pitch Ø','Minor','Pipe OD','Drill Rc','Drill 95 %','Gauge length','Useful thread'];
+    $('all').innerHTML='<thead><tr>'+head.map(function(x,i){return '<th'+(i?' class="num"':'')+'>'+x+'</th>';}).join('')+'</tr></thead><tbody>'+
+      rows.map(function(r){
+        var k=r[0], v=[r[1],f3(pitch(r[1])),f3(r[2]),f3(r[3]),f3(r[4]),r[5]===null?'—':r[5].toFixed(1)];
+        if (t==='G') v.push(gDrill(k)[0]);
+        else v.push(DR_TM[k]===undefined?'—':DR_TM[k], DR_95[k].toFixed(1), TP[k][0].toFixed(1), (TP[k][0]+TP[k][2]).toFixed(1));
+        return '<tr'+(k===s?' class="sel"':'')+'><td>'+(t==='G'?'G ':'R ')+k+'</td>'+v.map(function(x){return '<td class="num">'+x+'</td>';}).join('')+'</tr>';
+      }).join('')+'</tbody>';
+    $('allHint').textContent=rows.length+' '+(t==='G'?'G':'R / Rc / Rp')+' sizes, mm, selected row highlighted';
+  }
+
+  /* ---------- diagrams ---------- */
+  var INK='var(--mdg-text)', MUT='var(--mdg-text-muted)', ACC='var(--mdg-accent)';
+  function path(d,stroke,w,extra){ return '<path d="'+d+'" fill="none" stroke="'+stroke+'" stroke-width="'+(w||1.2)+'" '+(extra||'')+'/>'; }
+  function text(x,y,s,anchor,fill,size){ return '<text x="'+x+'" y="'+y+'" text-anchor="'+(anchor||'start')+'" fill="'+(fill||INK)+'" font-size="'+(size||13)+'" font-family="var(--mdg-font)" stroke="var(--mdg-bg)" stroke-width="3" paint-order="stroke">'+s+'</text>'; }
+  function arrow(x,y,dx,dy){ // head at x,y pointing along (dx,dy)
+    return '<path d="M'+x+' '+y+' L'+(x-8*dx-3*dy)+' '+(y-8*dy+3*dx)+' L'+(x-8*dx+3*dy)+' '+(y-8*dy-3*dx)+' Z" fill="'+ACC+'"/>';
+  }
+  function vdim(x,y1,y2){ return path('M'+x+' '+y1+' V'+y2,ACC)+arrow(x,y1,0,-1)+arrow(x,y2,0,1); }
+  function hdim(x1,x2,y){ return path('M'+x1+' '+y+' H'+x2,ACC)+arrow(x1,y,-1,0)+arrow(x2,y,1,0); }
+
+  function drawProfile(r,P,h){
+    var p=100, H=0.960491*p, hh=0.640327*p, rad=0.137329*p;
+    var x0=90, n=3.5, yMid=165, yTop=yMid-hh/2, yBot=yMid+hh/2;   // crest (major) and root (minor)
+    var a=27.5*Math.PI/180, sn=Math.sin(a), cs=Math.cos(a), tl=rad/Math.tan(a);
+    var apexC=yMid-H/2, apexR=yMid+H/2;
+    // tangent points measured along the flank from each sharp apex
+    var tx=tl*sn, ty=tl*cs;
+    var d='M'+x0+' '+yBot, i, xr, xc;
+    for (i=0;i<4;i++){
+      xr=x0+i*p; xc=xr+p/2;
+      if (i>0) d+=' A'+rad+' '+rad+' 0 0 0 '+(xr+tx)+' '+(apexR-ty);
+      else d+=' A'+rad+' '+rad+' 0 0 0 '+(xr+tx)+' '+(apexR-ty);
+      d+=' L'+(xc-tx)+' '+(apexC+ty)+' A'+rad+' '+rad+' 0 0 1 '+(xc+tx)+' '+(apexC+ty);
+      d+=' L'+(xr+p-tx)+' '+(apexR-ty);
+      if (i<3) d+=' A'+rad+' '+rad+' 0 0 0 '+(xr+p)+' '+yBot;
+    }
+    d+=' A'+rad+' '+rad+' 0 0 0 '+(x0+4*p)+' '+yBot;
+    var xe=x0+4*p, axis=335;
+    var s='<defs><pattern id="hx" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="'+MUT+'" stroke-width="0.8"/></pattern>'+
+      '<pattern id="hn" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="8" stroke="'+MUT+'" stroke-width="0.8"/></pattern></defs>';
+    s+='<path d="'+d+' V250 H'+x0+' Z" fill="url(#hx)"/><path d="'+d+' V60 H'+x0+' Z" fill="url(#hn)"/>';
+    s+=path(d,INK,1.8);
+    s+=text(x0+205,236,'external thread','middle',MUT,12)+text(x0+270,80,'internal thread','middle',MUT,12);
+    s+=path('M'+(x0-20)+' '+axis+' H610',MUT,1,'stroke-dasharray="10 3 2 3"')+text(x0-20,axis+18,'thread axis','start',MUT,12);
+    s+=path('M'+x0+' '+yTop+' H'+(xe+125)+' M'+x0+' '+yMid+' H'+(xe+80)+' M'+x0+' '+yBot+' H'+(xe+35),MUT,0.8,'stroke-dasharray="4 3"');
+    // diameters, from the axis
+    [[xe+35,yBot,'d₁ '+f3(r[4])],[xe+80,yMid,'d₂ '+f3(r[3])],[xe+125,yTop,'d '+f3(r[2])]].forEach(function(q){
+      s+=vdim(q[0],q[1],axis);
+      s+='<g transform="rotate(-90 '+(q[0]-5)+' 275)">'+text(q[0]-5,275,'Ø '+q[2],'middle')+'</g>';
+    });
+    // pitch, between two crests
+    s+=path('M'+(x0+p/2)+' '+(yTop-4)+' V34 M'+(x0+1.5*p)+' '+(yTop-4)+' V34',ACC,0.8)+hdim(x0+p/2,x0+1.5*p,40)+text(x0+p,30,'P '+f3(P),'middle');
+    // thread depth
+    s+=path('M'+(x0-45)+' '+yTop+' H'+x0+' M'+(x0-45)+' '+yBot+' H'+x0,ACC,0.8)+vdim(x0-35,yTop,yBot)+text(x0-42,yTop-8,'h '+f3(h),'middle');
+    // 55 degree flank angle, at the sharp apex of the third crest
+    var ax=x0+2.5*p;
+    s+=path('M'+(ax-tx)+' '+(apexC+ty)+' L'+ax+' '+apexC+' L'+(ax+tx)+' '+(apexC+ty),MUT,0.8,'stroke-dasharray="3 2"');
+    s+=path('M'+(ax-34*sn)+' '+(apexC+34*cs)+' A34 34 0 0 0 '+(ax+34*sn)+' '+(apexC+34*cs),ACC);
+    s+=text(ax,apexC+52,'55°','middle');
+    $('svgP').innerHTML=s;
+  }
+
+  function drawTaper(r,g){
+    var x0=110, xg=330, xa=430, xe=545, yA=150;          // small end, gauge plane, end of useful thread, run-out
+    function top(x){ return 70-(x-x0)*0.05; }             // exaggerated taper
+    function bot(x){ return 2*yA-top(x); }
+    var s='', d='M'+x0+' '+top(x0), x, i=0, pw=19, depth=9;
+    for (x=x0;x<xa-1;x+=pw) d+=' L'+(x+pw/2)+' '+(top(x+pw/2)+depth)+' L'+(x+pw)+' '+top(x+pw);
+    d+=' L'+xe+' '+top(xe)+' V'+bot(xe)+' L'+xa+' '+bot(xa);
+    for (x=xa;x>x0+1;x-=pw) d+=' L'+(x-pw/2)+' '+(bot(x-pw/2)-depth)+' L'+(x-pw)+' '+bot(x-pw);
+    d+=' Z';
+    s+='<path d="'+d+'" fill="var(--mdg-surface)" stroke="'+INK+'" stroke-width="1.6" stroke-linejoin="round"/>';
+    s+=path('M80 '+yA+' H575',MUT,1,'stroke-dasharray="10 3 2 3"');
+    s+=path('M'+xg+' 30 V294',INK,1,'stroke-dasharray="6 3"')+text(xg,22,'gauge plane','middle');
+    s+=path('M'+x0+' '+(bot(x0)+4)+' V298 M'+xa+' '+(bot(xa)+4)+' V298',ACC,0.8);
+    s+=hdim(x0,xg,272)+text((x0+xg)/2,266,'gauge length '+g[0].toFixed(1),'middle');
+    s+=hdim(xg,xa,272)+text((xg+xa)/2+4,266,'assembly '+g[2].toFixed(1),'middle');
+    s+=text((x0+xa)/2,312,'useful thread '+(g[0]+g[2]).toFixed(1),'middle');
+    s+=hdim(x0,xa,295);
+    s+=vdim(62,top(xg),bot(xg))+path('M56 '+top(xg)+' H'+xg+' M56 '+bot(xg)+' H'+xg,MUT,0.8,'stroke-dasharray="4 3"');
+    s+='<g transform="rotate(-90 48 '+yA+')">'+text(48,yA,'Ø d '+f3(r[2]),'middle')+'</g>';
+    s+=text(x0,44,'small end','middle',MUT,12)+text(600,top(xe)-6,'taper 1:16','end',MUT,12);
+    $('svgT').innerHTML=s;
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('input[name=ttype]'),function(e){
+    e.addEventListener('change',function(){ fillSizes(); render(); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('input[name=cls]'),function(e){ e.addEventListener('change',render); });
+  $('size').addEventListener('change',render);
+  fillSizes(); render();
+})();
+</script>
+
+<script src="../../assets/js/mdg-theme.js"></script>
+
+<script src="../../assets/js/mdg-pdf.js"></script>
+<script src="../../assets/js/requests.js" data-mdg-request="change"></script>
+</body>
+</html>
