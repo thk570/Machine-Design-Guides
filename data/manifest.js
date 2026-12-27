@@ -66,7 +66,7 @@ window.MDG_MANIFEST = {
       "description": "Density, modulus, strength, thermal and electrical properties by material and grade, basis stated — shared by other calculators.",
       "tags": ["materials", "MMPDS", "properties", "density", "elastic modulus", "yield strength", "CTE", "thermal conductivity", "cost", "compare", "insulating", "polymer", "dielectric strength", "steel", "tool steel", "aluminum", "titanium", "copper"],
       "status": "done",
-      "rev": 19
+      "rev": 20
     },
     {
       "id": "supplier-library",
@@ -205,11 +205,11 @@ window.MDG_MANIFEST = {
       "title": "Fastener Library",
       "category": "libraries",
       "path": "calculators/fasteners/fastener-library.html",
-      "standard": "ISO 898-1 / ISO 3506-1 / ISO 4762 / ISO 7380-1 / ISO 10642 / ISO 10664",
-      "description": "Metric screw reference, M3–M30: head/drive dimensions, thread geometry, tap drills, clearance holes and strengths.",
+      "standard": "ISO 898-1 / ISO 3506-1 / ISO 4762 / ISO 7380-1 / ISO 7380-3 / ISO 10642 / ISO 10664",
+      "description": "Metric screw reference, M3–M30: head/drive dimensions, thread geometry, tap drills, holes and strengths, with a 2–3 fastener comparison.",
       "tags": ["fastener", "screw", "bolt", "socket head cap screw", "button head", "countersunk", "low head", "hex head", "flange bolt", "Torx", "hexalobular", "hex key", "property class", "ISO 898", "ISO 3506", "ISO 4762", "ISO 7380", "ISO 10642", "DIN 7984", "ISO 4017", "ISO 4162", "ISO 10664", "clearance hole", "counterbore", "countersink", "tap drill", "fine pitch"],
       "status": "done",
-      "rev": 15
+      "rev": 16
     },
     {
       "id": "din76-thread-undercuts",
@@ -309,6 +309,17 @@ window.MDG_MANIFEST = {
       "tags": ["bearing", "rolling bearing", "SKF", "deep groove", "cylindrical roller", "angular contact", "four-point contact", "thrust bearing", "load rating", "limiting speed", "abutment", "2RS", "2Z", "COTS"],
       "status": "done",
       "rev": 13
+    },
+    {
+      "id": "clinch-nut-library",
+      "title": "Clinch Nut Library",
+      "category": "libraries",
+      "path": "calculators/components/clinch-nut-library.html",
+      "standard": "PEM catalogue data",
+      "description": "PEM metric self-clinching nuts M2–M12: axial strength and mating-screw tightening torque by screw class.",
+      "tags": ["clinch nut", "self-clinching nut", "PEM", "PennEngineering", "sheet metal", "axial strength", "tightening torque", "COTS"],
+      "status": "done",
+      "rev": 1
     },
     {
       "id": "driveshaft-library",
