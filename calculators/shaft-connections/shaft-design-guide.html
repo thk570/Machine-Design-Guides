@@ -253,7 +253,7 @@
     <h2>5. Stress Concentrations</h2>
     <div class="result-grid" id="s-tiles"></div>
     <div class="mdg-scroll" style="margin-top:0.75rem"><table class="mdg-table" id="s-table"></table></div>
-    <p class="note">Peak = K<sub>t</sub> × nominal stress in bending, axial and torsion, combined as von Mises; shoulder<sup><a href="#ref2">2</a></sup> and keyway<sup><a href="#ref3">3</a>,<a href="#ref4">4</a>,<a href="#ref5">5</a></sup> factors are for solid shafts, except that shoulder torsion is reduced for the bore<sup><a href="#ref26">26</a></sup>. FEA found the classic shoulder curves up to 21 % low in bending and 40 % in tension<sup><a href="#ref6">6</a>,<a href="#ref26">26</a></sup>, so keep margin. Spline strength uses the Involute Splines method for a fixed, uncrowned spline, 8H/8f unless another class is picked<sup><a href="#ref7">7</a></sup>. Retaining-ring grooves use the U-groove factor at the corner radius<sup><a href="#ref16">16</a></sup>. Bore steps have no factor.</p>
+    <p class="note">Peak = K<sub>t</sub> × nominal stress in bending, axial and torsion, combined as von Mises; shoulder<sup><a href="#ref2">2</a></sup> and keyway<sup><a href="#ref3">3</a>,<a href="#ref4">4</a>,<a href="#ref5">5</a></sup> factors are for solid shafts, except that shoulder torsion is reduced for the bore<sup><a href="#ref26">26</a></sup>. FEA found the classic shoulder curves up to 21 % low in bending and 40 % in tension<sup><a href="#ref6">6</a>,<a href="#ref26">26</a></sup>, so keep margin. Spline strength uses the Involute Splines method for a fixed, uncrowned spline, 8H/8f unless another class is picked<sup><a href="#ref7">7</a></sup>. Keyway torsion includes the torque passing through the key<sup><a href="#ref26">26</a></sup>. Retaining-ring grooves use the U-groove factor at the corner radius<sup><a href="#ref16">16</a></sup>. Bore steps have no factor.</p>
     <p class="note">Threads are taken as one U groove at the ISO minimum root radius (0.125 P), on the high side: tests on a similar thread form gave 4.43 in tension<sup><a href="#ref26">26</a></sup>. Spline K<sub>t</sub> 2.8 is a torsion test on an involute spline with a full fillet radius<sup><a href="#ref26">26</a></sup>; sharper roots are higher, and its use in bending and axial is an assumption. Load passed through the nut’s own threads is not included.</p>
     <p class="note">Parts that can be an interference fit get K<sub>t</sub> 1.95 and a fatigue K<sub>f</sub> of 3.9 to 5 by diameter at their edges<sup><a href="#ref26">26</a></sup>. These are the highest bending test values on steel shafts, fretting included; using them for axial and torsion is an assumption, and a fillet right at the edge is checked separately, not combined.</p>
     <p class="note">Yield is taken at the max temperature of section 1 from the material library<sup><a href="#ref22">22</a></sup>; at or below 20 °C the 20 °C value is used, with no increase for cold. Where the library has no hot data the 20 °C value is kept and marked beside the result. Spline allowables, bolt proof stress and elastic moduli are 20 °C values throughout.</p>
@@ -342,7 +342,7 @@
       <li id="ref23"><a href="https://highered.mheducation.com/sites/dl/free/0070668612/365766/chapter06.pdf" target="_blank" rel="noopener">Shigley’s Mechanical Engineering Design, chapter 6</a> — highered.mheducation.com (surface, size, temperature and reliability factors, Neuber constant, Goodman).</li>
       <li id="ref24"><a href="https://highered.mheducation.com/sites/dl/free/0070668612/365766/chapter07.pdf" target="_blank" rel="noopener">Shigley’s Mechanical Engineering Design, chapter 7</a> — highered.mheducation.com (DE-Goodman shaft method and Example 7-1).</li>
       <li id="ref25"><a href="https://archive.nptel.ac.in/content/storage2/courses/112106137/pdf/1_4.pdf" target="_blank" rel="noopener">IIT Madras, Machine Design II, fatigue modification factors</a> — archive.nptel.ac.in (surface and size factors, cross-check).</li>
-      <li id="ref26">W. D. Pilkey and D. F. Pilkey, Peterson’s Stress Concentration Factors, 3rd ed., Wiley — book, no open link (hollow shaft in torsion, Chart 3.14; thread form, §2.3.8; spline, §5.3; press fits, §5.5 and Table 5.1; accuracy of the shoulder curves, §3.3.6 and §3.4.4; keyway bending and torsion fits confirmed against Charts 5.1 and 5.2).</li>
+      <li id="ref26">W. D. Pilkey and D. F. Pilkey, Peterson’s Stress Concentration Factors, 3rd ed., Wiley — book, no open link (hollow shaft in torsion, Chart 3.14; thread form, §2.3.8; spline, §5.3; press fits, §5.5 and Table 5.1; accuracy of the shoulder curves, §3.3.6 and §3.4.4; keyway torsion with a key, Chart 5.2; keyway bending and no-key torsion fits confirmed against Charts 5.1 and 5.2).</li>
     </ol>
     <p>Last updated: 2026-12-27 &middot; Rev 3</p>
   </div>
@@ -497,9 +497,12 @@
     for (const m in GR_C) { const lo = m === 'a' ? 0.1 : 0.25, qc = Math.min(50, Math.max(lo, q)); if (q < lo || q > 50) out = true; k[m] = Math.max(1, poly(GR_C[m][qc <= 2 ? 0 : 1], qc, 2 * h / D)); }
     return Object.assign(k, { out });
   }
+  // Torsion with the torque passing through the key, over the no-key fit, against r/d: read off the dashed curve of Peterson Chart 5.2 (about ±0.02 on Kt, key 2.5 d long).
+  // Held at the end ratios outside r/d 0.007 to 0.05.
+  const KEYED = [[0.007, 0.01, 0.015, 0.0208, 0.03, 0.04, 0.05], [1.107, 1.137, 1.152, 1.157, 1.157, 1.152, 1.146]];
   function ktKey(d, b, r) {
     const u = 0.1 / (r / d), rb = Math.min(0.0832, Math.max(0.02, r / b));
-    return { b: 1.426 + 0.1643 * u - 0.0019 * u * u, t: 1.953 + 0.1434 * u - 0.0021 * u * u, a: 5.43 - 62.83 * rb + 390.97 * rb * rb, out: r / b < 0.02 || r / b > 0.0832 || r / d < 0.005 || r / d > 0.07 };
+    return { b: 1.426 + 0.1643 * u - 0.0019 * u * u, t: (1.953 + 0.1434 * u - 0.0021 * u * u) * lerp(KEYED[0], KEYED[1], r / d), a: 5.43 - 62.83 * rb + 390.97 * rb * rb, out: r / b < 0.02 || r / b > 0.0832 || r / d < 0.007 || r / d > 0.05 };
   }
   window.__shaft = { ktShoulder, ktKey, ktGroove, ktThread, hollowT, kfPress };
 
