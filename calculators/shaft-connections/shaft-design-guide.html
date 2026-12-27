@@ -254,6 +254,7 @@
     <div class="result-grid" id="s-tiles"></div>
     <div class="mdg-scroll" style="margin-top:0.75rem"><table class="mdg-table" id="s-table"></table></div>
     <p class="note">Peak = K<sub>t</sub> × nominal stress in bending, axial and torsion, combined as von Mises; shoulder<sup><a href="#ref2">2</a></sup> and keyway<sup><a href="#ref3">3</a>,<a href="#ref4">4</a>,<a href="#ref5">5</a></sup> factors are for solid shafts. Published FEA found the classic shoulder curves up to 24 % low<sup><a href="#ref6">6</a></sup>, so keep margin. Static check only: fatigue is not covered yet. Spline strength uses the Involute Splines method for a fixed, uncrowned spline, 8H/8f unless another class is picked<sup><a href="#ref7">7</a></sup>. Retaining-ring grooves use the U-groove factor at the corner radius<sup><a href="#ref16">16</a></sup>; thread and spline K<sub>t</sub> are assumptions to edit, and bore steps and the edges of press-fitted hubs have no factor.</p>
+    <p class="note">Yield is taken at the max temperature of section 1 from the material library<sup><a href="#ref22">26</a></sup>; at or below 20 °C the 20 °C value is used, with no increase for cold. Where the library has no hot data the 20 °C value is kept and marked beside the result. Spline allowables, bolt proof stress and elastic moduli are 20 °C values throughout.</p>
   </div>
 
   <div class="mdg-card">
@@ -332,6 +333,7 @@
       <li id="ref19"><a href="https://nsk.com/content/dam/nsk/eu/en_gb/documents/bearings-europe/P_TI-0110_EN.pdf" target="_blank" rel="noopener">NSK technical information, internal clearance</a> — nsk.com (share of fit interference that reduces clearance, temperature term and mean roller circle).</li>
       <li id="ref20"><a href="https://www.ideal-tek.com/public/files/550-TDS_Ball_bearing_steel_type_CR.pdf" target="_blank" rel="noopener">Ball bearing steel 100Cr6 data sheet</a> — ideal-tek.com (CTE 12.0 µm/m·K, 20 to 100 °C).</li>
       <li id="ref21"><a href="https://roymech.org/Useful_Tables/Mechanics/Rotating_cylinders.html" target="_blank" rel="noopener">Rotating cylinders</a> — roymech.org (stresses in rotating hollow cylinders, used for growth at speed).</li>
+      <li id="ref22">Material Library (data/materials.js) — yield against temperature and fatigue strength of each grade; the sources are listed on the <a href="../materials/material-library.html">Material Library page</a>.</li>
       <li id="ref16"><a href="https://amesweb.info/stress-concentration-factor-calculator/u-groove.aspx" target="_blank" rel="noopener">U-shaped circumferential groove on a shaft</a> — amesweb.info (groove K<sub>t</sub> coefficients for tension, bending and torsion, after Pilkey 2005).</li>
     </ol>
     <p>Last updated: 2026-12-27 &middot; Rev 2</p>
@@ -520,6 +522,12 @@
     for (const k in S.env) E[k] = /mat$|^basis$/.test(k) ? S.env[k] : n0(S.env[k]);
     E.Thmin = blank(S.env.Thmin) ? E.Tmin : n0(S.env.Thmin); E.Thmax = blank(S.env.Thmax) ? E.Tmax : n0(S.env.Thmax); E.lam = blank(S.env.lam) ? 0.8 : n0(S.env.lam);
     const M = grade(E.mat) || GR[0], H = grade(E.hmat) || GR[0], K = grade(E.kmat) || GR[0], C = grade(E.cmat) || GR[0];
+    // yield at the max temperature. At or below 20 °C the library's 20 °C value is used (no low-temperature increase is taken); tag says when the figure is not a plain hot value
+    const hot = g => {
+      const q = MDG_MATERIALS.yieldAt(g.id, E.Tmax), v = g.yield_vs_T;
+      const tag = !(E.Tmax > 20) ? '' : q.basis === 'room-temperature' ? '20 °C value: no hot data' : !q.inRange ? 'above the data: last value held' : v && /^Estimate/.test(v.basis) ? 'estimate: ratios borrowed from an EN grade' : '';
+      return { y: q.yield_MPa, tag, T: E.Tmax > 20 ? E.Tmax : 20, grade: g.grade };
+    };
     // segments
     const on = S.items.filter(x => !isOver(x)), seg = []; let x = 0;
     on.forEach(it => {
@@ -693,7 +701,7 @@
         const l = at(q), I = Math.pow(d, 4) - Math.pow(di, 4), sb = 32 * l.M * 1000 * d / Math.PI / I, tt = 16 * Math.abs(l.T) * 1000 * d / Math.PI / I, sa = 4 * Math.abs(l.N) / Math.PI / (d * d - di * di);
         return { l, sb, sa, tt, nom: Math.sqrt((sb + sa) ** 2 + 3 * tt * tt), pk: Math.sqrt((k.b * sb + k.a * sa) ** 2 + 3 * (k.t * tt) ** 2) };
       }).sort((a, b) => b.pk - a.pk)[0];
-      loc.push(Object.assign(o, best, { d, di, k, sf: best.pk > 0 ? M.yield_MPa / best.pk : Infinity }));
+      loc.push(Object.assign(o, best, { d, di, k, sf: best.pk > 0 ? hot(M).y / best.pk : Infinity }));
     }
     for (let i = 0; i < seg.length - 1; i++) {
       const a = seg[i], b = seg[i + 1], D = Math.max(a.dr, b.dl), d = Math.min(a.dr, b.dl); if (D - d < 0.02) continue;
@@ -729,7 +737,7 @@
         const left = (d - g.bore) / 2 - kw.t1; if (left < kw.t1) add(left <= 0 ? 'bad' : 'warn', 'keyway leaves ' + f(left, 1) + ' mm of wall over the bore', it.id);
         if (n0(it.keyL) > g.L) add('warn', 'keyway is longer than the item and was cut to ' + f(g.L, 1) + ' mm', it.id);
         if (Tj) {
-          const Le = kl - kw.b, q = Le > 0 ? MDG_KEYWAYS.keyCheck({ d, T: Tj, Sy: Math.min(K.yield_MPa, M.yield_MPa), FS: E.sf, L: Le }) : null; g.key = q;
+          const Le = kl - kw.b, q = Le > 0 ? MDG_KEYWAYS.keyCheck({ d, T: Tj, Sy: Math.min(hot(K).y, hot(M).y), FS: E.sf, L: Le }) : null; g.key = q; g.keyHot = hot(K).y <= hot(M).y ? hot(K) : hot(M);
           if (!q || q.util > 100) add('bad', q ? 'key is at ' + f(q.util) + ' % of allowable (' + q.governedBy + ')' : 'key is too short', it.id);
         }
       }
@@ -814,9 +822,9 @@
       if (g.OD <= g.dl) { add('bad', 'core outside Ø must be larger than the shaft', it.id); return; }
       const rough = MDG_FITS.roughnessLoss(E.raH, E.raS), at1 = i => MDG_FITS.interferenceFit({ interference: Math.max(0, i), rough, D: g.dl, Do: g.OD, Di: g.bore, L: g.L, mu: E.mu, hub: C, shaft: M }), need = Tq / rot.length;
       o.slip = o.c.map(z => at1(-z.mx).T / 1000); o.hub = o.c.map(z => at1(-z.mn).vm); o.need = need;
-      const mn = Math.min(...o.slip), hv = Math.max(...o.hub); o.sLv = mn < need ? 'bad' : mn < need * E.ss ? 'warn' : 'good'; o.hLv = hv > C.yield_MPa ? 'bad' : hv * E.sf > C.yield_MPa ? 'warn' : 'good';
+      const mn = Math.min(...o.slip), hv = Math.max(...o.hub); o.sLv = mn < need ? 'bad' : mn < need * E.ss ? 'warn' : 'good'; const Cy = hot(C); o.hLv = hv > Cy.y ? 'bad' : hv * E.sf > Cy.y ? 'warn' : 'good'; o.hot = Cy;
       if (o.sLv !== 'good') add(o.sLv, 'interference fit holds at least ' + f(mn) + ' N·m; ' + f(need) + ' N·m is needed' + (o.sLv === 'warn' ? ' and the slip safety target is ' + f(E.ss, 2) : ''), it.id);
-      if (o.hLv !== 'good') add(o.hLv, 'core stress reaches ' + f(hv) + ' MPa against a yield of ' + f(C.yield_MPa) + ' MPa', it.id);
+      if (o.hLv !== 'good') add(o.hLv, 'core stress reaches ' + f(hv) + ' MPa against a yield of ' + f(Cy.y) + ' MPa' + (Cy.tag ? ' (' + Cy.tag + ')' : ''), it.id);
     });
     // radial internal clearance left after fitting and temperature: CN (ISO 5753), less lam × ring interference, less the ring-to-ring expansion difference
     const clear = [];
@@ -852,7 +860,7 @@
           if (tight < 0) { o.lv = 'warn'; o.say += '; can need force to assemble'; add('warn', 'flange pilot can be an interference of up to ' + f(-tight) + ' µm (' + o.cls + ')', it.id); } }
         if (pcd - hole <= pd) add('bad', 'flange bolt holes (Ø' + hole + ') break into the Ø' + f(pd, 1) + ' pilot', it.id);
         if (pd >= g.OD) add('bad', 'pilot Ø' + f(pd, 1) + ' is not inside the flange Ø' + f(g.OD, 1), it.id);
-        const L = n0(q.pl); if (L > 0 && Fr > 0) { g.bolt.bearing = Fr / (pd * L); if (g.bolt.bearing > Math.min(M.yield_MPa, MM.yield_MPa) / E.sf) add('bad', 'pilot bearing stress ' + f(g.bolt.bearing) + ' MPa is above yield / safety factor if the joint slips', it.id); }
+        const L = n0(q.pl); if (L > 0 && Fr > 0) { g.bolt.bearing = Fr / (pd * L); if (g.bolt.bearing > (g.bolt.hot = hot(MM).y < hot(M).y ? hot(MM) : hot(M)).y / E.sf) add('bad', 'pilot bearing stress ' + f(g.bolt.bearing) + ' MPa is above yield / safety factor if the joint slips', it.id); }
       }
     });
     // lock nut clamp load from the tightening torque, through the loose parts to the shoulder they are clamped against (only where a torque is entered)
@@ -866,11 +874,11 @@
       if (!(k > 0)) add('bad', 'nut factor K must be above zero', g.it.id);
       if (Fc > g.p.Fax * 1000) add('bad', 'clamp load ' + f(Fc / 1000, 1) + ' kN exceeds the nut’s axial capacity of ' + f(g.p.Fax, 1) + ' kN', g.it.id);
       if (sep > 0 && Fc < E.ss * sep) add(Fc < sep ? 'bad' : 'warn', 'clamp load ' + f(Fc) + ' N is ' + f(Fc / sep, 2) + ' × the ' + f(sep) + ' N axial load on the clamped bearing; ' + (Fc < sep ? 'the joint can open' : 'below the ' + f(E.ss, 2) + ' target'), g.it.id);
-      if (sig > M.yield_MPa / E.sf) add('bad', 'clamp load puts ' + f(sig) + ' MPa on the thread root section, above yield / safety factor', g.it.id);
+      const My = hot(M); g.clamp.hot = My; if (sig > My.y / E.sf) add('bad', 'clamp load puts ' + f(sig) + ' MPa on the thread root section, above yield / safety factor' + (My.tag ? ' (' + My.tag + ')' : ''), g.it.id);
       parts.filter(q => q.it.kind === 'spacer').forEach(q => {
         const id = q.dl + 2 * n0(q.it.clr), A = Math.PI / 4 * (q.OD * q.OD - id * id), s = A > 0 ? Fc / A : Infinity;
         if (!g.clamp.spacer || s > g.clamp.spacer.s) g.clamp.spacer = { s, name: q.it.name };
-        if (s > M.yield_MPa / E.sf) add('bad', 'clamp load puts ' + f(s) + ' MPa on ' + q.it.name + ', above shaft-material yield / safety factor', g.it.id);
+        if (s > My.y / E.sf) add('bad', 'clamp load puts ' + f(s) + ' MPa on ' + q.it.name + ', above shaft-material yield / safety factor' + (My.tag ? ' (' + My.tag + ')' : ''), g.it.id);
       });
       if (!to) add('warn', 'clamp load does not reach a shaft shoulder through the loose parts next to the nut', g.it.id);
     });
@@ -894,7 +902,7 @@
     const faces = [];
     for (let k = 0; k <= seg.length; k++) { const a = seg[k - 1], b = seg[k]; if ((a && integral(a)) || (b && integral(b))) faces.push({ k, key: faceKey(k), name: !a ? 'Left end' : !b ? 'Right end' : a.it.name + ' | ' + b.it.name, x: k ? a.x1 : 0 }); }
     if (!blank(T.gap)) { const gt = Math.abs(n0(T.gt)), c = n0(T.gap) - run.nom - run.shift; run.cW = [c - run.W - gt, c + run.W + gt]; const q = Math.hypot(run.R, gt); run.cR = [c - q, c + q]; const lo = (E.basis === 'rss' ? run.cR : run.cW)[0]; if (lo < 0) add('bad', 'Tolerance stack: the picked run can interfere with its space by ' + f(-lo, 3) + ' mm'); }
-    return { E, M, H, C, fits, Ts, Th, clear, abut, datum, faces, defl, shaftMass, run, seg, over, B, fx, fl, cross, lc, ok, F, at, react, pre, loc: L2, checks, Ltot, Tq, W, unb, rot, fla };
+    return { E, M, H, C, hotM: hot(M), fits, Ts, Th, clear, abut, datum, faces, defl, shaftMass, run, seg, over, B, fx, fl, cross, lc, ok, F, at, react, pre, loc: L2, checks, Ltot, Tq, W, unb, rot, fla };
   }
 
   // ---------- diagram ----------
@@ -1028,7 +1036,7 @@
     const it = S.items.find(q => q.id === S.sel), el = $('ed-info'); if (!it || !el) return; const g = R.seg.find(q => q.it === it), o = R.over.find(q => q.it === it), t = [];
     if (g) t.push(['Wall thickness', g.bore ? f((Math.min(g.dl, g.dr) - g.bore) / 2, 1) + ' mm' : 'Solid']);
     if (g && it.fit && !g.sp) { const c = MDG_FITS.classLimits(it.fit, g.dl); t.push(['Shaft Ø' + f(g.dl, 0) + ' ' + it.fit, c ? (c.ei > 0 ? '+' : '') + f(c.ei) + ' / ' + (c.es > 0 ? '+' : '') + f(c.es) + ' µm' : 'Not covered']); }
-    if (g && g.clamp) { const c = g.clamp; t.push(['Clamp load', f(c.F / 1000, 1) + ' kN'], ['Axial load to hold', f(c.sep) + ' N'], ['Clamp / axial load', c.sf > 100 ? '&gt; 100' : f(c.sf, 2)], ['Clamped to', c.to ? esc(c.to) : '–']); if (c.spacer) t.push(['Spacer compressive stress', f(c.spacer.s, 1) + ' MPa']); }
+    if (g && g.clamp) { const c = g.clamp; t.push(['Clamp load', f(c.F / 1000, 1) + ' kN'], ['Axial load to hold', f(c.sep) + ' N'], ['Clamp / axial load', c.sf > 100 ? '&gt; 100' : f(c.sf, 2)], ['Clamped to', c.to ? esc(c.to) : '–']); if (c.spacer) t.push(['Spacer compressive stress', f(c.spacer.s, 1) + ' MPa']); t.push(['Yield used', f(c.hot.y) + ' MPa at ' + c.hot.T + ' °C' + tagHtml(c.hot)]); }
     if (g && g.end) t.push(g.end.dg ? ['Undercut', 'Ø' + f(g.end.dg, 2) + ' × ' + f(g.end.len, 2) + ' mm max'] : ['Thread run-out', f(g.end.len, 2) + ' mm max']);
     if (g && g.nut) t.push(['Nut minor Ø D₁', f(g.nut.D1, 3) + ' mm'], ['Thread root Ø d₃', f(g.nut.d3, 3) + ' mm'], ['Goes on from the ' + g.nut.side + ', over', g.nut.v ? 'Ø' + f(g.nut.v, 3) : 'Nothing']);
     if (g && g.kw) t.push(['Keyway b × t₁', g.kw.row.b + ' × ' + g.kw.row.t1 + ' mm']);
@@ -1037,7 +1045,9 @@
     if (g && g.v) t.push(['Lip speed', f(g.v, 1) + ' of ' + g.p.v + ' m/s']);
     const q1 = g && R.react.find(q => q.g === g);
     if (g && g.p && g.p.type === 'acbb') { t.push(['Load centre from left face', f((q1 ? q1.x : R.lc(g)) - g.x0, 1) + ' mm'], ['Pressure point a', g.p.a + ' mm']); if (q1) t.push(['Rating C' + (g.arr ? ', pair' : ''), f(q1.C, 1) + ' kN']); }
-    if (g && g.bolt) { const b = g.bolt; t.push(['Bolt preload', f(b.FM / 1000, 1) + ' kN'], ['Tightening torque', f(b.torque, 1) + ' N·m'], ['Safety against slip', b.ss > 100 ? '&gt; 100' : f(b.ss, 2)], ['Bolt, share of proof load', f(b.util) + ' %']); if (b.bearing !== undefined) t.push(['Pilot bearing stress', f(b.bearing, 1) + ' MPa']); }
+    if (g && g.bolt) { const b = g.bolt; t.push(['Bolt preload', f(b.FM / 1000, 1) + ' kN'], ['Tightening torque', f(b.torque, 1) + ' N·m'], ['Safety against slip', b.ss > 100 ? '&gt; 100' : f(b.ss, 2)], ['Bolt, share of proof load', f(b.util) + ' %']); if (b.bearing !== undefined) t.push(['Pilot bearing stress', f(b.bearing, 1) + ' MPa'], ['Pilot yield used', f(b.hot.y) + ' MPa at ' + b.hot.T + ' °C' + tagHtml(b.hot)]); if (R.E.Tmax > 20) t.push(['Bolt proof stress', '20 °C value: no hot data']); }
+    if (g && g.keyHot) t.push(['Key and seat yield used', f(g.keyHot.y) + ' MPa at ' + g.keyHot.T + ' °C' + tagHtml(g.keyHot)]);
+    if (g && g.sp && R.E.Tmax > 20) t.push(['Spline allowables', '20 °C table values: no hot data']);
     if (g && g.p && g.p.base) t.push(['Seals / grease temperature', 'Not checked']);
     const p = o && R.pre.find(q => q.o === o); if (p) p.c.forEach(c => t.push(['Preload at ' + c.T + ' °C', f(c.F) + ' N, ' + f(c.h, 2) + ' mm'])); if (p) t.push(['Preload with tolerances', f(p.lo) + '–' + f(p.F) + ' N']);
     el.innerHTML = '<div class="result-grid">' + t.map(q => `<div class="result"><div class="k">${q[0]}</div><div class="v">${q[1]}</div></div>`).join('') + '</div>' + msgs(R.checks.filter(c => c.id === it.id), false);
@@ -1100,11 +1110,12 @@
   // ---------- results ----------
   const tile = (k, v) => `<div class="result"><div class="k">${k}</div><div class="v">${v}</div></div>`;
   const badge = (lv, t) => `<span class="flag" style="background:${COL[lv]}">${t}</span>`;
+  const tagHtml = h => h.tag ? ' <small>(' + h.tag + ')</small>' : '';
   function results() {
     const m = R, w = m.loc.slice().sort((a, b) => b.pk - a.pk)[0];
     if (!m.ok) { $('s-tiles').innerHTML = $('s-table').innerHTML = $('b-table').innerHTML = $('path').innerHTML = ''; $('s-tiles').innerHTML = '<div class="warn">No stresses: the layout needs one fixed and one floating bearing position, or two opposed angular contact bearings.</div>'; }
     else {
-      $('s-tiles').innerHTML = w ? tile('Highest peak stress', f(w.pk) + ' MPa') + tile('At', w.no + ' · ' + esc(w.name)) + tile('Lowest safety factor on yield', f(w.sf, 2)) + tile('Shaft yield, ' + esc(m.M.grade), f(m.M.yield_MPa) + ' MPa') : '';
+      $('s-tiles').innerHTML = w ? tile('Highest peak stress', f(w.pk) + ' MPa') + tile('At', w.no + ' · ' + esc(w.name)) + tile('Lowest safety factor on yield', f(w.sf, 2)) + tile('Shaft yield at ' + m.hotM.T + ' °C, ' + esc(m.M.grade), f(m.hotM.y) + ' MPa' + tagHtml(m.hotM)) : '';
       $('s-table').innerHTML = '<thead><tr><th>#</th><th>Location</th><th>Feature</th><th class="num">x (mm)</th><th class="num">K<sub>t</sub> bend</th><th class="num">K<sub>t</sub> axial</th><th class="num">K<sub>ts</sub> torsion</th><th class="num">M (N·m)</th><th class="num">T (N·m)</th><th class="num">Nominal (MPa)</th><th class="num">Peak (MPa)</th><th class="num">SF</th></tr></thead><tbody>' +
         m.loc.map(l => `<tr data-no="${l.no}" data-id="${l.id}"><td>${badge(l.lvl, l.no)}</td><td>${esc(l.name)}</td><td>${esc(l.type)}${l.th ? ' (assumed K<sub>t</sub>)' : l.k.out ? ' *' : ''}</td><td class="num">${f(l.x, 1)}</td><td class="num">${f(l.k.b, 2)}</td><td class="num">${f(l.k.a, 2)}</td><td class="num">${f(l.k.t, 2)}</td><td class="num">${f(l.l.M, 1)}</td><td class="num">${f(Math.abs(l.l.T))}</td><td class="num">${f(l.nom, 1)}</td><td class="num"><strong>${f(l.pk, 1)}</strong></td><td class="num">${f(l.sf, 1)}</td></tr>`).join('') + '</tbody>' + (m.loc.some(l => l.k.out) ? '<tfoot><tr><td colspan="12">* Geometry is outside the published range of at least one K<sub>t</sub> fit; treat as approximate.</td></tr></tfoot>' : '');
       $('b-table').innerHTML = '<thead><tr><th>Bearing</th><th>Role</th><th class="num">F<sub>r</sub> (N)</th><th class="num">F<sub>a</sub> (N)</th><th class="num">P (N)</th><th class="num">C (kN)</th><th class="num">C<sub>0</sub>/P<sub>0</sub></th><th class="num">L<sub>10h</sub> (h)</th><th class="num">Speed / limit</th><th>Result</th></tr></thead><tbody>' +
@@ -1141,7 +1152,7 @@
     $('x-clear').innerHTML = R.clear.length ? `<h3>Radial clearance after fitting (CN)</h3><div class="mdg-scroll"><table class="mdg-table"><thead><tr><th>Bearing</th><th class="num">As made (µm)</th>${hd}<th></th></tr></thead><tbody>` + R.clear.map(q => `<tr><td>${esc(q.g.it.name)}</td><td class="num">${q.c0[1]} to ${q.c0[2]}</td>` + q.at.map(z => `<td class="num">${g1(Math.round(z.mn))} to ${g1(Math.round(z.mx))}</td>`).join('') + `<td>${badge(q.lv, q.lv === 'good' ? 'Pass' : q.lv === 'warn' ? 'Check' : 'Fail')}</td></tr>`).join('') + '</tbody></table></div>' : '';
     $('x-table').innerHTML = `<thead><tr><th>Item</th><th>Joint</th><th>Fit</th>${hd}<th>Result</th></tr></thead><tbody>` + R.fits.map(o => `<tr><td>${esc(o.it.name)}</td><td>${o.what}</td><td>${o.cls}</td>` + (o.c ? o.c.map(c => `<td class="num">${g1(c.mn)} to ${g1(c.mx)}</td>`).join('') + `<td>${badge(o.lv, o.lv === 'good' ? 'Pass' : o.lv === 'warn' ? 'Check' : 'Fail')} ${o.say || ''}</td>` : `<td colspan="${T.length + 1}">Not calculated: no ring tolerance for this bearing, or the class is not covered at this size.</td>`) + '</tr>').join('') + '</tbody>';
     const sl = R.fits.filter(o => o.slip), one = (o, n, a, l, lv) => `<tr><td>${esc(o.it.name)}</td><td>${n}</td>${a.map(v => `<td class="num">${f(v)}</td>`).join('')}<td>${l}</td><td>${badge(lv, lv === 'good' ? 'Pass' : lv === 'warn' ? 'Check' : 'Fail')}</td></tr>`;
-    $('x-torque').innerHTML = sl.length ? `<h3>Interference fit</h3><div class="mdg-scroll"><table class="mdg-table"><thead><tr><th>Item</th><th>Result</th>${hd}<th>Limit</th><th></th></tr></thead><tbody>` + sl.map(o => one(o, 'Least torque before slip (N·m)', o.slip, f(o.need) + ' N·m × ' + f(R.E.ss, 2), o.sLv) + one(o, 'Highest core stress (MPa)', o.hub, f(R.C.yield_MPa) + ' MPa yield', o.hLv)).join('') + '</tbody></table></div>' : '';
+    $('x-torque').innerHTML = sl.length ? `<h3>Interference fit</h3><div class="mdg-scroll"><table class="mdg-table"><thead><tr><th>Item</th><th>Result</th>${hd}<th>Limit</th><th></th></tr></thead><tbody>` + sl.map(o => one(o, 'Least torque before slip (N·m)', o.slip, f(o.need) + ' N·m × ' + f(R.E.ss, 2), o.sLv) + one(o, 'Highest core stress (MPa)', o.hub, f(o.hot.y) + ' MPa yield at ' + o.hot.T + ' °C' + tagHtml(o.hot), o.hLv)).join('') + '</tbody></table></div>' : '';
   }
   function fillets() {
     const l = R.loc.filter(q => q.key), set = l.filter(q => q.src === 'Set here').length, big = l.filter(q => (q.ra && q.r > q.ra) || q.r > (q.D - q.d) / 2 + 1e-9).length;
