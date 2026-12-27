@@ -219,9 +219,13 @@
     <div class="pill-row mdg-no-print" id="views" role="group" aria-label="Diagram overlays"></div>
     <div class="mdg-scroll"><div id="diagram"></div></div>
     <div id="ckey" role="group" aria-label="Colour key"></div>
-    <h3>Shoulder fillets</h3>
+    <details class="mdg-collapsible" id="f-box">
+      <summary>Shoulder fillets <span class="hint" id="f-hint"></span></summary>
+      <div class="mdg-collapsible-body">
     <div class="mdg-scroll"><table class="mdg-table" id="f-table"></table></div>
     <p class="note">Leave a fillet blank to use the default from section 1, reduced to the bearing’s limit r<sub>a</sub> at a bearing seat<sup><a href="#ref7">7</a></sup>. Each value belongs to the step between those two items and returns if they are put back together.</p>
+      </div>
+    </details>
     <p class="note">Drawn to scale from the item list below. Numbered markers are stress concentrations with their peak stress; select an item or marker to edit it.</p>
   </div>
 
@@ -295,7 +299,7 @@
       <li id="ref9"><a href="https://www.dcma.mil/Portals/31/Documents/NPP/Forms/ISO_1940-1.pdf" target="_blank" rel="noopener">ISO 1940-1:2003, clauses 5.3 and 6.2</a> — dcma.mil (G = e<sub>per</sub>·Ω; as used on Cardan Shaft Bearing Loads).</li>
       <li id="ref10"><a href="https://www.skf.com/group/products/rolling-bearings/principles-of-rolling-bearing-selection/bearing-selection-process/bearing-interfaces/seat-tolerances-for-standard-conditions" target="_blank" rel="noopener">SKF, Seat tolerances for standard conditions</a> — skf.com (abutment axial run-out grades; via data/bearings_skf.js).</li>
     </ol>
-    <p>Last updated: 2026-12-27 &middot; Mockup F</p>
+    <p>Last updated: 2026-12-27 &middot; Mockup G</p>
   </div>
 </main>
 
@@ -787,7 +791,8 @@
       R.abut.map(a => a.k ? row(esc(a.g.it.name) + ': abutment run-out (' + a.k.a.length + ' face' + (a.k.a.length > 1 ? 's' : '') + ' to ' + esc(a.k.to) + ')', f(a.W, 1) + ' µm', f(a.R, 1) + ' µm', a.lim ? f(a.lim, 1) + ' µm (' + a.cls + ')' : 'not covered', a.lim && a.use > a.lim + 1e-9 ? 'warn' : 'good') : '').join('') + '</tbody>';
   }
   function fillets() {
-    const l = R.loc.filter(q => q.key);
+    const l = R.loc.filter(q => q.key), set = l.filter(q => q.src === 'Set here').length, big = l.filter(q => (q.ra && q.r > q.ra) || q.r > (q.D - q.d) / 2 + 1e-9).length;
+    $('f-hint').innerHTML = l.length + (l.length === 1 ? ' shoulder, ' : ' shoulders, ') + set + ' set individually' + (big ? ' ' + badge(l.some(q => q.ra && q.r > q.ra) ? 'bad' : 'warn', big + ' too large') : '');
     $('f-table').innerHTML = l.length ? '<thead><tr><th>#</th><th>Between</th><th class="num">Diameters (mm)</th><th class="num">Step height (mm)</th><th>Fillet radius (mm)</th><th>Source</th><th class="num">Max at bearing (mm)</th><th class="num">K<sub>t</sub> bend</th><th class="num">Peak (MPa)</th></tr></thead><tbody>' + l.map(q => {
       const bad = q.ra && q.r > q.ra ? 'bad' : q.r > (q.D - q.d) / 2 + 1e-9 ? 'warn' : ''; return `<tr><td>${badge(q.lvl, q.no)}</td><td>${esc(q.name)}</td><td class="num">Ø${f(q.d, 1)} / Ø${f(q.D, 1)}</td><td class="num">${f((q.D - q.d) / 2, 2)}</td><td><input type="number" step="0.1" min="0" id="f-${q.key}" data-f="${q.key}" value="${esc(blank(S.fil[q.key]) ? '' : S.fil[q.key])}" placeholder="${q.r}" aria-label="Fillet between ${esc(q.name)}, mm"></td><td>${q.src}${bad ? ' ' + badge(bad, bad === 'bad' ? 'Too large' : 'Over step') : ''}</td><td class="num">${q.ra || '–'}</td><td class="num">${f(q.k.b, 2)}</td><td class="num">${R.ok ? f(q.pk, 1) : '–'}</td></tr>`; }).join('') + '</tbody>' : '<tbody><tr><td>No shoulders: all neighbouring diameters match.</td></tr></tbody>';
   }
