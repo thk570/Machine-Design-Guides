@@ -199,7 +199,7 @@
     <div class="mdg-print-title">Fits (Hole Basis)<span class="mdg-print-tag">Fits</span></div>
     <div class="mdg-print-meta">ISO 286-1 / ISO 286-2 &middot; <span id="mdg-print-date"></span></div>
   </div>
-
+  <div class="ok-note mdg-no-print hidden" id="linkNote" style="margin:0 0 1rem;"></div>
 
   <!-- ============ 1. SIZE & FIT SELECTION ============ -->
   <div class="mdg-card">
@@ -537,7 +537,7 @@
 
     <p>Materials for sections 3 and 4 (CTE, temperature limits, E, ν, yield strength) come from the shared library, <code>data/materials.js</code>
       — see the <a href="../materials/material-library.html">Material Library</a> page for per-grade citations.</p>
-    <p>Last updated: 2026-12-26 &middot; Rev 18</p>
+    <p>Last updated: 2026-12-27 &middot; Rev 19</p>
   </div>
 
 </main>
@@ -1233,6 +1233,43 @@ function updateForceSection(){
 
 document.getElementById('forceDet').addEventListener('toggle', updateForceSection);
 document.getElementById('tempDet').addEventListener('toggle', updateForceSection);
+
+// Hand-off from Thermal Expansion (URL parameters, all optional): d = nominal size (mm, 1-500); hub, shaft = grade ids
+// from data/materials.js; t1h, t1s, t2h, t2s = hub and shaft temperatures (°C) for cases T1 and T2 (a case needs
+// both); t1n, t2n = case names. Missing or invalid values are ignored and the defaults stay.
+(function () {
+  const q = new URLSearchParams(window.location.search), taken = [];
+  const val = (k, lo, hi) => {
+    const t = (q.get(k) || '').trim(), v = Number(t);
+    return t !== '' && Number.isFinite(v) && v >= lo && v <= hi ? v : null;
+  };
+  const d = val('d', 1, 500);
+  if (d !== null){ nominalEl.value = d; taken.push('D = ' + d + ' mm'); }
+  let open = false;
+  ['hub', 'shaft'].forEach(role => {
+    const g = materialById(q.get(role));
+    if (!g || g.spring_only) return;
+    const typeSel = document.getElementById(role + 'MaterialType'), gradeSel = document.getElementById(role + 'MaterialGrade');
+    typeSel.value = g.type;
+    populateGradeSelect(gradeSel, g.type);
+    gradeSel.value = g.id;
+    taken.push(role + ' ' + gradeName(g)); open = true;
+  });
+  ['t1', 't2'].forEach((k, i) => {
+    const h = val(k + 'h', -273.15, 2000), s = val(k + 's', -273.15, 2000);
+    if (h === null || s === null) return;
+    const name = (q.get(k + 'n') || '').slice(0, 50);
+    Object.assign(tempCases[i], { on:true, name, h, s });
+    taken.push('T' + (i + 1) + (name ? ' “' + name + '”' : '') + ' hub ' + fmtT(h) + ' / shaft ' + fmtT(s) + ' °C'); open = true;
+  });
+  if (tempCases[1].on) tempCases.push({ n:3, on:false, name:'', h:tempCases[1].h, s:tempCases[1].s });
+  if (open){ renderTempGrid(); document.getElementById('tempDet').open = true; }
+  if (taken.length){
+    const note = document.getElementById('linkNote');
+    note.textContent = 'Carried over from the link: ' + taken.join('; ') + '.';
+    note.classList.remove('hidden');
+  }
+})();
 
 // init
 recompute();
