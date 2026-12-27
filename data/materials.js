@@ -92,8 +92,9 @@
 // the library yield at or below 20 °C, the last value held above the table (inRange false); with no data the library yield with basis
 // 'room-temperature' (inRange false above 20 °C) so a page can warn. yield_MPa is null where the grade has none.
 // enduranceOf returns { Se_MPa, basis: 'sourced'|'estimate', cycles, note, ref } or null. Estimates: steels (carbon and alloy, stainless,
-// tool) 0.5 x UTS capped at 700 MPa (sdcverifier.com, fatigue strength and limit); aluminium 0.4 x UTS capped at 130 MPa
-// (en.wikipedia.org/wiki/Fatigue_limit); nothing for other families.
+// tool) 0.5 x UTS capped at 700 MPa (sdcverifier.com, fatigue strength and limit); aluminium 0.28 x UTS, the lowest
+// ratio among this library's sourced grades (7075-T6 159/572, 2024-T3 0.29, 6061-T6 0.31); the common 0.4 x UTS rule overstates all three.
+// Nothing for other families.
 window.MDG_MATERIALS = {
   "types": [
     { "slug": "steel-carbon-alloy", "title": "Steel (Carbon & Alloy)" },
@@ -3910,9 +3911,9 @@ window.MDG_MATERIALS.enduranceOf = function (id) {
       ref: { label: 'SDC Verifier, Fatigue strength and fatigue limit (0.5 × UTS up to 1400 MPa)', url: 'https://www.sdcverifier.com/wiki/fatigue-strength-and-limit/' } };
   }
   if (g.type === 'aluminum') {
-    return { Se_MPa: Math.min(0.4 * uts, 130), basis: 'estimate', cycles: 5e8,
-      note: 'Estimate: 0.4 × UTS, capped at 130 MPa (smooth aluminium specimen; no true endurance limit).',
-      ref: { label: 'Wikipedia, Fatigue limit (typical values)', url: 'https://en.wikipedia.org/wiki/Fatigue_limit' } };
+    return { Se_MPa: 0.28 * uts, basis: 'estimate', cycles: 5e8,
+      note: 'Estimate: 0.28 × UTS, the lowest ratio among the sourced wrought grades here (7075-T6). Smooth specimen; aluminium has no true endurance limit.',
+      ref: { label: 'ASM material data sheet, 7075-T6 / T651 (Quickparts copy)', url: 'https://quickparts.com/wp-content/uploads/2024/05/Aluminum-7075.pdf' } };
   }
   return null;
 };
