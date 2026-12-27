@@ -141,6 +141,8 @@
   .mdg-print-header { display: none; }
   /* --- page-specific --- */
   .groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 0.8rem; }
+  /* PDF: smaller text in the boxes so long material names and choices are not cut off */
+  html.mdg-pdf-mode .groups select { font-size: 0.72rem; padding-left: 0.15rem; padding-right: 0; max-width: 100%; }
   .groups fieldset { border: 1px solid var(--mdg-border); border-radius: 8px; padding: 0.3rem 0.8rem 0.8rem; margin: 0; min-width: 0; } .groups legend { font-size: 0.88rem; font-weight: 600; padding: 0 0.35rem; }
   .groups .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .groups fieldset:nth-last-child(-n+3) { grid-column: 1 / -1; } .groups fieldset:nth-last-child(-n+3) .fields { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); } .groups .wide { grid-column: 1 / -1; }
@@ -206,7 +208,7 @@
     <div class="mdg-print-meta">ISO 281 &middot; DIN 5480 &middot; DIN 6885-1 &middot; ISO 286 &middot; <span id="mdg-print-date"></span></div>
   </div>
 
-  <div class="caution" style="margin:0 0 1rem">Preliminary sizing only: static strength and basic bearing life for a two-bearing shaft. Fatigue, deflection and critical speed are not checked. The layout shown first is an example.</div>
+  <div class="caution" style="margin:0 0 1rem" data-mdg-condensed="keep">Preliminary sizing only, for a shaft on two bearing positions: static strength, basic bearing life, deflection and first critical speed. Fatigue is not checked, strengths are those at 20 °C, and bore steps and press-fit hub edges have no stress factor. The layout shown first is an example.</div>
 
   <div class="mdg-card">
     <h2>1. Envelope and Loads</h2>
@@ -332,7 +334,7 @@
       <li id="ref21"><a href="https://roymech.org/Useful_Tables/Mechanics/Rotating_cylinders.html" target="_blank" rel="noopener">Rotating cylinders</a> — roymech.org (stresses in rotating hollow cylinders, used for growth at speed).</li>
       <li id="ref16"><a href="https://amesweb.info/stress-concentration-factor-calculator/u-groove.aspx" target="_blank" rel="noopener">U-shaped circumferential groove on a shaft</a> — amesweb.info (groove K<sub>t</sub> coefficients for tension, bending and torsion, after Pilkey 2005).</li>
     </ol>
-    <p>Last updated: 2026-12-27 &middot; Rev 1</p>
+    <p>Last updated: 2026-12-27 &middot; Rev 2</p>
   </div>
 </main>
 
@@ -977,12 +979,12 @@
     const bl = blocks(); let h = '';
     bl.forEach((b, bi) => {
       h += `<div class="drop" data-drop="${bi}"></div><div class="block${b.length > 1 ? ' locked' : ''}" draggable="true" data-block="${bi}">`;
-      if (b.length > 1) h += `<div class="ghead"><span>Locked group of ${b.length}</span><button type="button" class="btn-sm" data-act="flip" data-b="${bi}">Reverse order</button></div>`;
+      if (b.length > 1) h += `<div class="ghead"><span>Locked group of ${b.length}</span><button type="button" class="btn-sm mdg-no-print" data-act="flip" data-b="${bi}">Reverse order</button></div>`;
       b.forEach((it, i) => {
         const bad = R.checks.filter(c => c.id === it.id), lv = bad.some(c => c.lvl === 'bad') ? 'bad' : bad.length ? 'warn' : '';
         h += `<div class="item${it.id === S.sel ? ' sel' : ''}"><button type="button" class="pick" data-act="sel" data-id="${it.id}" aria-pressed="${it.id === S.sel}"><span class="nm">${esc(it.name)}${lv ? ` <span class="flag" style="background:${COL[lv]}">${lv === 'bad' ? 'Fail' : 'Check'}</span>` : ''}</span><span class="sz">${KIND[it.kind]} · ${esc(size(it))}</span></button>` +
-          (i === 0 ? `<button type="button" class="ib" data-act="up" data-b="${bi}" aria-label="Move ${esc(b.length > 1 ? 'group' : it.name)} left"${bi ? '' : ' disabled'}>↑</button><button type="button" class="ib" data-act="down" data-b="${bi}" aria-label="Move ${esc(b.length > 1 ? 'group' : it.name)} right"${bi < bl.length - 1 ? '' : ' disabled'}>↓</button>` : '') + `<button type="button" class="ib bin" data-act="del" data-id="${it.id}" title="Delete" aria-label="Delete ${esc(it.name)}"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M6 4V2h4v2M3.5 4l.8 10h7.4l.8-10M6.5 7v4.5M9.5 7v4.5"/></svg></button></div>`;
-        const k = S.items.indexOf(it); if (k < S.items.length - 1) h += `<div class="lk"><button type="button" class="btn-sm${it.lock ? ' on' : ''}" data-act="lock" data-id="${it.id}" aria-pressed="${!!it.lock}" aria-label="${it.lock ? 'Unlock' : 'Lock'} ${esc(it.name)} and ${esc(S.items[k + 1].name)}">${it.lock ? 'Locked' : 'Lock'}</button></div>`;
+          (i === 0 ? `<button type="button" class="ib mdg-no-print" data-act="up" data-b="${bi}" aria-label="Move ${esc(b.length > 1 ? 'group' : it.name)} left"${bi ? '' : ' disabled'}>↑</button><button type="button" class="ib mdg-no-print" data-act="down" data-b="${bi}" aria-label="Move ${esc(b.length > 1 ? 'group' : it.name)} right"${bi < bl.length - 1 ? '' : ' disabled'}>↓</button>` : '') + `<button type="button" class="ib bin mdg-no-print" data-act="del" data-id="${it.id}" title="Delete" aria-label="Delete ${esc(it.name)}"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M6 4V2h4v2M3.5 4l.8 10h7.4l.8-10M6.5 7v4.5M9.5 7v4.5"/></svg></button></div>`;
+        const k = S.items.indexOf(it); if (k < S.items.length - 1) h += `<div class="lk mdg-no-print"><button type="button" class="btn-sm${it.lock ? ' on' : ''}" data-act="lock" data-id="${it.id}" aria-pressed="${!!it.lock}" aria-label="${it.lock ? 'Unlock' : 'Lock'} ${esc(it.name)} and ${esc(S.items[k + 1].name)}">${it.lock ? 'Locked' : 'Lock'}</button></div>`;
       });
       h += '</div>';
     });
