@@ -178,7 +178,7 @@
   .drop { height: 4px; border-radius: 2px; margin: 1px 0; } .drop.on { background: var(--mdg-accent); }
   .path { font-size: 0.88rem; padding-left: 1.2rem; margin: 0.8rem 0 0; } .path li { margin-bottom: 0.25rem; }
   .fil { fill: #b9bec4; stroke: #4c5157; stroke-width: 0.8; }
-  #f-table td:nth-child(6) { white-space: nowrap; } #f-table input { width: 5.5rem; font: 0.9rem var(--mdg-font); padding: 0.25rem 0.4rem; border: 1px solid var(--input-border); border-radius: 6px; background: var(--input-bg); color: var(--mdg-text); }
+  #f-table td:nth-child(6) { white-space: nowrap; } #f-table input, #t-faces input { width: 5.5rem; font: 0.9rem var(--mdg-font); padding: 0.25rem 0.4rem; border: 1px solid var(--input-border); border-radius: 6px; background: var(--input-bg); color: var(--mdg-text); }
   .bar { display: inline-block; height: 9px; background: var(--mdg-accent); border-radius: 2px; }
   #s-table tbody tr { cursor: pointer; }
 </style>
@@ -271,11 +271,12 @@
   <div class="mdg-card">
     <h2>8. Tolerance Stack</h2>
     <div class="fields" id="t-in"></div>
+    <div id="t-faces"></div>
     <div class="result-grid" id="t-tiles"></div>
     <div class="mdg-scroll" style="margin-top:0.75rem"><table class="mdg-table" id="t-table"></table></div>
     <h3>Assembly results</h3>
     <div class="mdg-scroll"><table class="mdg-table" id="t-asm"></table></div>
-    <p class="note">Worst case adds every tolerance; RSS is the root sum of squares, for independent, centred dimensions. Each face adds ± half its parallelism or squareness on top of the length tolerance, so enter 0 where the length tolerance already covers it. Run-out limits are SKF’s for the shaft abutment<sup><a href="#ref12">12</a></sup>.</p>
+    <p class="note">Worst case adds every tolerance; RSS is the root sum of squares, for independent, centred dimensions. Items are taken as butted end to end; with datum dimensioning, integral shaft lengths come from two face dimensions and loose parts keep their own widths. Each face adds ± half its parallelism or squareness on top of the length tolerance, so enter 0 where the length tolerance already covers it. Run-out limits are SKF’s for the shaft abutment<sup><a href="#ref12">12</a></sup>.</p>
   </div>
 
   <div class="mdg-card">
@@ -530,6 +531,22 @@
     seg.forEach(g => { g.tb = Object.assign(band(g.it, g.p, g.n || 1), { L: g.L }); });
     const stack = a => ({ rows: a, nom: a.reduce((q, z) => q + z.L, 0), shift: a.reduce((q, z) => q + (z.lo + z.hi) / 2, 0), W: a.reduce((q, z) => q + (z.hi - z.lo) / 2 + z.g / 2, 0), R: Math.sqrt(a.reduce((q, z) => q + ((z.hi - z.lo) / 2) ** 2 + (z.g / 2) ** 2, 0)) });
 
+    // dimensioning scheme. Chain (default): every item length is its own dimension. Datum: each shaft face is dimensioned from the chosen datum face, so a
+    // run of integral shaft items is (far face dimension − near face dimension) and carries only those two tolerances; loose parts keep their own widths
+    const integral = g => /section|flange|seal/.test(g.it.kind), faceKey = i => i ? String(seg[i - 1].it.id) : 'L';
+    const datum = S.tol.scheme === 'datum' ? (() => { const i = seg.findIndex(g => String(g.it.id) === String(S.tol.datum)) + 1; return { i, x: i ? seg[i - 1].x1 : 0, tol: k => k === i ? 0 : blank((S.tol.face || {})[faceKey(k)]) ? E.ltol : Math.abs(n0(S.tol.face[faceKey(k)])) }; })() : null;
+    const rowsOf = list => {
+      if (!datum) return list.map(g => g.tb);
+      const out = [];
+      for (let k = 0; k < list.length; k++) {
+        if (!integral(list[k])) { out.push(list[k].tb); continue; }
+        let j = k; while (j + 1 < list.length && integral(list[j + 1])) j++;
+        const grp = list.slice(k, j + 1), t = datum.tol(seg.indexOf(list[k])) + datum.tol(seg.indexOf(list[j]) + 1);
+        out.push({ it: { name: grp.map(g => g.it.name).join(' + ') }, L: grp.reduce((q, g) => q + g.L, 0), lo: -t, hi: t, g: Math.max(...grp.map(g => g.tb.g)), src: 'datum', loose: false }); k = j;
+      }
+      return out;
+    };
+
     // spring preload over temperature and tolerance
     const pre = [];
     over.filter(o => o.p).forEach(o => {
@@ -540,7 +557,7 @@
       const span = ok ? center(o.b) - center(fx[0]) : 0, at = T => { const s = span * (H.cte_um_per_mK - M.cte_um_per_mK) * 1e-6 * (T - 20), h = o.L + o.side * s; return { T, h, F: force(h) }; };
       // chain: housing shoulder to shoulder, less everything between the spring and the far face of the fixed bearing
       let st = { W: 0, R: 0, shift: 0, rows: [] };
-      if (ok && o.b !== fx[0]) { const i = seg.indexOf(o.b), j = seg.indexOf(fx[0]), out = (o.side > 0) === (i > j), rows = seg.slice(Math.min(i, j), Math.max(i, j) + 1).filter(g => out || g !== o.b).map(g => g.tb);
+      if (ok && o.b !== fx[0]) { const i = seg.indexOf(o.b), j = seg.indexOf(fx[0]), out = (o.side > 0) === (i > j), rows = rowsOf(seg.slice(Math.min(i, j), Math.max(i, j) + 1).filter(g => out || g !== o.b));
         over.filter(z => !z.p && z.b === o.b && z.side === o.side).forEach(z => rows.push(Object.assign(band(z.it), { L: z.L, loose: true }))); rows.push({ name: 'Housing shoulder distance', L: 0, lo: -E.htol, hi: E.htol, g: 0, src: 'set', loose: false }); st = stack(rows); }
       const w = E.basis === 'rss' ? st.R : st.W, c = [at(20), at(E.Tmin), at(E.Tmax)], hs = c.map(q => q.h - st.shift), hmin = Math.min(...hs) - w, hmax = Math.max(...hs) + w, F = force(hmin), lo = force(hmax);
       pre.push({ o, c, F, lo, hmin, hmax, st, w });
@@ -687,10 +704,13 @@
       return { g, k, W, R: Rr, lim, cls: rw && rw.runoutAxial, use };
     });
     // user-picked run, with an optional space to fit it into
-    const T = S.tol, ia = Math.max(0, seg.findIndex(g => g.it.id === +T.a)), ib0 = seg.findIndex(g => g.it.id === +T.b), ib = ib0 < 0 ? seg.length - 1 : ib0, run = stack(seg.slice(Math.min(ia, ib), Math.max(ia, ib) + 1).map(g => g.tb));
+    const T = S.tol, ia = Math.max(0, seg.findIndex(g => g.it.id === +T.a)), ib0 = seg.findIndex(g => g.it.id === +T.b), ib = ib0 < 0 ? seg.length - 1 : ib0, run = stack(rowsOf(seg.slice(Math.min(ia, ib), Math.max(ia, ib) + 1)));
     run.a = seg[ia].it.id; run.b = seg[ib].it.id;
+    // faces that carry a datum dimension: those at either end of an integral shaft item
+    const faces = [];
+    for (let k = 0; k <= seg.length; k++) { const a = seg[k - 1], b = seg[k]; if ((a && integral(a)) || (b && integral(b))) faces.push({ k, key: faceKey(k), name: !a ? 'Left end' : !b ? 'Right end' : a.it.name + ' | ' + b.it.name, x: k ? a.x1 : 0 }); }
     if (!blank(T.gap)) { const gt = Math.abs(n0(T.gt)), c = n0(T.gap) - run.nom - run.shift; run.cW = [c - run.W - gt, c + run.W + gt]; const q = Math.hypot(run.R, gt); run.cR = [c - q, c + q]; const lo = (E.basis === 'rss' ? run.cR : run.cW)[0]; if (lo < 0) add('bad', 'Tolerance stack: the picked run can interfere with its space by ' + f(-lo, 3) + ' mm'); }
-    return { E, M, H, C, fits, Ts, abut, run, seg, over, B, fx, fl, cross, lc, ok, F, at, react, pre, loc: L2, checks, Ltot, Tq, W, unb, rot, fla };
+    return { E, M, H, C, fits, Ts, abut, datum, faces, run, seg, over, B, fx, fl, cross, lc, ok, F, at, react, pre, loc: L2, checks, Ltot, Tq, W, unb, rot, fla };
   }
 
   // ---------- diagram ----------
@@ -724,6 +744,7 @@
       if (g.it.kind === 'nut') [1, -1].forEach(k => { s += `<path class="thr" d="M${X(g.x0)} ${Y(k * (g.dl / 2 - 0.613 * g.p.P))} H${X(g.x1)}"/>`; }); });
     m.loc.filter(l => l.key).forEach(l => { const q = Math.min(l.r, (l.D - l.d) / 2), e = l.right ? -1 : 1; [1, -1].forEach(k => { const y = Y(k * l.d / 2), c = q * sc; s += `<path class="fil" d="M${X(l.x) + e * c} ${Y(k * (l.d + l.sl * q) / 2)} Q${X(l.x)} ${y} ${X(l.x)} ${y - k * c} V${y} Z"/>`; }); });
     s += `<path class="cl" d="M${X(0) - 25} ${cy} H${X(m.Ltot) + 25}"/>`;
+    if (m.datum) s += `<path class="hs" stroke-dasharray="4 3" d="M${X(m.datum.x)} ${top - 4} V${cy + Dm * sc / 2 + 4}"/>` + text(X(m.datum.x), top - 8, 'Datum', 'lt');
     const bot = cy + Dm * sc / 2;
     m.seg.filter(g => g.sp && (g.sp.x1 - g.sp.x0) * sc > 110 && (g.sp.geo.df1 - g.bore) * sc / 2 > 18).forEach(g => { s += text(X((g.sp.x0 + g.sp.x1) / 2), Y(g.sp.geo.df1 / 2) + 14, 'Spline W' + g.sp.dB + ' × ' + g.sp.m + ' × ' + g.sp.row.z, 'lt'); });
     m.B.forEach(g => { s += text(X((g.x0 + g.x1) / 2), bot + 16, m.cross ? 'Adjusted' : g.it.role === 'fixed' ? 'Fixed' : 'Floating', 'lab'); });
@@ -892,11 +913,14 @@
   function tolerance() {
     const u = R.run, T = S.tol, pm = v => '±' + f(v, 3), sg = v => (v > 0 ? '+' : v < 0 ? '−' : '') + f(Math.abs(v), 3), o = c => R.seg.map((g, i) => opt(g.it.id, (i + 1) + '. ' + g.it.name, c)).join('');
     const fld = (k, lab, ph) => `<div class="field"><label for="t-${k}">${lab}</label><div class="input-row"><input type="number" step="any" id="t-${k}" data-mdg-state="off" data-t="${k}" value="${esc(T[k])}" placeholder="${ph}"><span class="unit">mm</span></div></div>`;
-    $('t-in').innerHTML = `<div class="field"><label for="t-a">From item</label><select id="t-a" data-mdg-state="off" data-t="a">${o(u.a)}</select></div><div class="field"><label for="t-b">To item</label><select id="t-b" data-mdg-state="off" data-t="b">${o(u.b)}</select></div>` + fld('gap', 'Space to fit into (optional)', 'none') + fld('gt', 'Space tolerance ±', '0');
+    $('t-in').innerHTML = `<div class="field"><label for="t-a">From item</label><select id="t-a" data-mdg-state="off" data-t="a">${o(u.a)}</select></div><div class="field"><label for="t-b">To item</label><select id="t-b" data-mdg-state="off" data-t="b">${o(u.b)}</select></div>` + fld('gap', 'Space to fit into (optional)', 'none') + fld('gt', 'Space tolerance ±', '0')
+      + `<div class="field"><label for="t-scheme">Dimensioning</label><select id="t-scheme" data-mdg-state="off" data-t="scheme">${opt('', 'Chain of item lengths', T.scheme || '')}${opt('datum', 'From a datum face', T.scheme || '')}</select></div>`
+      + (R.datum ? `<div class="field"><label for="t-datum">Datum face</label><select id="t-datum" data-mdg-state="off" data-t="datum">${[opt('L', 'Left end of shaft', T.datum || 'L'), ...R.seg.slice(0, -1).map((g, i) => opt(g.it.id, g.it.name + ' | ' + R.seg[i + 1].it.name, T.datum)), opt(R.seg[R.seg.length - 1].it.id, 'Right end of shaft', T.datum)].join('')}</select></div>` : '');
+    $('t-faces').innerHTML = R.datum ? `<h3>Face positions from the datum</h3><div class="mdg-scroll"><table class="mdg-table"><thead><tr><th>Face</th><th class="num">Position (mm)</th><th>Tolerance ± (mm)</th></tr></thead><tbody>` + R.faces.map(q => `<tr><td>${esc(q.name)}</td><td class="num">${sg(q.x - R.datum.x)}</td><td>${q.k === R.datum.i ? 'Datum' : `<input type="number" step="0.01" min="0" id="tf-${q.key}" data-mdg-state="off" data-tf="${q.key}" value="${esc(blank((T.face || {})[q.key]) ? '' : T.face[q.key])}" placeholder="${R.E.ltol}" aria-label="Tolerance on the position of ${esc(q.name)}, mm">`}</td></tr>`).join('') + '</tbody></table></div>' : '';
     const mid = u.nom + u.shift, rng = w => f(mid - w, 3) + ' – ' + f(mid + w, 3) + ' mm';
     $('t-tiles').innerHTML = tile('Nominal length', f(u.nom, 3) + ' mm') + tile('Worst case, ' + pm(u.W), rng(u.W)) + tile('RSS, ' + pm(u.R), rng(u.R)) + (u.cW ? tile('Clearance, worst case', sg(u.cW[0]) + ' to ' + sg(u.cW[1]) + ' mm') + tile('Clearance, RSS', sg(u.cR[0]) + ' to ' + sg(u.cR[1]) + ' mm') : '');
     const big = Math.max(...u.rows.map(z => (z.hi - z.lo) / 2 + z.g / 2), 1e-9);
-    $('t-table').innerHTML = '<thead><tr><th>Item</th><th class="num">Length (mm)</th><th class="num">Tolerance (mm)</th><th>Source</th><th>Face control</th><th class="num">Face (mm)</th><th class="num">Adds ± (mm)</th><th>Share of worst case</th></tr></thead><tbody>' + u.rows.map(z => { const v = (z.hi - z.lo) / 2 + z.g / 2; return `<tr><td>${esc(z.it.name)}</td><td class="num">${f(z.L, 2)}</td><td class="num">${sg(z.lo)} / ${sg(z.hi)}</td><td>${z.src === 'SKF' ? 'SKF data' : z.src === 'set' ? 'Entered' : 'Default'}</td><td>${z.loose ? 'Parallelism' : 'Squareness'}</td><td class="num">${f(z.g, 3)}</td><td class="num">${f(v, 3)}</td><td><span class="bar" style="width:${v / big * 60}px"></span> ${u.W ? f(v / u.W * 100) : 0} %</td></tr>`; }).join('') + '</tbody>';
+    $('t-table').innerHTML = '<thead><tr><th>Item</th><th class="num">Length (mm)</th><th class="num">Tolerance (mm)</th><th>Source</th><th>Face control</th><th class="num">Face (mm)</th><th class="num">Adds ± (mm)</th><th>Share of worst case</th></tr></thead><tbody>' + u.rows.map(z => { const v = (z.hi - z.lo) / 2 + z.g / 2; return `<tr><td>${esc(z.it.name)}</td><td class="num">${f(z.L, 2)}</td><td class="num">${sg(z.lo)} / ${sg(z.hi)}</td><td>${z.src === 'SKF' ? 'SKF data' : z.src === 'datum' ? 'Two faces from datum' : z.src === 'set' ? 'Entered' : 'Default'}</td><td>${z.loose ? 'Parallelism' : 'Squareness'}</td><td class="num">${f(z.g, 3)}</td><td class="num">${f(v, 3)}</td><td><span class="bar" style="width:${v / big * 60}px"></span> ${u.W ? f(v / u.W * 100) : 0} %</td></tr>`; }).join('') + '</tbody>';
     const solid = p => p.o.p.t * (p.o.p.kind === 'SSB-overlap' ? 2 : p.o.p.turns), row = (n, w, rs, l, lv) => `<tr><td>${n}</td><td class="num">${w}</td><td class="num">${rs}</td><td>${l}</td><td>${badge(lv, lv === 'good' ? 'Pass' : lv === 'warn' ? 'Check' : 'Fail')}</td></tr>`;
     $('t-asm').innerHTML = '<thead><tr><th>Check</th><th class="num">Worst case</th><th class="num">RSS</th><th>Limit</th><th>Result</th></tr></thead><tbody>' +
       R.pre.filter(p => p.st.rows.length).map(p => { const a = p.hmin + p.w, b = p.hmax - p.w, h = w => f(a - w, 2) + ' – ' + f(b + w, 2) + ' mm', q = w => { const k = p.o.p, z = x => Math.max(0, k.F + k.k * (k.WH - x)); return f(z(b + w)) + ' – ' + f(z(a - w)) + ' N'; };
@@ -944,6 +968,7 @@
   $('p-table').addEventListener('click', e => { const v = e.target.dataset.use; if (!v) return; const it = S.items.find(q => q.id === pk.id); snap(); it[PICK[it.kind].key] = v; $('picker').close(); refresh(true); });
   $('f-table').addEventListener('change', e => { const k = e.target.dataset.f; if (!k) return; snap(); if (n0(e.target.value) > 0) S.fil[k] = e.target.value; else delete S.fil[k]; refresh(true); const n = $('f-' + k); if (n) n.focus(); });
   $('t-in').addEventListener('change', e => { const k = e.target.dataset.t; if (!k) return; snap(); S.tol[k] = e.target.value; refresh(true); const n = $('t-' + k); if (n) n.focus(); });
+  $('t-faces').addEventListener('change', e => { const k = e.target.dataset.tf; if (!k) return; snap(); S.tol.face = S.tol.face || {}; if (blank(e.target.value)) delete S.tol.face[k]; else S.tol.face[k] = e.target.value; refresh(true); const n = $('tf-' + k); if (n) n.focus(); });
   $('views').addEventListener('click', e => { const k = e.target.dataset.view; if (!k) return; view[k] = !view[k]; views(); draw(); });
   $('editor').addEventListener('change', e => { const k = e.target.dataset.k, it = S.items.find(q => q.id === S.sel); if (!k || !it) return; snap(); it[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; if (k === 'name' && !it.name.trim()) it.name = KIND[it.kind]; refresh(true); const n = $('e-' + k); if (n) n.focus(); });
   $('editor').addEventListener('click', e => { const a = e.target.dataset.ed; if (!a) return; const i = S.items.findIndex(q => q.id === S.sel); if (i < 0) return; snap();
