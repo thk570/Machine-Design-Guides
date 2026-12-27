@@ -1354,11 +1354,12 @@ c4 -24 -26 -40 -34 -18 -8 21 3 47 19 43 6 -3 13 -14 15 -25z m22 -152 c0 -14
       <li id="ref2"><a href="https://www.scribd.com/document/737674723/DIN-76-2024-UNDERCUTS-PARA-PARAFUSOS" target="_blank" rel="noopener">DIN 76 (2024) — Thread run-outs and thread undercuts, Table 1 (external, Forms A/B) and Table 2 (internal, Forms C/D)</a> — scribd.com (source of the per-pitch &#8960;dg offset, minimum/maximum groove length, guideline thread run-out and corner radius values transcribed into this page's lookup table).</li>
       <li id="ref3">Screw Torques page, this suite — <a href="../fasteners/screw-torque.html">calculators/fasteners/screw-torque.html</a> (source of the coarse-pitch-by-size table reused here).</li>
     </ol>
-    <p>Last updated: 2026-12-17 &middot; Rev 11</p>
+    <p>Last updated: 2026-12-27 &middot; Rev 12</p>
   </div>
 
 </main>
 
+<script src="../../data/din76.js"></script>
 <script>
 function fmt(n, d) { return Number(n).toFixed(d); }
 function round(n, d) { const m = Math.pow(10, d); return Math.round(n * m) / m; }
@@ -1391,63 +1392,8 @@ const FORMS = {
        desc: 'Internal thread (tapped hole). Short relief pocket.' },
 };
 
-// DIN 76-1 (2024) Table 1 (external, Forms A/B) and Table 2 (internal, Forms C/D), transcribed per pitch.
-// ext: x1/x2 = max thread run-out (normal/short), a1/a2/a3 = max distance (normal/short/long, informational),
-//      dgOff = signed offset from d (h13) giving the undercut diameter, g1A/g1B = min groove length (Form A/B),
-//      g2A/g2B = max groove length (Form A/B), r = corner radius (≈).
-// int: e1/e2/e3 = guideline thread run-out (normal/short/long, informational),
-//      dgOff = offset from d (H13) giving the relief-pocket diameter, g1C/g1D = min groove length (Form C/D),
-//      g2C/g2D = max groove length (Form C/D), r = corner radius (≈).
-const DIN76 = {
-  0.2:  { ext:{x1:0.5,x2:0.25,a1:0.6,a2:0.4,a3:null,dgOff:-0.3,g1A:0.45,g1B:0.25,g2A:0.7,g2B:0.5,r:0.1},
-          int:{e1:1.3,e2:0.8,e3:2,dgOff:0.1,g1C:0.8,g1D:0.5,g2C:1.2,g2D:0.9,r:0.1} },
-  0.25: { ext:{x1:0.6,x2:0.3,a1:0.75,a2:0.5,a3:null,dgOff:-0.4,g1A:0.55,g1B:0.25,g2A:0.9,g2B:0.6,r:0.12},
-          int:{e1:1.5,e2:1,e3:2.4,dgOff:0.1,g1C:1,g1D:0.6,g2C:1.4,g2D:1,r:0.12} },
-  0.3:  { ext:{x1:0.75,x2:0.4,a1:0.9,a2:0.6,a3:null,dgOff:-0.5,g1A:0.6,g1B:0.3,g2A:1.05,g2B:0.75,r:0.16},
-          int:{e1:1.8,e2:1.2,e3:2.9,dgOff:0.1,g1C:1.2,g1D:0.75,g2C:1.6,g2D:1.25,r:0.16} },
-  0.35: { ext:{x1:0.9,x2:0.45,a1:1.05,a2:0.7,a3:null,dgOff:-0.6,g1A:0.7,g1B:0.4,g2A:1.2,g2B:0.9,r:0.16},
-          int:{e1:2.1,e2:1.3,e3:3.3,dgOff:0.2,g1C:1.4,g1D:0.9,g2C:1.9,g2D:1.4,r:0.16} },
-  0.4:  { ext:{x1:1,x2:0.5,a1:1.2,a2:0.8,a3:null,dgOff:-0.7,g1A:0.8,g1B:0.5,g2A:1.4,g2B:1,r:0.2},
-          int:{e1:2.3,e2:1.5,e3:3.7,dgOff:0.2,g1C:1.6,g1D:1,g2C:2.2,g2D:1.6,r:0.2} },
-  0.45: { ext:{x1:1.1,x2:0.6,a1:1.35,a2:0.9,a3:null,dgOff:-0.7,g1A:1,g1B:0.5,g2A:1.6,g2B:1.1,r:0.2},
-          int:{e1:2.6,e2:1.6,e3:4.1,dgOff:0.2,g1C:1.8,g1D:1.1,g2C:2.4,g2D:1.7,r:0.2} },
-  0.5:  { ext:{x1:1.25,x2:0.7,a1:1.5,a2:1,a3:null,dgOff:-0.8,g1A:1.1,g1B:0.5,g2A:1.75,g2B:1.25,r:0.2},
-          int:{e1:2.8,e2:1.8,e3:4.5,dgOff:0.3,g1C:2,g1D:1.25,g2C:2.7,g2D:2,r:0.2} },
-  0.6:  { ext:{x1:1.5,x2:0.75,a1:1.8,a2:1.2,a3:null,dgOff:-1,g1A:1.2,g1B:0.6,g2A:2.1,g2B:1.5,r:0.4},
-          int:{e1:3.4,e2:2.1,e3:5.4,dgOff:0.3,g1C:2.4,g1D:1.5,g2C:3.3,g2D:2.4,r:0.4} },
-  0.7:  { ext:{x1:1.75,x2:0.9,a1:2.1,a2:1.4,a3:null,dgOff:-1.1,g1A:1.5,g1B:0.8,g2A:2.45,g2B:1.75,r:0.4},
-          int:{e1:3.8,e2:2.4,e3:6.1,dgOff:0.3,g1C:2.8,g1D:1.75,g2C:3.8,g2D:2.75,r:0.4} },
-  0.75: { ext:{x1:1.9,x2:1,a1:2.25,a2:1.5,a3:null,dgOff:-1.2,g1A:1.6,g1B:0.9,g2A:2.6,g2B:1.9,r:0.4},
-          int:{e1:4,e2:2.5,e3:6.4,dgOff:0.3,g1C:3,g1D:1.9,g2C:4,g2D:2.9,r:0.4} },
-  0.8:  { ext:{x1:2,x2:1,a1:2.4,a2:1.6,a3:3.2,dgOff:-1.3,g1A:1.7,g1B:0.9,g2A:2.8,g2B:2,r:0.4},
-          int:{e1:4.2,e2:2.7,e3:6.8,dgOff:0.3,g1C:3.2,g1D:2,g2C:4.2,g2D:3,r:0.4} },
-  1:    { ext:{x1:2.5,x2:1.25,a1:3,a2:2,a3:4,dgOff:-1.6,g1A:2.1,g1B:1.1,g2A:3.5,g2B:2.5,r:0.6},
-          int:{e1:5.1,e2:3.2,e3:8.2,dgOff:0.5,g1C:4,g1D:2.5,g2C:5.2,g2D:3.7,r:0.6} },
-  1.25: { ext:{x1:3.2,x2:1.6,a1:3.75,a2:2.5,a3:5,dgOff:-2,g1A:2.7,g1B:1.5,g2A:4.4,g2B:3.2,r:0.6},
-          int:{e1:6.2,e2:3.9,e3:10,dgOff:0.5,g1C:5,g1D:3.2,g2C:6.7,g2D:4.9,r:0.6} },
-  1.5:  { ext:{x1:3.8,x2:1.9,a1:4.5,a2:3,a3:6,dgOff:-2.3,g1A:3.2,g1B:1.8,g2A:5.2,g2B:3.8,r:0.8},
-          int:{e1:7.3,e2:4.6,e3:11.6,dgOff:0.5,g1C:6,g1D:3.8,g2C:7.8,g2D:5.6,r:0.8} },
-  1.75: { ext:{x1:4.3,x2:2.2,a1:5.25,a2:3.5,a3:7,dgOff:-2.6,g1A:3.9,g1B:2.1,g2A:6.1,g2B:4.3,r:1},
-          int:{e1:8.3,e2:5.2,e3:13.3,dgOff:0.5,g1C:7,g1D:4.3,g2C:9.1,g2D:6.4,r:1} },
-  2:    { ext:{x1:5,x2:2.5,a1:6,a2:4,a3:8,dgOff:-3,g1A:4.5,g1B:2.5,g2A:7,g2B:5,r:1},
-          int:{e1:9.3,e2:5.8,e3:14.8,dgOff:0.5,g1C:8,g1D:5,g2C:10.3,g2D:7.3,r:1} },
-  2.5:  { ext:{x1:6.3,x2:3.2,a1:7.5,a2:5,a3:10,dgOff:-3.6,g1A:5.6,g1B:3.2,g2A:8.7,g2B:6.3,r:1.2},
-          int:{e1:11.2,e2:7,e3:17.9,dgOff:0.5,g1C:10,g1D:6.3,g2C:13,g2D:9.3,r:1.2} },
-  3:    { ext:{x1:7.5,x2:3.8,a1:9,a2:6,a3:12,dgOff:-4.4,g1A:6.7,g1B:3.7,g2A:10.5,g2B:7.5,r:1.6},
-          int:{e1:13.1,e2:8.2,e3:21,dgOff:0.5,g1C:12,g1D:7.5,g2C:15.2,g2D:10.7,r:1.6} },
-  3.5:  { ext:{x1:9,x2:4.5,a1:10.5,a2:7,a3:14,dgOff:-5,g1A:7.7,g1B:4.7,g2A:12,g2B:9,r:1.6},
-          int:{e1:15.2,e2:9.5,e3:24.3,dgOff:0.5,g1C:14,g1D:9,g2C:17.7,g2D:12.7,r:1.6} },
-  4:    { ext:{x1:10,x2:5,a1:12,a2:8,a3:16,dgOff:-5.7,g1A:9,g1B:5,g2A:14,g2B:10,r:2},
-          int:{e1:16.8,e2:10.5,e3:26.9,dgOff:0.5,g1C:16,g1D:10,g2C:20,g2D:14,r:2} },
-  4.5:  { ext:{x1:11,x2:5.5,a1:13.5,a2:9,a3:18,dgOff:-6.4,g1A:10.5,g1B:5.5,g2A:16,g2B:11,r:2},
-          int:{e1:18.4,e2:11.5,e3:29.4,dgOff:0.5,g1C:18,g1D:11,g2C:23,g2D:16,r:2} },
-  5:    { ext:{x1:12.5,x2:6.3,a1:15,a2:10,a3:20,dgOff:-7,g1A:11.5,g1B:6.5,g2A:17.5,g2B:12.5,r:2.5},
-          int:{e1:20.8,e2:13,e3:33.3,dgOff:0.5,g1C:20,g1D:12.5,g2C:26,g2D:18.5,r:2.5} },
-  5.5:  { ext:{x1:14,x2:7,a1:16.5,a2:11,a3:22,dgOff:-7.7,g1A:12.5,g1B:7.5,g2A:19,g2B:14,r:3.2},
-          int:{e1:22.4,e2:14,e3:35.8,dgOff:0.5,g1C:22,g1D:14,g2C:28,g2D:20,r:3.2} },
-  6:    { ext:{x1:15,x2:7.5,a1:18,a2:12,a3:24,dgOff:-8.3,g1A:14,g1B:8,g2A:21,g2B:15,r:3.2},
-          int:{e1:24,e2:15,e3:38.4,dgOff:0.5,g1C:24,g1D:15,g2C:30,g2D:21,r:3.2} },
-};
+// DIN 76-1 (2024) dimensions are in data/din76.js, shared with Shaft Design Guide
+const DIN76 = window.MDG_DIN76;
 const DIN76_PITCHES = Object.keys(DIN76).map(Number).sort((a, b) => a - b);
 function nearestPitchKey(p) {
   let best = DIN76_PITCHES[0], bestDiff = Infinity;
