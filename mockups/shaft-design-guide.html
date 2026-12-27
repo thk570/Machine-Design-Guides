@@ -140,6 +140,12 @@
      print header never flashes before that script loads. */
   .mdg-print-header { display: none; }
   /* --- page-specific --- */
+  .groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 0.8rem; }
+  .groups fieldset { border: 1px solid var(--mdg-border); border-radius: 8px; padding: 0.3rem 0.8rem 0.8rem; margin: 0; min-width: 0; } .groups legend { font-size: 0.88rem; font-weight: 600; padding: 0 0.35rem; }
+  .groups .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .groups fieldset:last-child { grid-column: 1 / -1; } .groups fieldset:last-child .fields { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); } .groups .wide { grid-column: 1 / -1; }
+  dialog { width: min(1060px, 94vw); max-height: 88vh; border: 1px solid var(--mdg-border); border-radius: 8px; background: var(--mdg-surface); color: var(--mdg-text); padding: 1rem 1.25rem; } dialog::backdrop { background: rgba(0,0,0,0.45); }
+  dialog .mdg-scroll-capped { max-height: 50vh; margin-top: 0.75rem; } .p-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; } #p-table td { white-space: nowrap; } #p-table td.note { white-space: normal; min-width: 240px; } #p-table tr.cur td { background: var(--input-bg); }
   h3 { font-size: 0.92rem; margin: 1rem 0 0.5rem; }
   h2 { font-size: 1.05rem; margin: 0 0 0.75rem; }
   .fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0.65rem 0.9rem; }
@@ -202,7 +208,7 @@
 
   <div class="mdg-card">
     <h2>1. Envelope and Loads</h2>
-    <div class="fields" id="env"></div>
+    <div class="groups" id="env"></div>
     <p class="note">Materials, bearings, lock nuts, springs and seals come from the shared libraries. Rotor weight and magnetic pull are taken as acting together, straight down; the flange load angle is measured from there.</p>
   </div>
 
@@ -284,9 +290,17 @@
       <li id="ref9"><a href="https://www.dcma.mil/Portals/31/Documents/NPP/Forms/ISO_1940-1.pdf" target="_blank" rel="noopener">ISO 1940-1:2003, clauses 5.3 and 6.2</a> — dcma.mil (G = e<sub>per</sub>·Ω; as used on Cardan Shaft Bearing Loads).</li>
       <li id="ref10"><a href="https://www.skf.com/group/products/rolling-bearings/principles-of-rolling-bearing-selection/bearing-selection-process/bearing-interfaces/seat-tolerances-for-standard-conditions" target="_blank" rel="noopener">SKF, Seat tolerances for standard conditions</a> — skf.com (abutment axial run-out grades; via data/bearings_skf.js).</li>
     </ol>
-    <p>Last updated: 2026-12-26 &middot; Mockup D</p>
+    <p>Last updated: 2026-12-27 &middot; Mockup E</p>
   </div>
 </main>
+
+<dialog id="picker" aria-labelledby="p-title">
+  <div class="p-head"><h2 id="p-title" style="margin:0"></h2><button type="button" class="btn" id="p-close">Close</button></div>
+  <p class="note" id="p-note"></p>
+  <div class="fields" id="p-filters" style="margin-top:0.75rem"></div>
+  <div class="mdg-scroll-capped"><table class="mdg-table" id="p-table"></table></div>
+  <p class="note" id="p-count" role="status"></p>
+</dialog>
 
 <script src="../data/materials.js"></script>
 <script src="../data/bearings_skf.js"></script>
@@ -326,11 +340,15 @@
     spacer: { L: 15, od: 60, seat: '', pos: 'shaft', idH: 80, clr: 0.1 }, spring: { pn: 'SSB-0284', wh: '' }
   };
   const ENV = [
-    ['T', 'Max torque', 'N·m', 300], ['n', 'Max speed', 'r/min', 6000], ['mass', 'Rotor mass', 'kg', 12], ['ump', 'Rotor magnetic pull', 'N', 400],
-    ['Fr', 'Flange radial load', 'N', 1500], ['ang', 'Flange load angle', '°', 180], ['off', 'Load offset from flange face', 'mm', 20], ['Fa', 'Flange axial load (+ right)', 'N', 800],
-    ['Tmin', 'Min temperature', '°C', -20], ['Tmax', 'Max temperature', '°C', 100], ['bore', 'Default shaft bore Ø (0 = solid)', 'mm', 15], ['r', 'Default shoulder fillet', 'mm', 1],
-    ['rk', 'Keyway root radius', 'mm', 0.4], ['ktT', 'Thread Kt (assumed)', '', 3], ['sf', 'Target safety factor on yield', '', 1.5], ['life', 'Target bearing life', 'h', 20000],
-    ['ltol', 'Default length tolerance ±', 'mm', 0.1], ['par', 'Default face parallelism (loose parts)', 'mm', 0.01], ['perp', 'Default face squareness to axis (shaft)', 'mm', 0.01], ['htol', 'Housing shoulder distance ±', 'mm', 0.1]
+    ['T', 'Max torque', 'N·m', 300], ['n', 'Max speed', 'r/min', 6000], ['mass', 'Mass', 'kg', 12], ['ump', 'Magnetic pull', 'N', 400],
+    ['Fr', 'Radial load', 'N', 1500], ['ang', 'Radial load angle', '°', 180], ['off', 'Offset from flange face', 'mm', 20], ['Fa', 'Axial load (+ right)', 'N', 800],
+    ['Tmin', 'Min temperature', '°C', -20], ['Tmax', 'Max temperature', '°C', 100], ['bore', 'Default bore Ø (0 = solid)', 'mm', 15], ['r', 'Default shoulder fillet', 'mm', 1],
+    ['rk', 'Keyway root radius', 'mm', 0.4], ['ktT', 'Thread Kt (assumed)', '', 3], ['sf', 'Safety factor on yield', '', 1.5], ['life', 'Bearing life L10h', 'h', 20000],
+    ['ltol', 'Default length ±', 'mm', 0.1], ['par', 'Default parallelism, loose parts', 'mm', 0.01], ['perp', 'Default squareness, shaft faces', 'mm', 0.01], ['htol', 'Housing shoulder distance ±', 'mm', 0.1]
+  ];
+  const GROUPS = [
+    ['Envelope', ['T', 'n', 'Tmin', 'Tmax']], ['Design targets', ['sf', 'life', 'basis']], ['Shaft and housing', ['mat', 'hmat', 'bore', 'r']],
+    ['Rotor', ['mass', 'G', 'ump']], ['Flange loads', ['Fr', 'ang', 'off', 'Fa']], ['Keyways and threads', ['kmat', 'rk', 'ktT']], ['Tolerancing', ['ltol', 'htol', 'par', 'perp']]
   ];
   const EXAMPLE = {
     env: Object.assign(Object.fromEntries(ENV.map(e => [e[0], e[3]])), { mat: 'steel-4140-qt-ht150', hmat: '', kmat: 'steel-1045-cd', basis: 'worst' }), tol: { a: 3, b: 8, gap: '', gt: '' },
@@ -666,7 +684,7 @@
     if (!isOver(it)) h += num(it, 'wall', 'Wall thickness here (0 = solid)', 'mm', 'default bore Ø' + S.env.bore) + num(it, 'r', 'Fillet at step on the right', 'mm', 'default ' + S.env.r);
     const eg = R.seg.find(q => q.it === it), lib = eg && eg.p && eg.p.tol_B; if (k !== 'spring') h += num(it, 'tol', 'Length tolerance ±', 'mm', lib ? 'SKF ' + lib[0] + ' / ' + lib[1] : 'default ' + S.env.ltol) + num(it, 'geo', /bearing|spacer|rotor/.test(k) ? 'Face parallelism' : 'Face squareness to axis', 'mm', 'default ' + (/bearing|spacer|rotor/.test(k) ? S.env.par : S.env.perp));
     h += '</div>'; if (k === 'section') h += tick(it, 'taper', 'Taper (ramp)') + tick(it, 'key', 'Keyway in this section');
-    h += '<div id="ed-info"></div><div class="pill-row mdg-no-print" style="margin:0.8rem 0 0"><button type="button" class="btn" data-ed="dup">Duplicate</button><button type="button" class="btn" data-ed="del">Delete item</button></div>';
+    h += `<div id="ed-info"></div><div class="pill-row mdg-no-print" style="margin:0.8rem 0 0">${PICK[k] ? `<button type="button" class="btn primary" data-ed="find">Find suitable ${PICK[k].noun}</button>` : ''}<button type="button" class="btn" data-ed="dup">Duplicate</button><button type="button" class="btn" data-ed="del">Delete item</button></div>`;
     $('editor').innerHTML = h; info();
   }
   function info() {
@@ -681,6 +699,53 @@
     el.innerHTML = '<div class="result-grid">' + t.map(q => `<div class="result"><div class="k">${q[0]}</div><div class="v">${q[1]}</div></div>`).join('') + '</div>' + msgs(R.checks.filter(c => c.id === it.id), false);
   }
   const msgs = (l, nm) => l.map(c => { const it = c.id && S.items.find(q => q.id === c.id); return `<div class="${c.lvl === 'bad' ? 'warn' : 'caution'}">${nm && it ? '<strong>' + esc(it.name) + ':</strong> ' : ''}${esc(c.text)}</div>`; }).join('');
+
+  // ---------- part picker: one engine for bearings, seals and springs. Each candidate is fitted into the real layout and the whole model is re-run ----------
+  const uniq = (l, k) => [...new Set(l.map(q => q[k]))].sort(ncmp), span = (a, b, n, u) => f(a, n) + ' – ' + f(b, n) + ' ' + u;
+  const PICK = {
+    bearing: { noun: 'bearings', key: 'des', list: BRG, note: 'Filtered to the bore below, then checked for life, static load, speed, fillet and abutment at this position. Smallest passing bearing first.',
+      filters: it => [['d', 'Bore', 'mm', by(BRG, 'des', it.des).d], ['D', 'Max outside Ø', 'mm', ''], ['B', 'Max width', 'mm', ''], ['type', 'Type', [['', 'Any'], ['crb', 'Cylindrical roller (NU/N)'], ['dgbb', 'Deep groove ball']], '']],
+      test: (b, q) => (blank(q.d) || b.d === n0(q.d)) && (blank(q.D) || b.D <= n0(q.D)) && (blank(q.B) || b.B <= n0(q.B)) && (!q.type || b.type === q.type),
+      cols: ['Size (mm)', 'C (kN)', 'L<sub>10h</sub> (h)', 'C<sub>0</sub>/P<sub>0</sub>', 'Speed / limit'],
+      row: (b, m, it) => { const q = m.react.find(z => z.g.it === it); return [b.d + ' × ' + b.D + ' × ' + b.B, f(b.C, 1), q ? (q.L10 > 1e6 ? '&gt; 1,000,000' : f(q.L10)) : '–', q ? f(q.s0, 1) : '–', q && q.nr !== null ? f(q.nr * 100) + ' %' : '–']; }, sort: b => [b.D, b.B] },
+    seal: { noun: 'seals', key: 'des', list: SEAL, note: 'Filtered to the shaft diameter below, then checked for lip speed and temperature. Smallest passing seal first; pressure is listed but not checked.',
+      filters: it => [['d', 'Shaft Ø', 'mm', by(SEAL, 'des', it.des).d], ['D', 'Max outside Ø', 'mm', ''], ['b', 'Max width', 'mm', ''], ['lip', 'Lip material', [['', 'Any'], ...uniq(SEAL, 'lip').map(q => [q, q])], ''], ['design', 'Design', [['', 'Any'], ...uniq(SEAL, 'design').map(q => [q, q])], '']],
+      test: (b, q) => (blank(q.d) || b.d === n0(q.d)) && (blank(q.D) || b.D <= n0(q.D)) && (blank(q.b) || b.b <= n0(q.b)) && (!q.lip || b.lip === q.lip) && (!q.design || b.design === q.design),
+      cols: ['Size (mm)', 'Lip', 'Lip speed / limit (m/s)', 'Temperature (°C)', 'Max pressure (MPa)'],
+      row: (b, m, it) => [b.d + ' × ' + b.D + ' × ' + b.b, b.lip, f(m.seg.find(g => g.it === it).v, 1) + ' / ' + f(b.v, 1), b.Tmin + ' to ' + b.Tmax, b.dp === null ? '–' : f(b.dp, 2)], sort: b => [b.D, b.b] },
+    spring: { noun: 'springs', key: 'pn', list: SPR, note: 'Filtered to the outside diameter of the bearing it presses on, then checked for solid height, slack and clearance over temperature and tolerance. Steadiest passing preload first.',
+      filters: it => { const o = R.over.find(q => q.it === it); return [['Db', 'Housing bore', 'mm', o && o.b ? o.b.p.D : by(SPR, 'pn', it.pn).Db], ['lo', 'Min preload', 'N', ''], ['hi', 'Max preload', 'N', ''], ['kind', 'Type', [['', 'Any'], ...uniq(SPR, 'kind').map(q => [q, MDG_WAVE_SPRINGS_SMALLEY.kinds[q] ? MDG_WAVE_SPRINGS_SMALLEY.kinds[q].title : q]).sort((a, b) => ncmp(a[1], b[1]))], '']]; },
+      test: (b, q) => (blank(q.Db) || b.Db === n0(q.Db)) && (!q.kind || b.kind === q.kind), post: (m, it, q) => { const p = m.pre.find(z => z.o.it === it); return !p || ((blank(q.lo) || p.lo >= n0(q.lo)) && (blank(q.hi) || p.F <= n0(q.hi))); },
+      cols: ['Catalogue load', 'Rate (N/mm)', 'Preload range', 'Height range', 'Solid (mm)'],
+      row: (b, m, it) => { const p = m.pre.find(z => z.o.it === it); return [b.F + ' N at ' + b.WH + ' mm', f(b.k, 1), p ? span(p.lo, p.F, 0, 'N') : '–', p ? span(p.hmin, p.hmax, 2, 'mm') : '–', f(b.t * (b.kind === 'SSB-overlap' ? 2 : b.turns), 2)]; }, sort: (b, m, it) => { const p = m.pre.find(z => z.o.it === it); return [p && p.lo > 0 ? p.F / p.lo : 1e9, b.WH]; } }
+  };
+  let pk = null;
+  const sig = c => c.id + '|' + c.text.replace(/[\d.,−-]+/g, '#');
+  function findParts() {
+    const it = S.items.find(q => q.id === pk.id), K = PICK[it.kind], was = it[K.key], base = new Set(R.checks.filter(c => c.lvl === 'bad' && c.id !== it.id).map(sig)), out = [];
+    try {
+      K.list.filter(b => K.test(b, pk.q)).forEach(b => {
+        it[K.key] = b[K.key]; const m = model(); if (K.post && !K.post(m, it, pk.q)) return;
+        const own = m.checks.filter(c => c.id === it.id), side = m.checks.filter(c => c.lvl === 'bad' && c.id !== it.id && !base.has(sig(c)));
+        const lv = own.some(c => c.lvl === 'bad') ? 'bad' : own.length || side.length ? 'warn' : 'good';
+        out.push({ b, lv, own, side, cells: K.row(b, m, it), k: K.sort(b, m, it) });
+      });
+    } finally { it[K.key] = was; }
+    const rank = q => q.lv === 'bad' ? 3 : q.side.length ? 2 : q.lv === 'warn' ? 1 : 0; // parts that break something else come after clean ones
+    return out.sort((a, b) => rank(a) - rank(b) || a.k[0] - b.k[0] || a.k[1] - b.k[1] || ncmp(a.b[K.key], b.b[K.key]));
+  }
+  function pickRows() {
+    const it = S.items.find(q => q.id === pk.id), K = PICK[it.kind], all = findParts(), ok = all.filter(q => q.lv !== 'bad'), show = (pk.q.fails ? all : ok).slice(0, 80);
+    const why = q => q.own.map(c => esc(c.text)).concat(q.side.map(c => { const o = S.items.find(z => z.id === c.id); return 'Affects ' + (o ? esc(o.name) : 'layout') + ': ' + esc(c.text); })).join('<br>') || '–';
+    $('p-table').innerHTML = `<thead><tr><th>Part</th>${K.cols.map(c => `<th>${c}</th>`).join('')}<th>Result</th><th>Notes</th><th></th></tr></thead><tbody>` + show.map(q => { const v = q.b[K.key], cur = v === it[K.key]; return `<tr${cur ? ' class="cur"' : ''}><td><strong>${esc(v)}</strong></td>${q.cells.map(c => `<td>${c}</td>`).join('')}<td>${badge(q.lv, q.lv === 'good' ? 'Pass' : q.lv === 'warn' ? 'Check' : 'Fail')}</td><td class="note">${why(q)}</td><td>${cur ? 'In use' : `<button type="button" class="btn-sm" data-use="${esc(v)}" aria-label="Use ${esc(v)}">Use</button>`}</td></tr>`; }).join('') + '</tbody>';
+    $('p-count').textContent = 'Matching the filters: ' + all.length + ' (' + ok.length + ' usable, ' + (all.length - ok.length) + ' failing)' + (show.length < (pk.q.fails ? all : ok).length ? '. First 80 shown' : '') + '.' + (!ok.length && all.length ? ' Tick “Show failing parts” to see why.' : !all.length ? ' Widen the filters, for example the ' + (it.kind === 'bearing' ? 'bore.' : 'diameter.') : '');
+  }
+  function openPicker(it) {
+    const K = PICK[it.kind], fl = K.filters(it); pk = { id: it.id, q: Object.fromEntries(fl.map(q => [q[0], q[3]])) };
+    $('p-title').textContent = 'Find ' + K.noun + ' for ' + it.name; $('p-note').textContent = K.note;
+    $('p-filters').innerHTML = fl.map(q => `<div class="field"><label for="p-${q[0]}">${q[1]}</label>` + (Array.isArray(q[2]) ? `<select id="p-${q[0]}" data-p="${q[0]}">${q[2].map(o => opt(o[0], o[1], q[3])).join('')}</select>` : `<div class="input-row"><input type="number" step="any" id="p-${q[0]}" data-p="${q[0]}" value="${esc(q[3])}" placeholder="any"><span class="unit">${q[2]}</span></div>`) + '</div>').join('') + '<label class="check"><input type="checkbox" id="p-fails" data-p="fails">Show failing parts</label>';
+    pickRows(); $('picker').showModal();
+  }
 
   // ---------- results ----------
   const tile = (k, v) => `<div class="result"><div class="k">${k}</div><div class="v">${v}</div></div>`;
@@ -718,8 +783,14 @@
   // ---------- envelope ----------
   function env() {
     const types = MDG_MATERIALS.types.filter(t => GR.some(g => g.type === t.slug)).sort((a, b) => ncmp(a.title, b.title));
-    const mats = (k, lab, only) => `<div class="field"><label for="v-${k}">${lab}</label><select id="v-${k}" data-v="${k}">${types.filter(t => !only || only.test(t.slug)).map(t => `<optgroup label="${esc(t.title)}">${GR.filter(g => g.type === t.slug).sort((a, b) => ncmp(a.grade, b.grade)).map(g => opt(g.id, g.grade + ' — ' + g.condition, S.env[k])).join('')}</optgroup>`).join('')}</select></div>`;
-    $('env').innerHTML = mats('mat', 'Shaft material') + mats('hmat', 'Housing material') + mats('kmat', 'Key material', /steel/) + `<div class="field"><label for="v-basis">Tolerance basis for checks</label><select id="v-basis" data-v="basis">${opt('rss', 'RSS (statistical)', S.env.basis)}${opt('worst', 'Worst case (sum)', S.env.basis)}</select></div>` + ENV.map(e => (e[0] === 'ump' ? `<div class="field"><label for="v-G">Balance grade (optional)</label><select id="v-G" data-v="G">${opt('', 'None: ignore unbalance', S.env.G || '')}${[0.4, 1, 2.5, 6.3, 16, 40].map(g => opt(g, 'G ' + g, S.env.G)).join('')}</select></div>` : '') + `<div class="field"><label for="v-${e[0]}">${e[1]}</label><div class="input-row"><input type="number" step="any" id="v-${e[0]}" data-v="${e[0]}" value="${esc(S.env[e[0]])}"><span class="unit">${e[2]}</span></div></div>`).join('');
+    const mats = (k, lab, only) => `<div class="field wide"><label for="v-${k}">${lab}</label><select id="v-${k}" data-v="${k}">${types.filter(t => !only || only.test(t.slug)).map(t => `<optgroup label="${esc(t.title)}">${GR.filter(g => g.type === t.slug).sort((a, b) => ncmp(a.grade, b.grade)).map(g => opt(g.id, g.grade + ' — ' + g.condition, S.env[k])).join('')}</optgroup>`).join('')}</select></div>`;
+    const field = k => {
+      if (k === 'mat') return mats(k, 'Shaft material'); if (k === 'hmat') return mats(k, 'Housing material'); if (k === 'kmat') return mats(k, 'Key material', /steel/);
+      if (k === 'basis') return `<div class="field"><label for="v-basis">Tolerance basis for checks</label><select id="v-basis" data-v="basis">${opt('rss', 'RSS (statistical)', S.env.basis)}${opt('worst', 'Worst case (sum)', S.env.basis)}</select></div>`;
+      if (k === 'G') return `<div class="field"><label for="v-G">Balance grade (optional)</label><select id="v-G" data-v="G">${opt('', 'None: ignore unbalance', S.env.G || '')}${[0.4, 1, 2.5, 6.3, 16, 40].map(g => opt(g, 'G ' + g, S.env.G)).join('')}</select></div>`;
+      const e = ENV.find(q => q[0] === k); return `<div class="field"><label for="v-${k}">${e[1]}</label><div class="input-row"><input type="number" step="any" id="v-${k}" data-v="${k}" value="${esc(S.env[k])}"><span class="unit">${e[2]}</span></div></div>`;
+    };
+    $('env').innerHTML = GROUPS.map(g => `<fieldset><legend>${g[0]}</legend><div class="fields">${g[1].map(field).join('')}</div></fieldset>`).join('');
   }
   function views() { $('views').innerHTML = [['stress', 'Stress concentrations'], ['loads', 'Loads and reactions'], ['path', 'Torque, bending and axial']].map(v => `<button type="button" class="pill${view[v[0]] ? ' active' : ''}" data-view="${v[0]}" aria-pressed="${view[v[0]]}">${v[1]}</button>`).join(''); }
 
@@ -731,10 +802,14 @@
 
   // ---------- events ----------
   $('env').addEventListener('change', e => { const k = e.target.dataset.v; if (!k) return; snap(); S.env[k] = e.target.value; refresh(true); });
+  $('p-filters').addEventListener('change', e => { const k = e.target.dataset.p; if (!k) return; pk.q[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; pickRows(); });
+  $('p-close').addEventListener('click', () => $('picker').close());
+  $('p-table').addEventListener('click', e => { const v = e.target.dataset.use; if (!v) return; const it = S.items.find(q => q.id === pk.id); snap(); it[PICK[it.kind].key] = v; $('picker').close(); refresh(true); });
   $('t-in').addEventListener('change', e => { const k = e.target.dataset.t; if (!k) return; snap(); S.tol[k] = e.target.value; refresh(true); const n = $('t-' + k); if (n) n.focus(); });
   $('views').addEventListener('click', e => { const k = e.target.dataset.view; if (!k) return; view[k] = !view[k]; views(); draw(); });
   $('editor').addEventListener('change', e => { const k = e.target.dataset.k, it = S.items.find(q => q.id === S.sel); if (!k || !it) return; snap(); it[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; if (k === 'name' && !it.name.trim()) it.name = KIND[it.kind]; refresh(true); const n = $('e-' + k); if (n) n.focus(); });
   $('editor').addEventListener('click', e => { const a = e.target.dataset.ed; if (!a) return; const i = S.items.findIndex(q => q.id === S.sel); if (i < 0) return; snap();
+    if (a === 'find') { past.pop(); openPicker(S.items[i]); return; }
     if (a === 'del') drop(i);
     else { const c = clone(S.items[i]); c.id = S.next++; c.name = c.name.slice(0, 34) + ' copy'; S.items.splice(i + 1, 0, c); S.sel = c.id; }
     refresh(true); });
