@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(){try{var s=null,t=0,m;try{s=localStorage.getItem('mdg-theme');t=+localStorage.getItem('mdg-theme-ts')||0;}catch(e){}m=/^mdg-theme=(auto|light|dark)@(\d+)$/.exec(window.name||'');if(m&&+m[2]>t){s=m[1];}if(s==='light'||s==='dark'){document.documentElement.setAttribute('data-theme',s);}}catch(e){}})();</script>
+<title>Clinch Nut Library — Machine Design Guides</title>
+<style>
+  /* --- shared tokens (copy of assets/css/style.css — keep pages self-contained) --- */
+  :root {
+    --mdg-bg: #f7f7f5; --mdg-surface: #ffffff; --mdg-border: #dcdcd6;
+    --mdg-text: #1c1c1a; --mdg-text-muted: #6b6b64; --mdg-accent: #5b5b5b;
+    --mdg-accent-soft: rgba(91, 91, 91, 0.10);
+    --mdg-radius: 8px;
+    --mdg-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mdg-font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    --poor: #b5484d; --good: #2e7d4f;
+    --input-bg: #eeeeec; --input-border: #c9c9c3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --mdg-bg: #17181a; --mdg-surface: #201f22; --mdg-border: #35353a;
+      --mdg-text: #e9e9e6; --mdg-text-muted: #9c9c96; --mdg-accent-soft: rgba(91, 91, 91, 0.26);
+      --poor: #e0696d; --good: #5cc28a;
+      --input-bg: #2a2a2d; --input-border: #4a4a4f;
+    }
+  }
+  :root[data-theme="dark"] {
+    --mdg-bg: #17181a; --mdg-surface: #201f22; --mdg-border: #35353a;
+    --mdg-text: #e9e9e6; --mdg-text-muted: #9c9c96; --mdg-accent-soft: rgba(91, 91, 91, 0.26);
+    --poor: #e0696d; --good: #5cc28a;
+    --input-bg: #2a2a2d; --input-border: #4a4a4f;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--mdg-bg); color: var(--mdg-text); font-family: var(--mdg-font); }
+  .mdg-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+    padding: 0.9rem 1.25rem; border-bottom: 1px solid var(--mdg-border); }
+  .mdg-header a.mdg-home { color: var(--mdg-text-muted); text-decoration: none; font-size: 0.9rem; }
+  .mdg-header a.mdg-home:hover { color: var(--mdg-text); }
+  .mdg-tag { display: inline-block; padding: 0.15rem 0.55rem; border-radius: 999px;
+    font-size: 0.75rem; font-weight: 600; color: #fff; background: var(--mdg-accent); }
+  .mdg-theme-toggle { border: 1px solid var(--mdg-border); border-radius: 999px; padding: 0.3rem 0.75rem;
+    font-size: 0.78rem; cursor: pointer; background: var(--mdg-surface); color: var(--mdg-text-muted);
+    font-family: var(--mdg-font); min-height: 24px; }
+  .mdg-theme-toggle:hover { border-color: var(--mdg-accent); color: var(--mdg-text); }
+  main { max-width: 1100px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }  /* wider main: dense data tables (intended difference) */
+  .mdg-card { background: var(--mdg-surface); border: 1px solid var(--mdg-border);
+    border-radius: var(--mdg-radius); padding: 1rem 1.25rem; margin-bottom: 1rem; }
+  .mdg-card h2 { margin: 0 0 0.75rem; font-size: 1.05rem; }
+  .mdg-card h3 { margin: 0.9rem 0 0.4rem; font-size: 0.92rem; }
+  .mdg-footer { margin-top: 2rem; padding-top: 0.75rem; border-top: 1px solid var(--mdg-border);
+    font-size: 0.8rem; color: var(--mdg-text-muted); line-height: 1.5; }
+  table.mdg-table { border-collapse: collapse; width: 100%; }
+  /* Dense library tables: 0.84 rem text and 0.35 rem padding (the template uses 0.9 rem / 0.4 rem) */
+  table.mdg-table th, table.mdg-table td { border: 1px solid var(--mdg-border);
+    padding: 0.35rem 0.55rem; text-align: left; font-size: 0.84rem; }  /* dense table: smaller font and padding (intended difference) */
+  table.mdg-table th { background: var(--mdg-bg); font-weight: 600; }
+  .mdg-scroll { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }  /* wide tables side-scroll on narrow screens (REQ-0019) */
+  table.mdg-table thead th { position: sticky; top: 0; z-index: 1; }  /* long lists; prints in full */
+  td.sym { font-style: italic; color: var(--mdg-text-muted); width: 4.2rem; white-space: nowrap; }
+  /* Shared controls and tiles — copied from assets/css/style.css (structure-and-conventions.md: "Buttons and controls", "Result tiles", "Numeric table columns") */
+  :root { --mdg-grey: #e9e9e4; --mdg-grey-active: #5b5b5b; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --mdg-grey: #2e2e32; --mdg-grey-active: #6b6b70; } }
+  :root[data-theme="dark"] { --mdg-grey: #2e2e32; --mdg-grey-active: #6b6b70; }
+  .note { font-size: 0.8rem; color: var(--mdg-text-muted); margin: 0.5rem 0 0; }
+  table.mdg-table .num, .num { text-align: right; font-family: var(--mdg-font); font-variant-numeric: tabular-nums; }
+  .unit-sm { font-size: 0.7rem; color: var(--mdg-text-muted); font-family: var(--mdg-font); margin-left: 0.25rem; }
+  /* Status box — shared .warn look (assets/css/style.css; the caution and ok-note variants are not used on this page) */
+  .warn { border-radius: 6px; padding: 0.55rem 0.8rem; font-size: 0.85rem; margin-top: 0.6rem; background: rgba(181,72,77,0.12); border: 1px solid #b5484d; }
+  .pill { border: 1px solid var(--mdg-border); border-radius: 999px; padding: 5.6px 13.6px; font-size: 13.6px; font-family: var(--mdg-font);
+    background: var(--mdg-surface); color: var(--mdg-text); cursor: pointer; min-height: 24px; }
+  .pill.active { background: var(--mdg-accent); border-color: var(--mdg-accent); color: #fff; }
+  select { font-size: 14.4px; padding: 6.4px 8.8px; border-radius: 6px; border: 1px solid var(--mdg-border); font-family: var(--mdg-font); }
+  :is(button, select, input, summary, a.btn, .check):focus-visible { outline: 2px solid var(--mdg-accent); outline-offset: 2px; }
+  :is(button, select, input):disabled { opacity: 0.5; cursor: not-allowed; }
+  .lbl { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.35rem; }
+  /* Input tint: editable controls take the page input colours; size and padding of select come from the shared rule above */
+  select, input[type=number], input[type=text] { border-color: var(--input-border); background: var(--input-bg); color: var(--mdg-text); }
+  input[type=number], input[type=text] { font-family: var(--mdg-font); font-size: 14.4px; padding: 6.4px 8.8px; border: 1px solid var(--input-border); border-radius: 6px; }
+  input[type=number] { width: 6.5rem; }
+  .field { display: flex; flex-direction: column; }
+  .row { display: flex; gap: 1.1rem; flex-wrap: wrap; align-items: flex-end; margin-top: 0.8rem; }
+  .row:first-of-type { margin-top: 0; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; }  /* container for the shared .pill buttons (pill-row spacing, no bottom margin) */
+  .designation { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+    border-left: 4px solid var(--mdg-accent); padding-left: 0.9rem; }
+  .designation .big { font-size: 1.3rem; font-weight: 700; }
+  .designation .sub { font-size: 0.85rem; color: var(--mdg-text-muted); margin-top: 0.2rem; }
+  .designation .result-grid { flex: 1 1 420px; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); margin-top: 0; }
+  .designation a { color: var(--mdg-accent); font-size: 0.82rem; }
+  /* Result tiles — shared component (assets/css/style.css). Grey tile, accent border + 4 px accent stripe; no emphasis modifier. */
+  .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.6rem; margin-top: 0.75rem; }
+  .result { background: var(--mdg-bg); border: 1px solid var(--mdg-accent); border-left: 4px solid var(--mdg-accent); border-radius: 6px; padding: 0.55rem 0.7rem; }
+  .result .k { font-size: 0.72rem; color: var(--mdg-text-muted); }  /* no uppercase: labels carry case-sensitive symbols and units */
+  .result .v { font-family: var(--mdg-font-mono, ui-monospace, Consolas, monospace); font-size: 1.05rem; font-weight: 400; color: var(--mdg-text); margin-top: 0.15rem; }
+  .info { background: var(--mdg-accent-soft); border: 1px solid var(--mdg-border); border-radius: 6px;
+    padding: 0.5rem 0.75rem; font-size: 0.83rem; margin-top: 0.6rem; }
+  .ok { color: var(--good); font-weight: 600; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+  .grid-2 > .mdg-card { margin-bottom: 0; }
+  @media (max-width: 820px) { .grid-2 { grid-template-columns: 1fr; } }
+  .diagram svg { width: 100%; height: auto; display: block; max-height: 300px; }
+  .diagram text { font-family: var(--mdg-font); font-size: 12px; fill: var(--mdg-text); }
+  .diagram .dim { stroke: var(--mdg-accent); stroke-width: 1; fill: none; }
+  .diagram .dimtxt { fill: var(--mdg-accent); font-weight: 600; font-style: italic; }
+  .diagram .part { fill: var(--mdg-accent-soft); stroke: var(--mdg-text); stroke-width: 1.4; }
+  .diagram .solid { fill: var(--mdg-text-muted); stroke: var(--mdg-text); stroke-width: 1; opacity: 0.55; }
+  .diagram .cl { stroke: var(--mdg-text-muted); stroke-width: 0.8; stroke-dasharray: 8 3 2 3; fill: none; }
+  .diagram .thin { stroke: var(--mdg-text-muted); stroke-width: 0.8; fill: none; }
+  .diagram .cap { fill: var(--mdg-text-muted); font-size: 11px; }
+  /* Collapsible band — shared (assets/css/style.css) */
+  .mdg-collapsible { border: 1px solid var(--mdg-border); border-radius: var(--mdg-radius);
+    background: var(--mdg-surface); margin: 1rem 0; }
+  .mdg-collapsible > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 0.5rem;
+    padding: 0.65rem 0.9rem; font-size: 0.92rem; font-weight: 600; user-select: none; }
+  .mdg-collapsible > summary::-webkit-details-marker { display: none; }
+  .mdg-collapsible > summary::before { content: ''; flex: none; width: 0; height: 0;
+    border-top: 5px solid transparent; border-bottom: 5px solid transparent;
+    border-left: 6px solid var(--mdg-text-muted); transition: transform 0.18s ease; }
+  .mdg-collapsible[open] > summary::before { transform: rotate(90deg); }
+  .mdg-collapsible > summary .hint { font-weight: 400; font-size: 0.78rem; color: var(--mdg-text-muted); }
+  .mdg-collapsible-body { padding: 0 0.9rem 0.9rem; }
+  sup a, .ref-list a { color: var(--mdg-accent); text-decoration: none; }
+  sup a:hover, .ref-list a:hover { text-decoration: underline; }
+  .ref-list { margin: 0; padding-left: 1.25rem; font-size: 0.8rem; color: var(--mdg-text-muted); }
+  .ref-list li { margin-bottom: 0.35rem; }
+  .ref-list li:target { color: var(--mdg-text); }  /* highlights the reference a superscript jumps to */
+  /* Save PDF / compact PDF / window.mdg: assets/js/mdg-pdf.js (adds the shared print CSS). Only page-specific
+     PDF-mode rules stay here; the print header is hidden inline so it never flashes before the script loads. */
+  /* clinch nut library */
+  .mdg-scroll-capped { max-height: 420px; overflow: auto; border: 1px solid var(--mdg-border); border-radius: 6px; }  /* long lists; prints in full */
+  .mdg-scroll-capped table.mdg-table th { position: sticky; top: 0; }
+  .mdg-scroll-capped table.mdg-table th, .mdg-scroll-capped table.mdg-table td { border-top: 0; }
+  #match tbody tr { cursor: pointer; }
+  button.link { border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; min-height: 24px; text-decoration: underline; text-underline-offset: 2px; }
+  .btn { display: inline-block; margin-top: 0.75rem; border: 1px solid var(--mdg-border); border-radius: 6px; padding: 6px 11.2px; font-size: 13.12px; background: var(--mdg-surface); color: var(--mdg-text-muted); text-decoration: none; }
+  .btn:hover { color: var(--mdg-text); border-color: var(--mdg-accent); }
+  a.btn.disabled { opacity: 0.5; pointer-events: none; }
+  .mdg-print-header { display: none; }
+</style>
+</head>
+<body>
+
+<div class="mdg-header">
+  <div>
+    <a class="mdg-home" href="../../index.html">&larr; Machine Design Guides</a>
+    <div style="margin-top:0.25rem; display:flex; align-items:center; gap:0.5rem;">
+      <strong>Clinch Nut Library</strong>
+      <span class="mdg-tag">Libraries</span>
+    </div>
+  </div>
+  <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+    <div style="font-size:0.85rem; color:var(--mdg-text-muted);">PEM catalogue data &middot; ISO 898-1 &middot; ISO 3506-1</div>
+    <button type="button" id="mdg-save-pdf" class="mdg-theme-toggle mdg-no-print" aria-label="Save this page as a one-page PDF">Save PDF</button>
+    <button type="button" id="mdg-theme-toggle" class="mdg-theme-toggle" aria-label="Toggle color theme">Auto</button>
+  </div>
+</div>
+
+<main>
+
+  <div class="mdg-print-header">
+    <div class="mdg-print-title">Clinch Nut Library<span class="mdg-print-tag">Libraries</span></div>
+    <div class="mdg-print-meta">PEM catalogue data &middot; <span id="mdg-print-date"></span></div>
+  </div>
+
+  <div class="mdg-card">
+    <p style="margin:0;">PEM metric self-clinching nuts M2–M12: axial strength and the recommended tightening torque of the mating screw
+      by screw class. Data comes from the shared library <code>data/clinch-nuts_pem.js</code><sup><a href="#ref1">1</a></sup>;
+      weld nuts and nut or sheet dimensions are not included.</p>
+  </div>
+
+  <div class="mdg-card mdg-no-print">
+    <h2>1. Selection</h2>
+    <div class="row">
+      <div class="field"><label class="lbl" for="size-sel">Thread</label><select id="size-sel" data-mdg-state="off"></select></div>
+      <div class="field"><label class="lbl" for="class-sel">Screw property class</label><select id="class-sel" data-mdg-state="off"></select></div>
+    </div>
+    <div class="row">
+      <div><span class="lbl">Nut type</span><div class="tabs" id="series-seg" role="group" aria-label="Nut type"></div></div>
+    </div>
+    <p class="note" id="sel-note"></p>
+  </div>
+
+  <div class="mdg-card">
+    <h2>2. Matching Nuts</h2>
+    <div class="mdg-scroll mdg-scroll-capped"><table class="mdg-table" id="match"></table></div>
+    <p class="note">Click a row for its figures. Torque is for the screw class selected above; &ldquo;–&rdquo; means PEM lists none for that type.</p>
+  </div>
+
+  <div class="mdg-card">
+    <h2>3. Selected Nut</h2>
+    <div class="designation">
+      <div><div class="big" id="des-main">–</div><div class="sub" id="des-sub">–</div></div>
+      <div class="result-grid" id="kpis"></div>
+    </div>
+    <div id="flags"></div>
+    <a class="btn mdg-no-print" id="torque-link" href="../fasteners/screw-torque.html">Open Screw Torques</a>
+    <p class="note mdg-no-print" id="torque-link-note"></p>
+  </div>
+
+  <div class="grid-2">
+    <div class="mdg-card diagram mdg-diagram">
+      <h2>4. Joint</h2>
+      <div id="diagram">
+        <svg viewBox="0 0 320 210" role="img" aria-label="Self-clinching nut in a sheet, screw tightened with torque T, axial force F">
+          <rect class="part" x="30" y="100" width="80" height="22"/><rect class="part" x="210" y="100" width="80" height="22"/>
+          <path class="solid" d="M110 100 H210 V122 H198 V100 Z"/>
+          <path class="part" d="M110 100 H134 V122 H186 V100 H210 V122 H200 V150 H120 V122 H110 Z"/>
+          <path class="part" d="M140 62 H180 V100 H140 Z"/>
+          <path class="part" d="M146 100 H174 V166 H146 Z"/>
+          <path class="thin" d="M146 126 L174 133 M146 138 L174 145 M146 150 L174 157"/>
+          <path class="cl" d="M160 30 V190"/>
+          <path class="dim" d="M160 62 V34 M155 43 L160 34 L165 43"/><text class="dimtxt" x="168" y="42">F<tspan font-size="9" baseline-shift="sub">ax</tspan></text>
+          <path class="dim" d="M126 52 C140 38 180 38 194 52 M194 52 l-10 -2 M194 52 l-2 -10"/><text class="dimtxt" x="200" y="56">T</text>
+          <text class="cap" x="232" y="94">sheet</text><text class="cap" x="206" y="148">clinch nut</text><text class="cap" x="86" y="74">screw head</text>
+        </svg>
+      </div>
+      <p class="note">Schematic, not to scale.</p>
+    </div>
+    <div class="mdg-card">
+      <h2>5. Torque by Screw Class</h2>
+      <div class="mdg-scroll"><table class="mdg-table" id="torques" data-mdg-result="Torque by screw class"></table></div>
+      <p class="note" id="torque-note"></p>
+    </div>
+  </div>
+
+  <div class="mdg-card">
+    <h2>6. Reference Tables</h2>
+    <div id="ref-tables"></div>
+  </div>
+
+  <div class="mdg-card mdg-footer">
+    <p><strong>Applicable design standards</strong></p>
+    <ul class="ref-list">
+      <li><a href="https://www.iso.org/standard/60610.html" target="_blank" rel="noopener">ISO 898-1</a> — Mechanical properties of fasteners made of carbon steel and alloy steel — Part 1: Bolts, screws and studs with specified property classes</li>
+      <li><a href="https://www.iso.org/standard/70045.html" target="_blank" rel="noopener">ISO 3506-1</a> — Fasteners — Mechanical properties of corrosion-resistant stainless steel fasteners — Part 1: Bolts, screws and studs with specified grades and property classes</li>
+    </ul>
+    <p>These define the screw classes only. Self-clinching nuts are manufacturer parts with no single governing ISO standard; check PEM's current catalogue for sheet thickness, hardness, hole size and edge distance before use.</p>
+
+    <p><strong>References</strong></p>
+    <ol class="ref-list" id="ref-list"><li id="ref1">Axial Strength and Mating Screw Recommended Tightening Torque for PEM&reg; Brand Self-clinching Nuts — Metric (updated 10/28/21) — PennEngineering, user-supplied PDF (all axial strengths, screw strengths, torques and nut materials, via data/clinch-nuts_pem.js; K&nbsp;=&nbsp;0.20, RT nuts K&nbsp;=&nbsp;0.25).</li></ol>
+
+    <p>Last updated: 2026-12-27 &middot; Rev 1</p>
+  </div>
+
+</main>
+
+<script src="../../data/clinch-nuts_pem.js"></script>
+<script>
+(function () {
+  var P = window.MDG_CLINCH_NUTS_PEM;
+  function $(id) { return document.getElementById(id); }
+  if (!P) { document.querySelector('main').insertAdjacentHTML('afterbegin',
+    '<div class="warn">data/clinch-nuts_pem.js could not be loaded — this page needs the shared clinch nut library.</div>'); return; }
+
+  // House rule: lists are alphanumeric ascending.
+  function NAT(a, b) { return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' }); }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+  function trim(v) { return v === null || v === undefined ? '–' : String(+Number(v).toFixed(3)); }
+  function sg3(v) { return String(+Number(v).toPrecision(3)); }
+
+  var SERIES = P.series.slice().sort(function (a, b) { return NAT(a.id, b.id); });
+  function series(id) { return SERIES.filter(function (s) { return s.id === id; })[0]; }
+  var PARTS = [];
+  SERIES.forEach(function (s) { s.rows.forEach(function (r) { PARTS.push({ s: s, part: r[0], size: r[1], axial: r[2], req: r[3], row: r }); }); });
+  PARTS.sort(function (a, b) { return NAT(a.size, b.size) || NAT(a.part, b.part); });
+  function uniq(a) { return a.filter(function (x, i) { return a.indexOf(x) === i; }); }
+  var SIZES = uniq(PARTS.map(function (p) { return p.size; })).sort(function (a, b) { return parseFloat(a.slice(1)) - parseFloat(b.slice(1)); });
+  var CLASSES = uniq([].concat.apply([], SERIES.map(function (s) { return s.columns; }))).sort(NAT);
+  function torque(p, cls) { var i = p.s.columns.indexOf(cls); return i < 0 ? null : p.row[4 + i]; }
+
+  var state = { size: 'M6', series: 'all', cls: '8.8', part: 'S-M6-1ZI' };
+
+  function matches() {
+    return PARTS.filter(function (p) { return (state.size === 'all' || p.size === state.size) && (state.series === 'all' || p.s.id === state.series); });
+  }
+  function normalise() {
+    if (state.size !== 'all' && SIZES.indexOf(state.size) < 0) state.size = 'M6';
+    if (state.series !== 'all' && !series(state.series)) state.series = 'all';
+    if (CLASSES.indexOf(state.cls) < 0) state.cls = '8.8';
+    if (!matches().length) state.series = 'all';
+    var m = matches();
+    if (!m.some(function (p) { return p.part === state.part; })) state.part = m[0].part;
+  }
+
+  function renderSelector() {
+    function opt(v, l, sel) { return '<option value="' + v + '"' + (v === sel ? ' selected' : '') + '>' + l + '</option>'; }
+    $('size-sel').innerHTML = opt('all', 'All sizes', state.size) + SIZES.map(function (s) { return opt(s, s, state.size); }).join('');
+    $('class-sel').innerHTML = CLASSES.map(function (c) { return opt(c, c, state.cls); }).join('');
+    $('series-seg').innerHTML = [{ id: 'all', title: 'All' }].concat(SERIES).map(function (s) {
+      var ok = s.id === 'all' || PARTS.some(function (p) { return p.s.id === s.id && (state.size === 'all' || p.size === state.size); });
+      return '<button type="button" data-s="' + s.id + '" class="pill' + (s.id === state.series ? ' active' : '') + '"' + (ok ? '' : ' disabled') +
+        (s.material ? ' title="' + esc(s.material) + '"' : '') + '>' + esc(s.title) + '</button>';
+    }).join('');
+    $('sel-note').textContent = state.series === 'all' ? 'Greyed types have no nut in the chosen thread.' :
+      series(state.series).title + ': ' + series(state.series).material + '.';
+  }
+  function renderMatches() {
+    $('match').innerHTML = '<thead><tr><th>Part number</th><th>Type</th><th>Thread</th><th class="num">Min. axial strength (kN)</th><th class="num">Torque, class ' + state.cls + ' (N·m)</th></tr></thead><tbody>' +
+      matches().map(function (p) {
+        return '<tr data-part="' + esc(p.part) + '"' + (p.part === state.part ? ' class="current"' : '') + '><td><button type="button" class="link">' + esc(p.part) + '</button></td><td>' + esc(p.s.title) +
+          '</td><td>' + p.size + '</td><td class="num">' + trim(p.axial) + '</td><td class="num">' + trim(torque(p, state.cls)) + '</td></tr>';
+      }).join('') + '</tbody>';
+  }
+  function renderSelected() {
+    var p = PARTS.filter(function (x) { return x.part === state.part; })[0], T = torque(p, state.cls);
+    $('des-main').textContent = p.part;
+    $('des-sub').textContent = p.s.title + ' · ' + p.s.material + ' · ' + p.size + ' · class ' + state.cls + ' screw';
+    var k = [[p.size, 'Thread', ''], [trim(p.axial), 'Min. axial strength (PC 12.9 screw)', 'kN'],
+      [T === null ? 'not listed' : trim(T), 'Tightening torque, T', T === null ? '' : 'N·m'], [trim(p.req), 'Screw strength to develop it', 'MPa']];
+    $('kpis').innerHTML = k.map(function (x) { return '<div class="result"><div class="k">' + x[1] + '</div><div class="v">' + x[0] + (x[2] ? '<span class="unit-sm">' + x[2] + '</span>' : '') + '</div></div>'; }).join('');
+    var fl = [];
+    if (T === null) fl.push('<div class="info">PEM lists no class ' + state.cls + ' torque for ' + esc(p.s.title) + '. Classes listed: ' + p.s.columns.slice().sort(NAT).join(', ') + '.</div>');
+    if (p.s.id === 'RT') fl.push('<div class="info">RT thread nut: torques use K&nbsp;=&nbsp;0.25, not 0.20.</div>');
+    $('flags').innerHTML = fl.join('');
+
+    var d = parseFloat(p.size.slice(1));
+    $('torques').innerHTML = '<thead><tr><th>Screw class</th><th class="num">Torque, T (N·m)</th><th class="num">Preload, calculated (kN)</th></tr></thead><tbody>' +
+      p.s.columns.slice().sort(NAT).map(function (c) {
+        var t = torque(p, c);
+        return '<tr' + (c === state.cls ? ' class="current"' : '') + '><td>' + c + '</td><td class="num">' + trim(t) + '</td><td class="num">' + sg3(t / (p.s.K * d)) + '</td></tr>';
+      }).join('') + '</tbody>';
+    $('torque-note').innerHTML = 'PEM torques<sup><a href="#ref1">1</a></sup>; preload is back-calculated as T / (K·d) with K&nbsp;=&nbsp;' + p.s.K.toFixed(2) +
+      '. A screw of ' + p.req + '&nbsp;MPa tensile strength develops the nut\'s minimum axial strength<sup><a href="#ref1">1</a></sup>.';
+
+    // Screw Torques takes ?size=&class= only, for its own thread list (coarse M3–M24, not M3.5) and classes
+    var okSize = ['M3', 'M4', 'M5', 'M6', 'M8', 'M10', 'M12'].indexOf(p.size) >= 0, okCls = state.cls !== 'Al-2024-T4';
+    var link = $('torque-link');
+    link.classList.toggle('disabled', !okSize);
+    link.href = '../fasteners/screw-torque.html' + (okSize ? '?size=' + p.size + (okCls ? '&class=' + encodeURIComponent(state.cls) : '') : '');
+    link.innerHTML = 'Open Screw Torques' + (okSize ? ' (' + p.size + (okCls ? ' · ' + state.cls : '') + ')' : '') + ' &rarr;';
+    $('torque-link-note').textContent = okSize ? 'There, choose retention type "Self-clinching nut (PEM)", then series ' + p.s.title + ' and part ' + p.part + '.' :
+      'Screw Torques has no ' + p.size + ' thread.';
+  }
+  function renderRefTables() {
+    $('ref-tables').innerHTML = SERIES.map(function (s) {
+      var cols = s.columns.slice().sort(NAT);
+      return '<details class="mdg-collapsible"><summary>' + esc(s.title) + ' <span class="hint">' + esc(s.material) + ' — torque in N·m by screw class</span></summary>' +
+        '<div class="mdg-collapsible-body"><div class="mdg-scroll"><table class="mdg-table"><thead><tr><th>Part number</th><th>Thread</th><th class="num">F<sub>ax</sub> (kN)</th><th class="num">Screw (MPa)</th>' +
+        cols.map(function (c) { return '<th class="num">' + c + '</th>'; }).join('') + '</tr></thead><tbody>' +
+        PARTS.filter(function (p) { return p.s === s; }).map(function (p) {
+          return '<tr><td>' + esc(p.part) + '</td><td>' + p.size + '</td><td class="num">' + trim(p.axial) + '</td><td class="num">' + p.req + '</td>' +
+            cols.map(function (c) { return '<td class="num">' + trim(torque(p, c)) + '</td>'; }).join('') + '</tr>';
+        }).join('') + '</tbody></table></div></div></details>';
+    }).join('');
+  }
+  function render() { normalise(); renderSelector(); renderMatches(); renderSelected(); }
+
+  $('size-sel').addEventListener('change', function () { state.size = this.value; render(); });
+  $('class-sel').addEventListener('change', function () { state.cls = this.value; render(); });
+  $('series-seg').addEventListener('click', function (e) { var b = e.target.closest('[data-s]'); if (!b || b.disabled) return; state.series = b.getAttribute('data-s'); render(); });
+  $('match').addEventListener('click', function (e) {
+    var tr = e.target.closest('[data-part]'); if (!tr) return;
+    var box = $('match').parentNode, top = box.scrollTop, kb = document.activeElement && tr.contains(document.activeElement);
+    state.part = tr.getAttribute('data-part'); render(); box.scrollTop = top;
+    if (kb) $('match').querySelector('tr.current button').focus({ preventScroll: true });
+  });
+
+  // Script API state (mdg.getState / setState).
+  window.mdgPage = { state: { selection: {
+    get: function () { return { size: state.size, series: state.series, cls: state.cls, part: state.part }; },
+    set: function (o) { if (o) { Object.keys(state).forEach(function (k) { if (o[k] !== undefined) state[k] = o[k]; }); render(); } }
+  } } };
+
+  renderRefTables();
+  render();
+})();
+</script>
+
+<script src="../../assets/js/mdg-theme.js"></script>
+
+<script src="../../assets/js/mdg-pdf.js"></script>
+<script src="../../assets/js/requests.js" data-mdg-request="change"></script>
+</body>
+</html>
