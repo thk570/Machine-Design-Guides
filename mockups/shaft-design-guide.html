@@ -299,7 +299,7 @@
       <li id="ref9"><a href="https://www.dcma.mil/Portals/31/Documents/NPP/Forms/ISO_1940-1.pdf" target="_blank" rel="noopener">ISO 1940-1:2003, clauses 5.3 and 6.2</a> — dcma.mil (G = e<sub>per</sub>·Ω; as used on Cardan Shaft Bearing Loads).</li>
       <li id="ref10"><a href="https://www.skf.com/group/products/rolling-bearings/principles-of-rolling-bearing-selection/bearing-selection-process/bearing-interfaces/seat-tolerances-for-standard-conditions" target="_blank" rel="noopener">SKF, Seat tolerances for standard conditions</a> — skf.com (abutment axial run-out grades; via data/bearings_skf.js).</li>
     </ol>
-    <p>Last updated: 2026-12-27 &middot; Mockup G</p>
+    <p>Last updated: 2026-12-27 &middot; Mockup H</p>
   </div>
 </main>
 
@@ -545,9 +545,10 @@
     seg.forEach(g => {
       const it = g.it, i = seg.indexOf(g);
       if ((it.kind === 'rotor' && it.conn === 'key') || (it.kind === 'section' && it.key)) {
-        const d = Math.min(g.dl, g.dr), kw = MDG_KEYWAYS.findRow(d), kl = Math.min(n0(it.keyL), g.L), c = center(g), k = ktKey(d, kw.b, Math.max(0.01, E.rk));
-        g.kw = { row: kw, x0: c - kl / 2, x1: c + kl / 2 };
-        [g.kw.x0, g.kw.x1].forEach((q, j) => stress({ type: 'Keyway ' + kw.b + '×' + kw.h + ', ' + (j ? 'right' : 'left') + ' end', x: q, id: it.id, name: it.name, y: d / 2 }, d, g.bore, k));
+        // on a taper the keyway follows the surface at constant depth: key size from its smaller end, stress from the diameter at each end
+        const kl = Math.min(n0(it.keyL), g.L), c = center(g), dAt = q => g.dl + (g.dr - g.dl) * (q - g.x0) / g.L, d0 = dAt(c - kl / 2), d1 = dAt(c + kl / 2), d = Math.min(d0, d1), kw = MDG_KEYWAYS.findRow(d);
+        g.kw = { row: kw, x0: c - kl / 2, x1: c + kl / 2, d0, d1 };
+        [g.kw.x0, g.kw.x1].forEach((q, j) => stress({ type: 'Keyway ' + kw.b + '×' + kw.h + ', ' + (j ? 'right' : 'left') + ' end', x: q, id: it.id, name: it.name, y: (j ? d1 : d0) / 2 }, j ? d1 : d0, g.bore, ktKey(j ? d1 : d0, kw.b, Math.max(0.01, E.rk))));
         const left = (d - g.bore) / 2 - kw.t1; if (left < kw.t1) add(left <= 0 ? 'bad' : 'warn', 'keyway leaves ' + f(left, 1) + ' mm of wall over the bore', it.id);
         if (n0(it.keyL) > g.L) add('warn', 'keyway is longer than the item and was cut to ' + f(g.L, 1) + ' mm', it.id);
         if (it.kind === 'rotor' && Tq) {
@@ -562,6 +563,7 @@
         [seg[i - 1], seg[i + 1]].forEach(b => { if (b && b.it.kind === 'bearing') { if (b.p.d1 && g.OD > b.p.d1) add('warn', 'OD Ø' + f(g.OD, 1) + ' is above the inner-ring shoulder Ø' + b.p.d1 + ' of ' + b.it.name + ' and may touch the cage or seal', it.id); if (b.p.da_min && g.OD < b.p.da_min) add('warn', 'OD Ø' + f(g.OD, 1) + ' is below the minimum abutment Ø' + b.p.da_min + ' of ' + b.it.name, it.id); } });
       }
       // can it be slid on from either end?
+      if (it.kind === 'rotor' && it.conn !== 'key') add('warn', 'torque capacity of a plain or interference connection is not checked yet', it.id);
       if (it.kind === 'nut') {
         // passing over needs every outboard section below the nut's minor Ø D1; threading in from that end needs them below the thread root d3
         const D1 = g.p.G - 1.08253 * g.p.P, d3 = g.p.G - 1.22687 * g.p.P, es = q => { const c = q.it.fit && MDG_FITS.classLimits(q.it.fit, q.dl); return c ? Math.max(0, c.es) / 1000 : 0; };
@@ -614,7 +616,7 @@
     // shaft: one polygon per segment, mirrored about the centreline, with the bore cut out
     m.seg.forEach(g => { [1, -1].forEach(k => { s += `<path class="shaft${sel(g.it.id)}" data-id="${g.it.id}" d="M${X(g.x0)} ${Y(k * g.bore / 2)} V${Y(k * g.dl / 2)} L${X(g.x1)} ${Y(k * g.dr / 2)} V${Y(k * g.bore / 2)} Z"/>`; });
       if (g.bore) s += `<rect class="bore" data-id="${g.it.id}" x="${X(g.x0)}" y="${Y(g.bore / 2)}" width="${g.L * sc}" height="${g.bore * sc}"/>`;
-      if (g.kw) s += `<rect class="key" data-id="${g.it.id}" x="${X(g.kw.x0)}" y="${Y(g.dl / 2)}" width="${(g.kw.x1 - g.kw.x0) * sc}" height="${g.kw.row.t1 * sc}"/>`;
+      if (g.kw) { const q = g.kw, t = q.row.t1; s += `<path class="key" data-id="${g.it.id}" d="M${X(q.x0)} ${Y(q.d0 / 2)} L${X(q.x1)} ${Y(q.d1 / 2)} V${Y(q.d1 / 2 - t)} L${X(q.x0)} ${Y(q.d0 / 2 - t)} Z"/>`; }
       if (g.it.kind === 'nut') [1, -1].forEach(k => { s += `<path class="thr" d="M${X(g.x0)} ${Y(k * (g.dl / 2 - 0.613 * g.p.P))} H${X(g.x1)}"/>`; }); });
     m.loc.filter(l => l.key).forEach(l => { const q = Math.min(l.r, (l.D - l.d) / 2), e = l.right ? -1 : 1; [1, -1].forEach(k => { const y = Y(k * l.d / 2), c = q * sc; s += `<path class="fil" d="M${X(l.x) + e * c} ${Y(k * (l.d + l.sl * q) / 2)} Q${X(l.x)} ${y} ${X(l.x)} ${y - k * c} V${y} Z"/>`; }); });
     s += `<path class="cl" d="M${X(0) - 25} ${cy} H${X(m.Ltot) + 25}"/>`;
