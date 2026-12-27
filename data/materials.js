@@ -82,6 +82,18 @@
 // catalogue wire thicknesses. `ultimate_MPa` / `shear_MPa` on the grade then hold the lowest band, so pages that ignore the
 // bands stay conservative. Read strengths with MDG_MATERIALS.strengthAt(id, t_mm), defined at the end of this file; it returns
 // { ultimate_MPa, shear_MPa } for that thickness, the grade's single values if it has no bands, or null for an unknown id.
+// Shaft fatigue and hot strength (optional, added 2026-12-27):
+// `yield_vs_T`: {points: [[T_C, value], ...], unit: 'MPa'|'fraction', basis, note, ref: {label, url}}. 0.2 % yield against temperature,
+// ascending, from 20 °C. 'fraction' is of the grade's own `yield_MPa` (used so far: the source's ratios, not its absolute values).
+// `endurance`: {Se_MPa, R: -1, cycles, loading, basis, note, ref: {label, url}}. Fully reversed fatigue strength of a polished
+// specimen at `cycles` (no surface, size, notch or reliability factors).
+// Read them with MDG_MATERIALS.yieldAt(id, T_C) and MDG_MATERIALS.enduranceOf(id), defined at the end of this file.
+// yieldAt returns { yield_MPa, basis: 'tabulated'|'room-temperature', inRange, ref } (null for an unknown id): linear interpolation,
+// the library yield at or below 20 °C, the last value held above the table (inRange false); with no data the library yield with basis
+// 'room-temperature' (inRange false above 20 °C) so a page can warn. yield_MPa is null where the grade has none.
+// enduranceOf returns { Se_MPa, basis: 'sourced'|'estimate', cycles, note, ref } or null. Estimates: steels (carbon and alloy, stainless,
+// tool) 0.5 x UTS capped at 700 MPa (sdcverifier.com, fatigue strength and limit); aluminium 0.4 x UTS capped at 130 MPa
+// (en.wikipedia.org/wiki/Fatigue_limit); nothing for other families.
 window.MDG_MATERIALS = {
   "types": [
     { "slug": "steel-carbon-alloy", "title": "Steel (Carbon & Alloy)" },
@@ -665,6 +677,8 @@ window.MDG_MATERIALS = {
       "cost_est": true,
       "cost_note": "Estimate by comparison with similar library grades; no price checked.",
       "notes": "Rm 650 to 800 MPa (EN 10083-2 values). Physical values are the library 1045 cold-drawn values.",
+      "yield_vs_T": {"points": [[20, 1], [100, 0.924], [200, 0.835], [250, 0.75], [300, 0.691], [350, 0.606]], "unit": "fraction", "basis": "EN 10269 minimum, as a ratio", "note": "Ratios of EN 10269 C45E +QT (d ≤ 150 mm) minimum proof strength to its 340 MPa room value, applied to this grade's yield.",
+        "ref": {"label": "EN 10269 minimum 0.2 % proof strength at temperature, as reproduced by TorqBolt", "url": "https://torqbolt.com/en-10269-bolting-fasteners-bolting-stud-bolts-screws-nuts-washers-suppliers-manufacturers"}},
       "refs": [
         {"label": "Lucefin, SAE 1045 technical card", "url": "https://lucefin.com/oaleekso/files_mf/1528727530SAE1045.pdf"}
       ]
@@ -772,6 +786,8 @@ window.MDG_MATERIALS = {
       "cost_est": true,
       "cost_note": "Estimate, aerospace tube about £6 to 12/kg.",
       "notes": "Tube wall to 4.8 mm. CTE, k and melting range are typical values from the library's AISI 4130 normalized entry.",
+      "yield_vs_T": {"points": [[20, 1], [200, 0.936], [250, 0.891], [300, 0.825], [350, 0.757], [400, 0.691], [450, 0.625], [500, 0.534]], "unit": "fraction", "basis": "Estimate from EN equivalent", "note": "Ratios of EN 10269 25CrMo4 +QT (d ≤ 100 mm) minimum proof strength to its 440 MPa room value, applied to this grade's yield. 25CrMo4 is the close EN equivalent of AISI 4130 at a lower strength level.",
+        "ref": {"label": "EN 10269 minimum 0.2 % proof strength at temperature, as reproduced by TorqBolt", "url": "https://torqbolt.com/en-10269-bolting-fasteners-bolting-stud-bolts-screws-nuts-washers-suppliers-manufacturers"}},
       "refs": [
         {"label": "MMPDS-14 Table 2.3.1.0(c2)", "url": "https://www.mmpds.org/"},
         {"label": "ASTM E140 conversion via threadcheck.com, UTS to hardness (estimate)", "url": "https://www.threadcheck.com/astm-hardness-conversion-chart/technicalinfo/"}
@@ -810,6 +826,8 @@ window.MDG_MATERIALS = {
       "cost_est": true,
       "cost_note": "Estimate, aerospace tube about £6 to 12/kg.",
       "notes": "Tube wall to 4.8 mm. CTE, k and melting range are typical values from the library's AISI 4130 normalized entry.",
+      "yield_vs_T": {"points": [[20, 1], [200, 0.936], [250, 0.891], [300, 0.825], [350, 0.757], [400, 0.691], [450, 0.625], [500, 0.534]], "unit": "fraction", "basis": "Estimate from EN equivalent", "note": "Ratios of EN 10269 25CrMo4 +QT (d ≤ 100 mm) minimum proof strength to its 440 MPa room value, applied to this grade's yield. 25CrMo4 is the close EN equivalent of AISI 4130 at a lower strength level.",
+        "ref": {"label": "EN 10269 minimum 0.2 % proof strength at temperature, as reproduced by TorqBolt", "url": "https://torqbolt.com/en-10269-bolting-fasteners-bolting-stud-bolts-screws-nuts-washers-suppliers-manufacturers"}},
       "refs": [
         {"label": "MMPDS-14 Table 2.3.1.0(c2)", "url": "https://www.mmpds.org/"},
         {"label": "ASTM E140 conversion via threadcheck.com, UTS to hardness (estimate)", "url": "https://www.threadcheck.com/astm-hardness-conversion-chart/technicalinfo/"}
@@ -842,6 +860,8 @@ window.MDG_MATERIALS = {
       "cost_est": true,
       "cost_note": "Estimate, about £4 to 6/kg bar.",
       "notes": "Generic strength-level column: printed S-basis, but MMPDS gives no statistical basis (valid only for tensile-verified parts heat treated per AMS 2759). Section to 25 mm. CTE, k and melting range are typical values from the library's AISI 4340 normalized entry.",
+      "yield_vs_T": {"points": [[20, 1], [100, 0.962], [150, 0.927], [200, 0.877], [250, 0.825], [300, 0.77], [350, 0.71], [400, 0.651], [450, 0.575], [500, 0.514]], "unit": "fraction", "basis": "Estimate from EN equivalent", "note": "Ratios of EN 10269 42CrMo4 +QT (d ≤ 60 mm) minimum proof strength to its 730 MPa room value, applied to this grade's yield. 42CrMo4 is the close EN equivalent of AISI 4140 at a different strength level.",
+        "ref": {"label": "EN 10269 minimum 0.2 % proof strength at temperature, as reproduced by TorqBolt", "url": "https://torqbolt.com/en-10269-bolting-fasteners-bolting-stud-bolts-screws-nuts-washers-suppliers-manufacturers"}},
       "refs": [
         {"label": "MMPDS-14 Table 2.3.1.0(g2)", "url": "https://www.mmpds.org/"},
         {"label": "ASTM E140 conversion via threadcheck.com, UTS to hardness (estimate)", "url": "https://www.threadcheck.com/astm-hardness-conversion-chart/technicalinfo/"}
@@ -874,6 +894,8 @@ window.MDG_MATERIALS = {
       "cost_est": true,
       "cost_note": "Estimate, about £4 to 6/kg bar.",
       "notes": "Generic strength-level column: printed S-basis, but MMPDS gives no statistical basis (valid only for tensile-verified parts heat treated per AMS 2759). Section to 25 mm. CTE, k and melting range are typical values from the library's AISI 4340 normalized entry.",
+      "yield_vs_T": {"points": [[20, 1], [100, 0.962], [150, 0.927], [200, 0.877], [250, 0.825], [300, 0.77], [350, 0.71], [400, 0.651], [450, 0.575], [500, 0.514]], "unit": "fraction", "basis": "Estimate from EN equivalent", "note": "Ratios of EN 10269 42CrMo4 +QT (d ≤ 60 mm) minimum proof strength to its 730 MPa room value, applied to this grade's yield. 42CrMo4 is the close EN equivalent of AISI 4140 at a different strength level.",
+        "ref": {"label": "EN 10269 minimum 0.2 % proof strength at temperature, as reproduced by TorqBolt", "url": "https://torqbolt.com/en-10269-bolting-fasteners-bolting-stud-bolts-screws-nuts-washers-suppliers-manufacturers"}},
       "refs": [
         {"label": "MMPDS-14 Table 2.3.1.0(g2)", "url": "https://www.mmpds.org/"},
         {"label": "ASTM E140 conversion via threadcheck.com, UTS to hardness (estimate)", "url": "https://www.threadcheck.com/astm-hardness-conversion-chart/technicalinfo/"}
@@ -1459,6 +1481,10 @@ window.MDG_MATERIALS = {
       "cost_est": true,
       "cost_note": "Estimate, about £12 to 20/kg bar.",
       "notes": "Strength falls off above ~315°C service — don't use H900 room-temperature allowables for a hot application. Shear modulus and Poisson's ratio are typical precipitation-hardening-stainless values, not measured for this grade.",
+      "yield_vs_T": {"points": [[20, 1], [316, 0.807], [371, 0.785], [427, 0.758], [482, 0.71], [538, 0.57]], "unit": "fraction", "basis": "Typical short-time, as a ratio", "note": "Ratios of Armco 17-4 PH H900 typical short-time 0.2 % yield to its 1282 MPa value at 24 °C (table 10), applied to this grade's yield. Straight line between 20 and 316 °C.",
+        "ref": {"label": "Cleveland-Cliffs / Armco 17-4 PH product data bulletin, table 10", "url": "https://www.aksteel.nl/files/downloads/clf_datasheet_armco_17-4_ph_pdb_euro_102022_89.pdf"}},
+      "endurance": {"Se_MPa": 503, "R": -1, "cycles": 1e8, "loading": "Rotating bending (R.R. Moore)", "basis": "Typical", "note": "Typical, 17-4 PH H900 bar (18 to 25 mm), at 100 million cycles; 621 MPa at 10 million cycles (table 9).",
+        "ref": {"label": "Cleveland-Cliffs / Armco 17-4 PH product data bulletin, table 9", "url": "https://www.aksteel.nl/files/downloads/clf_datasheet_armco_17-4_ph_pdb_euro_102022_89.pdf"}},
       "refs": [
         {"label": "Sandmeyer Steel — 17-4PH (UNS S17400) spec sheet", "url": "https://www.sandmeyersteel.com/wp-content/uploads/17-4PH-Spec-Sheet.pdf"},
         {"label": "Nifty Alloys — 17-4PH properties overview (H900 yield/UTS cross-check)", "url": "https://niftyalloys.com/blogs/17-4ph"},
@@ -1496,6 +1522,10 @@ window.MDG_MATERIALS = {
       "cost_est": true,
       "cost_note": "Estimate, about £12 to 20/kg bar.",
       "notes": "Bar to 203 mm, L only. Density interpolated (MMPDS lists H900, H1075, H1150 only). CTE, k and melting range are from the library's H900 entry.",
+      "yield_vs_T": {"points": [[20, 1], [316, 0.804], [371, 0.78], [427, 0.763], [482, 0.703], [538, 0.601]], "unit": "fraction", "basis": "Typical short-time, as a ratio", "note": "Ratios of Armco 17-4 PH H1025 typical short-time 0.2 % yield to its 1158 MPa value at 24 °C (table 10), applied to this grade's yield. Straight line between 20 and 316 °C.",
+        "ref": {"label": "Cleveland-Cliffs / Armco 17-4 PH product data bulletin, table 10", "url": "https://www.aksteel.nl/files/downloads/clf_datasheet_armco_17-4_ph_pdb_euro_102022_89.pdf"}},
+      "endurance": {"Se_MPa": 538, "R": -1, "cycles": 1e8, "loading": "Rotating bending (R.R. Moore)", "basis": "Typical", "note": "Typical, 17-4 PH H1025 bar (18 to 25 mm), at 100 million cycles; 572 MPa at 10 million cycles (table 9).",
+        "ref": {"label": "Cleveland-Cliffs / Armco 17-4 PH product data bulletin, table 9", "url": "https://www.aksteel.nl/files/downloads/clf_datasheet_armco_17-4_ph_pdb_euro_102022_89.pdf"}},
       "refs": [
         {"label": "MMPDS-14 Table 2.6.9.0(e)", "url": "https://www.mmpds.org/"},
         {"label": "Service Steel Aerospace, 17-4 AMS 5643 data sheet (hardness)", "url": "https://www.ssa-corp.com/documents/Data Sheet 17-4-Stainless-Steel-AMS-5643-UNSS17400.pdf"}
@@ -1532,6 +1562,10 @@ window.MDG_MATERIALS = {
       "cost_est": true,
       "cost_note": "Estimate, about £12 to 20/kg bar.",
       "notes": "No S-basis in MMPDS; B-basis shown (A-basis is yield 689, UTS 862). Bar to 203 mm, L only; valid only if heat treated per AMS-H-6875. CTE, k and melting range are from the library's H900 entry.",
+      "yield_vs_T": {"points": [[20, 1], [316, 0.93], [371, 0.884], [427, 0.868], [482, 0.807], [538, 0.721]], "unit": "fraction", "basis": "Typical short-time, as a ratio", "note": "Ratios of Armco 17-4 PH H1150 typical short-time 0.2 % yield to its 889 MPa value at 24 °C (table 10), applied to this grade's yield. Straight line between 20 and 316 °C.",
+        "ref": {"label": "Cleveland-Cliffs / Armco 17-4 PH product data bulletin, table 10", "url": "https://www.aksteel.nl/files/downloads/clf_datasheet_armco_17-4_ph_pdb_euro_102022_89.pdf"}},
+      "endurance": {"Se_MPa": 621, "R": -1, "cycles": 1e8, "loading": "Rotating bending (R.R. Moore)", "basis": "Typical", "note": "Typical, 17-4 PH H1150 bar (18 to 25 mm), at 100 million cycles; 621 MPa at 10 million cycles (table 9).",
+        "ref": {"label": "Cleveland-Cliffs / Armco 17-4 PH product data bulletin, table 9", "url": "https://www.aksteel.nl/files/downloads/clf_datasheet_armco_17-4_ph_pdb_euro_102022_89.pdf"}},
       "refs": [
         {"label": "MMPDS-14 Table 2.6.9.0(e)", "url": "https://www.mmpds.org/"},
         {"label": "Service Steel Aerospace, 17-4 AMS 5643 data sheet (hardness)", "url": "https://www.ssa-corp.com/documents/Data Sheet 17-4-Stainless-Steel-AMS-5643-UNSS17400.pdf"}
@@ -1760,6 +1794,8 @@ window.MDG_MATERIALS = {
       "cost_est": true,
       "cost_note": "Estimate, about £6 to 9/kg bar.",
       "notes": "",
+      "yield_vs_T": {"points": [[20, 1], [100, 0.816], [150, 0.737], [200, 0.668], [250, 0.621], [300, 0.579], [350, 0.547], [400, 0.516], [450, 0.5], [500, 0.484], [550, 0.474]], "unit": "fraction", "basis": "EN 10269 minimum, as a ratio", "note": "Ratios of EN 10269 1.4301 (X5CrNi18-10) solution annealed (d ≤ 160 mm) minimum proof strength to its 190 MPa room value, applied to this grade's yield. Outokumpu's EN table agrees at 100, 200 and 400 °C within 2 MPa.",
+        "ref": {"label": "EN 10269 minimum 0.2 % proof strength at temperature, as reproduced by TorqBolt", "url": "https://torqbolt.com/en-10269-bolting-fasteners-bolting-stud-bolts-screws-nuts-washers-suppliers-manufacturers"}},
       "refs": [
         {"label": "ASM Material Data Sheet (via matweb.com) — AISI Type 304 Stainless Steel", "url": "https://asm.matweb.com/search/SpecificMaterial.asp?bassnum=mq304a"}
       ]
@@ -1790,6 +1826,8 @@ window.MDG_MATERIALS = {
       "cost_est": true,
       "cost_note": "Estimate, about £6 to 9/kg bar.",
       "notes": "Yield/UTS are specified minimums, not typical values. Shear modulus, Poisson's ratio, CTE and melting range are typical values (MakeItFrom), not given on the Combined Metals sheet.",
+      "yield_vs_T": {"points": [[20, 1], [100, 0.829], [150, 0.743], [200, 0.674], [250, 0.617], [300, 0.571], [350, 0.537], [400, 0.509], [450, 0.486], [500, 0.463], [550, 0.457]], "unit": "fraction", "basis": "EN 10269 minimum, as a ratio", "note": "Ratios of EN 10269 1.4307 (X2CrNi18-9) solution annealed (d ≤ 160 mm) minimum proof strength to its 175 MPa room value, applied to this grade's yield. Outokumpu's EN table agrees at 100, 200 and 400 °C within 2 MPa.",
+        "ref": {"label": "EN 10269 minimum 0.2 % proof strength at temperature, as reproduced by TorqBolt", "url": "https://torqbolt.com/en-10269-bolting-fasteners-bolting-stud-bolts-screws-nuts-washers-suppliers-manufacturers"}},
       "refs": [
         {"label": "Combined Metals — 304L Stainless Steel Alloy Data Sheet (density, min. yield/UTS, elastic modulus, thermal conductivity)", "url": "https://www.combmet.com/wp-content/uploads/2024/01/304L-Stainless-Steel-Alloy-Data-Sheet-2024-01-11.pdf"},
         {"label": "MakeItFrom.com — Annealed 304L Stainless Steel (shear modulus, Poisson's ratio, CTE, melting range)", "url": "https://makeitfrom.com/material-properties/Annealed-304L-Stainless-Steel", "typical": true}
@@ -1818,6 +1856,8 @@ window.MDG_MATERIALS = {
       "cost_est": true,
       "cost_note": "Estimate, about £7 to 10/kg sheet.",
       "notes": "L direction (LT: yield 207, UTS 517). MMPDS prints no G or ν; both are typical values from the library's 304L entry.",
+      "yield_vs_T": {"points": [[20, 1], [100, 0.875], [150, 0.79], [200, 0.725], [250, 0.675], [300, 0.635], [350, 0.6], [400, 0.575], [450, 0.56], [500, 0.55], [550, 0.54]], "unit": "fraction", "basis": "EN 10269 minimum, as a ratio", "note": "Ratios of EN 10269 1.4401 (X5CrNiMo17-12-2) solution annealed (d ≤ 160 mm) minimum proof strength to its 200 MPa room value, applied to this grade's yield. Outokumpu's EN table agrees at 100, 200 and 400 °C within 2 MPa.",
+        "ref": {"label": "EN 10269 minimum 0.2 % proof strength at temperature, as reproduced by TorqBolt", "url": "https://torqbolt.com/en-10269-bolting-fasteners-bolting-stud-bolts-screws-nuts-washers-suppliers-manufacturers"}},
       "refs": [
         {"label": "MMPDS-14 Table 2.7.1.0(b4)", "url": "https://www.mmpds.org/"},
         {"label": "MakeItFrom, annealed 304L (typical G, ν, via the library 304L entry)", "url": "https://makeitfrom.com/material-properties/Annealed-304L-Stainless-Steel", "typical": true},
@@ -2112,6 +2152,8 @@ window.MDG_MATERIALS = {
       "cost_est": true,
       "cost_note": "Estimate, about £8 to 12/kg.",
       "notes": "",
+      "endurance": {"Se_MPa": 138, "R": -1, "cycles": 5e8, "loading": "Rotating bending (R.R. Moore)", "basis": "Typical", "note": "Typical, 500 million cycles of completely reversed stress, smooth specimen. Aluminium has no true endurance limit.",
+        "ref": {"label": "ASM material data sheet, 2024-T3 (Aerospace Metals copy)", "url": "https://www.aerospacemetals.com/wp-content/uploads/2023/06/Aluminum-2024-T3.pdf"}},
       "refs": [
         {"label": "ASM Material Data Sheet (via aerospacemetals.com) — Aluminum 2024-T3", "url": "https://www.aerospacemetals.com/wp-content/uploads/2023/06/Aluminum-2024-T3.pdf"},
         {"label": "MakeItFrom.com — 2024-T3 Aluminum", "url": "https://www.makeitfrom.com/material-properties/2024-T3-Aluminum"}
@@ -2266,6 +2308,8 @@ window.MDG_MATERIALS = {
       "cost_est": true,
       "cost_note": "Estimate, about £6 to 9/kg cut bar or plate.",
       "notes": "",
+      "endurance": {"Se_MPa": 96.5, "R": -1, "cycles": 5e8, "loading": "Rotating bending (R.R. Moore)", "basis": "Typical", "note": "Typical, 500 million cycles of completely reversed stress, smooth specimen. Kaiser's 6061 data sheet gives the same (97 MPa). Aluminium has no true endurance limit.",
+        "ref": {"label": "ASM material data sheet, 6061-T6 / T651 (Quickparts copy)", "url": "https://quickparts.com/wp-content/uploads/2024/05/Aluminum-6061.pdf"}},
       "refs": [
         {"label": "ASM Material Data Sheet (via matweb.com) — Aluminum 6061-T6; 6061-T651", "url": "https://www.matweb.com/search/DataSheet.aspx?MatGUID=b8d536e0b9b54bd7b69e4124d8f1d20a"},
         {"label": "MakeItFrom.com — 6061-T6 Aluminum", "url": "https://www.makeitfrom.com/material-properties/6061-T6-Aluminum"}
@@ -2303,6 +2347,8 @@ window.MDG_MATERIALS = {
       "cost_est": true,
       "cost_note": "Estimate, about £6 to 9/kg cut plate.",
       "notes": "A-basis, plate 6.4 to 51 mm, L (B-basis yield 262, UTS 296). Strength falls in thicker plate. CTE, k and melting range are from the library's 6061-T6 entry.",
+      "endurance": {"Se_MPa": 96.5, "R": -1, "cycles": 5e8, "loading": "Rotating bending (R.R. Moore)", "basis": "Typical", "note": "Typical, 500 million cycles of completely reversed stress, smooth specimen. Kaiser's 6061 data sheet gives the same (97 MPa). Aluminium has no true endurance limit.",
+        "ref": {"label": "ASM material data sheet, 6061-T6 / T651 (Quickparts copy)", "url": "https://quickparts.com/wp-content/uploads/2024/05/Aluminum-6061.pdf"}},
       "refs": [
         {"label": "MMPDS-14 Table 3.6.2.0(b2)", "url": "https://www.mmpds.org/"},
         {"label": "MatWeb, 6061-T6; 6061-T651 (hardness)", "url": "https://www.matweb.com/search/DataSheet.aspx?MatGUID=b8d536e0b9b54bd7b69e4124d8f1d20a"},
@@ -2396,6 +2442,8 @@ window.MDG_MATERIALS = {
       "cost_est": true,
       "cost_note": "Estimate, about £8 to 14/kg cut bar.",
       "notes": "",
+      "endurance": {"Se_MPa": 159, "R": -1, "cycles": 5e8, "loading": "Rotating bending (R.R. Moore)", "basis": "Typical", "note": "Typical, 500 million cycles of completely reversed stress, smooth specimen. Aluminium has no true endurance limit.",
+        "ref": {"label": "ASM material data sheet, 7075-T6 / T651 (Quickparts copy)", "url": "https://quickparts.com/wp-content/uploads/2024/05/Aluminum-7075.pdf"}},
       "refs": [
         {"label": "ASM Material Data Sheet (via matweb.com) — Aluminum 7075-T6", "url": "https://asm.matweb.com/search/specificmaterial.asp?bassnum=ma7075t6"},
         {"label": "MakeItFrom.com — 7075-T6 Aluminum", "url": "https://www.makeitfrom.com/material-properties/7075-T6-Aluminum"}
@@ -3829,4 +3877,42 @@ window.MDG_MATERIALS.strengthAt = function (id, t) {
   if (!g) return null;
   var b = (typeof t === 'number' && g.strength_vs_t || []).filter(function (x) { return x.t_max_mm === null || t <= x.t_max_mm + 1e-9; })[0] || g;
   return { ultimate_MPa: b.ultimate_MPa, shear_MPa: typeof b.shear_MPa === 'number' ? b.shear_MPa : null };
+};
+
+window.MDG_MATERIALS.gradeById = function (id) {
+  return this.grades.filter(function (x) { return x.id === id; })[0] || null;
+};
+
+window.MDG_MATERIALS.yieldAt = function (id, T_C) {
+  var g = this.gradeById(id);
+  if (!g) return null;
+  var lib = typeof g.yield_MPa === 'number' ? g.yield_MPa : null;
+  var T = typeof T_C === 'number' && isFinite(T_C) ? T_C : 20;
+  var d = g.yield_vs_T;
+  if (!d || (d.unit === 'fraction' && lib === null)) return { yield_MPa: lib, basis: 'room-temperature', inRange: T <= 20, ref: null };
+  var p = d.points, last = p[p.length - 1], v = p[0][1], i;
+  if (T <= 20) return { yield_MPa: lib, basis: 'tabulated', inRange: true, ref: d.ref };
+  if (T >= last[0]) v = last[1];
+  else for (i = 1; i < p.length; i++) if (T <= p[i][0]) { v = p[i - 1][1] + (p[i][1] - p[i - 1][1]) * (T - p[i - 1][0]) / (p[i][0] - p[i - 1][0]); break; }
+  return { yield_MPa: d.unit === 'fraction' ? lib * v : v, basis: 'tabulated', inRange: T <= last[0], ref: d.ref };
+};
+
+window.MDG_MATERIALS.enduranceOf = function (id) {
+  var g = this.gradeById(id);
+  if (!g) return null;
+  var e = g.endurance;
+  if (e) return { Se_MPa: e.Se_MPa, basis: 'sourced', cycles: e.cycles, note: e.note, ref: e.ref };
+  var uts = g.ultimate_MPa;
+  if (typeof uts !== 'number') return null;
+  if (g.type === 'steel-carbon-alloy' || g.type === 'stainless-steel' || g.type === 'tool-steel') {
+    return { Se_MPa: Math.min(0.5 * uts, 700), basis: 'estimate', cycles: null,
+      note: 'Estimate: 0.5 × UTS, capped at 700 MPa (polished steel specimen rule of thumb).',
+      ref: { label: 'SDC Verifier, Fatigue strength and fatigue limit (0.5 × UTS up to 1400 MPa)', url: 'https://www.sdcverifier.com/wiki/fatigue-strength-and-limit/' } };
+  }
+  if (g.type === 'aluminum') {
+    return { Se_MPa: Math.min(0.4 * uts, 130), basis: 'estimate', cycles: 5e8,
+      note: 'Estimate: 0.4 × UTS, capped at 130 MPa (smooth aluminium specimen; no true endurance limit).',
+      ref: { label: 'Wikipedia, Fatigue limit (typical values)', url: 'https://en.wikipedia.org/wiki/Fatigue_limit' } };
+  }
+  return null;
 };
