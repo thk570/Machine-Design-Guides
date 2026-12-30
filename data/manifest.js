@@ -7,8 +7,8 @@
 // meant to be a short summary, fully visible, not the page's full feature list. Longer detail belongs
 // on the page itself.
 window.MDG_MANIFEST = {
-  "rev": 61,
-  "updated": "2026-12-27",
+  "rev": 62,
+  "updated": "2026-12-30",
   "categories": [
     {
       "slug": "fits",
@@ -181,7 +181,7 @@ window.MDG_MANIFEST = {
       "description": "Lay out a shaft on two bearing positions: yield and fatigue safety, bearing life, deflection, critical speed, fits and tolerance stack.",
       "tags": ["shaft", "shaft design", "stress concentration", "fatigue", "Goodman", "shoulder", "fillet", "undercut", "keyway", "spline", "bearing life", "angular contact", "matched pair", "bearing clearance", "bearing seat", "lock nut", "clamp load", "wave spring", "shaft seal", "spacer", "interference fit", "tolerance stack", "datum", "RSS", "unbalance", "deflection", "critical speed", "flange bolts", "retaining ring groove", "rotor"],
       "status": "done",
-      "rev": 3
+      "rev": 4
     },
     {
       "id": "cardan-shaft-bearing-loads",
