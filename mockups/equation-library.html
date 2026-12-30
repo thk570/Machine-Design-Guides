@@ -50,7 +50,7 @@
   .eq-card .maths { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 0.55rem;
     padding: 0.8rem 0 0.35rem; min-height: 5rem; width: 100%; overflow: hidden; }
   .eq-card .maths math { font-size: 1.12rem; }
-  math { math-style: normal; }
+  math { font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", math; }
 
   .detail { grid-column: 1 / -1; background: var(--mdg-surface); border: 1px solid var(--mdg-accent); border-left-width: 4px;
     border-radius: var(--mdg-radius); padding: 1rem 1.25rem 1.1rem; min-width: 0; scroll-margin: 12px; }
@@ -70,7 +70,8 @@
   .detail ul { margin: 0; padding-left: 1.1rem; font-size: 0.88rem; line-height: 1.45; }
   .detail li { margin-bottom: 0.3rem; }
   .forms { display: flex; flex-wrap: wrap; gap: 0.6rem 2rem; align-items: center; font-size: 0.85rem; }
-  .forms > div { display: flex; align-items: center; gap: 0.6rem; }
+  .forms > div { display: flex; flex-wrap: wrap; min-width: 0; align-items: center; gap: 0.6rem; }
+  .forms math { font-size: 1.15rem; }
   .forms span { color: var(--mdg-text-muted); }
   .scroll { overflow-x: auto; }
   .k { border-collapse: collapse; font-size: 0.8rem; font-variant-numeric: tabular-nums; }
@@ -103,7 +104,7 @@
   <div class="pill-row" id="topics" role="group" aria-label="Topic"></div>
   <p class="note">Select a card for its symbols, assumptions and limitations. The units listed on each card are a consistent set: enter values in those units and no conversion factor is needed.</p>
   <div id="list"></div>
-  <div class="foot">Equations are from University of Bath course notes; the module is named on each card. Cards marked <b>Check</b> differ from the notes or need a value confirmed.</div>
+  <div class="foot">Equations are from University of Bath course notes; the module is named on each card. Assumptions and limitations combine the notes with general engineering practice, and the added ones are not yet sourced. Cards marked <b>Check</b> differ from the notes.</div>
 </main>
 
 <script>
@@ -324,7 +325,7 @@ const mathInner = src => {
       const c = t.slice(1);
       if (c === 'frac') { const a = atom(), b = atom(); return '<mfrac>' + a + b + '</mfrac>'; }
       if (c === 'sqrt') return '<msqrt>' + atom() + '</msqrt>';
-      if (c === 'dot') return '<mover>' + atom() + '<mo>˙</mo></mover>';
+      if (c === 'dot') return '<mover accent="true">' + atom() + '<mo stretchy="false" style="padding-bottom:0.14em">˙</mo></mover>';
       if (c === 'quad') return '<mspace width="1em"></mspace>';
       if (c === 'sum') return '<mo>∑</mo>';
       if (c === 'int') return '<mo>∫</mo>';
