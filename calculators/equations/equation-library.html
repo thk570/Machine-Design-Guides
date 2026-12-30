@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(){try{var s=null,t=0,m;try{s=localStorage.getItem('mdg-theme');t=+localStorage.getItem('mdg-theme-ts')||0;}catch(e){}m=/^mdg-theme=(auto|light|dark)@(\d+)$/.exec(window.name||'');if(m&&+m[2]>t){s=m[1];}if(s==='light'||s==='dark'){document.documentElement.setAttribute('data-theme',s);}}catch(e){}})();</script>
+<title>Equation Library — Machine Design Guides</title>
+<style>
+  /* --- shared tokens (copy of assets/css/style.css — keep pages self-contained) --- */
+  :root {
+    --mdg-bg: #f7f7f5; --mdg-surface: #ffffff; --mdg-border: #dcdcd6;
+    --mdg-text: #1c1c1a; --mdg-text-muted: #6b6b64; --mdg-accent: #5b5b5b;
+    --mdg-radius: 8px; --input-bg: #eeeeec; --input-border: #c9c9c3; --eq-line: #5b5b5b;
+    --mdg-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --mdg-bg: #17181a; --mdg-surface: #201f22; --mdg-border: #35353a;
+      --mdg-text: #e9e9e6; --mdg-text-muted: #9c9c96; --input-bg: #2a2a2d; --input-border: #4a4a4f; --eq-line: #85858c;
+    }
+  }
+  :root[data-theme="dark"] {
+    --mdg-bg: #17181a; --mdg-surface: #201f22; --mdg-border: #35353a;
+    --mdg-text: #e9e9e6; --mdg-text-muted: #9c9c96; --input-bg: #2a2a2d; --input-border: #4a4a4f; --eq-line: #85858c;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--mdg-bg); color: var(--mdg-text); font-family: var(--mdg-font); }
+  .mdg-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+    padding: 0.9rem 1.25rem; border-bottom: 1px solid var(--mdg-border); }
+  .mdg-header a.mdg-home { color: var(--mdg-text-muted); text-decoration: none; font-size: 0.9rem; }
+  .mdg-header a.mdg-home:hover { color: var(--mdg-text); }
+  .mdg-tag { display: inline-block; padding: 0.15rem 0.55rem; border-radius: 999px;
+    font-size: 0.75rem; font-weight: 600; color: #fff; background: var(--mdg-accent); }
+  .mdg-theme-toggle { border: 1px solid var(--mdg-border); border-radius: 999px; padding: 0.3rem 0.75rem;
+    font-size: 0.78rem; cursor: pointer; background: var(--mdg-surface); color: var(--mdg-text-muted);
+    font-family: var(--mdg-font); min-height: 24px; }
+  .mdg-theme-toggle:hover { border-color: var(--mdg-accent); color: var(--mdg-text); }
+  main { max-width: 1200px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }  /* intentionally wider than 900 px: card grid */
+  .mdg-card { background: var(--mdg-surface); border: 1px solid var(--mdg-border);
+    border-radius: var(--mdg-radius); padding: 1rem 1.25rem; margin-bottom: 1rem; }
+  .mdg-footer { margin-top: 2rem; padding-top: 0.75rem; border-top: 1px solid var(--mdg-border);
+    font-size: 0.8rem; line-height: 1.5; color: var(--mdg-text-muted); }
+  /* --- shared controls (copy of assets/css/style.css) --- */
+  .note { font-size: 0.8rem; color: var(--mdg-text-muted); margin: 0.5rem 0 0; }
+  .pill-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .pill { border: 1px solid var(--mdg-border); border-radius: 999px; padding: 5.6px 13.6px; font-size: 13.6px; font-family: var(--mdg-font);
+    background: var(--mdg-surface); color: var(--mdg-text); cursor: pointer; min-height: 24px; }
+  .pill.active { background: var(--mdg-accent); border-color: var(--mdg-accent); color: #fff; }
+  .btn-sm { border: 1px solid var(--mdg-border); border-radius: 999px; padding: 2px 10px; font-size: 11.52px; font-family: var(--mdg-font);
+    background: var(--mdg-surface); color: var(--mdg-text-muted); cursor: pointer; min-height: 24px; }
+  .btn-sm:hover { color: var(--mdg-text); border-color: var(--mdg-accent); }
+  :is(button, input, a):focus-visible { outline: 2px solid var(--eq-line); outline-offset: 2px; }
+  sup a, .ref-list a { color: var(--eq-line); text-decoration: none; }
+  sup a:hover, .ref-list a:hover { text-decoration: underline; }
+  .ref-list { margin: 0; padding-left: 1.25rem; font-size: 0.8rem; color: var(--mdg-text-muted); }
+  .ref-list li { margin-bottom: 0.35rem; }
+
+  .mdg-print-header { display: none; }
+
+  /* --- Equation Library --- */
+  .lbl { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.35rem; }
+  .controls { display: flex; flex-direction: column; gap: 0.8rem; }
+  .controls p { margin: 0; }
+  .count { font-size: 0.82rem; color: var(--mdg-text-muted); }
+  #q { width: 100%; max-width: 26rem; padding: 0.45rem 0.6rem; border: 1px solid var(--input-border); border-radius: 6px;
+    background: var(--input-bg); color: var(--mdg-text); font: 0.9rem var(--mdg-font); }
+  #out h2 { font-size: 1.05rem; margin: 1.5rem 0 0.6rem; break-after: avoid; }
+  #out h2 span { font-weight: 400; color: var(--mdg-text-muted); font-size: 0.8rem; margin-left: 0.35rem; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); grid-auto-flow: dense; gap: 0.75rem; }
+  .eq-card { break-inside: avoid; display: flex; flex-direction: column; min-width: 0; text-align: left; padding: 0.75rem 0.9rem; cursor: pointer;
+    background: var(--mdg-surface); color: var(--mdg-text); font: inherit; border: 1px solid var(--mdg-border); border-radius: var(--mdg-radius); }
+  .eq-card:hover { border-color: var(--eq-line); }
+  .eq-card[aria-expanded="true"] { border-color: var(--eq-line); box-shadow: 0 0 0 1px var(--eq-line); }
+  .eq-card .name { font-weight: 600; font-size: 0.9rem; display: flex; justify-content: space-between; gap: 0.5rem; align-items: baseline; }
+  .eq-card .maths { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 0.55rem;
+    padding: 0.8rem 0 0.35rem; min-height: 5rem; width: 100%; overflow: hidden; }
+  .eq-card .maths math { font-size: 1.12rem; }
+  math { font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", math; }
+
+  @media print { html:not(.mdg-pdf-mode) .eq-card math.wide { font-size: 0.86rem !important; } }  /* Ctrl+P: two narrower columns */
+  .detail { grid-column: 1 / -1; background: var(--mdg-surface); border: 1px solid var(--eq-line); border-left-width: 4px; break-inside: avoid;
+    border-radius: var(--mdg-radius); padding: 1rem 1.25rem 1.1rem; min-width: 0; scroll-margin: 12px; }
+  .detail header { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+  .detail h3 { margin: 0; font-size: 1.05rem; }
+  .btn-sm { border: 1px solid var(--mdg-border); border-radius: 999px; padding: 2px 10px; font: 11.52px var(--mdg-font);
+    background: var(--mdg-surface); color: var(--mdg-text-muted); cursor: pointer; min-height: 24px; }
+  .detail .big { overflow-x: auto; padding: 0.9rem 0; display: flex; flex-wrap: wrap; gap: 0.9rem 2.5rem; align-items: center; }
+  .detail .big math { font-size: 1.35rem; }
+  .cols { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 0.5rem 2rem; }
+  @media (max-width: 760px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+  h4 { margin: 0.6rem 0 0.35rem; font-size: 0.85rem; }
+  .sym { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  .sym td { padding: 0.32rem 0.5rem 0.32rem 0; border-top: 1px solid var(--mdg-border); vertical-align: baseline; }
+  .sym td:first-child { white-space: nowrap; width: 4.5rem; font-size: 1rem; }
+  .sym td:last-child { white-space: nowrap; color: var(--mdg-text-muted); text-align: right; padding-right: 0; }
+  .detail ul { margin: 0; padding-left: 1.1rem; font-size: 0.88rem; line-height: 1.45; }
+  .detail li { margin-bottom: 0.3rem; }
+  .forms { display: flex; flex-wrap: wrap; gap: 0.6rem 2rem; align-items: center; font-size: 0.85rem; }
+  .forms > div { display: flex; flex-wrap: wrap; min-width: 0; max-width: 100%; align-items: center; gap: 0.6rem; }
+  .forms math { font-size: 1.15rem; }
+  @media (max-width: 760px) { .forms > div { overflow: auto hidden; padding-block: 0.3rem; } }
+  .forms span { color: var(--mdg-text-muted); }
+  .scroll { overflow-x: auto; }
+  .k { border-collapse: collapse; font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+  .k td { border: 1px solid var(--mdg-border); padding: 0.25rem 0.5rem; }
+  .src { font-size: 0.78rem; color: var(--mdg-text-muted); margin: 0.9rem 0 0; }
+  .empty { color: var(--mdg-text-muted); padding: 1rem 0; }
+</style>
+</head>
+<body>
+
+<div class="mdg-header">
+  <div>
+    <a class="mdg-home" href="../../index.html">&larr; Machine Design Guides</a>
+    <div style="margin-top:0.25rem; display:flex; align-items:center; gap:0.5rem;">
+      <strong>Equation Library</strong>
+      <span class="mdg-tag">Reference Libraries</span>
+    </div>
+  </div>
+  <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+    <div style="font-size:0.85rem; color:var(--mdg-text-muted);">Course notes and published references</div>
+    <button type="button" id="mdg-save-pdf" class="mdg-theme-toggle mdg-no-print" aria-label="Save the equations shown as a PDF">Save PDF</button>
+    <button type="button" id="mdg-theme-toggle" class="mdg-theme-toggle" aria-label="Toggle color theme">Auto</button>
+  </div>
+</div>
+
+<main>
+
+  <div class="mdg-print-header">
+    <div class="mdg-print-title">Equation Library<span class="mdg-print-tag">Reference Libraries</span></div>
+    <div class="mdg-print-meta">Course notes and published references &middot; <span id="mdg-print-date"></span></div>
+  </div>
+
+  <div class="mdg-card mdg-no-print">
+    <div class="controls">
+      <div>
+        <label class="lbl" for="q">Search equations</label>
+        <input id="q" type="search" placeholder="Name, symbol meaning or use, e.g. resonance, torque" autocomplete="off">
+      </div>
+      <div>
+        <span class="lbl">Topic</span>
+        <div class="pill-row" id="topics" role="group" aria-label="Filter by topic"></div>
+      </div>
+      <p class="count" id="count" role="status"></p>
+      <p class="note">Select a card for its symbols, assumptions and limitations. The units on each card are a consistent set, so no conversion factor is needed.</p>
+    </div>
+  </div>
+
+  <div id="out" data-mdg-condensed="keep"></div>
+
+  <div class="mdg-card mdg-footer">
+    <p><strong>Applicable design standards</strong></p>
+    <p>None governs this page: these are general engineering equations. Where a design code applies, such as for pressure equipment, use the code's own equations and factors.</p>
+    <p><strong>References</strong></p>
+    <ol class="ref-list" id="refs"></ol>
+    <p>The numbered source on each card backs its equations. Assumptions and limitations also draw on general engineering practice, and those points are not individually sourced.</p>
+    <p>Last updated: 2026-12-30 &middot; Rev 1</p>
+  </div>
+
+</main>
+
+<script src="../../data/equations.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const LIB = window.MDG_EQUATIONS;
+  if (!LIB) { $('out').innerHTML = '<p class="empty">The equation data (data/equations.js) did not load. Open this page from the full Machine Design Guides folder.</p>'; return; }
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+  // ---------- maths: TeX subset (see data/equations.js) -> tree -> MathML for the page, or one-line text for exports ----------
+  const GREEK = { alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', epsilon: 'ε', zeta: 'ζ', eta: 'η', theta: 'θ', mu: 'μ', nu: 'ν', pi: 'π', rho: 'ρ', sigma: 'σ', tau: 'τ', phi: 'φ', omega: 'ω' };
+  const SIGN = { sum: '∑', int: '∫' };
+  const FN = /^(sin|cos|tan|ln|log)$/;
+  function parse(src) {
+    const tk = src.match(/\\text\{[^}]*\}|\\[A-Za-z]+|[A-Za-z]+|\d+(?:\.\d+)?|[^\s]/gu) || [];
+    let i = 0;
+    const until = end => { const c = []; while (i < tk.length && tk[i] !== end) c.push(scripted()); if (end && tk[i++] !== end) throw new Error('Missing ' + end + ' in ' + src); return { t: 'row', c: c }; };
+    function atom() {
+      const t = tk[i++];
+      if (t === undefined) throw new Error('Incomplete maths: ' + src);
+      if (t === '{') return until('}');
+      if (t === '(' || t === '[') { const e = t === '(' ? ')' : ']'; return { t: 'fence', o: t, e: e, a: until(e) }; }
+      if (t.startsWith('\\text{')) return { t: 'text', v: t.slice(6, -1) };
+      if (t[0] === '\\') {
+        const c = t.slice(1);
+        if (c === 'frac') { const a = atom(); return { t: 'frac', a: a, b: atom() }; }
+        if (c === 'sqrt' || c === 'dot') return { t: c, a: atom() };
+        if (c === 'quad') return { t: 'space' };
+        if (SIGN[c]) return { t: 'sign', v: SIGN[c] };
+        if (c === 'Delta') return { t: 'delta', v: 'Δ' };
+        if (GREEK[c]) return { t: 'id', v: GREEK[c] };
+        throw new Error('Unknown maths command ' + t + ' in ' + src);
+      }
+      if (FN.test(t)) return { t: 'fn', v: t };
+      if (/^[A-Za-z]/.test(t)) return { t: 'id', v: t };
+      if (/^\d/.test(t)) return { t: 'num', v: t };
+      return { t: 'op', v: t === '-' ? '−' : t };
+    }
+    function scripted() {
+      const b = atom(); let sub = null, sup = null;
+      while (tk[i] === '_' || tk[i] === '^') {
+        const isSub = tk[i++] === '_';
+        const a = tk[i] === '-' ? { t: 'row', c: [atom(), atom()] } : atom();
+        if (isSub) sub = a; else sup = a;
+      }
+      return sub || sup ? { t: 'script', b: b, sub: sub, sup: sup } : b;
+    }
+    return until();
+  }
+  const thin = '<mspace width="0.17em"></mspace>';
+  function ml(n) {
+    switch (n.t) {
+      case 'row': return '<mrow>' + n.c.map(ml).join('') + '</mrow>';
+      case 'fence': return '<mrow><mo>' + n.o + '</mo>' + ml(n.a) + '<mo>' + n.e + '</mo></mrow>';
+      case 'text': return '<mtext>' + esc(n.v) + '</mtext>';
+      case 'frac': return '<mfrac>' + ml(n.a) + ml(n.b) + '</mfrac>';
+      case 'sqrt': return '<msqrt>' + ml(n.a) + '</msqrt>';
+      case 'dot': return '<mover accent="true">' + ml(n.a) + '<mo stretchy="false" style="padding-bottom:0.14em">˙</mo></mover>';
+      case 'space': return '<mspace width="1em"></mspace>';
+      case 'delta': return '<mi mathvariant="normal">Δ</mi>';
+      case 'fn': return thin + '<mi>' + n.v + '</mi>' + thin;
+      case 'id': return '<mi>' + n.v + '</mi>';
+      case 'num': return '<mn>' + n.v + '</mn>';
+      case 'script': { const b = '<mrow>' + ml(n.b) + '</mrow>';
+        return n.sub && n.sup ? '<msubsup>' + b + ml(n.sub) + ml(n.sup) + '</msubsup>' : n.sub ? '<msub>' + b + ml(n.sub) + '</msub>' : '<msup>' + b + ml(n.sup) + '</msup>'; }
+      default: return '<mo>' + esc(n.v) + '</mo>';
+    }
+  }
+  function line(n) {
+    const simple = a => a.t !== 'row' || a.c.length < 2 ? line(a) : '(' + line(a) + ')';
+    switch (n.t) {
+      case 'row': { let o = '', glue = '';
+        n.c.forEach((x, k) => {
+          const s = line(x);
+          if (x.t === 'op' || x.t === 'space') { const tight = x.v === '/' || (x.v === '−' && (k === 0 || n.c[k - 1].t === 'op')); o += x.t === 'space' ? '   ' : x.v === ',' ? ', ' : tight ? s : ' ' + s + ' '; glue = ''; return; }
+          const prev = n.c[k - 1], afterFn = prev && (prev.t === 'fn' || (prev.t === 'script' && prev.b.t === 'fn'));
+          o += afterFn && x.t === 'frac' ? '(' + s + ')' : glue + s;
+          glue = /^(fn|sign)$/.test(x.t) || (x.t === 'script' && x.b.t === 'fn') ? ' ' : x.t === 'delta' ? '' : '·';
+          if (x.t === 'text') glue = ' ';
+        });
+        return o.replace(/·(sin|cos|tan|ln|log)/g, ' $1').trim(); }
+      case 'fence': return n.o + line(n.a) + n.e;
+      case 'frac': return simple(n.a) + '/' + simple(n.b);
+      case 'sqrt': return '√(' + line(n.a) + ')';
+      case 'dot': return line(n.a) + 'dot';  // the export font has no combining dot
+      case 'space': return ' ';
+      case 'script': return line(n.b) + (n.sub ? '_' + (/[+−]/.test(line(n.sub)) ? simple(n.sub) : line(n.sub).replace(/\s/g, '')) : '') + (n.sup ? '^' + simple(n.sup) : '');
+      default: return n.v;
+    }
+  }
+  const maths = (s, block) => '<math' + (block ? ' displaystyle="true"' : '') + '>' + ml(parse(s)) + '</math>';
+  const mathsText = s => line(parse(s));
+  const text = s => s.split('$').map((p, k) => k % 2 ? maths(p) : esc(p)).join('');
+  const plain = s => s.split('$').map((p, k) => k % 2 ? mathsText(p) : p).join('');
+
+  // ---------- data ----------
+  const byName = (a, b) => a.localeCompare(b, 'en', { sensitivity: 'base', numeric: true });
+  const norm = s => s.replace(/\$/g, '').replace(/’/g, "'").toLowerCase();
+  const EQ = LIB.equations.slice().sort((a, b) => byName(a.t, b.t) || byName(a.n, b.n));
+  const topics = [...new Set(EQ.map(e => e.t))];
+  const hay = new Map(EQ.map(e => { e.id = e.n.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    return [e, norm([e.n, e.t, e.k || '', ...e.sym.map(s => s[1]), ...(e.also || []).map(a => a[0])].join(' '))]; }));
+  const refNo = {}, refTopics = {};
+  EQ.forEach(e => e.refs.forEach(r => { if (!LIB.refs[r[0]]) throw new Error('Unknown source ' + r[0] + ' on ' + e.n);
+    if (!refNo[r[0]]) { refNo[r[0]] = Object.keys(refNo).length + 1; refTopics[r[0]] = new Set(); } refTopics[r[0]].add(e.t); }));
+  const cite = k => `<sup><a href="#ref${refNo[k]}">${refNo[k]}</a></sup>`;  // mdg-pdf.js renumbers these by first appearance
+
+  let topic = 'All', open = null;
+  const label = r => esc(LIB.refs[r[0]].label) + (r[1] ? ', ' + esc(r[1]) : '') + cite(r[0]);
+  const detail = e => `<section class="detail" id="d-${e.id}" aria-label="${esc(e.n)} details">
+    <header><h3>${esc(e.n)}</h3><button type="button" class="btn-sm mdg-no-print" data-close>Close</button></header>
+    <div class="big">${e.eq.map(q => maths(q, 1)).join('')}</div>
+    ${e.also ? `<div class="forms">${e.also.map(a => `<div><span>${text(a[0])}</span>${maths(a[1], 1)}</div>`).join('')}</div>` : ''}
+    <div class="cols"><div><h4>Symbols</h4><table class="sym"><tbody>${e.sym.map(s => `<tr><td>${maths(s[0])}</td><td>${text(s[1])}</td><td>${text(s[2])}</td></tr>`).join('')}</tbody></table>
+    ${e.table ? `<h4>Constants</h4><div class="scroll"><table class="k"><tbody>${e.table.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : ''}</div>
+    <div><h4>Assumptions</h4><ul>${e.as.map(a => `<li>${text(a)}</li>`).join('')}</ul><h4>Limitations</h4><ul>${e.li.map(a => `<li>${text(a)}</li>`).join('')}</ul></div></div>
+    ${e.diff ? `<p class="note"><b>Differs from the course notes.</b> ${text(e.diff)}</p>` : ''}
+    <p class="src">Source: ${e.refs.map(label).join('; ')}</p></section>`;
+
+  const shown = () => { const words = norm($('q').value.trim()).split(/\s+/).filter(Boolean);
+    return EQ.filter(e => (topic === 'All' || e.t === topic) && words.every(w => hay.get(e).includes(w))); };
+  // shrink an equation that is wider than its card
+  function fit() {
+    document.querySelectorAll('.eq-card .maths').forEach(m => m.querySelectorAll('math').forEach(x => {
+      x.style.fontSize = ''; const w = x.getBoundingClientRect().width, r = m.getBoundingClientRect().width / w;
+      x.classList.toggle('wide', w > 290);
+      if (w && r < 1) x.style.fontSize = Math.max(0.6, 1.12 * r * 0.98) + 'rem'; }));
+  }
+  function draw() {
+    const hits = shown();
+    if (open && !hits.some(e => e.id === open)) open = null;
+    $('topics').innerHTML = ['All', ...topics].map(t => `<button type="button" class="pill${t === topic ? ' active' : ''}" aria-pressed="${t === topic}" data-t="${esc(t)}">${esc(t)}</button>`).join('');
+    $('count').textContent = 'Showing ' + hits.length + ' of ' + EQ.length + ' equations';
+    $('out').innerHTML = topics.map(t => { const h = hits.filter(e => e.t === t); return h.length ? `<h2>${esc(t)}<span>${h.length}</span></h2><div class="cards">${h.map(e =>
+      `<button type="button" class="eq-card" id="${e.id}" aria-expanded="${e.id === open}"${e.id === open ? ` aria-controls="d-${e.id}"` : ''}><span class="name">${esc(e.n)}</span><span class="maths">${e.eq.map(q => maths(q, 1)).join('')}</span></button>` + (e.id === open ? detail(e) : '')).join('')}</div>` : ''; }).join('') || '<p class="empty">No equations match. Clear the search or pick another topic.</p>';
+    fit();
+  }
+  function toggle(id) {
+    open = open === id ? null : id; draw();
+    const c = $(id); c.focus({ preventScroll: true });
+    if (open) { $('d-' + id).scrollIntoView({ block: 'nearest' }); if (c.getBoundingClientRect().top < 0) c.scrollIntoView({ block: 'start' }); }
+  }
+
+  $('refs').innerHTML = Object.keys(refNo).map(k => { const r = LIB.refs[k];
+    return `<li id="ref${refNo[k]}">${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.label)}</a>` : esc(r.label)} — ${esc(r.domain)} (${esc([...refTopics[k]].join(', '))}).</li>`; }).join('');
+  $('topics').addEventListener('click', ev => { const b = ev.target.closest('[data-t]'); if (!b) return; topic = b.dataset.t; draw(); [...$('topics').children].find(x => x.dataset.t === topic).focus(); });
+  $('out').addEventListener('click', ev => { const c = ev.target.closest('.eq-card'); if (c) toggle(c.id); else if (ev.target.closest('[data-close]')) toggle(open); });
+  $('q').addEventListener('input', draw);
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && open && ev.target !== $('q')) toggle(open); });
+  let w = innerWidth; addEventListener('resize', () => { if (innerWidth !== w) { w = innerWidth; fit(); } });
+  addEventListener('beforeprint', fit); addEventListener('afterprint', () => setTimeout(fit, 0));
+
+  // mdg-pdf.js hooks: topic and open card as page state; equations as one-line text in mdg.results() and mdg.exportPdf()
+  window.mdgPage = {
+    state: {
+      topic: { label: 'Topic', get: () => topic, set: v => { if (v !== 'All' && !topics.includes(v)) throw new Error('Unknown topic'); topic = v; draw(); } },
+      card: { label: 'Open card', get: () => open, set: v => { if (v && !EQ.some(e => e.id === v)) throw new Error('Unknown card'); open = v || null; draw(); },
+        display: () => open ? EQ.find(e => e.id === open).n : 'None' }
+    },
+    results: g => {
+      const hits = shown(), e = EQ.find(x => x.id === open), tables = [];
+      const add = (title, columns, rows) => tables.push({ title: title, columns: columns, rows: rows,
+        records: rows.map(r => Object.fromEntries(columns.map((c, k) => [c, r[k]]))) });
+      if (e) {
+        add(e.n, ['Form', 'Equation'], e.eq.map(q => ['Main', mathsText(q)]).concat((e.also || []).map(a => [plain(a[0]), mathsText(a[1])])));
+        add('Symbols', ['Symbol', 'Meaning', 'Unit'], e.sym.map(s => [mathsText(s[0]), plain(s[1]), plain(s[2])]));
+        if (e.table) add('Constants', e.table[0], e.table.slice(1));
+        add('Assumptions and limitations', ['Type', 'Point'], e.as.map(a => ['Assumption', plain(a)]).concat(e.li.map(a => ['Limitation', plain(a)])));
+      } else topics.forEach(t => { const h = hits.filter(x => x.t === t); if (h.length) add(t, ['Name', 'Equation'], h.map(x => [x.n, x.eq.map(mathsText).join('\n')])); });
+      return Object.assign({}, g, { tiles: [], messages: [], tables: tables });
+    }
+  };
+  draw();
+})();
+</script>
+
+<script src="../../assets/js/mdg-theme.js"></script>
+
+<script src="../../assets/js/mdg-pdf.js"></script>
+<script src="../../assets/js/requests.js" data-mdg-request="change"></script>
+</body>
+</html>

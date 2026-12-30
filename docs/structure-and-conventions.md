@@ -25,6 +25,7 @@ Machine Design Guides/
     materials.js                 Shared material property library (see below)
     fluids.js                    Shared fluid (liquid) property library (see below)
     fasteners.js                 Shared fastener library
+    equations.js                 Shared equation library (see below)
     bearings_skf.js              Shared COTS component libraries, <item type>_<supplier>.js (see below)
     locknuts_skf.js
     shaft-seals_skf.js
@@ -83,7 +84,7 @@ the hub doesn't fragment into a long list of near-empty groups as pages are adde
 - `seals` — Seals & O-Rings (sizing, material/compound selection, groove design)
 - `electrical` — Electrical (creepage/clearance per IEC 60664, HV/LV cable sizing and current rating, and future electrical topics — busbars, connectors, etc.)
 - `component-libraries` — Component Libraries (a discrete part picked by size or part number: Bearing, Clinch Nut, Driveshaft, Fastener, Lock Nut, Retaining Ring, Shaft Seal, Wave Spring).
-- `reference-libraries` — Reference Libraries (information that applies across many parts: Drawing Notes, Fluid, Material, Supplier).
+- `reference-libraries` — Reference Libraries (information that applies across many parts: Drawing Notes, Equation, Fluid, Material, Supplier).
   - Both library categories: colour `#5b5b5b` (the Material Library grey), always the last two sections on the home page, Component first. Page files stay in their existing folders. Split from the single `libraries` category on 2026-12-27, which had replaced the former `materials` and `components` categories on 2026-10-16.
 - `thermal` — Thermal & Fluids (thermal expansion, pipe/coolant flow and pressure drop, and future heat-transfer topics). Colour `#2b8799`, folder `calculators/thermal/`. Added 2026-10-07; Thermal Expansion moved here from `materials`.
 
@@ -176,6 +177,14 @@ Each fluid carries `range_C` (pages warn outside it), `notes` and `refs` (`label
 Units: °C, kg/m³, cP, mm²/s. Current set: water, 50/50 and 30/70 water–ethylene glycol and water–propylene glycol, ISO VG 32 and VG 46
 hydraulic oil, ATF (Dexron VI type), SAE 75W-90 gear oil. Used by `calculators/thermal/pipe-pressure-drop.html`;
 browsable page `calculators/thermal/fluid-library.html`.
+
+## Shared equation library (`data/equations.js`)
+
+Assigns `window.MDG_EQUATIONS` with `refs` and `equations`; browsable page `calculators/equations/equation-library.html`.
+Add an equation by adding one entry (fields and the maths syntax are described at the top of the file); the page sorts topics
+and names, numbers the sources and draws the maths as MathML, with no external library. Every entry needs symbols with units
+(one consistent set per entry), assumptions, limitations and at least one source in `refs`. Where an entry departs from its
+source, say why in `diff`.
 
 ## Shared component libraries (`data/<item type>_<supplier>.js`)
 

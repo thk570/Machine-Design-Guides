@@ -7,7 +7,7 @@
 // meant to be a short summary, fully visible, not the page's full feature list. Longer detail belongs
 // on the page itself.
 window.MDG_MANIFEST = {
-  "rev": 64,
+  "rev": 65,
   "updated": "2026-12-30",
   "categories": [
     {
@@ -72,6 +72,17 @@ window.MDG_MANIFEST = {
       "tags": ["materials", "MMPDS", "properties", "density", "elastic modulus", "yield strength", "CTE", "thermal conductivity", "cost", "compare", "insulating", "polymer", "dielectric strength", "steel", "tool steel", "aluminum", "titanium", "copper"],
       "status": "done",
       "rev": 21
+    },
+    {
+      "id": "equation-library",
+      "title": "Equation Library",
+      "category": "reference-libraries",
+      "path": "calculators/equations/equation-library.html",
+      "standard": "Course notes / published references",
+      "description": "Engineering equations on cards by topic. Select one for its symbols and units, related forms, assumptions and limitations.",
+      "tags": ["equations", "formula", "formulas", "beam", "bending", "deflection", "buckling", "torsion", "stress", "strain", "von Mises", "principal stress", "pressure vessel", "hoop stress", "fatigue", "Goodman", "vibration", "natural frequency", "heat transfer", "conduction", "convection", "thermodynamics", "fluid mechanics", "Bernoulli", "motor", "power"],
+      "status": "done",
+      "rev": 1
     },
     {
       "id": "supplier-library",
