@@ -7,7 +7,7 @@
 // meant to be a short summary, fully visible, not the page's full feature list. Longer detail belongs
 // on the page itself.
 window.MDG_MANIFEST = {
-  "rev": 63,
+  "rev": 64,
   "updated": "2026-12-30",
   "categories": [
     {
@@ -236,7 +236,7 @@ window.MDG_MANIFEST = {
       "description": "BSPP (G) and BSPT (R, Rc, Rp) pipe threads 1/16 to 6: diameters, pitch, drill size, tolerances and mating pairs.",
       "tags": ["BSP", "BSPP", "BSPT", "G thread", "R thread", "Rc", "Rp", "pipe thread", "Whitworth", "ISO 228", "ISO 7-1", "EN 10226", "tap drill"],
       "status": "done",
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "hv-cable-sizing",
