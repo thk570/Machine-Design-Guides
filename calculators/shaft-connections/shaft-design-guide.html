@@ -254,7 +254,8 @@
     <div class="result-grid" id="s-tiles"></div>
     <div class="mdg-scroll" style="margin-top:0.75rem"><table class="mdg-table" id="s-table"></table></div>
     <p class="note">Peak = K<sub>t</sub> × nominal stress in bending, axial and torsion, combined as von Mises; shoulder<sup><a href="#ref2">2</a></sup> and keyway<sup><a href="#ref3">3</a>,<a href="#ref4">4</a>,<a href="#ref5">5</a></sup> factors are for solid shafts, except that shoulder torsion is reduced for the bore<sup><a href="#ref26">26</a></sup>. Shoulder bending and axial use formulas fitted to FEA<sup><a href="#ref26">26</a></sup>, because the classic curves can be up to 21 % low in bending and 40 % in tension<sup><a href="#ref6">6</a>,<a href="#ref26">26</a></sup>. Spline strength uses the Involute Splines method for a fixed, uncrowned spline, 8H/8f unless another class is picked<sup><a href="#ref7">7</a></sup>. Keyway torsion includes the torque passing through the key<sup><a href="#ref26">26</a></sup>. Retaining-ring grooves use the U-groove factor at the corner radius<sup><a href="#ref16">16</a></sup>. Bore steps have no factor.</p>
-    <p class="note">Threads are taken as one U groove at the ISO minimum root radius (0.125 P), on the high side: tests on a similar thread form gave 4.43 in tension<sup><a href="#ref26">26</a></sup>. Spline K<sub>t</sub> 2.8 is a torsion test on an involute spline with a full fillet radius<sup><a href="#ref26">26</a></sup>; sharper roots are higher, and its use in bending and axial is an assumption. Load passed through the nut’s own threads is not included.</p>
+    <p class="note">Threads are taken as one U groove at the ISO minimum root radius (0.125 P), on the high side: tests on a similar thread form gave 4.43 in tension<sup><a href="#ref26">26</a></sup>. Spline K<sub>t</sub> 2.8 is a torsion test on an involute spline with a full fillet radius<sup><a href="#ref26">26</a></sup>; sharper roots are higher, and its use in bending and axial is an assumption.</p>
+    <p class="note">Threads loaded through the nut have published factors of 2.7 and 6.7 on the root area, and 6.7 is the one recommended for fatigue<sup><a href="#ref26">26</a></sup>. The fatigue check applies it to the lock nut clamp load, as a steady stress at the inboard end of the thread, on top of the shaft loads. This needs a tightening torque on the nut; the static peak, and shoulders along the clamped length, do not include clamp load.</p>
     <p class="note">Parts that can be an interference fit get K<sub>t</sub> 1.95 and a fatigue K<sub>f</sub> of 3.9 to 5 by diameter at their edges<sup><a href="#ref26">26</a></sup>. These are the highest bending test values on steel shafts, fretting included; using them for axial and torsion is an assumption, and a fillet right at the edge is checked separately, not combined.</p>
     <p class="note">Yield is taken at the max temperature of section 1 from the material library<sup><a href="#ref22">22</a></sup>; at or below 20 °C the 20 °C value is used, with no increase for cold. Where the library has no hot data the 20 °C value is kept and marked beside the result. Spline allowables, bolt proof stress and elastic moduli are 20 °C values throughout.</p>
     <p class="note">Fatigue uses Goodman with von Mises equivalent stresses<sup><a href="#ref23">23</a>,<a href="#ref24">24</a></sup>: bending from loads fixed in space reverses each turn, unbalance bending, axial and torque are mean (torque alternates only if a lowest torque is entered), and K<sub>f</sub> applies to both parts. The library strength, held to 0.5 × UTS for steels, is reduced for surface, size, reliability and, for carbon and alloy steels above 250 °C, temperature<sup><a href="#ref23">23</a>,<a href="#ref25">25</a></sup>.</p>
@@ -266,7 +267,7 @@
     <div class="mdg-scroll"><table class="mdg-table" id="b-table"></table></div>
     <div id="path"></div>
     <p class="note">A flange can also have its bolted joint checked in the item editor: friction holds torque and radial load, and bolts take axial load and moment<sup><a href="#ref15">15</a></sup>; face friction and the 1.5 d head size are assumptions.</p>
-    <p class="note">A lock nut with a tightening torque entered is checked for clamp load F = T / (K·d) against its capacity, the bearing’s axial load and the stress in the spacers<sup><a href="#ref15">15</a></sup>.</p>
+    <p class="note">A lock nut with a tightening torque entered is checked for clamp load F = T / (K·d) against its capacity, the bearing’s axial load and the stress in the spacers<sup><a href="#ref15">15</a></sup>. The clamp load also counts in the thread fatigue check of section 5.</p>
     <p class="note">The fixed bearing takes all external axial load plus spring preload; the floating bearing takes preload only. Life is basic L<sub>10h</sub><sup><a href="#ref8">8</a></sup> with SKF ratings<sup><a href="#ref1">1</a></sup> and Normal-clearance X and Y factors<sup><a href="#ref9">9</a></sup>. Angular contact bearings and matched pairs (one support position) use SKF’s pair ratings, factors and pressure points, with adjusted singles set to zero clearance<sup><a href="#ref13">13</a></sup>. Optional unbalance is the residual the balance grade allows at max speed<sup><a href="#ref10">10</a></sup>.</p>
   </div>
 
@@ -342,9 +343,9 @@
       <li id="ref23"><a href="https://highered.mheducation.com/sites/dl/free/0070668612/365766/chapter06.pdf" target="_blank" rel="noopener">Shigley’s Mechanical Engineering Design, chapter 6</a> — highered.mheducation.com (surface, size, temperature and reliability factors, Neuber constant, Goodman).</li>
       <li id="ref24"><a href="https://highered.mheducation.com/sites/dl/free/0070668612/365766/chapter07.pdf" target="_blank" rel="noopener">Shigley’s Mechanical Engineering Design, chapter 7</a> — highered.mheducation.com (DE-Goodman shaft method and Example 7-1).</li>
       <li id="ref25"><a href="https://archive.nptel.ac.in/content/storage2/courses/112106137/pdf/1_4.pdf" target="_blank" rel="noopener">IIT Madras, Machine Design II, fatigue modification factors</a> — archive.nptel.ac.in (surface and size factors, cross-check).</li>
-      <li id="ref26">W. D. Pilkey and D. F. Pilkey, Peterson’s Stress Concentration Factors, 3rd ed., Wiley — book, no open link (hollow shaft in torsion, Chart 3.14; thread form, §2.3.8; spline, §5.3; press fits, §5.5 and Table 5.1; shoulder fillets in tension and bending, Eqs. 3.5 and 3.7; keyway torsion with a key, Chart 5.2; keyway bending and no-key torsion fits confirmed against Charts 5.1 and 5.2).</li>
+      <li id="ref26">W. D. Pilkey and D. F. Pilkey, Peterson’s Stress Concentration Factors, 3rd ed., Wiley — book, no open link (hollow shaft in torsion, Chart 3.14; thread form, §2.3.8; threads loaded through the nut; spline, §5.3; press fits, §5.5 and Table 5.1; shoulder fillets in tension and bending, Eqs. 3.5 and 3.7; keyway torsion with a key, Chart 5.2; keyway bending and no-key torsion fits confirmed against Charts 5.1 and 5.2).</li>
     </ol>
-    <p>Last updated: 2026-12-30 &middot; Rev 4</p>
+    <p>Last updated: 2026-12-30 &middot; Rev 5</p>
   </div>
 </main>
 
@@ -418,7 +419,7 @@
     ['T', 'Max torque', 'N·m', 300], ['n', 'Max speed', 'r/min', 6000], ['mass', 'Mass', 'kg', 12], ['ump', 'Magnetic pull', 'N', 400],
     ['Fr', 'Radial load', 'N', 1500], ['ang', 'Radial load angle', '°', 180], ['off', 'Offset from flange face', 'mm', 20], ['Fa', 'Axial load (+ right)', 'N', 800],
     ['Tmin', 'Min temperature', '°C', -20], ['Tmax', 'Max temperature', '°C', 100], ['Thmin', 'Housing at min (blank = same as shaft)', '°C', ''], ['Thmax', 'Housing at max (blank = same as shaft)', '°C', ''], ['bore', 'Default bore Ø (0 = solid)', 'mm', 15], ['r', 'Default shoulder fillet', 'mm', 1],
-    ['rk', 'Keyway root radius', 'mm', 0.4], ['ktT', 'Thread Kt (blank = from the root radius)', '', ''], ['sf', 'Safety factor on yield', '', 1.5], ['life', 'Bearing life L10h', 'h', 20000],
+    ['rk', 'Keyway root radius', 'mm', 0.4], ['ktT', 'Thread Kt (blank = from the root radius)', '', ''], ['kfN', 'Thread fatigue factor, load through the nut', '', 6.7], ['sf', 'Safety factor on yield', '', 1.5], ['life', 'Bearing life L10h', 'h', 20000],
     ['ktS', 'Spline Kt', '', 2.8], ['kfP', 'Press-fit edge Kf (blank = from tests, by diameter)', '', ''], ['Ka', 'Spline application factor Ka', '', 1.5], ['Kf', 'Spline fatigue life factor Kf', '', 0.2],
     ['ss', 'Safety against slip', '', 1.5], ['mu', 'Friction, interference fit', '', 0.12], ['raS', 'Shaft seat Ra', 'µm', 0.8], ['raH', 'Rotor bore Ra', 'µm', 1.6], ['ctB', 'Bearing ring expansion', 'µm/m·K', 12], ['lam', 'Interference passed to bearing clearance (assumed)', '', 0.8],
     ['ltol', 'Default length ±', 'mm', 0.1], ['par', 'Default parallelism, loose parts', 'mm', 0.01], ['perp', 'Default squareness, shaft faces', 'mm', 0.01], ['htol', 'Housing shoulder distance ±', 'mm', 0.1], ['ch', 'Bore chamfer, loose parts (45°)', 'mm', 1.5],
@@ -427,7 +428,7 @@
   ];
   const GROUPS = [
     ['Envelope', ['T', 'n', 'Tmin', 'Tmax', 'Thmin', 'Thmax']], ['Design targets', ['sf', 'ss', 'life', 'basis']], ['Shaft and housing', ['mat', 'hmat', 'bore', 'r', 'ch']],
-    ['Rotor', ['cmat', 'mass', 'G', 'ump']], ['Flange loads', ['Fr', 'ang', 'off', 'Fa']], ['Keyways, splines and threads', ['kmat', 'rk', 'ktT', 'ktS', 'Ka', 'Kf']], ['Fatigue', ['nfT', 'rel', 'finish', 'tq']], ['Deflection and critical speed', ['sw', 'kb', 'nm', 'dmax']], ['Fits', ['kfP', 'mu', 'raS', 'raH', 'ctB', 'lam']], ['Tolerancing', ['ltol', 'htol', 'par', 'perp']]
+    ['Rotor', ['cmat', 'mass', 'G', 'ump']], ['Flange loads', ['Fr', 'ang', 'off', 'Fa']], ['Keyways, splines and threads', ['kmat', 'rk', 'ktT', 'kfN', 'ktS', 'Ka', 'Kf']], ['Fatigue', ['nfT', 'rel', 'finish', 'tq']], ['Deflection and critical speed', ['sw', 'kb', 'nm', 'dmax']], ['Fits', ['kfP', 'mu', 'raS', 'raH', 'ctB', 'lam']], ['Tolerancing', ['ltol', 'htol', 'par', 'perp']]
   ];
   const EXAMPLE = {
     env: Object.assign(Object.fromEntries(ENV.map(e => [e[0], e[3]])), { mat: 'steel-4140-qt-ht150', hmat: '', kmat: 'steel-1045-cd', cmat: 'steel-en8-r', basis: 'worst', sw: '0' }), tol: { a: 3, b: 8, gap: '', gt: '' }, fil: {},
@@ -477,6 +478,8 @@
   // Thread root as a single U groove: ISO metric depth 0.61343 P and the 0.125 P minimum root radius. A single groove is on the high side for a thread:
   // Peterson §2.3.8 gives 4.43 at the end notch and 3.35 between, in tension, for a Whitworth profile.
   const threadR = pitch => 0.125 * pitch, ktThread = (G, pitch) => ktGroove(G, G - 1.22687 * pitch, threadR(pitch));
+  // Threads loaded through the nut: the book (ref 26) gives 2.7 and 6.7 on the root area and recommends 6.7 for fatigue. Applied to the lock nut clamp load only.
+  const KF_NUT = 6.7;
   // Press-fit edge (Peterson §5.5 and Table 5.1): photoelastic Kt 1.95 in bending; test Kf including fretting, highest of each size range (steel shafts, 50 / 89 to 127 / 178 to 241 mm)
   const KT_PRESS = 1.95, kfPress = d => d <= 51 ? 3.9 : d <= 127 ? 4 : 5;
   // Shoulder fillet. Bending and axial: Peterson Eqs. 3.7 and 3.5 (Tipton et al. FEA fits, r/d 0.002 to 0.3, D/d 1.01 to 6); torsion: the Chart 3.12 fit (h/r 0.25 to 4).
@@ -555,7 +558,7 @@
   function model() {
     const E = {}, checks = [], add = (lvl, text, id) => checks.push({ lvl, text, id });
     for (const k in S.env) E[k] = /mat$|^basis$|^rel$|^finish$/.test(k) ? S.env[k] : n0(S.env[k]);
-    E.nfT = n0(S.env.nfT) > 0 ? n0(S.env.nfT) : 1.5; E.rel = MDG_FATIGUE.RELIABILITY[S.env.rel] ? S.env.rel : '99'; E.finish = MDG_FATIGUE.FINISH[S.env.finish] ? S.env.finish : 'machined'; E.tq = blank(S.env.tq) ? 100 : Math.max(-100, Math.min(100, n0(S.env.tq)));
+    E.nfT = n0(S.env.nfT) > 0 ? n0(S.env.nfT) : 1.5; if (!(E.kfN > 0)) E.kfN = KF_NUT; E.rel = MDG_FATIGUE.RELIABILITY[S.env.rel] ? S.env.rel : '99'; E.finish = MDG_FATIGUE.FINISH[S.env.finish] ? S.env.finish : 'machined'; E.tq = blank(S.env.tq) ? 100 : Math.max(-100, Math.min(100, n0(S.env.tq)));
     E.Thmin = blank(S.env.Thmin) ? E.Tmin : n0(S.env.Thmin); E.Thmax = blank(S.env.Thmax) ? E.Tmax : n0(S.env.Thmax); E.lam = blank(S.env.lam) ? 0.8 : n0(S.env.lam);
     const M = grade(E.mat) || GR[0], H = grade(E.hmat) || GR[0], K = grade(E.kmat) || GR[0], C = grade(E.cmat) || GR[0];
     // yield at the max temperature. At or below 20 °C the library's 20 °C value is used (no low-temperature increase is taken); tag says when the figure is not a plain hot value
@@ -744,10 +747,14 @@
       const ratio = E.tq / 100, I = Math.pow(d, 4) - Math.pow(o.di, 4), bend = m => 32 * m * 1000 * d / Math.PI / I;
       // loads fixed in space reverse each turn on the shaft (alternating bending); unbalance turns with it (mean); axial is mean
       const s = { ba: bend(p.l.Ms), bm: bend(p.l.Mu), aa: 0, am: p.sa, ta: (1 - ratio) / 2 * p.tt, tm: Math.abs((1 + ratio) / 2) * p.tt };
+      // lock nut clamp load, steady: its own factor in the loaded thread, the groove factor in an undercut. Divided by kf.a because Goodman multiplies the axial stress by it
+      if (o.Fc > 0) s.am += 4 * o.Fc / Math.PI / (d * d - o.di * o.di) * (o.kn || kf.a) / kf.a;
       const Se = fat.spec * fat.ka * MDG_FATIGUE.kb(d) * fat.ke * fat.kd;
       return Object.assign(MDG_FATIGUE.goodman(s, kf, Se, fat.Sut), { Se, kf, x: o.x, noKf: kf === o.k });
     }
 
+    // lock nut clamp load F = T / (K·d) in N, 0 without a tightening torque
+    const clampF = g => { const k = blank(g.it.nk) ? 0.2 : n0(g.it.nk), t = n0(g.it.torque); return k > 0 && t > 0 ? t * 1000 / (k * g.p.G) : 0; };
     // stress locations
     const loc = [];
     function stress(o, d, di, k) {
@@ -808,8 +815,13 @@
           if (uc && dg <= g.bore) add('bad', 'the thread undercut Ø' + f(dg, 2) + ' leaves no wall over the Ø' + f(g.bore, 1) + ' bore', it.id);
         }
         [g.x0, g.x1].forEach((q, j) => {
+          const Fc = j === (inR ? 1 : 0) ? clampF(g) : 0; // the nut hands its load to the shaft along the thread: all of it at the inboard end, none at the other
           const u = g.end && g.end.dg && g.end.x === q && g.end.dg > g.bore ? g.end : null, D = u && nb ? Math.max(g.p.G, inR ? nb.dl : nb.dr) : g.p.G;
-          stress({ type: u ? 'Thread undercut Ø' + f(u.dg, 2) + ' (DIN 76-' + u.form + '), r ' + u.r : 'Thread ' + g.p.thread + ' root, ' + (j ? 'right' : 'left') + ' end', x: q, id: it.id, name: it.name, y: g.dl / 2, th: !u && own, nt: !u && own ? 'entered K<sub>t</sub>' : '', rn: u ? u.r : own ? 0 : threadR(g.p.P) }, u ? u.dg : d, g.bore, u ? ktGroove(D, u.dg, u.r) : k);
+          const root = () => stress({ type: 'Thread ' + g.p.thread + ' root, ' + (j ? 'right' : 'left') + ' end', x: q, id: it.id, name: it.name, y: g.dl / 2, th: own, nt: own ? 'entered K<sub>t</sub>' : '', rn: own ? 0 : threadR(g.p.P), Fc, kn: E.kfN }, d, g.bore, k);
+          if (!u) return root();
+          stress({ type: 'Thread undercut Ø' + f(u.dg, 2) + ' (DIN 76-' + u.form + '), r ' + u.r, x: q, id: it.id, name: it.name, y: g.dl / 2, th: false, nt: '', rn: u.r, Fc }, u.dg, g.bore, ktGroove(D, u.dg, u.r));
+          // an undercut does not relieve the nut load on the last thread beside it: the undercut takes the lower fatigue result of the two
+          if (Fc > 0 && fat) { root(); const t = loc.pop(), l = loc[loc.length - 1]; if (t.fat.n < l.fat.n) l.fat = t.fat; }
         }); }
       if (it.kind === 'seal') { const v = Math.PI * g.dl * E.n / 60000; g.v = v; if (v > g.p.v) add('bad', 'lip speed ' + f(v, 1) + ' m/s exceeds ' + g.p.v + ' m/s', it.id); if (E.Tmax > g.p.Tmax || E.Tmin < g.p.Tmin) add('bad', 'temperature range is outside the seal’s ' + g.p.Tmin + ' to ' + g.p.Tmax + ' °C', it.id); }
       if (it.kind === 'spacer') {
@@ -921,7 +933,7 @@
     // lock nut clamp load from the tightening torque, through the loose parts to the shoulder they are clamped against (only where a torque is entered)
     seg.forEach((g, i) => {
       if (g.it.kind !== 'nut' || !(n0(g.it.torque) > 0)) return;
-      const k = blank(g.it.nk) ? 0.2 : n0(g.it.nk), Fc = k > 0 ? n0(g.it.torque) * 1000 / (k * g.p.G) : 0, dir = sideOf(i).n === 'left' ? 1 : -1, parts = [];
+      const k = blank(g.it.nk) ? 0.2 : n0(g.it.nk), Fc = clampF(g), dir = sideOf(i).n === 'left' ? 1 : -1, parts = [];
       let prev = g.p.G, to = null;
       for (let j = i + dir; seg[j]; j += dir) { const q = seg[j], d = dir > 0 ? q.dl : q.dr; if (d > prev + 0.02 && !loose(q.it.kind)) { to = q.it.name; break; } if (!loose(q.it.kind)) break; parts.push(q); prev = Math.max(prev, dir > 0 ? q.dr : q.dl); }
       const sep = Math.max(0, ...react.filter(z => parts.includes(z.g)).map(z => z.Fa)), d3 = g.p.G - 1.22687 * g.p.P, sig = Fc / (Math.PI / 4 * (d3 * d3 - g.bore * g.bore));
@@ -1103,7 +1115,7 @@
     const it = S.items.find(q => q.id === S.sel), el = $('ed-info'); if (!it || !el) return; const g = R.seg.find(q => q.it === it), o = R.over.find(q => q.it === it), t = [];
     if (g) t.push(['Wall thickness', g.bore ? f((Math.min(g.dl, g.dr) - g.bore) / 2, 1) + ' mm' : 'Solid']);
     if (g && it.fit && !g.sp) { const c = MDG_FITS.classLimits(it.fit, g.dl); t.push(['Shaft Ø' + f(g.dl, 0) + ' ' + it.fit, c ? (c.ei > 0 ? '+' : '') + f(c.ei) + ' / ' + (c.es > 0 ? '+' : '') + f(c.es) + ' µm' : 'Not covered']); }
-    if (g && g.clamp) { const c = g.clamp; t.push(['Clamp load', f(c.F / 1000, 1) + ' kN'], ['Axial load to hold', f(c.sep) + ' N'], ['Clamp / axial load', c.sf > 100 ? '&gt; 100' : f(c.sf, 2)], ['Clamped to', c.to ? esc(c.to) : '–']); if (c.spacer) t.push(['Spacer compressive stress', f(c.spacer.s, 1) + ' MPa']); t.push(['Yield used', f(c.hot.y) + ' MPa at ' + c.hot.T + ' °C' + tagHtml(c.hot)]); }
+    if (g && g.clamp) { const c = g.clamp; t.push(['Clamp load', f(c.F / 1000, 1) + ' kN'], ['Axial load to hold', f(c.sep) + ' N'], ['Clamp / axial load', c.sf > 100 ? '&gt; 100' : f(c.sf, 2)], ['Clamped to', c.to ? esc(c.to) : '–'], ['Clamp stress on thread root', f(c.sig, 1) + ' MPa']); if (c.spacer) t.push(['Spacer compressive stress', f(c.spacer.s, 1) + ' MPa']); t.push(['Yield used', f(c.hot.y) + ' MPa at ' + c.hot.T + ' °C' + tagHtml(c.hot)]); }
     if (g && g.end) t.push(g.end.dg ? ['Undercut', 'Ø' + f(g.end.dg, 2) + ' × ' + f(g.end.len, 2) + ' mm max'] : ['Thread run-out', f(g.end.len, 2) + ' mm max']);
     if (g && g.nut) t.push(['Nut minor Ø D₁', f(g.nut.D1, 3) + ' mm'], ['Thread root Ø d₃', f(g.nut.d3, 3) + ' mm'], ['Goes on from the ' + g.nut.side + ', over', g.nut.v ? 'Ø' + f(g.nut.v, 3) : 'Nothing']);
     if (g && g.kw) t.push(['Keyway b × t₁', g.kw.row.b + ' × ' + g.kw.row.t1 + ' mm']);
@@ -1190,7 +1202,7 @@
     else {
       $('s-tiles').innerHTML = w ? tile('Highest peak stress', f(w.pk) + ' MPa') + tile('At', w.no + ' · ' + esc(w.name)) + tile('Lowest safety factor on yield', f(w.sf, 2)) + tile('Shaft yield at ' + m.hotM.T + ' °C, ' + esc(m.M.grade), f(m.hotM.y) + ' MPa' + tagHtml(m.hotM)) + fatTiles(m) : '';
       $('s-table').innerHTML = '<thead><tr><th>#</th><th>Location</th><th>Feature</th><th class="num">x (mm)</th><th class="num">K<sub>t</sub> bend</th><th class="num">K<sub>t</sub> axial</th><th class="num">K<sub>ts</sub> torsion</th><th class="num">M (N·m)</th><th class="num">T (N·m)</th><th class="num">Nominal (MPa)</th><th class="num">Peak (MPa)</th><th class="num">SF yield</th><th class="num">SF fatigue</th></tr></thead><tbody>' +
-        m.loc.map(l => `<tr data-no="${l.no}" data-id="${l.id}"><td>${badge(l.lvl, l.no)}</td><td>${esc(l.name)}</td><td>${esc(l.type)}${l.nt ? ' (' + l.nt + ')' : l.k.out ? ' *' : ''}</td><td class="num">${f(l.x, 1)}</td><td class="num">${f(l.k.b, 2)}</td><td class="num">${f(l.k.a, 2)}</td><td class="num">${f(l.k.t, 2)}</td><td class="num">${f(l.l.M, 1)}</td><td class="num">${f(Math.abs(l.l.T))}</td><td class="num">${f(l.nom, 1)}</td><td class="num"><strong>${f(l.pk, 1)}</strong></td><td class="num">${f(l.sf, 1)}</td><td class="num">${!l.fat ? 'Not available' : !isFinite(l.fat.n) ? '–' : l.fat.n > 100 ? '&gt; 100' : f(l.fat.n, 2)}${l.fat && l.fat.noKf && !l.th ? ' <small>(K<sub>f</sub> = K<sub>t</sub>)</small>' : ''}</td></tr>`).join('') + '</tbody>' + (m.loc.some(l => l.k.out) ? '<tfoot><tr><td colspan="13">* Geometry is outside the published range of at least one K<sub>t</sub> fit; treat as approximate.</td></tr></tfoot>' : '');
+        m.loc.map(l => `<tr data-no="${l.no}" data-id="${l.id}"><td>${badge(l.lvl, l.no)}</td><td>${esc(l.name)}</td><td>${esc(l.type)}${l.nt ? ' (' + l.nt + ')' : l.k.out ? ' *' : ''}</td><td class="num">${f(l.x, 1)}</td><td class="num">${f(l.k.b, 2)}</td><td class="num">${f(l.k.a, 2)}</td><td class="num">${f(l.k.t, 2)}</td><td class="num">${f(l.l.M, 1)}</td><td class="num">${f(Math.abs(l.l.T))}</td><td class="num">${f(l.nom, 1)}</td><td class="num"><strong>${f(l.pk, 1)}</strong></td><td class="num">${f(l.sf, 1)}</td><td class="num">${!l.fat ? 'Not available' : !isFinite(l.fat.n) ? '–' : l.fat.n > 100 ? '&gt; 100' : f(l.fat.n, 2)}${l.fat && l.fat.noKf && !l.th ? ' <small>(K<sub>f</sub> = K<sub>t</sub>)</small>' : ''}${l.fat && /^Thread/.test(l.type) ? ' <small>(' + (m.seg.some(g => g.it.id === l.id && g.clamp && g.clamp.F > 0) ? 'with' : 'no') + ' clamp load)</small>' : ''}</td></tr>`).join('') + '</tbody>' + (m.loc.some(l => l.k.out) ? '<tfoot><tr><td colspan="13">* Geometry is outside the published range of at least one K<sub>t</sub> fit; treat as approximate.</td></tr></tfoot>' : '');
       $('b-table').innerHTML = '<thead><tr><th>Bearing</th><th>Role</th><th class="num">F<sub>r</sub> (N)</th><th class="num">F<sub>a</sub> (N)</th><th class="num">P (N)</th><th class="num">C (kN)</th><th class="num">C<sub>0</sub>/P<sub>0</sub></th><th class="num">L<sub>10h</sub> (h)</th><th class="num">Speed / limit</th><th>Result</th></tr></thead><tbody>' +
         m.react.map(q => { const c = m.checks.filter(c => c.id === q.g.it.id), lv = c.some(z => z.lvl === 'bad') ? 'bad' : c.length ? 'warn' : 'good'; return `<tr><td>${esc(q.g.it.name)} (${q.g.n > 1 ? '2 × ' : ''}${esc(q.g.p.des)}${q.g.arr ? ', ' + ARR[q.g.arr].toLowerCase() : ''})</td><td>${m.cross ? 'Adjusted, resists ' + (q.g.face > 0 ? 'right' : 'left') : q.g.it.role === 'fixed' ? 'Fixed' : 'Floating'}</td><td class="num">${f(q.Fr)}</td><td class="num">${f(q.Fa)}</td><td class="num">${f(q.P)}</td><td class="num">${f(q.C, 1)}</td><td class="num">${f(q.s0, 1)}</td><td class="num">${q.L10 > 1e6 ? '&gt; 1,000,000' : f(q.L10)}</td><td class="num">${q.nr === null ? '–' : f(q.nr * 100) + ' %'}</td><td>${badge(lv, lv === 'good' ? 'Pass' : lv === 'warn' ? 'Check' : 'Fail')}</td></tr>`; }).join('') + '</tbody>';
       const nm = a => a.map(g => esc(g.it.name)).join(', ') || 'none', pf = m.pre.filter(p => p.o.b === m.fl[0]);
