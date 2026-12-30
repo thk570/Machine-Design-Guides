@@ -236,7 +236,7 @@ window.MDG_MANIFEST = {
       "description": "BSPP (G) and BSPT (R, Rc, Rp) pipe threads 1/16 to 6: diameters, pitch, drill size, tolerances and mating pairs.",
       "tags": ["BSP", "BSPP", "BSPT", "G thread", "R thread", "Rc", "Rp", "pipe thread", "Whitworth", "ISO 228", "ISO 7-1", "EN 10226", "tap drill"],
       "status": "done",
-      "rev": 2
+      "rev": 3
     },
     {
       "id": "hv-cable-sizing",
