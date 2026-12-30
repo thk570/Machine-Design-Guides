@@ -46,7 +46,6 @@
   .eq-card:hover { border-color: var(--mdg-accent); }
   .eq-card[aria-expanded="true"] { border-color: var(--mdg-accent); box-shadow: 0 0 0 1px var(--mdg-accent); }
   .eq-card .name { font-weight: 600; font-size: 0.9rem; display: flex; justify-content: space-between; gap: 0.5rem; align-items: baseline; }
-  .flag { font-size: 0.7rem; font-weight: 600; white-space: nowrap; border: 1px solid #b5842a; background: rgba(181,132,42,0.13); border-radius: 999px; padding: 0.05rem 0.5rem; }
   .eq-card .maths { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 0.55rem;
     padding: 0.8rem 0 0.35rem; min-height: 5rem; width: 100%; overflow: hidden; }
   .eq-card .maths math { font-size: 1.12rem; }
@@ -70,14 +69,15 @@
   .detail ul { margin: 0; padding-left: 1.1rem; font-size: 0.88rem; line-height: 1.45; }
   .detail li { margin-bottom: 0.3rem; }
   .forms { display: flex; flex-wrap: wrap; gap: 0.6rem 2rem; align-items: center; font-size: 0.85rem; }
-  .forms > div { display: flex; flex-wrap: wrap; min-width: 0; align-items: center; gap: 0.6rem; }
+  .forms > div { display: flex; flex-wrap: wrap; min-width: 0; max-width: 100%; align-items: center; gap: 0.6rem; }
   .forms math { font-size: 1.15rem; }
+  @media (max-width: 760px) { .forms > div { overflow: auto hidden; padding-block: 0.3rem; } }
   .forms span { color: var(--mdg-text-muted); }
   .scroll { overflow-x: auto; }
   .k { border-collapse: collapse; font-size: 0.8rem; font-variant-numeric: tabular-nums; }
   .k td { border: 1px solid var(--mdg-border); padding: 0.25rem 0.5rem; }
-  .caution { border-radius: 6px; padding: 0.55rem 0.8rem; font-size: 0.85rem; margin-top: 0.8rem; background: rgba(181,132,42,0.13); border: 1px solid #b5842a; line-height: 1.45; }
   .src { font-size: 0.78rem; color: var(--mdg-text-muted); margin: 0.9rem 0 0; }
+  .src a { color: inherit; }
   .empty { color: var(--mdg-text-muted); padding: 2rem 0; }
   .foot { margin-top: 2.5rem; padding-top: 0.75rem; border-top: 1px solid var(--mdg-border); font-size: 0.8rem; line-height: 1.5; color: var(--mdg-text-muted); }
 </style>
@@ -91,7 +91,7 @@
     </div>
   </div>
   <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
-    <span style="font-size:0.85rem; color:var(--mdg-text-muted);">Mockup A</span>
+    <span style="font-size:0.85rem; color:var(--mdg-text-muted);">Mockup B</span>
     <button type="button" id="theme" class="mdg-theme-toggle" aria-label="Toggle color theme">Auto</button>
   </div>
 </div>
@@ -104,17 +104,26 @@
   <div class="pill-row" id="topics" role="group" aria-label="Topic"></div>
   <p class="note">Select a card for its symbols, assumptions and limitations. The units listed on each card are a consistent set: enter values in those units and no conversion factor is needed.</p>
   <div id="list"></div>
-  <div class="foot">Equations are from University of Bath course notes; the module is named on each card. Assumptions and limitations combine the notes with general engineering practice, and the added ones are not yet sourced. Cards marked <b>Check</b> differ from the notes.</div>
+  <div class="foot">Equations are from University of Bath course notes, or from the published source linked on the card. Assumptions and limitations combine those sources with general engineering practice, and the added ones are not yet sourced. Two cards differ from the course notes and say why.</div>
 </main>
 
 <script>
 {
 /* ---------- equation data (would become data/equations.js) ----------
    eq: main equation line(s), also: [label, equation], sym: [symbol, meaning, unit],
-   as: assumptions, li: limitations, src: source, check: open point. $...$ = maths inside text.
+   as: assumptions, li: limitations, src: course notes or refs: published sources, diff: where the card departs from the notes. $...$ = maths inside text.
    Maths: single letters are italic variables, runs of letters are upright names (max, Re, sin). */
 const M = { sm1:'ME10004 Solid Mechanics 1', th1:'ME10003 Thermodynamics', fl1:'ME10009 Fluid Mechanics', el:'ME10285 Instrumentation, Electronics & Electronic Drives',
   sm3:'ME20016 Solid Mechanics 3', fl2:'ME20022 Fluid Dynamics', ht:'ME20015 Thermal Power and Heat Transfer', sm4:'ME20023 Solid Mechanics 4' };
+const REF = {
+  shig:['Shigley’s Mechanical Engineering Design, Tutorial 3-14: Pressure Vessel Design','https://highered.mheducation.com/sites/dl/free/0071311130/365764/Ch03_Section14_Pressure_Vessel_Design.pdf','mheducation.com'],
+  mitpv:['D. Roylance, Pressure Vessels (MIT 3.91 notes)','https://ocw.mit.edu/courses/3-91-mechanical-behavior-of-plastics-spring-2007/0be49aef0263a94601f18b28c64af705_06_pv.pdf','ocw.mit.edu'],
+  wcyl:['Cylinder stress','https://en.wikipedia.org/wiki/Cylinder_stress','wikipedia.org'],
+  wmohr:['Mohr’s circle','https://en.wikipedia.org/wiki/Mohr%27s_circle','wikipedia.org'],
+  wvm:['Von Mises yield criterion','https://en.wikipedia.org/wiki/Von_Mises_yield_criterion','wikipedia.org'],
+  psu:['ME 360 static failure notes (after Norton), Penn State','https://www.me.psu.edu/sommer/me360/n05_static.pdf','me.psu.edu'],
+  mit119:['MIT Unified thermodynamics notes, 16.5 Steady Quasi-One-Dimensional Heat Flow','https://web.mit.edu/16.unified/OldFiles/www/FALL/thermodynamics/notes/node119.html','web.mit.edu'],
+  mit123:['MIT Unified thermodynamics notes, 17.2 Combined Conduction and Convection','https://web.mit.edu/16.unified/OldFiles/www/FALL/thermodynamics/notes/node123.html','web.mit.edu'] };
 const beamAs = ['Straight, uniform beam: $E I$ is constant along the length.','Linear elastic material.','Slopes are small, so $tan \\theta ≈ \\theta$.','Load acts through the shear centre and in line with a principal axis.'];
 const beamLi = ['Ignores shear deflection, so it underestimates the deflection of short, deep beams.','Ignores self-weight. Add it as a distributed load.'];
 const beamSym = (w) => [['\\delta_max','Maximum deflection','mm'],['\\theta_max','Maximum slope','rad'],['M_max','Maximum bending moment','N·mm'],
@@ -173,7 +182,7 @@ const EQ = [
 { n:'Goodman mean stress', t:'Fatigue', eq:['\\frac{\\sigma_a}{S_N} + \\frac{\\sigma_m}{\\sigma_u} = 1'], also:[['Allowable amplitude','\\sigma_a = S_N ( 1 - \\frac{\\sigma_m}{\\sigma_u} )'],['Amplitude','\\sigma_a = \\frac{\\sigma_max - \\sigma_min}{2}'],['Mean','\\sigma_m = \\frac{\\sigma_max + \\sigma_min}{2}']],
   sym:[['\\sigma_a','Stress amplitude','MPa'],['\\sigma_m','Mean stress','MPa'],['S_N','Fatigue strength at life $N$ with zero mean stress (use $S_e$ for endurance)','MPa'],['\\sigma_u','Ultimate tensile strength','MPa'],['\\sigma_max, \\sigma_min','Highest and lowest stress in the cycle','MPa']],
   as:['Mean stress is tensile.','Constant-amplitude, uniaxial stress.','$S_N$ already includes surface, size, notch and reliability effects.'],
-  li:['Also check yield: $\\sigma_max$ must stay below the yield strength.','For combined bending and torsion, use equivalent stresses first.','This form is the failure line, with no safety factor.'], src:M.sm3+', fatigue tutorial sheet and answers' },
+  li:['Also check yield: $\\sigma_max$ must stay below the yield strength.','For combined bending and torsion, find the von Mises stress of the amplitudes and of the means first.','This form is the failure line, with no safety factor.'], src:M.sm3+', fatigue tutorial sheet and answers' },
 { n:'Miner’s rule', t:'Fatigue', eq:['\\sum \\frac{n_i}{N_i} = 1'],
   sym:[['n_i','Cycles applied at stress level $i$','–'],['N_i','Cycles to failure at stress level $i$, from the S-N curve','–']],
   as:['Damage adds up linearly.','The order of the loads does not matter.'], li:['Load order does matter in practice, so failure can occur at sums above or below 1.','Cycles below the endurance limit count as zero, which can be unsafe when larger cycles are also present.','Irregular loading must first be counted into cycles.'], src:M.sm3+', fatigue tutorial sheet and answers', k:'cumulative damage palmgren' },
@@ -205,14 +214,18 @@ const EQ = [
 /* Heat transfer */
 { n:'Conduction through a wall', t:'Heat transfer', eq:['\\dot{Q} = \\frac{k A ( T_1 - T_2 )}{\\Delta x}'], also:[['Fourier’s law','\\dot{Q} = -k A \\frac{d T}{d x}']],
   sym:[['\\dot{Q}','Heat transfer rate','W'],['k','Thermal conductivity','W/(m·K)'],['A','Area normal to the heat flow','m²'],['T_1, T_2','Hot and cold face temperatures','K or °C'],['\\Delta x','Wall thickness','m']],
-  as:['Steady state.','Heat flows in one direction only.','$k$ does not vary with temperature.','Area is constant through the thickness.'], li:['Not for thick tubes or insulation on pipes, where area changes with radius.','$T_1$ and $T_2$ are surface temperatures, not fluid temperatures.','Ignores heat generated inside the wall.'], src:M.ht+', section 3.2', k:'fourier' },
+  as:['Steady state.','Heat flows in one direction only.','$k$ does not vary with temperature.','Area is constant through the thickness.'], li:['Not for thick tubes or insulation on pipes, where area changes with radius. Use Conduction through a pipe wall.','$T_1$ and $T_2$ are surface temperatures, not fluid temperatures.','Ignores heat generated inside the wall.'], src:M.ht+', section 3.2', k:'fourier' },
+{ n:'Conduction through a pipe wall', t:'Heat transfer', eq:['\\dot{Q} = \\frac{2 \\pi k L ( T_1 - T_2 )}{ln ( r_2 / r_1 )}'],
+  also:[['Resistance','R = \\frac{ln ( r_2 / r_1 )}{2 \\pi k L}'],['With convection outside','\\dot{Q} = \\frac{2 \\pi k L ( T_1 - T_f )}{\\frac{k}{h r_2} + ln ( r_2 / r_1 )}'],['Critical insulation radius','r_2 = \\frac{k}{h}']],
+  sym:[['\\dot{Q}','Heat transfer rate, outward','W'],['k','Thermal conductivity of the wall or insulation','W/(m·K)'],['L','Pipe length','m'],['T_1, T_2','Inner and outer surface temperatures','K or °C'],['r_1, r_2','Inner and outer radii of the layer','m'],['R','Thermal resistance of the whole length','K/W'],['T_f','Temperature of the fluid outside','K or °C'],['h','Outside heat transfer coefficient','W/(m²·K)']],
+  as:['Steady state.','Heat flows radially only, the same all round.','$k$ is constant.','Convection form: inner surface temperature $T_1$ is known.'], li:['Below the critical radius, adding insulation increases heat loss. This matters for small pipes and wires.','The flat wall equation is within 10% only if wall thickness is below 0.2 of the inner radius.','For several layers, add their resistances. $R$ here is for the whole pipe, not per unit area as on the series card.','Ignores heat lost along the pipe and at the ends.'], refs:['mit119','mit123'], k:'insulation cylinder radial tube lagging' },
 { n:'Convection', t:'Heat transfer', eq:['\\dot{Q} = h A ( T_s - T_f )'],
   sym:[['\\dot{Q}','Heat transfer rate, surface to fluid','W'],['h','Heat transfer coefficient','W/(m²·K)'],['A','Wetted area','m²'],['T_s','Surface temperature','K or °C'],['T_f','Bulk fluid temperature','K or °C']],
   as:['$h$ is an average over the whole area.','Surface and fluid temperatures are uniform.'], li:['The result is only as good as $h$, which depends on flow, geometry and fluid. Get it from a Nusselt correlation.','For a fluid that warms along a passage, use a mean temperature difference.','Radiation is separate.'], src:M.ht+', section 4.1', k:'newton law of cooling' },
 { n:'Flat plate, forced convection', t:'Heat transfer', eq:['Nu_x = 0.332 Re_x^0.5 Pr^{1 / 3} \\quad \\text{laminar}','Nu_x = 0.0296 Re_x^0.8 Pr^{1 / 3} \\quad \\text{turbulent}'],
   sym:[['Nu_x','Local Nusselt number, $h x / k$','–'],['Re_x','Reynolds number at $x$','–'],['Pr','Prandtl number','–'],['x','Distance from the leading edge','m']],
   as:['Smooth flat plate in line with the flow.','Uniform surface temperature.','Fluid properties at the mean film temperature.'], li:['Gives $h$ at one point $x$, not the plate average.','Colburn’s analogy, used to derive these, covers $Pr$ from 0.6 to 50.','The notes switch from laminar to turbulent at about $Re_x = 10^5$.'],
-  check:'The notes give 0.0365 for the turbulent local coefficient. That matches the plate average. The local friction law in your own aerodynamics sheet ($c_f = 0.0592 Re_x^{-0.2}$) gives $0.0592 / 2 = 0.0296$, which is used here.', src:M.ht+', sections 4.2 and 4.4' },
+  diff:'The notes give 0.0365 for the turbulent local coefficient. That matches the plate average. The local friction law in your own aerodynamics sheet ($c_f = 0.0592 Re_x^{-0.2}$) gives $0.0592 / 2 = 0.0296$, which is used here.', src:M.ht+', sections 4.2 and 4.4' },
 { n:'Lumped capacitance', t:'Heat transfer', eq:['\\Delta T = \\frac{\\Delta t}{m c_p} \\sum \\dot{Q}'],
   sym:[['\\Delta T','Temperature change of the mass in one time step','K'],['\\Delta t','Time step','s'],['m','Mass','kg'],['c_p','Specific heat capacity','J/(kg·K)'],['\\dot{Q}','Each heat flow into the mass (conduction, convection, radiation)','W']],
   as:['The whole mass is at one temperature.','Heat flows are constant within each time step.','$c_p$ is constant.'], li:['Not valid when the inside lags the surface: thick parts, low conductivity or strong cooling. Split the part into several masses.','Too long a time step makes the result inaccurate or unstable.'], src:M.ht+', section 6', k:'transient thermal mass warm up' },
@@ -232,6 +245,18 @@ const EQ = [
   sym:[['\\dot{Q}','Heat transfer rate','W'],['A','Area normal to the heat flow','m²'],['T_1, T_2','Temperatures at each end of the stack','K or °C'],['R','Resistance of each layer, per unit area','m²·K/W'],['\\Delta x','Layer thickness','m'],['k','Thermal conductivity of the layer','W/(m·K)'],['h_c','Contact heat transfer coefficient','W/(m²·K)'],['h','Convection coefficient','W/(m²·K)']],
   as:['Steady state, one-dimensional heat flow.','Same area for every layer.'], li:['Contact coefficients depend strongly on pressure and finish, so treat them as a range.','Does not capture heat spreading sideways, such as under a small chip on a large plate.'], src:M.ht+', sections 3.3 and 3.4', k:'contact resistance composite wall' },
 
+/* Pressure vessels */
+{ n:'Thick-walled cylinder (Lamé)', t:'Pressure vessels', eq:['\\sigma_h = \\frac{p_i r_i^2}{r_o^2 - r_i^2} ( 1 + \\frac{r_o^2}{r^2} )','\\sigma_r = \\frac{p_i r_i^2}{r_o^2 - r_i^2} ( 1 - \\frac{r_o^2}{r^2} )'],
+  also:[['Peak hoop stress, at the bore','\\sigma_{h, max} = p_i \\frac{r_o^2 + r_i^2}{r_o^2 - r_i^2}'],['Axial, closed ends','\\sigma_a = \\frac{p_i r_i^2}{r_o^2 - r_i^2}'],['External pressure only, hoop at the bore','\\sigma_h = -\\frac{2 p_o r_o^2}{r_o^2 - r_i^2}']],
+  sym:[['\\sigma_h','Hoop stress at radius $r$','MPa'],['\\sigma_r','Radial stress at radius $r$, negative in compression','MPa'],['\\sigma_a','Axial stress','MPa'],['p_i, p_o','Internal and external pressure (gauge)','MPa'],['r_i, r_o','Inside and outside radii','mm'],['r','Radius of interest','mm']],
+  as:['Main equations: internal pressure only.','Linear elastic, isotropic material.','Uniform round cylinder, away from the ends.'], li:['Valid for any wall thickness.','Hoop, radial and axial stresses are principal stresses. Combine them with von Mises to check yield.','Axial stress is zero with open ends.','Under external pressure, thin walls can buckle well before they yield.','Ignores stress concentration at ports and end caps.'], refs:['shig','wcyl'], k:'pipe tube hydraulic press fit barrel' },
+{ n:'Thin-walled cylinder', t:'Pressure vessels', eq:['\\sigma_h = \\frac{p r}{t}','\\sigma_a = \\frac{p r}{2 t}'], also:[['Radial growth, open ends','\\Delta r = \\frac{p r^2}{E t}']],
+  sym:[['\\sigma_h','Hoop stress','MPa'],['\\sigma_a','Axial stress, closed ends','MPa'],['p','Internal pressure (gauge)','MPa'],['r','Radius of the wall','mm'],['t','Wall thickness','mm'],['\\Delta r','Increase in radius','mm'],['E','Young’s modulus','MPa']],
+  as:['Thin wall, so stress is uniform through the thickness.','Radial stress is negligible.','Closed ends carry the axial load.'], li:['Theory supports $t / r$ up to 1/20. Up to 1/10 is common in practice. Above that, use the thick-walled equations.','Valid only away from end caps, ports and welds.','Axial stress is zero with open ends.','Pressure equipment must also meet its design code, with its own weld and corrosion allowances.'], refs:['mitpv','shig','wcyl'], k:'pipe tube barlow hoop stress' },
+{ n:'Thin-walled sphere', t:'Pressure vessels', eq:['\\sigma = \\frac{p r}{2 t}'],
+  sym:[['\\sigma','Wall stress, equal in all directions along the surface','MPa'],['p','Internal pressure (gauge)','MPa'],['r','Radius of the wall','mm'],['t','Wall thickness','mm']],
+  as:['Radius is much larger than wall thickness.','Radial stress is negligible.','Weight of the contents is negligible.'], li:['Not valid near ports, supports or the joint to a cylinder.','Under external pressure, thin shells can buckle.'], refs:['mitpv'], k:'spherical dome' },
+
 /* Stress & strain */
 { n:'Axial stress and extension', t:'Stress & strain', eq:['\\sigma = \\frac{F}{A} = E \\epsilon'], also:[['Extension','\\delta = \\frac{F L}{A E}'],['Strain','\\epsilon = \\frac{\\delta}{L}']],
   sym:[['\\sigma','Direct stress, tension positive','MPa'],['F','Axial force','N'],['A','Cross-sectional area','mm²'],['E','Young’s modulus','MPa'],['\\epsilon','Direct strain','–'],['\\delta','Extension','mm'],['L','Original length','mm']],
@@ -239,12 +264,21 @@ const EQ = [
 { n:'Hooke’s law in 3D', t:'Stress & strain', eq:['\\epsilon_x = \\frac{1}{E} [ \\sigma_x - \\nu ( \\sigma_y + \\sigma_z ) ]'], also:[['Uniaxial, sideways strain','\\epsilon_y = -\\nu \\epsilon_x']],
   sym:[['\\epsilon_x','Direct strain in x (swap subscripts for y and z)','–'],['\\sigma_x, \\sigma_y, \\sigma_z','Direct stresses','MPa'],['E','Young’s modulus','MPa'],['\\nu','Poisson’s ratio, about 0.3 for metals','–']],
   as:['Isotropic, linear elastic material.','Small strains.'], li:['Not for composites or other directional materials.','Not valid after yield, where plastic flow is at constant volume.','Add thermal strain separately.'], src:M.sm1+', lecture 5', k:'poisson' },
+{ n:'Principal stresses (2D)', t:'Stress & strain', eq:['\\sigma_{1,2} = \\frac{\\sigma_x + \\sigma_y}{2} ± \\sqrt{( \\frac{\\sigma_x - \\sigma_y}{2} )^2 + \\tau_xy^2}'],
+  also:[['Angle to the principal planes','tan 2 \\theta_p = \\frac{2 \\tau_xy}{\\sigma_x - \\sigma_y}'],['Maximum in-plane shear','\\tau_max = \\frac{\\sigma_1 - \\sigma_2}{2}']],
+  sym:[['\\sigma_1, \\sigma_2','Largest and smallest in-plane direct stresses','MPa'],['\\sigma_x, \\sigma_y','Direct stresses on the x and y faces, tension positive','MPa'],['\\tau_xy','Shear stress on those faces','MPa'],['\\theta_p','Angle from the x face to a principal plane','rad'],['\\tau_max','Maximum in-plane shear stress','MPa']],
+  as:['Plane stress: no stress on the third face, as at a free surface.','Stresses all act at the same point.'], li:['If $\\sigma_1$ and $\\sigma_2$ have the same sign, the true maximum shear is out of plane: half of the larger magnitude.','The angle has two solutions 90° apart. Check which one is $\\sigma_1$.','Holds for any material, but is not a failure check by itself.'], refs:['wmohr','psu'], k:'mohr circle combined stress' },
 { n:'Shear stress and modulus', t:'Stress & strain', eq:['\\tau = G \\gamma','G = \\frac{E}{2 ( 1 + \\nu )}'],
   sym:[['\\tau','Shear stress','MPa'],['G','Shear modulus','MPa'],['\\gamma','Shear strain (change in a right angle)','rad'],['E','Young’s modulus','MPa'],['\\nu','Poisson’s ratio','–']],
   as:['Isotropic, linear elastic material.','Small angles.'], li:['The $G$, $E$, $\\nu$ relation does not hold for composites, wood or rolled sheet with strong directionality.'], src:M.sm1+', lectures 7 and 8' },
 { n:'Thermal strain and stress', t:'Stress & strain', eq:['\\epsilon_T = \\alpha \\Delta T'], also:[['Free growth','\\delta = \\alpha L \\Delta T'],['Fully constrained bar','\\sigma = -E \\alpha \\Delta T']],
   sym:[['\\epsilon_T','Thermal strain','–'],['\\alpha','Coefficient of linear thermal expansion','1/K'],['\\Delta T','Temperature change','K'],['\\delta','Free change in length','mm'],['L','Original length','mm'],['\\sigma','Stress when expansion is fully blocked','MPa'],['E','Young’s modulus','MPa']],
   as:['Uniform temperature change through the part.','$\\alpha$ is constant over the range.','Constrained form: rigid ends, one direction, elastic.'], li:['Real supports flex, so the constrained form is an upper bound for one direction.','A part constrained in two or three directions sees higher stress than this.','Use a mean $\\alpha$ over the actual temperature range for large changes.'], src:M.sm1+', lecture 7', k:'expansion cte' },
+
+{ n:'Von Mises stress', t:'Stress & strain', eq:['\\sigma_v = \\sqrt{\\sigma_x^2 - \\sigma_x \\sigma_y + \\sigma_y^2 + 3 \\tau_xy^2}'],
+  also:[['Direct stress plus shear','\\sigma_v = \\sqrt{\\sigma^2 + 3 \\tau^2}'],['Solid shaft, bending and torsion','\\sigma_v = \\frac{32}{\\pi d^3} \\sqrt{M^2 + \\frac{3}{4} T^2}'],['From principal stresses','\\sigma_v = \\sqrt{\\frac{( \\sigma_1 - \\sigma_2 )^2 + ( \\sigma_2 - \\sigma_3 )^2 + ( \\sigma_3 - \\sigma_1 )^2}{2}}'],['Safety factor on yield','n = \\frac{S_y}{\\sigma_v}']],
+  sym:[['\\sigma_v','Von Mises equivalent stress','MPa'],['\\sigma_x, \\sigma_y','Direct stresses on the x and y faces','MPa'],['\\tau_xy, \\tau','Shear stress','MPa'],['\\sigma_1, \\sigma_2, \\sigma_3','Principal stresses','MPa'],['M','Bending moment','N·mm'],['T','Torque','N·mm'],['d','Shaft diameter','mm'],['n','Safety factor on yield','–'],['S_y','Yield strength','MPa']],
+  as:['Ductile, isotropic material with equal yield strength in tension and compression.','Main equation: plane stress.','Stresses all act at the same point.'], li:['Not for brittle materials such as cast iron or ceramics. Use a maximum tensile stress criterion.','Predicts first yield only, not fatigue, buckling or fracture.','Always positive, so it does not show whether the part is in tension or compression.','Shaft form has no stress concentration factors.'], refs:['wvm','psu'], k:'combined stress equivalent yield distortion energy' },
 
 /* Thermodynamics */
 { n:'Carnot efficiency', t:'Thermodynamics', eq:['\\eta = 1 - \\frac{T_C}{T_H}'],
@@ -276,7 +310,7 @@ const EQ = [
 { n:'Open thin-walled section', t:'Torsion', eq:['\\tau_max = \\frac{T b_max}{J_eq}','J_eq = \\frac{1}{3} \\sum d_i b_i^3'], also:[['Twist','\\frac{\\theta}{L} = \\frac{T}{G J_eq}']],
   sym:[['\\tau_max','Maximum shear stress','MPa'],['T','Torque','N·mm'],['J_eq','Equivalent polar second moment of area','mm⁴'],['d_i','Length of each wall','mm'],['b_i','Thickness of each wall','mm'],['b_max','Thickest wall','mm'],['\\theta','Angle of twist','rad'],['L','Length','mm'],['G','Shear modulus','MPa']],
   as:['Section is open: angle, channel, T, I or slit tube.','Each wall is long and thin ($d / b$ above 10).','Ends are free to warp.'], li:['Ignores stress concentration at inside corners.','If the ends are held against warping, the section is stiffer and extra bending stress appears.','For $d / b$ below 10, use the rectangular bar constants for each wall.'],
-  check:'The handout finds stress by adding a section modulus for each wall ($\\sum d b^2 / 3$). When wall thicknesses differ, that gives a lower stress than this form. With equal thickness, the two agree.', src:M.sm3+', torsion handouts' },
+  diff:'The handout finds stress by adding a section modulus for each wall ($\\sum d b^2 / 3$). When wall thicknesses differ, that gives a lower stress than this form. With equal thickness, the two agree.', src:M.sm3+', torsion handouts' },
 { n:'Rectangular bar', t:'Torsion', eq:['\\tau_max = \\frac{T}{k_1 d b^2}','\\frac{\\theta}{L} = \\frac{T}{k_2 d b^3 G}'],
   table:[['d/b','1.0','1.5','1.75','2.0','2.5','3.0','4.0','6.0','8.0','10.0','∞'],['k₁','0.208','0.231','0.239','0.246','0.258','0.267','0.282','0.299','0.307','0.313','0.333'],['k₂','0.141','0.196','0.214','0.229','0.249','0.263','0.281','0.299','0.307','0.313','0.333']],
   sym:[['\\tau_max','Maximum shear stress, at the middle of the long side','MPa'],['T','Torque','N·mm'],['d','Longer side','mm'],['b','Shorter side','mm'],['k_1, k_2','Constants for $d / b$, from the table','–'],['\\theta','Angle of twist','rad'],['L','Length','mm'],['G','Shear modulus','MPa']],
@@ -366,8 +400,8 @@ const detail = e => `<section class="detail" id="d-${e.id}" aria-label="${esc(e.
   <div class="cols"><div><h4>Symbols</h4><table class="sym"><tbody>${e.sym.map(s => `<tr><td>${maths(s[0])}</td><td>${text(s[1])}</td><td>${text(s[2])}</td></tr>`).join('')}</tbody></table>
   ${e.table ? `<h4>Constants</h4><div class="scroll"><table class="k"><tbody>${e.table.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : ''}</div>
   <div><h4>Assumptions</h4><ul>${e.as.map(a => `<li>${text(a)}</li>`).join('')}</ul><h4>Limitations</h4><ul>${e.li.map(a => `<li>${text(a)}</li>`).join('')}</ul></div></div>
-  ${e.check ? `<div class="caution"><b>Check:</b> ${text(e.check)}</div>` : ''}
-  <p class="src">Source: ${esc(e.src)}</p></section>`;
+  ${e.diff ? `<p class="note"><b>Differs from the course notes.</b> ${text(e.diff)}</p>` : ''}
+  <p class="src">Source: ${e.src ? esc(e.src) : e.refs.map(r => `<a href="${REF[r][1]}" target="_blank" rel="noopener">${esc(REF[r][0])}</a> (${REF[r][2]})`).join('; ')}</p></section>`;
 
 const fit = () => document.querySelectorAll('.eq-card .maths').forEach(m => m.querySelectorAll('math').forEach(x => {
   x.style.fontSize = ''; const r = m.clientWidth / x.getBoundingClientRect().width; if (r < 1) x.style.fontSize = Math.max(0.6, 1.12 * r * 0.98) + 'rem'; }));
@@ -379,7 +413,7 @@ const draw = () => {
   $('topics').innerHTML = ['All', ...topics].map(t => `<button type="button" class="pill${t === topic ? ' active' : ''}" aria-pressed="${t === topic}" data-t="${esc(t)}">${esc(t)}</button>`).join('');
   $('count').textContent = hits.length === EQ.length ? EQ.length + ' equations' : hits.length + ' of ' + EQ.length + ' equations';
   $('list').innerHTML = topics.map(t => { const h = hits.filter(e => e.t === t); return h.length ? `<h2>${esc(t)}<span>${h.length}</span></h2><div class="cards">${h.map(e =>
-    `<button type="button" class="eq-card" id="${e.id}" aria-expanded="${e.id === open}" aria-controls="d-${e.id}"><span class="name">${esc(e.n)}${e.check ? '<span class="flag">Check</span>' : ''}</span><span class="maths">${e.eq.map(q => maths(q, 1)).join('')}</span></button>` + (e.id === open ? detail(e) : '')).join('')}</div>` : ''; }).join('') || '<p class="empty">No equations match. Clear the search or pick another topic.</p>';
+    `<button type="button" class="eq-card" id="${e.id}" aria-expanded="${e.id === open}" aria-controls="d-${e.id}"><span class="name">${esc(e.n)}</span><span class="maths">${e.eq.map(q => maths(q, 1)).join('')}</span></button>` + (e.id === open ? detail(e) : '')).join('')}</div>` : ''; }).join('') || '<p class="empty">No equations match. Clear the search or pick another topic.</p>';
   fit();
 };
 const toggle = id => { open = open === id ? null : id; draw(); const c = $(id); c.focus({ preventScroll:true }); if (open) { $('d-' + id).scrollIntoView({ block:'nearest' }); if (c.getBoundingClientRect().top < 0) c.scrollIntoView({ block:'start' }); } };
